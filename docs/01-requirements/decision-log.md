@@ -4250,3 +4250,39 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/02-ddd/permission-matrix.md` §5；`docs/03-contracts/api-spec.md` §8.6、§10.2.1；`docs/05-ui/` 的 UI-012、UI-013
 - `docs/harness/25-topic-backlog.md`、`docs/harness/README.md`、草稿 52
 - 後續：建構 PR、修法 PR 二；前端的作業頁另立一題
+
+---
+
+## D-102 — 查詢 use case 可以依 id 載入單一 aggregate；清單與投影一律經過查詢埠
+
+### Status
+
+`accepted`（2026-11-29，負責人對 `docs/harness/53-pattern-language-inventory-draft.md` 的 M-6 照第九節的建議裁決）
+
+### Decision
+
+1. **改寫 D-048 Pending 的第 1 條。** 原文「查詢側不得依賴寫入用的 repository 或命令 use case」改為：
+   1. 查詢側不得依賴命令 use case。
+   2. 查詢側不得用寫入側的 repository 做清單、搜尋或跨資料列的投影；這些一律經過查詢埠（D-048 第 2 點）。
+   3. 查詢側**可以**用寫入側的 repository 依 id 載入單一 aggregate（含同一個案件底下的提交），用來做授權檢查、院區範圍的檢查，或直接從它組出 view。
+2. **回傳的型別不變**：第 1 點之 3 組出的仍是 `application` 自己的 view，不回傳 aggregate、不回傳 JPA entity（D-048 第 3 點）。
+3. **D-048 的其他 Pending 不變**：命令側不得依賴查詢的 view；查詢處理器一律是唯讀交易（D-055 第 5 點的讀取者紀錄是已裁決的例外）；每個查詢處理器都必須帶授權註解並接收範圍條件；原生 SQL 只能出現在 adapter。這些仍未寫成閘門。
+4. **不立閘門**：第 1 點的規則這次不寫成 ArchUnit 規則；要不要寫，另外裁決。
+5. **D-048 本身的條文不改**；本裁決是它 Pending 第 1 條的現行版本。
+
+### Relationship / Evidence
+
+- **起因**：模式語言的四形式盤點（草稿 53，PR #219）。D-048（2026-11-14）的 Pending 第 1 條擱了兩週沒有寫成閘門；照字面，現在有 9 支查詢 use case 不符。
+- **查證**（2026-11-28，main = `02811a3`，讀程式，沒有執行）：名稱以 `Get`、`List`、`Preview`、`Export` 開頭或含 `Dashboard` 的 use case 22 支，其中 9 支匯入寫入側的 repository。逐一打開 `execute`：
+  - 只用來檢查存在、院區或狀態，資料來自查詢埠或別的埠：`GetCaseLifecycleUseCase`、`GetSamplingBatchDetailUseCase`、`ExportSamplingBatchResultUseCase`、`GetSamplingExecuteContextUseCase`、`PreviewSamplingPopulationUseCase`。
+  - 直接從載入的 aggregate 組出 view：`GetScoreSheetSectionsUseCase`、`GetScoreSheetVersionUseCase`、`GetReviewProjectVersionUseCase`。
+  - 載入案件與它的全部提交，做讀取授權並組出 view：`GetRevisionHistoryUseCase`。
+  - 沒有一支用 repository 做清單或搜尋。依本裁決，9 支都符合。
+- **理由**：D-048 的 Evidence 記載的風險是「讀取側另走一條路徑時，範圍規則容易漏掉」，實例是報表另走一條讀取路徑漏掉了院區範圍，發生在清單與報表。依 id 載入單一 aggregate 的院區檢查用的是 aggregate 本身的院區，不會漏。照原文的話，9 支都要改成經過查詢埠，換來的只是多一層轉手。
+- **已知的不一致（沒有裁決）**：D-048 Pending 的「帶授權註解」與現況不符：程式在 `execute` 裡呼叫 `actor.requireAnyRole`，沒有註解。`PreviewSamplingPopulationUseCase` 沒有 `@Transactional`，不符「唯讀交易」。兩件都記在草稿 53 與 `patterns/backend/query-use-case/`。
+- **與既有裁決的關係**：修改 D-048 Pending 的第 1 條；D-101 的 `GetReviewCaseScoreSheet`（載入案件做授權，再載入評分表）屬於第 1 點之 3。
+
+### Mapping
+
+- 草稿 53 第九、十節；`patterns/backend/query-use-case/doctrine.md` 第二節第 9 點、`prohibitions.md` 的 QUC-P3（重述，不是律法）。
+- 沒有程式、規格、範例、閘門的修改。
