@@ -1,6 +1,6 @@
 # 沒有範例涵蓋的規則：逐條分類
 
-狀態：**已裁決**（2026-11-29）。U-1～U-6 都照建議，U-6 選「留著」。條文寫在修法 PR D-103（#PRD103）。下面第一到七節是起草時的版本（main = `02811a3`）。本文件不是律法；題號 U-1～U-6 是本草稿自己的編號。
+狀態：**已裁決**（2026-11-29）。U-1～U-6 都照建議，U-6 選「留著」。條文寫在修法 PR D-103（#221）。下面第一到七節是起草時的版本（main = `02811a3`）。本文件不是律法；題號 U-1～U-6 是本草稿自己的編號。
 
 題目清單「沒有範例涵蓋的規則」（負責人 2026-11-26 列入）；交接文件第 J-2 節第 6 項。
 
@@ -253,4 +253,4 @@ U-1、U-2、U-4 改 `specs/` 底下的 `examples.yaml`，U-5 改 `harness-core/s
 - **RS-INV-01 不是「只差 `basis`」。** 草稿第三節把它歸為 C1，但 `starts_the_initial_review`、`starts_the_rereview` 都沒有斷言 `DRAFT` 或 `revisionNo: 1`（第七節第 5 項已經提醒沒有核對）。修法 PR 改為新增一個範例 `a_started_initial_review_is_a_first_draft_scored_zero`，並把 RS-INV-01 加到真的斷言了「修正直接建立 SUBMITTED」的 `revises_a_submitted_initial_review`。
 - RS-INV-06 的範例分成兩個：初審草稿建立時是 0（與上一個範例合併）、複審草稿沒有分數（`a_rereview_draft_is_not_scored`）。
 - 所以新範例是 8 個，不是 7 個。
-
+- 後端測試擋下 `a_rereview_draft_is_not_scored`：複審草稿保存之後分數是 0，不是 null。凍結在已知失敗清單，記成漏網紀錄 E-12（在 #221）。
