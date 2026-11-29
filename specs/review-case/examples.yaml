@@ -722,7 +722,7 @@ examples:
         - { event: RereviewerAssigned, with: { caseId: "${c}", rereviewerId: u-rr1, dueAt: "2026-12-03T23:59:59Z" } }
 
   - name: rejects_the_initial_reviewer_as_rereviewer
-    basis: [RC-ARR-03]
+    basis: [RC-ARR-03, RC-INV-05]
     given: [{ use: case_in_PENDING_REREVIEW }]
     when: { run: AssignRereviewer, as: manager_h1, input: { caseId: "${c}", rereviewerId: u-r1, dueAt: "2026-12-03T23:59:59Z" } }
     then: { result: REJECTED, code: REREVIEWER_SAME_AS_REVIEWER }
@@ -740,6 +740,34 @@ examples:
     then: { result: REJECTED, code: VALIDATION_ERROR }
 
   # ---------- StartRereview（D-069） ----------
+
+  - name: a_started_initial_review_is_a_first_draft_scored_zero
+    basis: [RS-INV-01, RS-INV-06]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when:
+      run: StartInitialReview
+      as: reviewer_h1
+      input: { caseId: "${c}" }
+      save: { s1: submissionId }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetRevisionHistory
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+        expect:
+          result: SUCCESS
+          output:
+            "entries[submissionId=${s1}]": { stage: INITIAL, status: DRAFT, revisionNo: 1, totalScore: "0" }
+
+  - name: a_rereview_draft_is_not_scored
+    basis: [RS-INV-06]
+    given: [{ use: rereview_answered }]
+    when: { run: GetRevisionHistory, as: rereviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[submissionId=${s2}]": { stage: REREVIEW, status: DRAFT, revisionNo: 1, comment: "複審評語" }
+      absent: ["entries[submissionId=${s2}].totalScore"]
 
   - name: starts_the_rereview
     basis: [RC-T-07, RC-STR-S1, RC-STR-S2]
@@ -850,8 +878,14 @@ examples:
     when: { run: SaveRereviewDraft, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s1}", answers: [{ itemId: I1, answerValue: "10" }] } }
     then: { result: REJECTED, code: CONFLICT }
 
+  - name: rejects_rereview_draft_of_an_unknown_submission
+    basis: [RC-RDR-04]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: SaveRereviewDraft, as: rereviewer_h1, input: { caseId: "${c}", submissionId: no-such-submission, answers: [{ itemId: I1, answerValue: "10" }] } }
+    then: { result: REJECTED, code: SUBMISSION_NOT_FOUND }
+
   - name: rejects_rereview_draft_after_submit
-    basis: [RC-RDR-07]
+    basis: [RC-RDR-07, RS-INV-02]
     given: [{ use: rereview_submitted }]
     when: { run: SaveRereviewDraft, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "12" }] } }
     then: { result: REJECTED, code: SUBMISSION_NOT_DRAFT }
@@ -952,6 +986,12 @@ examples:
     when: { run: SubmitRereview, as: rereviewer2_h1, input: { caseId: "${c}", submissionId: "${s2}" } }
     then: { result: REJECTED, code: NOT_ASSIGNED_REREVIEWER }
 
+  - name: rejects_rereview_submit_of_an_unknown_submission
+    basis: [RC-SRR-04]
+    given: [{ use: rereview_answered }]
+    when: { run: SubmitRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: no-such-submission } }
+    then: { result: REJECTED, code: SUBMISSION_NOT_FOUND }
+
   - name: rejects_rereview_submit_twice
     basis: [RC-SRR-07]
     given: [{ use: rereview_submitted }]
@@ -1002,6 +1042,12 @@ examples:
       result: SUCCESS
       emits:
         - { event: ReviewCaseClosed, with: { caseId: "${c}", submissionId: "${s2}" } }
+
+  - name: rejects_closing_an_unknown_submission
+    basis: [RC-CLR-03]
+    given: [{ use: rereview_submitted }]
+    when: { run: CloseRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: no-such-submission } }
+    then: { result: REJECTED, code: SUBMISSION_NOT_FOUND }
 
   - name: rejects_closing_a_draft
     basis: [RC-CLR-06]
@@ -1380,7 +1426,7 @@ examples:
   # ---------- 修正（D-083） ----------
 
   - name: revises_a_submitted_initial_review
-    basis: [RC-RVI-S1, RC-RVI-S2, RC-RVI-S3, RS-T-05, RS-INV-03, RS-INV-04]
+    basis: [RC-RVI-S1, RC-RVI-S2, RC-RVI-S3, RS-T-05, RS-INV-01, RS-INV-02, RS-INV-03, RS-INV-04]
     given: [{ use: low_score_completed_case }]
     when: { run: ReviseInitialReview, as: reviewer_h1, input: { caseId: "${c}", submissionId: "${s1}", answers: [{ itemId: I1, answerValue: "3" }], comment: "修正初審" } }
     then:
@@ -1409,6 +1455,12 @@ examples:
     given: [{ use: low_score_completed_case }]
     when: { run: ReviseInitialReview, as: reviewer2_h1, input: { caseId: "${c}", submissionId: "${s1}", answers: [{ itemId: I1, answerValue: "3" }], comment: "修正初審" } }
     then: { result: REJECTED, code: NOT_SUBMISSION_OWNER }
+
+  - name: rejects_initial_revision_of_an_unknown_submission
+    basis: [RC-RVI-02]
+    given: [{ use: low_score_completed_case }]
+    when: { run: ReviseInitialReview, as: reviewer_h1, input: { caseId: "${c}", submissionId: no-such-submission, answers: [{ itemId: I1, answerValue: "3" }], comment: "修正初審" } }
+    then: { result: REJECTED, code: SUBMISSION_NOT_FOUND }
 
   - name: rejects_initial_revision_without_required_answers
     basis: [RC-RVI-08]
@@ -1464,6 +1516,18 @@ examples:
         as: manager_h1
         input: { batchId: "${b}" }
         expect: { result: SUCCESS, output: { "content[caseId=${c}]": { status: REREVIEW_IN_PROGRESS } } }
+
+  - name: rejects_rereview_revision_by_another_rereviewer
+    basis: [RC-RVR-02]
+    given: [{ use: rereview_submitted }]
+    when: { run: ReviseRereview, as: rereviewer2_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "5" }], comment: "修正複審" } }
+    then: { result: REJECTED, code: NOT_ASSIGNED_REREVIEWER }
+
+  - name: rejects_rereview_revision_of_an_unknown_submission
+    basis: [RC-RVR-03]
+    given: [{ use: rereview_submitted }]
+    when: { run: ReviseRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: no-such-submission, answers: [{ itemId: I1, answerValue: "5" }], comment: "修正複審" } }
+    then: { result: REJECTED, code: SUBMISSION_NOT_FOUND }
 
   - name: rejects_rereview_revision_without_required_answers
     basis: [RC-RVR-08]
@@ -3135,30 +3199,43 @@ examples:
     then: { result: SUCCESS, output: { totalCases: 1, closedCases: 0 } }
 
 not_covered:
-  - item: 修正時提交不存在、不是目前有效的結果、操作者不是受指派的複審醫師或不是提交者（RC-RVI-02、RC-RVI-06、RC-RVR-02、RC-RVR-03、RC-RVR-05、RC-RVR-07）
+  # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
+  - rules: [RC-RVI-06, RC-RVR-07]
     # D-085：修正過之後，舊的提交是 SUPERSEDED，先被 SUBMISSION_NOT_SUBMITTED 擋下；「已提交但不是目前有效」仍做不出來
-    reason: 不存在與身分的檢查與既有的提交、固定、結案相同（RC-SRR、RC-CLR、RC-FIX 已有範例）；已被取代的提交先被 SUBMISSION_NOT_SUBMITTED 擋下，要做出「已提交但不是目前有效」的提交需要直接改資料（D-083）
+    reason: 已被取代的提交先被 SUBMISSION_NOT_SUBMITTED 擋下，要做出「已提交但不是目前有效」的提交需要直接改資料（D-083）
+  - rules: [RC-RVR-05, RC-RDR-06, RC-SRR-06]
+    reason: >
+      前一條規則（RC-RVR-02、RC-RDR-03、RC-SRR-03）已確認操作者是受指派的複審醫師；改派只在複審開始前（D-082），
+      所以受派的醫師就是這份提交的醫師，做不出「受派、但不是提交者」
+  - rules: [RC-RDR-08, RC-SRR-08]
+    reason: 複審草稿只有開始複審時的那一份，改派只在複審開始前，所以做不出「是草稿但不是目前有效」（D-085）。RC-CLR-07 已有範例
   - item: 案件清單、詳情的逾期
     reason: 逾期只出現在儀表板與匯出的摘要（D-095 第 6 點），其他查詢沒有輸出欄位表示逾期
   - item: 準備步驟的操作者讀過完整初審
     reason: 矩陣與觀察步驟裡 manager_h1、auditor_h1、reviewer_h1 的讀取會留下讀取者紀錄（D-055 第 5 點）。受派的複審醫師只有 u-rr1，它在準備步驟裡沒有讀過初審，所以不影響結果
-  - item: 分派頁的候選人（RC-ACD-01～04）
-    reason: 候選人來自人員目錄的埠（AssignmentCandidateDirectoryPort），範例執行器無法把 returns 轉成它的目錄項目，查詢的輸出又是最外層的清單，路徑語法指不到。改執行器是閘門的修改，不在本次範圍；由建構 PR 以單元測試驗證（D-084）
-  - item: 複審醫師讀別人的複審提交（RC-SBD-02）
+  - rules: [RC-ACD-01, RC-ACD-02, RC-ACD-03, RC-ACD-04]
+    reason: >
+      候選人來自人員目錄的埠（AssignmentCandidateDirectoryPort），範例執行器無法把 returns 轉成它的目錄項目，查詢的輸出又是最外層的清單，
+      路徑語法指不到。執行器的擴充另列一題（D-103 第 3 點）；在那之前由單元測試驗證（D-084）。RC-ACD-01 起草時沒有找到對應的單元測試
+  - rules: [RC-SBD-02]
     reason: 通過讀取範圍的複審醫師只有目前的複審醫師與提交過複審的人；改派只在複審開始前，所以目前的複審醫師不會遇到別人已提交的複審。不在範圍內的複審醫師先被 RC-SBD-01 擋下（D-084）
   - item: BOOLEAN 題目的作答檢查與計分、權重不是 1 時的四捨五入（RC-INV-07、RC-INV-08 的一部分）
-    reason: 範例的評分表只有 FIXED 與 RANGE、權重都是 1；由建構 PR 以單元測試驗證（D-085）
-  - item: 提交初審時草稿的答案不合法（RC-SUB-04）
+    reason: 範例的評分表只有 FIXED 與 RANGE、權重都是 1；由建構 PR 以單元測試驗證（D-085）。兩條規則的其餘部分有範例
+  - rules: [RC-SUB-04]
     reason: 初審草稿保存時就檢查（RC-DRF-04），範例做不出不合法的初審草稿；由建構 PR 以單元測試驗證（D-085）
-  - item: 複審草稿記錄評分表版本（RC-STR-S4、RS-INV-05）
-    reason: 沒有任何查詢輸出 basedOnScoreSheetVersionId；由建構 PR 以單元測試驗證（D-085）
-  - item: 案件沒有 rereviewRequired、finalConclusion、ruleSnapshotRef（RC-INV-06）
-    reason: 執行器把 null 與沒有欄位視為相同，範例看不出欄位是否移除；由建構 PR 以單元測試與 migration 驗證（D-084 第 9 點）
-  - item: 初審固定的目標仍是草稿（RC-FIX-05）
+  - rules: [RC-STR-S4, RS-INV-05]
+    reason: >
+      沒有任何查詢輸出提交的 basedOnScoreSheetVersionId；由建構 PR 以單元測試驗證（D-085）。
+      D-101 的查詢輸出的 scoreSheetVersionId 是案件的評分表版本，不是提交的，觀察不到
+  - rules: [RC-INV-06]
+    reason: 執行器把 null 與沒有欄位視為相同，範例看不出欄位是否移除；由建構 PR 以單元測試與 migration 驗證（D-084 第 9 點）。輸出端由回應契約的封閉形狀擋多出來的欄位
+  - rules: [RC-FIX-05]
     reason: 案件在 INITIAL_REVIEW_COMPLETED 時，初審的提交都已提交過；草稿只在 INITIAL_REVIEW_IN_PROGRESS 出現，那時固定先被 RC-FIX-03 擋下（D-085）。RC-FIX-04 已有範例
-  - item: 提交不存在（RC-RDR-04、RC-SRR-04、RC-CLR-03）與不是目前有效的複審草稿（RC-RDR-08、RC-SRR-08）
-    reason: 不存在的檢查與 RC-G-04 相同，固定初審已有範例。複審草稿只有開始複審時的那一份，改派只在複審開始前，所以做不出「是草稿但不是目前有效」（D-085）。RC-CLR-07 已有範例
-  - rules: [RC-RPT-10, RC-RPT-13]
-    reason: 複審指派歷史不完整的案件用 use case 做不出來（指派一定寫歷史）；讀取者紀錄與案件版本沒有查詢 use case 可以觀察。由既有的整合測試驗證（D-087 第 12 點）
+  - rules: [RC-RPT-10]
+    reason: 複審指派歷史不完整的案件用 use case 做不出來（指派一定寫歷史）；由既有的整合測試驗證（D-087 第 12 點）
+  - rules: [RC-RPT-13, RC-AUD-03]
+    reason: >
+      讀取者紀錄與案件版本沒有查詢 use case 可以觀察。RC-RPT-13 由既有的整合測試驗證（D-087 第 12 點）；
+      RC-AUD-03 有沒有對應的整合測試，D-103 起草時沒有確認
   - item: 稽核紀錄同時間時的順序（RC-LCY-05、RC-AUD-04 的排序部分）
     reason: 範例比對清單時不比順序（specs/README.md 第四節）；由建構 PR 的整合測試驗證（D-092 第 4 點）

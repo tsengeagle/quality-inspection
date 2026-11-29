@@ -4286,3 +4286,38 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 草稿 53 第九、十節；`patterns/backend/query-use-case/doctrine.md` 第二節第 9 點、`prohibitions.md` 的 QUC-P3（重述，不是律法）。
 - 沒有程式、規格、範例、閘門的修改。
+
+---
+
+## D-103 — 沒有範例的規則要在 `not_covered` 留下理由，`spec_lint` 擋下沒有紀錄的
+
+### Status
+
+`accepted`（2026-11-29，負責人對 `docs/harness/54-uncovered-rules-classification-draft.md` 的 U-1～U-6 照建議裁決；U-3、U-6 同日確認）
+
+### Decision
+
+點號 1～6 對應草稿的 U-1～U-6。
+
+1. **補範例（U-1）**：草稿 A 類的 7 條各補一個範例：RC-CLR-03、RC-RDR-04、RC-SRR-04、RC-RVI-02、RC-RVR-03（提交不存在）、RC-RVR-02（不是受指派的複審醫師）、RS-INV-06（複審草稿沒有分數）。另外 RS-INV-01、RS-INV-06 的初審部分合寫一個範例（第 7 點）。新範例共 8 個。
+2. **補引用（U-2）**：已經斷言了規則內容的既有範例，`basis` 補上規則 id：RC-INV-05（`rejects_the_initial_reviewer_as_rereviewer`）、RS-INV-02（`rejects_rereview_draft_after_submit`、`revises_a_submitted_initial_review`）、RS-INV-01（`revises_a_submitted_initial_review` 的「修正直接建立 SUBMITTED」）、RP-INV-04（`sampling-batch` 的 `rejects_sampling_of_a_project_not_activated`）。刪掉 RP-INV-04 過期的 `not_covered`。
+3. **寫不出範例的（U-3）**：RC-ACD-01～04 等範例執行器能把埠的 `returns` 轉成目錄項目、路徑語法能選最外層的清單，另列一題；在那之前由單元測試驗證，RC-ACD-01 起草時沒有找到單元測試，由建構補上。RC-STR-S4、RS-INV-05（沒有查詢輸出提交的評分表版本）、RC-AUD-03、RC-RPT-13（讀取者紀錄與案件版本沒有查詢可以觀察）列為豁免，理由寫在 `not_covered.rules`。
+4. **理由寫在 `rules`（U-4）**：`not_covered` 裡有規則 id 的理由一律寫在 `rules`；`item` 只留給對不到規則的說明。原本只在 `item` 文字裡的 21 條、完全沒有紀錄的 RC-RDR-06、RC-SRR-06、RC-AUD-03 都改寫進 `rules`。
+5. **擋下（U-5）**：`spec_lint` 對 `spec_version: 2`、擋下的目錄，把「沒有任何範例涵蓋、也沒有列在任何一份 `not_covered.rules`」的規則判為問題。跨目錄的紀錄算數（`review-submission` 沒有 `examples.yaml`，它的紀錄寫在 `review-case`）。只在 `item` 裡提到不算。草稿（`--report-only`）與 `spec_version: 1` 照舊只列出。有紀錄的規則另外列出條數與 id。
+6. **RP-BND-03 留著（U-6）**：當作防禦性的檢查保留；`not_covered` 的理由改寫成「D-094 不開放改版之後，沒有任何路徑做得出來」。
+7. **與草稿不同的地方**：草稿把 RS-INV-01 歸為「只差 `basis`」，但兩個開始審查的範例都沒有斷言 `DRAFT` 或 `revisionNo: 1`。改為新增範例 `a_started_initial_review_is_a_first_draft_scored_zero`（同時斷言 RS-INV-06 的「建立時是 0」）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「沒有範例涵蓋的規則」（2026-11-26 列入）；`10-spec-format.md` 的決定 6「先只列出，第 4 期之後改為擋下」。
+- **草稿**：`docs/harness/54-uncovered-rules-classification-draft.md`（main = `02811a3`，PR #219）。35 條：A 7、B 8、C1 4、C2 15、D 1。
+- **檢查程式**：先寫 4 個測試（`SpecLintV2Test`：沒有紀錄被擋下、跨目錄的 `rules` 通過並列出、只在 `item` 提到仍被擋下、草稿只列出），改程式之前 3 個失敗；改完之後 `harness-core/tests` 231 個全過（本機，含 34 個簽章測試，需要 `ssh-keygen`）。
+- **規格**：改程式之後、改規格之前，`spec_lint` 對 `specs/` 擋下 28 條（35 條減掉原本就寫在 `rules` 的 7 條）；改完規格之後通過，列為豁免的 24 條。
+- **與既有裁決的關係**：延伸 D-063（引用完整性）、D-065 第 8 點（v2 的轉移一定要有範例）與第 13 點（用 use case 做不出來的前提列在 `not_covered`）。
+- **擋不到的**：理由寫得對不對、有沒有過期（RP-INV-04 就是過期的例子）；範例只涵蓋了規則的一部分（草稿第二節 2.4 第 2 點的 6 條）；RC-AUD-03 有沒有整合測試。
+
+### Mapping
+
+- `harness-core/spec_lint.py`、`harness-core/tests/test_spec_lint.py`
+- `specs/review-case/examples.yaml`、`specs/review-project/examples.yaml`、`specs/sampling-batch/examples.yaml`、`specs/README.md` 第六、十節
+- 後續：RC-ACD-01 的單元測試（建構）；範例執行器的擴充（另一題）
