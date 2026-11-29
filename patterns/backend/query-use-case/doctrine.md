@@ -18,7 +18,7 @@
 | 6 | 院區範圍是查詢條件裡明確的欄位，由操作者決定，不靠切面隱含套用 | D-048 第 5 點 |
 | 7 | 回傳 `application` 自己的 view，不回傳 aggregate、不回傳 JPA entity | D-048 第 3 點 |
 | 8 | 不同角色看到不同欄位時（遮罩、白名單），在 use case 或專屬的 policy 裡明確處理，回傳不同的 view 或把欄位設成 null | D-033、D-036、D-048 的 Pending |
-| 9 | 用 id 載入單一 aggregate 來做授權檢查，或從它本身組出 view：**現況是直接用寫入側的 repository**。見第五節 | 無 |
+| 9 | 用 id 載入單一 aggregate（含該案件底下的提交）來做授權檢查，或從它本身組出 view：可以直接用寫入側的 repository | 負責人 2026-11-29 裁決（草稿 53 的 M-6），**條文還沒有寫進 `decision-log.md`，尚未生效** |
 
 ## 三、為什麼
 
@@ -51,7 +51,7 @@
 
 ## 五、還沒有定的
 
-1. **第 9 點與 D-048 的 Pending 衝突。** Pending 的原文是「查詢側不得依賴寫入用的 repository」，照字面 9 支都不符。草稿 53 的 M-6 有兩個選項：照原文、9 支凍結在基線；或修改 D-048，允許用 id 載入單一 aggregate。查證的結果是 9 支都屬於後者會允許的用法。**要負責人裁決**，在那之前本準則照現況寫。D-101 的 `GetReviewCaseScoreSheet` 也會是這種用法（載入案件做授權，再載入評分表）。
+1. **第 9 點與 D-048 的 Pending 衝突。** Pending 的原文是「查詢側不得依賴寫入用的 repository」，照字面 9 支都不符。負責人 2026-11-29 裁決修改 D-048，允許依 id 載入單一 aggregate（草稿 53 的 M-6）；**修法 PR 合併之前，D-048 的原文仍是現行的條文**。D-101 的 `GetReviewCaseScoreSheet` 也會是這種用法。
 2. `PreviewSamplingPopulationUseCase` 要不要補 `readOnly`。
 3. `reporting` 搬進 `application` 的時程與套件命名（D-048 的 Pending）。
 4. D-048 的 Pending 第 4 條「每個查詢處理器都必須帶授權註解」：現在的寫法是在 `execute` 裡呼叫 `actor.requireAnyRole`，沒有註解。要改 Pending 的文字，還是改程式，沒有裁決。
