@@ -4305,6 +4305,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 4. **理由寫在 `rules`（U-4）**：`not_covered` 裡有規則 id 的理由一律寫在 `rules`；`item` 只留給對不到規則的說明。原本只在 `item` 文字裡的 21 條、完全沒有紀錄的 RC-RDR-06、RC-SRR-06、RC-AUD-03 都改寫進 `rules`。
 5. **擋下（U-5）**：`spec_lint` 對 `spec_version: 2`、擋下的目錄，把「沒有任何範例涵蓋、也沒有列在任何一份 `not_covered.rules`」的規則判為問題。跨目錄的紀錄算數（`review-submission` 沒有 `examples.yaml`，它的紀錄寫在 `review-case`）。只在 `item` 裡提到不算。草稿（`--report-only`）與 `spec_version: 1` 照舊只列出。有紀錄的規則另外列出條數與 id。
 6. **RP-BND-03 留著（U-6）**：當作防禦性的檢查保留；`not_covered` 的理由改寫成「D-094 不開放改版之後，沒有任何路徑做得出來」。
+8. **凍結一個範例**：`a_rereview_draft_is_not_scored`（RS-INV-06）在現在的程式上是紅的：複審草稿保存之後分數是 0，不是 null（漏網紀錄 E-12）。凍結在 `known-test-failures.txt`，建構 PR 修正程式並解凍；依 D-097，建構要等本裁決併入主線。其餘 7 個新範例在現在的程式上通過。
 7. **與草稿不同的地方**：草稿把 RS-INV-01 歸為「只差 `basis`」，但兩個開始審查的範例都沒有斷言 `DRAFT` 或 `revisionNo: 1`。改為新增範例 `a_started_initial_review_is_a_first_draft_scored_zero`（同時斷言 RS-INV-06 的「建立時是 0」）。
 
 ### Relationship / Evidence
@@ -4312,6 +4313,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **起因**：題目清單「沒有範例涵蓋的規則」（2026-11-26 列入）；`10-spec-format.md` 的決定 6「先只列出，第 4 期之後改為擋下」。
 - **草稿**：`docs/harness/54-uncovered-rules-classification-draft.md`（main = `02811a3`，PR #219）。35 條：A 7、B 8、C1 4、C2 15、D 1。
 - **檢查程式**：先寫 4 個測試（`SpecLintV2Test`：沒有紀錄被擋下、跨目錄的 `rules` 通過並列出、只在 `item` 提到仍被擋下、草稿只列出），改程式之前 3 個失敗；改完之後 `harness-core/tests` 231 個全過（本機，含 34 個簽章測試，需要 `ssh-keygen`）。
+- **後端**（本機，JDK 17）：`./gradlew test` 1851 個測試，失敗 22 個：21 個是已在清單上的 D-100、D-101 範例，1 個是 `a_rereview_draft_is_not_scored`（第 8 點）。凍結之後失敗的與清單完全相同。
 - **規格**：改程式之後、改規格之前，`spec_lint` 對 `specs/` 擋下 28 條（35 條減掉原本就寫在 `rules` 的 7 條）；改完規格之後通過，列為豁免的 24 條。
 - **與既有裁決的關係**：延伸 D-063（引用完整性）、D-065 第 8 點（v2 的轉移一定要有範例）與第 13 點（用 use case 做不出來的前提列在 `not_covered`）。
 - **擋不到的**：理由寫得對不對、有沒有過期（RP-INV-04 就是過期的例子）；範例只涵蓋了規則的一部分（草稿第二節 2.4 第 2 點的 6 條）；RC-AUD-03 有沒有整合測試。

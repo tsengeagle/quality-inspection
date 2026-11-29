@@ -32,3 +32,6 @@ com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/
 com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_case_score_sheet_for_a_system_admin
 com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_case_score_sheet_of_another_hospital
 com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_case_score_sheet_of_a_missing_case
+# ---- D-103：沒有範例的規則補範例。規格先立法，程式由建構 PR 配合（漏網紀錄 E-12）----
+# 複審草稿保存之後 totalScore 是 0，不是 null（SaveRereviewDraftUseCase 以 BigDecimal.ZERO 代替 null）；RS-INV-06、D-069 第 7 點
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/a_rereview_draft_is_not_scored

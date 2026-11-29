@@ -1,7 +1,7 @@
 {
   "id": "2026-11-29-d103-uncovered-rules",
   "decision": "D-103",
-  "reason": "沒有範例的規則要在 not_covered.rules 留下理由：spec_lint 對 spec_version 2 擋下的目錄擋下沒有紀錄的規則；補 8 個範例與 basis 的引用；not_covered 的理由改寫在 rules；RP-BND-03 保留為防禦性的檢查",
+  "reason": "沒有範例的規則要在 not_covered.rules 留下理由：spec_lint 對 spec_version 2 擋下的目錄擋下沒有紀錄的規則；補 8 個範例與 basis 的引用；not_covered 的理由改寫在 rules；RP-BND-03 保留為防禦性的檢查；RS-INV-06 的範例在現在的程式上是紅的（E-12），凍結在已知失敗清單",
   "drafted_by": "claude-code",
   "paths": [
     "docs/01-requirements/decision-log.md",
@@ -10,6 +10,7 @@
     "specs/README.md",
     "specs/review-case/examples.yaml",
     "specs/review-project/examples.yaml",
-    "specs/sampling-batch/examples.yaml"
+    "specs/sampling-batch/examples.yaml",
+    "services/quality-inspection-service/known-test-failures.txt"
   ]
 }
