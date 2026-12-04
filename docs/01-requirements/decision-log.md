@@ -4057,7 +4057,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
   - 違規樣本：原本的合規對照 `AllowedDomainEventUsesObjectMapper` 改成違規樣本 `DomainEventUsesObjectMapper`；新增兩個合規對照（`AllowedDomainEventCarriesMap`、infrastructure 的 `AllowedAuditWriterUsesObjectMapper`）。
   - 凍結基線：`stored.rules` 裡這條規則的鍵跟著名稱改；基線的內容（`application` 既有的 4 處）沒有變，`domain` 沒有既有違規。
   - 本機 `./gradlew test --tests '*Architecture*'`：10 個測試方法，失敗 0。完整的測試以修法 PR 的 CI 為準。
-- **沒有驗證的**：對執行中的系統與真實資料庫的行為。- **與既有裁決的關係**：延伸 D-080 第 5 點（`detail` 以 JSON 序列化產生）；D-070、D-071、D-078 的 `detail` 內容與遮罩不變；第 7 點延伸 D-096 第 2 點；依 D-097 的順序（修法在前）。
+- **沒有驗證的**：對執行中的系統與真實資料庫的行為。
+- **與既有裁決的關係**：延伸 D-080 第 5 點（`detail` 以 JSON 序列化產生）；D-070、D-071、D-078 的 `detail` 內容與遮罩不變；第 7 點延伸 D-096 第 2 點；依 D-097 的順序（修法在前）。
 
 ### Mapping
 

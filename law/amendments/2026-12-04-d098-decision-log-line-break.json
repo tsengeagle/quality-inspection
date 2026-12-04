@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-04-d098-decision-log-line-break",
+  "decision": "D-098",
+  "reason": "修正排版：#237 在 D-098 的 Evidence 加項目時少了一個換行，「沒有驗證的」與「與既有裁決的關係」兩個條列項黏在同一行。只補一個換行，文字沒有增減",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md"
+  ]
+}
