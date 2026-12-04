@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-04-d104-frontend-ci-playwright-cache",
+  "decision": "D-104",
+  "reason": "frontend-check 快取 Playwright 的瀏覽器（鍵值是 lockfile 的雜湊）；安裝步驟每次嘗試最多 180 秒、重試一次，不讓卡住的安裝吃滿 job 的 20 分鐘（#220 的檢查因此被取消）。檢查的內容不變",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    ".github/workflows/frontend-check.yml"
+  ]
+}
