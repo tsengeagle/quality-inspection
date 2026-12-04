@@ -249,4 +249,48 @@ describe('CaseAssignmentPageComponent', () => {
 
     expect(router.navigate).toHaveBeenCalledWith(['/cases', 'CASE-011']);
   });
+
+  describe('分派資料載入失敗時的畫面（UI-011；實測的 X-06）', () => {
+    function renderLoadError(status: number): void {
+      casesService.getAssignmentContext.and.returnValue(throwError(() => ({ status })));
+      fixture.detectChanges();
+    }
+
+    function text(): string {
+      return fixture.nativeElement.textContent as string;
+    }
+
+    function expectOnlyNoticeAndWayBack(): void {
+      expect(text()).not.toContain('已取消');
+      expect(text()).not.toContain('指派已封鎖');
+      expect(fixture.nativeElement.querySelector('[data-testid="assignment-mode-banner"]')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.reviewer-assignment-section')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.rereviewer-assignment-section')).toBeNull();
+      expect(fixture.nativeElement.querySelector('[data-testid="assignment-submit-zone"]')).toBeNull();
+      expect(fixture.nativeElement.querySelector('[data-testid="assignment-navigation-zone"]')).not.toBeNull();
+      expect(casesService.getAssignmentCandidates).not.toHaveBeenCalled();
+    }
+
+    it('says the actor has no permission on 403', () => {
+      renderLoadError(403);
+
+      expect(text()).toContain('無權限分派此案件');
+      expectOnlyNoticeAndWayBack();
+    });
+
+    it('says the case does not exist on 404', () => {
+      renderLoadError(404);
+
+      expect(text()).toContain('案件不存在');
+      expectOnlyNoticeAndWayBack();
+    });
+
+    it('says loading failed on any other error', () => {
+      renderLoadError(500);
+
+      expect(text()).toContain('案件分派資料載入失敗');
+      expect(text()).not.toContain('無權限');
+      expectOnlyNoticeAndWayBack();
+    });
+  });
 });

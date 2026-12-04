@@ -30,6 +30,7 @@
   </button>
   <button
     *ngIf="showManagedProjectsTab"
+    data-testid="case-list-tab-managed-projects"
     class="tab-btn"
     [class.active]="uiState.tab === 'MY_MANAGED_PROJECTS'"
     (click)="onTabChange('MY_MANAGED_PROJECTS')">

@@ -13,7 +13,7 @@
 
 <app-mode-indicator-strip [modeLabel]="modeLabel"></app-mode-indicator-strip>
 
-<section class="assignment-mode-banner" data-testid="assignment-mode-banner">
+<section *ngIf="!loadError" class="assignment-mode-banner" data-testid="assignment-mode-banner">
 	<p class="assignment-mode-banner__eyebrow">UI-011 案件分派</p>
 	<h1 class="assignment-page-title">{{ modeBannerTitle }}</h1>
 	<p class="assignment-mode-copy">{{ modeBannerCopy }}</p>

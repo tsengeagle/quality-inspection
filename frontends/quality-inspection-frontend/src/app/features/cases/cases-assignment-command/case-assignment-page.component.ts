@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
 import { formatTaipeiDateTime, fromTaipeiDateTimeLocalInput, toTaipeiDateTimeLocalInput } from '@shared/time/taipei-time';
 
+import { CaseLoadError, caseLoadErrorLabel, classifyCaseLoadError } from '../models/case-load-error';
 import {
   AssignmentCandidateViewModel,
   AssignmentContextViewModel,
@@ -49,6 +50,8 @@ export class CaseAssignmentPageComponent implements OnInit {
   mode: CaseAssignmentMode = 'ASSIGN_INITIAL';
   modeLabel = '待初審指派';
   bannerMessage = '';
+  /** 進頁面時分派資料載入失敗的種類；有值時只顯示提示與返回的按鈕 */
+  loadError: CaseLoadError | null = null;
   commandPending = false;
   loading = false;
   reviewerLoading = false;
@@ -89,6 +92,13 @@ export class CaseAssignmentPageComponent implements OnInit {
   resolveMode(context: CaseAssignmentContext, assignmentContext?: AssignmentContextViewModel): void {
     const backendMode = assignmentContext?.pageMode;
 
+    if (this.loadError) {
+      this.mode = 'READONLY_BLOCKED';
+      this.modeLabel = '不可指派';
+      this.bannerMessage = this.resolveLoadErrorMessage(this.loadError);
+      return;
+    }
+
     if (backendMode === 'READONLY_BLOCKED' || context.blocked || ['CLOSED', 'CANCELLED'].includes(context.status)) {
       this.mode = 'READONLY_BLOCKED';
       this.modeLabel = '不可指派';
@@ -124,11 +134,11 @@ export class CaseAssignmentPageComponent implements OnInit {
   }
 
   get showReviewerSection(): boolean {
-    return true;
+    return !this.loadError;
   }
 
   get showRereviewerSection(): boolean {
-    return true;
+    return !this.loadError;
   }
 
   get showSubmitZone(): boolean {
@@ -144,7 +154,8 @@ export class CaseAssignmentPageComponent implements OnInit {
   }
 
   get statusDisplayLabel(): string {
-    return this.resolveStatusLabel(this.context.status);
+    // 載入失敗不是案件的狀態，頁首不顯示任何狀態
+    return this.loadError ? '' : this.resolveStatusLabel(this.context.status);
   }
 
   get modeBannerTitle(): string {
@@ -386,11 +397,12 @@ export class CaseAssignmentPageComponent implements OnInit {
           this.loadReviewerCandidates();
           this.loadRereviewerCandidates();
         },
-        error: () => {
+        error: (error: unknown) => {
+          this.loadError = classifyCaseLoadError(error);
           this.applyContext({
             ...this.createDefaultContext(this.caseId),
-            status: 'CANCELLED',
-            stageLabel: '載入失敗',
+            status: '',
+            stageLabel: caseLoadErrorLabel(this.loadError),
             blocked: true,
             blockedReason: 'ASSIGNMENT_CONTEXT_LOAD_FAILED'
           });
@@ -503,6 +515,17 @@ export class CaseAssignmentPageComponent implements OnInit {
         return '已取消';
       default:
         return '狀態待確認';
+    }
+  }
+
+  private resolveLoadErrorMessage(loadError: CaseLoadError): string {
+    switch (loadError) {
+      case 'FORBIDDEN':
+        return '無權限分派此案件。';
+      case 'NOT_FOUND':
+        return '案件不存在。';
+      default:
+        return this.resolveBlockedBannerMessage('ASSIGNMENT_CONTEXT_LOAD_FAILED');
     }
   }
 

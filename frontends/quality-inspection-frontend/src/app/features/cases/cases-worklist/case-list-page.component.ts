@@ -77,9 +77,9 @@ export class CaseListPageComponent implements OnInit {
     return this.uiState.tab === 'MY_QUEUE' && !this.uiState.status;
   }
 
+  /** 「我管理的專案」只給管理者（UI-009 §4.2.1 第 6 點）。SYSTEM_ADMIN 不管理專案裡的案件，不顯示。 */
   get showManagedProjectsTab(): boolean {
-    return this.actorContextService.isManagementRole(this.role)
-      || this.actorContextService.isMetadataOnlyRole(this.role);
+    return this.actorContextService.isManagementRole(this.role);
   }
 
   constructor(
@@ -94,15 +94,24 @@ export class CaseListPageComponent implements OnInit {
 
     // 從 query params 還原 UI state（filter/tab 持久化）
     this.route.queryParams.subscribe(params => {
+      // 網址指定了登入者看不到的頁籤時（例如別人給的連結），改用他的預設頁籤
+      const tab = this._tabAvailable(params['tab']) ? params['tab'] : this._defaultTab();
       this.uiState = {
-        tab: params['tab'] ?? this._defaultTab(),
-        status: params['status'] ?? this._defaultStatus(params['tab'] ?? this._defaultTab()),
+        tab,
+        status: params['status'] ?? this._defaultStatus(tab),
         batchId: params['batchId'] || undefined,
         page: parseInt(params['page'] ?? '0', 10),
         size: parseInt(params['size'] ?? '20', 10)
       };
       this._loadCases();
     });
+  }
+
+  private _tabAvailable(tab: string | undefined): tab is string {
+    if (!tab) {
+      return false;
+    }
+    return tab !== 'MY_MANAGED_PROJECTS' || this.showManagedProjectsTab;
   }
 
   /** 依 role 設定 default tab */
