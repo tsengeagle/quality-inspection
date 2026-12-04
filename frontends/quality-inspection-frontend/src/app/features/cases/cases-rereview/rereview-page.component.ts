@@ -61,7 +61,8 @@ export class RereviewPageComponent implements OnInit {
   commandFeedbackTone: 'info' | 'blocked' = 'info';
   formAnswers: RereviewAnswerState[] = [];
   formComment = '';
-  draftTotalScoreInput: string | number = '';
+  // D-106：草稿總分由後端在保存時計算，頁面只顯示
+  draftTotalScore: number | null = null;
   formSourceSubmissionId?: string;
   formStateLoaded = false;
   formStateDirty = false;
@@ -335,11 +336,6 @@ export class RereviewPageComponent implements OnInit {
     this.formStateDirty = true;
   }
 
-  onDraftTotalScoreChange(value: string | number): void {
-    this.draftTotalScoreInput = value;
-    this.formStateDirty = true;
-  }
-
   private createDefaultContext(caseId: string): RereviewContext {
     return {
       caseId,
@@ -376,8 +372,7 @@ export class RereviewPageComponent implements OnInit {
         itemId: answer.itemId,
         answerValue: answer.answerValue
       })),
-      comment: this.formComment || null,
-      totalScore: this.parseDraftTotalScore()
+      comment: this.formComment || null
     };
   }
 
@@ -462,7 +457,7 @@ export class RereviewPageComponent implements OnInit {
       answerValue: answer.answerValue
     }));
     this.formComment = detail.comment ?? '';
-    this.draftTotalScoreInput = detail.totalScore != null ? String(detail.totalScore) : '';
+    this.draftTotalScore = detail.totalScore ?? null;
     this.formStateLoaded = true;
     this.formStateDirty = false;
   }
@@ -471,7 +466,7 @@ export class RereviewPageComponent implements OnInit {
     this.formSourceSubmissionId = sourceSubmissionId;
     this.formAnswers = [];
     this.formComment = '';
-    this.draftTotalScoreInput = '';
+    this.draftTotalScore = null;
     this.formStateLoaded = !sourceSubmissionId;
     this.formStateDirty = false;
   }
@@ -486,17 +481,6 @@ export class RereviewPageComponent implements OnInit {
     }
 
     return undefined;
-  }
-
-  private parseDraftTotalScore(): number | null {
-    const raw = String(this.draftTotalScoreInput ?? '').trim();
-
-    if (!raw) {
-      return null;
-    }
-
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) ? parsed : null;
   }
 
   private resolveRereviewEditableSubmissionId(): string | undefined {

@@ -56,16 +56,11 @@
 			<p data-testid="rereview-answer-empty">目前沒有可編輯 answer rows；本輪不自行補 score item 清單。</p>
 		</ng-template>
 
-		<label *ngIf="mode === 'EDIT_DRAFT'" class="review-total-score-field">
+		<!-- D-106：草稿總分由系統在保存時計算，只顯示、不可輸入 -->
+		<p *ngIf="mode === 'EDIT_DRAFT'" class="review-total-score-field">
 			<span>草稿總分</span>
-			<input
-				type="number"
-				name="rereview-draft-total-score"
-				[ngModel]="draftTotalScoreInput"
-				(ngModelChange)="onDraftTotalScoreChange($event)"
-				[disabled]="formLocked"
-				data-testid="rereview-total-score-input">
-		</label>
+			<output data-testid="rereview-total-score">{{ draftTotalScore ?? 0 }}</output>
+		</p>
 	</section>
 
 	<section class="commentary-placeholder" data-testid="rereview-commentary-placeholder">

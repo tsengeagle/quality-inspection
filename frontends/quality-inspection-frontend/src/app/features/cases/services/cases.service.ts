@@ -434,7 +434,6 @@ export interface RereviewDraftPayload {
   submissionId: string;
   answers?: CommandAnswerInput[];
   comment?: string | null;
-  totalScore?: number | null;
 }
 
 export interface RereviewSubmitPayload {
