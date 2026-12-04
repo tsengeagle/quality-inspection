@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d109-awaiting-my-action",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:51935e9f19fecdff852bf93885ee95942b4ef5c07284be5fb8bcefd60bcba900",
+  "reviewed_commit": "02aa129ef955a433c786caa975099bd22d4c7353",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEB655bDhBggPhD5tN/IUpr1wvTHsVS86HsAskcds9I7f9+lhzD2IEzk\n2g9ZI064/c+e03QE9cLr0+/K8REhvqkEAQAAAVg=\n-----END SSH SIGNATURE-----\n"
+}
