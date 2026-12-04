@@ -2863,6 +2863,22 @@ examples:
       as: manager_h1
     then: { result: SUCCESS, output: { "rows[caseId=${c}]": { status: CLOSED, reviewerId: u-r1, rereviewerId: u-rr1 } } }
 
+  # full 形狀裡 maskedFields 不是空的那一種：還可能指派複審醫師的案件，管理者匯出時分數被遮罩（RC-RPT-08）。
+  # D-100 之後 SYSTEM_ADMIN 的列不再有 maskedFields，full 形狀的這個陣列要由其他角色的回應觀察到。
+  - name: exports_masked_scores_of_an_open_case_over_http
+    basis: [RC-RPT-08]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when:
+      http:
+        method: POST
+        path: /reports/export
+        body: { reportType: REVIEW_COMPLETION, from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" }
+      as: manager_h1
+    then:
+      result: SUCCESS
+      output: { "rows[caseId=${c}]": { status: INITIAL_REVIEW_COMPLETED, maskedFields: [initialScore, finalScore] } }
+      absent: ["rows[caseId=${c}].initialScore", "rows[caseId=${c}].finalScore"]
+
   - name: exports_masked_scores_for_a_system_admin_over_http
     basis: [RC-RPT-07]
     given: [{ use: case_in_CLOSED }]
