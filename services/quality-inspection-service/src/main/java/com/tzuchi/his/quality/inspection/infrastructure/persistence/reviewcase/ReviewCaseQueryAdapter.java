@@ -106,6 +106,12 @@ public class ReviewCaseQueryAdapter implements ReviewCaseQueryPort, ReviewCaseAs
         if (criteria.getRereviewerId() != null) {
             predicates.add(cb.equal(root.get("rereviewerId"), criteria.getRereviewerId()));
         }
+        if (criteria.getAssignedToUserId() != null) {
+            // D-108（RC-LST-06）：目前的初審醫師或複審醫師是這個人
+            predicates.add(cb.or(
+                    cb.equal(root.get("reviewerId"), criteria.getAssignedToUserId()),
+                    cb.equal(root.get("rereviewerId"), criteria.getAssignedToUserId())));
+        }
         if (criteria.getMedicalRecordType() != null) {
             predicates.add(cb.equal(root.get("medicalRecordType"), criteria.getMedicalRecordType()));
         }
