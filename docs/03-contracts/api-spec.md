@@ -999,6 +999,7 @@ Accept: application/json
 * `reviewerId`
 * `rereviewerId`
 * `medicalRecordType`
+* `assignedToMe`（布林，D-108、RC-LST-06）：`true` 時只列出目前的初審醫師或複審醫師是登入者本人的案件；與其他條件同時成立；不限角色。`false` 或沒有給時不篩選
 * `page`
 * `size`
 

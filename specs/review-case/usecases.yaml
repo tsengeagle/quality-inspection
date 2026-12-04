@@ -237,6 +237,8 @@ usecases:
       - { name: reviewerId,        type: id,              required: false }
       - { name: rereviewerId,      type: id,              required: false }
       - { name: medicalRecordType, type: text,            required: false }
+      # D-108：只列出指派給操作者本人的案件（RC-LST-06）。
+      - { name: assignedToMe,      type: boolean,         required: false }
       - { name: page,              type: int,             required: false }
       - { name: size,              type: int,             required: false }
     guards: [RC-G-01]
@@ -270,6 +272,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-100 }]
+      - id: RC-LST-06
+        when: 輸入的 assignedToMe 是 true
+        text: 只列出目前的初審醫師是操作者、或目前的複審醫師是操作者的案件；用的是登入者的身分，輸入不能指定別人。曾經指派給他、現在已經改派的不列。與其他條件（院區、status、batchId 等）同時成立。不限角色；沒有指派的角色得到空的一頁。assignedToMe 是 false 或沒有給時不篩選
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-108 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md }]
