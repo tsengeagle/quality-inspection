@@ -36,7 +36,6 @@ endpoints:
             totalElements: int
             totalPages: int
         - name: metadata
-          transition: D-100
           data:
             content:
               - caseId: id
@@ -552,7 +551,6 @@ endpoints:
             totalElements: int
             totalPages: int
         - name: metadata
-          transition: D-100
           data:
             reportType: text
             rows:
