@@ -219,18 +219,20 @@ describe('RereviewPageComponent', () => {
 
     setInputValue('[data-testid="rereview-answer-input-0"]', 'N');
     setInputValue('[data-testid="rereview-comment-input"]', 'draft from page state');
-    setInputValue('[data-testid="rereview-total-score-input"]', '91');
 
     getButtonByText('保存複審草稿')?.click();
     fixture.detectChanges();
 
+    // D-106：分數由後端計算，請求不送 totalScore
     expect(casesService.saveRereviewDraft).toHaveBeenCalledWith('CASE-013', {
       submissionId: 'SUB-REREVIEW-001',
       answers: [{ itemId: 'ITEM-1', answerValue: 'N' }],
-      comment: 'draft from page state',
-      totalScore: 91
+      comment: 'draft from page state'
     });
     expect(fixture.nativeElement.textContent).toContain('複審草稿已保存。');
+    // D-106：草稿總分只顯示後端的分數，不是輸入欄位
+    expect(fixture.nativeElement.querySelector('[data-testid="rereview-total-score-input"]')).toBeNull();
+    expect((fixture.nativeElement.querySelector('[data-testid="rereview-total-score"]') as HTMLElement).textContent?.trim()).toBe('88');
   });
 
   it('shows already up to date when the rereview draft has no changes (D-044)', () => {
@@ -257,16 +259,15 @@ describe('RereviewPageComponent', () => {
 
     setInputValue('[data-testid="rereview-answer-input-0"]', 'N');
     setInputValue('[data-testid="rereview-comment-input"]', 'draft from page state');
-    setInputValue('[data-testid="rereview-total-score-input"]', '91');
 
     getButtonByText('保存複審草稿')?.click();
     fixture.detectChanges();
 
+    // D-106：分數由後端計算，請求不送 totalScore
     expect(casesService.saveRereviewDraft).toHaveBeenCalledWith('CASE-013', {
       submissionId: 'SUB-REREVIEW-001',
       answers: [{ itemId: 'ITEM-1', answerValue: 'N' }],
-      comment: 'draft from page state',
-      totalScore: 91
+      comment: 'draft from page state'
     });
     expect(fixture.nativeElement.textContent).toContain('草稿已是最新，沒有需要保存的變更。');
     expect(fixture.nativeElement.textContent).not.toContain('複審草稿已保存。');
@@ -296,7 +297,6 @@ describe('RereviewPageComponent', () => {
 
     setInputValue('[data-testid="rereview-answer-input-0"]', 'N');
     setInputValue('[data-testid="rereview-comment-input"]', 'submit from page state');
-    setInputValue('[data-testid="rereview-total-score-input"]', '95');
 
     getButtonByText('提交複審')?.click();
     fixture.detectChanges();
@@ -568,7 +568,7 @@ describe('RereviewPageComponent', () => {
     expect(comment().disabled).withContext('重新載入完成').toBeFalse();
   });
 
-  it('locks the draft total score input while the save-draft command and the following reload are in flight', async () => {
+  it('locks the form while the save-draft command and the following reload are in flight', async () => {
     const draftDetail = () => buildDetail({
       status: 'REREVIEW_IN_PROGRESS',
       rereviewContext: {
@@ -593,11 +593,11 @@ describe('RereviewPageComponent', () => {
     casesService.saveRereviewDraft.and.returnValue(save$);
     casesService.getCaseDetail.and.returnValue(reload$);
 
-    const score = () => fixture.nativeElement.querySelector('[data-testid="rereview-total-score-input"]') as HTMLInputElement;
+    const score = () => fixture.nativeElement.querySelector('[data-testid="rereview-comment-input"]') as HTMLTextAreaElement;
     await fixture.whenStable();
     expect(score().disabled).toBeFalse();
 
-    setInputValue('[data-testid="rereview-total-score-input"]', '91');
+    setInputValue('[data-testid="rereview-comment-input"]', 'changed');
     getButtonByText('保存複審草稿')?.click();
     fixture.detectChanges();
     await fixture.whenStable();
