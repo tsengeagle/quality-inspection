@@ -239,6 +239,8 @@ usecases:
       - { name: medicalRecordType, type: text,            required: false }
       # D-108：只列出指派給操作者本人的案件（RC-LST-06）。
       - { name: assignedToMe,      type: boolean,         required: false }
+      # D-109：只列出等操作者本人處理的案件（RC-LST-07）。
+      - { name: awaitingMyAction,  type: boolean,         required: false }
       - { name: page,              type: int,             required: false }
       - { name: size,              type: int,             required: false }
     guards: [RC-G-01]
@@ -278,6 +280,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-108 }]
+      - id: RC-LST-07
+        when: 輸入的 awaitingMyAction 是 true
+        text: 只列出等操作者本人處理的案件，也就是下面兩種之一：(1) 目前的初審醫師是操作者，而且案件是待初審、初審中，或初審完成但初審還沒有固定；(2) 目前的複審醫師是操作者，而且案件是待複審或複審中。用的是登入者的身分，輸入不能指定別人。初審已固定而停在初審完成的案件（等管理者決定）、待複審但複審醫師不是操作者的案件、已退回、已結案、已取消的案件都不列。與其他條件（院區、status、batchId、assignedToMe 等）同時成立。不限角色；沒有指派的角色得到空的一頁。awaitingMyAction 是 false 或沒有給時不篩選
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-109 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md }]

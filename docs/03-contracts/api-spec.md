@@ -1000,6 +1000,7 @@ Accept: application/json
 * `rereviewerId`
 * `medicalRecordType`
 * `assignedToMe`（布林，D-108、RC-LST-06）：`true` 時只列出目前的初審醫師或複審醫師是登入者本人的案件；與其他條件同時成立；不限角色。`false` 或沒有給時不篩選
+* `awaitingMyAction`（布林，D-109、RC-LST-07）：`true` 時只列出等登入者本人處理的案件：他是目前的初審醫師而案件是待初審、初審中或初審完成但還沒固定；或他是目前的複審醫師而案件是待複審、複審中。與其他條件同時成立；不限角色。`false` 或沒有給時不篩選
 * `page`
 * `size`
 

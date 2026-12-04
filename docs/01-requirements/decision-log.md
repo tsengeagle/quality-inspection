@@ -4538,3 +4538,61 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/known-test-failures.txt`
 - `docs/03-contracts/api-spec.md` §10.1
 - 後續：後端的建構 PR（`ListReviewCasesUseCase`、`ReviewCaseController`、`ReviewCaseQueryCriteria`、`ReviewCaseQueryAdapter`）；前端（`docs/05-ui` 的 UI-009、`case-list-page`、`CasesService.getCases`）
+
+## D-109 — 「我的佇列」改成等我處理的案件；每一列的按鈕
+
+### Status
+
+`accepted`（2026-12-04～05，負責人對 `docs/harness/58-my-queue-awaiting-me-draft.md` 的 Q-1、Q-2、Q-7 直接裁決，Q-3～Q-6、Q-8、Q-9 全部照建議）
+
+### Decision
+
+點號 1～9 對應草稿的 Q-1～Q-9。**本裁決取代 D-108 第 7 點（「我的佇列」預設的狀態）與第 8 點（每一列的按鈕不動）**；D-108 其餘各點不變。
+
+1. **「我的佇列」是等我處理的案件（Q-1）**，不是「與我有關的全部案件」。對所有醫師都一樣，不分單一角色或雙角色。
+2. **每一列的按鈕要改（Q-2）**，作法在第 7 點。
+3. **後端的表示（Q-3）**：`ListReviewCases` 加一個輸入 `awaitingMyAction`（布林）。是 `true` 時只列出下面兩種案件，用的是登入者的身分，輸入不能指定別人：
+   - 目前的初審醫師是操作者，而且案件是待初審、初審中，或初審完成但初審還沒有固定；
+   - 目前的複審醫師是操作者，而且案件是待複審或複審中（含複審已提交、還沒結案）。
+
+   是 `false` 或沒有給時不篩選。與其他條件（院區、`status`、`batchId`、`assignedToMe` 等）同時成立。不限角色；沒有指派的角色得到空的一頁。規則是 RC-LST-07。
+4. **初審已固定、等管理者決定的案件不算（Q-4）**：固定之後分數沒有超過品質線，案件停在初審完成，下一步（不經複審結案或送複審）是管理者的。同理，待複審但還沒指派複審醫師、已退回、已結案、已取消的案件都不列。
+5. **`assignedToMe` 留著（Q-5）**，規則不變（RC-LST-06）。
+6. **找回自己做完的案件（Q-6）**：在「我的佇列」不按狀態時，前端送 `awaitingMyAction=true`；按了任何一個狀態的按鈕時，改送 `assignedToMe=true` 加那個狀態，也就是「我的案件裡這個狀態的」。這是前端的行為，寫在 UI-009 頁面規格。
+7. **每一列的按鈕（Q-7）**：按鈕的字說出按下去做什麼，而且只在輪到登入者的時候才是按鈕。這是前端的行為，寫在 UI-009 頁面規格。
+
+   | 案件與登入者的關係 | 顯示 |
+   |---|---|
+   | 我是初審醫師，待初審 | 按鈕「開始初審」 |
+   | 我是初審醫師，初審中、初審完成還沒固定 | 按鈕「繼續初審」 |
+   | 我是複審醫師，待複審 | 按鈕「開始複審」 |
+   | 我是複審醫師，複審中 | 按鈕「繼續複審」 |
+   | 其他（不是輪到我） | 不顯示動作按鈕；狀態欄用中文顯示進行到哪裡 |
+   | 所有情形 | 「查看」 |
+
+8. **「指派」按鈕只對管理者顯示（Q-8）**。
+9. **列表的狀態欄顯示中文名稱（Q-9）**，與狀態按鈕的字一致。
+10. **分批**：本裁決的修法 PR（規格、範例、文件）→ 後端的建構 PR（解凍範例）→ 前端（UI-009 頁面規格、列表頁、每一列的按鈕、狀態欄）。
+11. **前端怎麼知道某一列是不是輪到登入者**：列表每一筆已經有 `reviewerId`、`rereviewerId`、`status`，但沒有「初審是否已固定」。前端建構時如果需要後端多回一個欄位，那是輸出的形狀改變，要另外修法；本裁決沒有加欄位。
+12. **凍結二十二個範例**：下列範例在現在的程式上是紅的，凍結在 `known-test-failures.txt`，由建構 PR 解凍：`awaiting_me_lists_a_case_pending_initial_review`、`awaiting_me_lists_a_case_in_initial_review`、`awaiting_me_lists_a_submitted_initial_review_that_is_not_fixed`、`awaiting_me_leaves_out_a_fixed_initial_review_waiting_for_the_manager`、`awaiting_me_leaves_out_the_reviewers_case_once_it_is_pending_rereview`、`awaiting_me_lists_a_case_pending_rereview_for_its_rereviewer`、`awaiting_me_lists_a_case_in_rereview`、`awaiting_me_lists_a_submitted_rereview_that_is_not_closed`、`awaiting_me_leaves_out_a_case_pending_rereview_without_a_rereviewer`、`awaiting_me_leaves_out_a_closed_case.reviewer_h1`、`awaiting_me_leaves_out_a_closed_case.rereviewer_h1`、`awaiting_me_leaves_out_a_returned_case`、`awaiting_me_leaves_out_a_cancelled_case`、`awaiting_me_leaves_out_another_doctors_case`、`awaiting_me_of_a_dual_role_doctor_lists_both_sides`、`awaiting_me_of_a_dual_role_doctor_drops_the_case_he_has_finished`、`awaiting_me_combines_with_the_status`、`awaiting_me_is_empty_for_roles_without_assignments.manager_h1`、`awaiting_me_is_empty_for_roles_without_assignments.auditor_h1`、`awaiting_me_is_empty_for_roles_without_assignments.admin`、`the_list_is_not_narrowed_without_awaiting_my_action`、`awaiting_me_over_http`。
+
+### Relationship / Evidence
+
+- **起因**：2026-12-04 對執行中的後端實測的 Y-01、Y-02（`docs/review/e2e-live-backend-run-2026-12-04.md`）。雙角色的醫師預設不帶狀態，所以他固定之後輪到別人的案件、已結案的案件都留在佇列裡；每一列的按鈕只看狀態，案件進入待複審之後對它的初審醫師也顯示「複審」。
+- **起草時另外發現的**：只有一個角色的醫師預設是「待初審」，他按了「開始初審」之後案件變成初審中，就從預設的佇列消失。所以第 1 點對所有醫師都適用。這一點是讀程式得到的，沒有在執行中的系統上重現。
+- **為什麼不是讓 `status` 收多個值**：「初審完成」有固定前（等醫師）與固定後（等管理者）兩種情形，只看狀態分不出來；雙角色的人也會列到「我是初審醫師、案件在待複審」的案件。
+- **怎麼判斷初審是否已固定**：案件上有固定的時間（`ReviewCase.initialFixedAt`，資料表有對應的欄位），沒有固定時是空的。
+- **沒有洩漏的問題**：列出的是操作者本來就看得到的案件（RC-LST-01）的子集，欄位不變。
+- **範例**：新增 23 個（含兩個矩陣，共五列）。其中 `assigned_to_me_still_lists_the_case_the_doctor_has_finished` 記的是 RC-LST-06 不變，在現在的程式上就是綠的。HTTP 契約的形狀不變。
+- **現在的程式**（本機，只跑 `AcceptanceExamplesTest`）：失敗的 22 個就是第 12 點列的。走 use case 的是「`execute` 沒有 `awaitingMyAction` 這個參數」；走 HTTP 的那一個是後端不認得這個查詢參數，所以沒有篩選。
+- **預期值的確認**：本機先把建構做出來（use case、controller 加輸入，查詢加上第 3 點的條件），跑 `./gradlew cleanTest test`：1965 個測試方法，0 個失敗，新增的範例全部通過。建構另開 PR。
+- **修法 PR 的狀態**（沒有建構，凍結之後）：本機 `./gradlew cleanTest test` 是 1963 個測試方法，失敗的 22 個與已知失敗清單完全相同，建置通過；`spec_lint` 通過。
+- **沒有驗證、沒有立法的**：對執行中的系統與真實資料庫的行為（實測的腳本 `docs/review/tools-2026-12-04/live-run.js` 最後一項記的是舊的行為，前端建構完要跟著改）；`awaitingMyAction` 給了不是布林的值時回什麼（照框架現在的行為，與 `assignedToMe` 相同，實測是 400）；同時是管理者與醫師的人在前端的預設頁籤。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`ListReviewCases` 的輸入、RC-LST-07）
+- `specs/review-case/examples.yaml`
+- `services/quality-inspection-service/known-test-failures.txt`
+- `docs/03-contracts/api-spec.md` §10.1
+- 後續：後端的建構 PR（`ListReviewCasesUseCase`、`ReviewCaseController`、`ReviewCaseQueryCriteria`、`ReviewCaseQueryAdapter`）；前端（`docs/05-ui` 的 UI-009、`case-list-page`、`case-row-action-set`、`case-work-queue-table`、`CasesService.getCases`）

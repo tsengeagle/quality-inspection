@@ -476,6 +476,254 @@ examples:
         content:
           - { caseId: "${c1}", reviewerId: u-r1 }
 
+  # ---------- ListReviewCases：等我處理的案件（D-109） ----------
+
+  # 初審醫師：待初審、初審中、初審完成但還沒固定，都是等他處理。
+  - name: awaiting_me_lists_a_case_pending_initial_review
+    basis: [RC-LST-07]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c}", status: PENDING_INITIAL_REVIEW, reviewerId: u-r1 }
+
+  - name: awaiting_me_lists_a_case_in_initial_review
+    basis: [RC-LST-07]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c}", status: INITIAL_REVIEW_IN_PROGRESS, reviewerId: u-r1 }
+
+  - name: awaiting_me_lists_a_submitted_initial_review_that_is_not_fixed
+    basis: [RC-LST-07]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c}", status: INITIAL_REVIEW_COMPLETED, reviewerId: u-r1 }
+
+  # 固定之後分數沒有超過品質線：案件停在初審完成，下一步是管理者的（D-109 第 4 點）。
+  - name: awaiting_me_leaves_out_a_fixed_initial_review_waiting_for_the_manager
+    basis: [RC-LST-07]
+    given: [{ use: low_score_fixed_case }]
+    when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  # 固定之後進入待複審：對初審醫師來說已經做完（實測的 Y-01）。
+  - name: awaiting_me_leaves_out_the_reviewers_case_once_it_is_pending_rereview
+    basis: [RC-LST-07]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  # 複審醫師：待複審（已指派給他）、複審中（含已提交還沒結案）。
+  - name: awaiting_me_lists_a_case_pending_rereview_for_its_rereviewer
+    basis: [RC-LST-07]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: ListReviewCases, as: rereviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c}", status: PENDING_REREVIEW, rereviewerId: u-rr1 }
+
+  - name: awaiting_me_lists_a_case_in_rereview
+    basis: [RC-LST-07]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: rereviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c}", status: REREVIEW_IN_PROGRESS, rereviewerId: u-rr1 }
+
+  - name: awaiting_me_lists_a_submitted_rereview_that_is_not_closed
+    basis: [RC-LST-07]
+    given: [{ use: rereview_submitted }]
+    when: { run: ListReviewCases, as: rereviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c}", status: REREVIEW_IN_PROGRESS, rereviewerId: u-rr1 }
+
+  # 待複審但還沒指派複審醫師：等的是管理者。
+  - name: awaiting_me_leaves_out_a_case_pending_rereview_without_a_rereviewer
+    basis: [RC-LST-07]
+    given: [{ use: case_in_PENDING_REREVIEW }]
+    when: { run: ListReviewCases, as: rereviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  # 已結案：初審醫師與複審醫師都沒有事要做。
+  - name: awaiting_me_leaves_out_a_closed_case
+    basis: [RC-LST-07]
+    matrix:
+      columns: [actor]
+      key: [actor]
+      rows:
+        - [reviewer_h1]
+        - [rereviewer_h1]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListReviewCases, as: "${actor}", input: { batchId: "${b}", awaitingMyAction: true } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  # 已退回（等管理者重開）、已取消。
+  - name: awaiting_me_leaves_out_a_returned_case
+    basis: [RC-LST-07]
+    given: [{ use: case_in_RETURNED }]
+    when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  - name: awaiting_me_leaves_out_a_cancelled_case
+    basis: [RC-LST-07]
+    given: [{ use: case_in_CANCELLED }]
+    when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  # 別的醫師的案件不列。
+  - name: awaiting_me_leaves_out_another_doctors_case
+    basis: [RC-LST-07]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when: { run: ListReviewCases, as: reviewer2_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  # 同時是初審與複審醫師的人（D-107）：兩邊等他處理的都列出。
+  - name: awaiting_me_of_a_dual_role_doctor_lists_both_sides
+    basis: [RC-LST-07]
+    given:
+      - use: two_cases_selected
+      - { run: AssignReviewCase, as: manager_h1, input: { caseId: "${c1}", reviewerId: u-d1, dueAt: "2026-11-26T23:59:59Z" } }
+      - { run: AssignReviewCase, as: manager_h1, input: { caseId: "${c2}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" } }
+      - { run: StartInitialReview, as: reviewer_h1, input: { caseId: "${c2}" }, save: { s1: submissionId } }
+      - run: SaveInitialReviewDraft
+        as: reviewer_h1
+        input: { caseId: "${c2}", answers: [{ itemId: I1, answerValue: "20" }], comment: "初審評語" }
+      - { run: SubmitInitialReview, as: reviewer_h1, input: { caseId: "${c2}" } }
+      - { run: FixInitialReview, as: reviewer_h1, input: { caseId: "${c2}", submissionId: "${s1}" } }
+      - { run: AssignRereviewer, as: manager_h1, input: { caseId: "${c2}", rereviewerId: u-d1, dueAt: "2026-12-03T23:59:59Z" } }
+    when: { run: ListReviewCases, as: dual_role_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c1}", status: PENDING_INITIAL_REVIEW, reviewerId: u-d1 }
+          - { caseId: "${c2}", status: PENDING_REREVIEW, rereviewerId: u-d1 }
+
+  # 實測的 Y-01：他把 c1 的初審固定之後，c1 進入待複審（輪到別人），佇列只剩他當複審醫師的 c2。
+  # assignedToMe 仍然兩件都列（RC-LST-06 不變）。
+  - name: awaiting_me_of_a_dual_role_doctor_drops_the_case_he_has_finished
+    basis: [RC-LST-07]
+    given:
+      - use: two_cases_selected
+      - { run: AssignReviewCase, as: manager_h1, input: { caseId: "${c1}", reviewerId: u-d1, dueAt: "2026-11-26T23:59:59Z" } }
+      - { run: StartInitialReview, as: dual_role_h1, input: { caseId: "${c1}" }, save: { s0: submissionId } }
+      - run: SaveInitialReviewDraft
+        as: dual_role_h1
+        input: { caseId: "${c1}", answers: [{ itemId: I1, answerValue: "20" }], comment: "初審評語" }
+      - { run: SubmitInitialReview, as: dual_role_h1, input: { caseId: "${c1}" } }
+      - { run: FixInitialReview, as: dual_role_h1, input: { caseId: "${c1}", submissionId: "${s0}" } }
+      - { run: AssignReviewCase, as: manager_h1, input: { caseId: "${c2}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" } }
+      - { run: StartInitialReview, as: reviewer_h1, input: { caseId: "${c2}" }, save: { s1: submissionId } }
+      - run: SaveInitialReviewDraft
+        as: reviewer_h1
+        input: { caseId: "${c2}", answers: [{ itemId: I1, answerValue: "20" }], comment: "初審評語" }
+      - { run: SubmitInitialReview, as: reviewer_h1, input: { caseId: "${c2}" } }
+      - { run: FixInitialReview, as: reviewer_h1, input: { caseId: "${c2}", submissionId: "${s1}" } }
+      - { run: AssignRereviewer, as: manager_h1, input: { caseId: "${c2}", rereviewerId: u-d1, dueAt: "2026-12-03T23:59:59Z" } }
+    when: { run: ListReviewCases, as: dual_role_h1, input: { batchId: "${b}", awaitingMyAction: true } }
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c2}", status: PENDING_REREVIEW, rereviewerId: u-d1 }
+
+  - name: assigned_to_me_still_lists_the_case_the_doctor_has_finished
+    basis: [RC-LST-06]
+    given:
+      - use: two_cases_selected
+      - { run: AssignReviewCase, as: manager_h1, input: { caseId: "${c1}", reviewerId: u-d1, dueAt: "2026-11-26T23:59:59Z" } }
+      - { run: StartInitialReview, as: dual_role_h1, input: { caseId: "${c1}" }, save: { s0: submissionId } }
+      - run: SaveInitialReviewDraft
+        as: dual_role_h1
+        input: { caseId: "${c1}", answers: [{ itemId: I1, answerValue: "20" }], comment: "初審評語" }
+      - { run: SubmitInitialReview, as: dual_role_h1, input: { caseId: "${c1}" } }
+      - { run: FixInitialReview, as: dual_role_h1, input: { caseId: "${c1}", submissionId: "${s0}" } }
+      - { run: AssignReviewCase, as: manager_h1, input: { caseId: "${c2}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" } }
+      - { run: StartInitialReview, as: reviewer_h1, input: { caseId: "${c2}" }, save: { s1: submissionId } }
+      - run: SaveInitialReviewDraft
+        as: reviewer_h1
+        input: { caseId: "${c2}", answers: [{ itemId: I1, answerValue: "20" }], comment: "初審評語" }
+      - { run: SubmitInitialReview, as: reviewer_h1, input: { caseId: "${c2}" } }
+      - { run: FixInitialReview, as: reviewer_h1, input: { caseId: "${c2}", submissionId: "${s1}" } }
+      - { run: AssignRereviewer, as: manager_h1, input: { caseId: "${c2}", rereviewerId: u-d1, dueAt: "2026-12-03T23:59:59Z" } }
+    when: { run: ListReviewCases, as: dual_role_h1, input: { batchId: "${b}", assignedToMe: true } }
+    then:
+      result: SUCCESS
+      output:
+        "content[caseId=${c1}]": { status: PENDING_REREVIEW, reviewerId: u-d1 }
+        "content[caseId=${c2}]": { status: PENDING_REREVIEW, rereviewerId: u-d1 }
+
+  # 與 status 同時成立。
+  - name: awaiting_me_combines_with_the_status
+    basis: [RC-LST-07]
+    given:
+      - use: two_cases_selected
+      - { run: AssignReviewCase, as: manager_h1, input: { caseId: "${c1}", reviewerId: u-d1, dueAt: "2026-11-26T23:59:59Z" } }
+      - { run: AssignReviewCase, as: manager_h1, input: { caseId: "${c2}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" } }
+      - { run: StartInitialReview, as: reviewer_h1, input: { caseId: "${c2}" }, save: { s1: submissionId } }
+      - run: SaveInitialReviewDraft
+        as: reviewer_h1
+        input: { caseId: "${c2}", answers: [{ itemId: I1, answerValue: "20" }], comment: "初審評語" }
+      - { run: SubmitInitialReview, as: reviewer_h1, input: { caseId: "${c2}" } }
+      - { run: FixInitialReview, as: reviewer_h1, input: { caseId: "${c2}", submissionId: "${s1}" } }
+      - { run: AssignRereviewer, as: manager_h1, input: { caseId: "${c2}", rereviewerId: u-d1, dueAt: "2026-12-03T23:59:59Z" } }
+    when: { run: ListReviewCases, as: dual_role_h1, input: { batchId: "${b}", awaitingMyAction: true, status: PENDING_INITIAL_REVIEW } }
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c1}", reviewerId: u-d1 }
+
+  # 不限角色：沒有指派的角色得到空的一頁。
+  - name: awaiting_me_is_empty_for_roles_without_assignments
+    basis: [RC-LST-07]
+    matrix:
+      columns: [actor]
+      key: [actor]
+      rows:
+        - [manager_h1]
+        - [auditor_h1]
+        - [admin]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: ListReviewCases, as: "${actor}", input: { batchId: "${b}", awaitingMyAction: true } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  # false 時不篩選：初審醫師仍然看得到已經進入待複審的案件。
+  - name: the_list_is_not_narrowed_without_awaiting_my_action
+    basis: [RC-LST-07, RC-LST-01]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}", awaitingMyAction: false } }
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c}", status: PENDING_REREVIEW }
+
+  - name: awaiting_me_over_http
+    basis: [RC-LST-07]
+    given: [{ use: rereviewer_assigned }]
+    when:
+      http: { method: GET, path: /review-cases, query: { batchId: "${b}", awaitingMyAction: true } }
+      as: reviewer_h1
+    then: { result: SUCCESS, output: { content: [] } }
+
   # ---------- ListReviewCases：SYSTEM_ADMIN（D-100） ----------
 
   # 白名單（D-036、權限矩陣 §5.1）：只刪減，不補 projectName、updatedAt。

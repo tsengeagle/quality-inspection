@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d109-awaiting-my-action",
+  "decision": "D-109",
+  "reason": "D-109 的修法 PR：案件列表加輸入 awaitingMyAction，只列出等登入者本人處理的案件（RC-LST-07）；取代 D-108 第 7、8 點（我的佇列預設的狀態、每一列的按鈕）；範例新增 23 個，現在的程式上是紅的 22 個凍結在已知失敗清單，由建構 PR 解凍；api-spec 跟著改",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}
