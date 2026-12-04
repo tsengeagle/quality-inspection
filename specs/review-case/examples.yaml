@@ -20,6 +20,8 @@ actors:
   dual_role_h2:  { user: u-d2,  roles: [REVIEWER, REREVIEWER], hospital: H-02 }
   # D-101：同時具備 SYSTEM_ADMIN 與 HOSPITAL_MANAGER 的使用者（RC-CSS-06）。
   admin_manager_h2: { user: u-am2, roles: [SYSTEM_ADMIN, HOSPITAL_MANAGER], hospital: H-02 }
+  # D-107：同時具備 HOSPITAL_MANAGER 與 REVIEWER 的使用者；不是 REVIEWER 加 REREVIEWER 的多角色仍然拒絕（RC-DET-01）。
+  manager_reviewer_h1: { user: u-mr1, roles: [HOSPITAL_MANAGER, REVIEWER], hospital: H-01 }
   # D-071：同一個使用者 u-rr1 以 AUDITOR 角色登入（當時沒有 REREVIEWER 角色）。
   rr1_as_auditor_h1: { user: u-rr1, roles: [AUDITOR],         hospital: H-01 }
   # D-084：同一個使用者 u-rr2 以 AUDITOR 角色登入，用來做出「先讀過初審、之後才受派」。
@@ -240,6 +242,44 @@ fixtures:
       - use: rereview_answered
       - run: SubmitRereview
         as: rereviewer_h1
+        input: { caseId: "${c}", submissionId: "${s2}", comment: "複審評語" }
+
+  # D-107：同時是初審與複審醫師的 u-d1。一個是他當本案的初審醫師，一個是他當本案的複審醫師。
+  dual_role_initial_review_completed:
+    steps:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - run: AssignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-d1, dueAt: "2026-11-26T23:59:59Z" }
+      - run: StartInitialReview
+        as: dual_role_h1
+        input: { caseId: "${c}" }
+        save: { s1: submissionId }
+      - run: SaveInitialReviewDraft
+        as: dual_role_h1
+        input:
+          caseId: "${c}"
+          answers: [{ itemId: I1, answerValue: "20" }]
+          comment: "初審評語"
+      - run: SubmitInitialReview
+        as: dual_role_h1
+        input: { caseId: "${c}" }
+
+  dual_role_rereview_submitted:
+    steps:
+      - use: case_in_PENDING_REREVIEW
+      - run: AssignRereviewer
+        as: manager_h1
+        input: { caseId: "${c}", rereviewerId: u-d1, dueAt: "2026-12-03T23:59:59Z" }
+      - run: StartRereview
+        as: dual_role_h1
+        input: { caseId: "${c}" }
+        save: { s2: submissionId }
+      - run: SaveRereviewDraft
+        as: dual_role_h1
+        input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "10" }], comment: "複審評語" }
+      - run: SubmitRereview
+        as: dual_role_h1
         input: { caseId: "${c}", submissionId: "${s2}", comment: "複審評語" }
 
   case_in_CLOSED:
@@ -1111,7 +1151,7 @@ examples:
   # ---------- GetRevisionHistory：角色 × 狀態 ----------
 
   - name: revision_history_visibility
-    basis: [RC-VIS-01, RC-VIS-03, RC-RVH-01, RC-RVH-02, RC-INV-02]
+    basis: [RC-VIS-01, RC-VIS-03, RC-RVH-01, RC-RVH-02, RC-RVH-04, RC-INV-02]
     matrix:
       columns: [actor, state, expect]
       key: [actor, state]
@@ -1126,6 +1166,7 @@ examples:
         - [reviewer2_h1,  INITIAL_REVIEW_COMPLETED,   denied]
         - [rereviewer_h1, INITIAL_REVIEW_COMPLETED,   denied]
         - [dual_role_h1,  INITIAL_REVIEW_COMPLETED,   denied]
+        - [manager_reviewer_h1, INITIAL_REVIEW_COMPLETED, denied]
     given:
       - use: "case_in_${state}"
     when: { run: GetRevisionHistory, as: "${actor}", input: { caseId: "${c}" } }
@@ -1932,15 +1973,164 @@ examples:
         "rereviewContext.pageMode": READONLY_BLOCKED
         "rereviewContext.blockedReason": ROLE_DENIED
 
+  # D-107：同時是初審與複審醫師的人，依他在本案的身分讀取；與本案無關時拒絕。
   - name: rejects_case_detail_for_a_dual_role_actor
-    basis: [RC-DET-01]
+    basis: [RC-DET-05]
     given: [{ use: rereview_submitted }]
     when: { run: GetReviewCaseDetail, as: dual_role_h1, input: { caseId: "${c}" } }
     then: { result: REJECTED, code: ACCESS_DENIED }
 
-  # D-084 第 1 點：院區先於多角色。
+  # 其他的多角色組合仍然拒絕（D-107 第 1 點）。
+  - name: rejects_case_detail_for_a_manager_who_is_also_a_reviewer
+    basis: [RC-DET-01]
+    given: [{ use: rereview_submitted }]
+    when: { run: GetReviewCaseDetail, as: manager_reviewer_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+
+  - name: dual_role_initial_reviewer_opens_a_new_initial_review
+    basis: [RC-DET-06, RC-DTC-01, RC-DTC-03]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - run: AssignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-d1, dueAt: "2026-11-26T23:59:59Z" }
+    when: { run: GetReviewCaseDetail, as: dual_role_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        projectionType: FULL
+        actorRole: REVIEWER
+        "initialReviewContext.pageMode": NEW_INITIAL_REVIEW
+        "initialReviewContext.allowedActions": [START_INITIAL_REVIEW]
+        "rereviewContext.pageMode": READONLY_BLOCKED
+        "rereviewContext.blockedReason": ROLE_DENIED
+
+  - name: dual_role_initial_reviewer_reads_the_full_case_detail
+    basis: [RC-DET-06, RC-DTV-01, RC-DTC-01]
+    given: [{ use: dual_role_initial_review_completed }]
+    when: { run: GetReviewCaseDetail, as: dual_role_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        projectionType: FULL
+        actorRole: REVIEWER
+        reviewerId: u-d1
+        initialReviewScore: "20"
+        "submissions[stage=INITIAL]": { submissionId: "${s1}", totalScore: "20" }
+        "initialReviewContext.pageMode": REVISION
+        "initialReviewContext.allowedActions": [REVISE_INITIAL_REVIEW, FIX_INITIAL_REVIEW]
+        "rereviewContext.blockedReason": ROLE_DENIED
+
+  - name: dual_role_rereviewer_opens_a_new_rereview_blind
+    basis: [RC-DET-04, RC-DTV-03, RC-DTC-02, RC-DTC-03]
+    given:
+      - use: case_in_PENDING_REREVIEW
+      - run: AssignRereviewer
+        as: manager_h1
+        input: { caseId: "${c}", rereviewerId: u-d1, dueAt: "2026-12-03T23:59:59Z" }
+    when: { run: GetReviewCaseDetail, as: dual_role_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        actorRole: REREVIEWER
+        reviewerId: u-r1
+        "submissions[stage=INITIAL]": { submissionId: "${s1}", revisionNo: 1, status: SUBMITTED }
+        "rereviewContext.pageMode": NEW_REREVIEW
+        "rereviewContext.allowedActions": [START_REREVIEW]
+        "initialReviewContext.pageMode": READONLY_BLOCKED
+        "initialReviewContext.blockedReason": ROLE_DENIED
+      absent: [initialReviewScore, finalScore, "submissions[stage=INITIAL].totalScore", "rereviewContext.initialTotalScore", "rereviewContext.finalScore"]
+
+  - name: dual_role_rereviewer_reads_a_blind_case_detail
+    basis: [RC-DET-04, RC-DTV-03, RC-DTC-02]
+    given: [{ use: dual_role_rereview_submitted }]
+    when: { run: GetReviewCaseDetail, as: dual_role_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        actorRole: REREVIEWER
+        reviewerId: u-r1
+        "submissions[stage=INITIAL]": { submissionId: "${s1}", revisionNo: 1, status: SUBMITTED }
+        "submissions[stage=REREVIEW]": { submissionId: "${s2}", totalScore: "20" }
+        "rereviewContext.pageMode": REVISION
+        "rereviewContext.allowedActions": [REVISE_REREVIEW, CLOSE_REREVIEW]
+      absent: [initialReviewScore, finalScore, "submissions[stage=INITIAL].totalScore", "rereviewContext.initialTotalScore", "rereviewContext.finalScore"]
+
+  # 複審優先（D-107 第 2 點）：u-d1 寫過本案的初審草稿，案件退回、重開並改派給 u-r1 之後，u-d1 被指派為複審醫師。
+  # 他以複審醫師的身分讀，看不到任何一筆初審的分數，包括自己以前的草稿。
+  - name: dual_role_former_initial_reviewer_reads_blind_as_the_rereviewer
+    basis: [RC-DET-04, RC-DTV-03]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - run: AssignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-d1, dueAt: "2026-11-26T23:59:59Z" }
+      - run: StartInitialReview
+        as: dual_role_h1
+        input: { caseId: "${c}" }
+        save: { s0: submissionId }
+      - run: SaveInitialReviewDraft
+        as: dual_role_h1
+        input:
+          caseId: "${c}"
+          answers: [{ itemId: I1, answerValue: "20" }]
+          comment: "改派前的草稿"
+      - run: ReturnInitialReview
+        as: manager_h1
+        input: { caseId: "${c}", reason: "需補充病歷資料" }
+      - run: ReopenInitialReview
+        as: manager_h1
+        input: { caseId: "${c}" }
+      - run: ReassignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-r1, dueAt: "2026-11-28T23:59:59Z" }
+      - run: StartInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+        save: { s1: submissionId }
+      - run: SaveInitialReviewDraft
+        as: reviewer_h1
+        input:
+          caseId: "${c}"
+          answers: [{ itemId: I1, answerValue: "20" }]
+          comment: "初審評語"
+      - run: SubmitInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+      - run: FixInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}", submissionId: "${s1}" }
+      - run: AssignRereviewer
+        as: manager_h1
+        input: { caseId: "${c}", rereviewerId: u-d1, dueAt: "2026-12-03T23:59:59Z" }
+    when: { run: GetReviewCaseDetail, as: dual_role_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        actorRole: REREVIEWER
+        reviewerId: u-r1
+        rereviewerId: u-d1
+        "submissions[submissionId=${s0}]": { stage: INITIAL, status: DRAFT, reviewerId: u-d1 }
+        "rereviewContext.pageMode": NEW_REREVIEW
+      absent: [initialReviewScore, finalScore, "submissions[*].totalScore", "rereviewContext.initialTotalScore"]
+
+  # 被改派走的複審醫師（只出現在指派歷史裡）：不能以初審醫師的身分讀，也已經不是複審醫師。
+  - name: rejects_case_detail_for_a_dual_role_actor_who_was_reassigned_away
+    basis: [RC-DET-05]
+    given:
+      - use: case_in_PENDING_REREVIEW
+      - run: AssignRereviewer
+        as: manager_h1
+        input: { caseId: "${c}", rereviewerId: u-d1, dueAt: "2026-12-03T23:59:59Z" }
+      - run: ReassignRereviewer
+        as: manager_h1
+        input: { caseId: "${c}", rereviewerId: u-rr1, dueAt: "2026-12-05T23:59:59Z" }
+    when: { run: GetReviewCaseDetail, as: dual_role_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+
+  # D-084 第 1 點：院區先於角色的判斷。
   - name: rejects_case_detail_for_a_dual_role_actor_of_another_hospital
-    basis: [RC-G-03, RC-DET-01]
+    basis: [RC-G-03, RC-DET-05]
     given: [{ use: rereview_submitted }]
     when: { run: GetReviewCaseDetail, as: dual_role_h2, input: { caseId: "${c}" } }
     then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
@@ -2164,6 +2354,40 @@ examples:
       output: { submissionId: "${s1}", caseId: "${c}", stage: INITIAL, revisionNo: 1, status: SUBMITTED, reviewerId: u-r1, submittedAt: "2026-11-19T09:00:00Z", maskedFields: [answers, comment, totalScore, attachmentRefsJson] }
       absent: [answers, comment, totalScore, createdAt]
 
+  # D-107：同時是初審與複審醫師的人，照他在提交所屬案件的身分。
+  - name: dual_role_initial_reviewer_reads_the_own_initial_submission
+    basis: [RC-SBD-03, RC-SBV-03]
+    given: [{ use: dual_role_initial_review_completed }]
+    when: { run: GetSubmissionDetail, as: dual_role_h1, input: { submissionId: "${s1}" } }
+    then:
+      result: SUCCESS
+      output: { stage: INITIAL, totalScore: "20", comment: "初審評語" }
+      absent: [maskedFields]
+
+  - name: dual_role_rereviewer_reads_the_initial_submission_masked
+    basis: [RC-SBD-03, RC-SBV-01]
+    given: [{ use: dual_role_rereview_submitted }]
+    when: { run: GetSubmissionDetail, as: dual_role_h1, input: { submissionId: "${s1}" } }
+    then:
+      result: SUCCESS
+      output: { submissionId: "${s1}", stage: INITIAL, maskedFields: [answers, comment, totalScore, attachmentRefsJson] }
+      absent: [answers, comment, totalScore]
+
+  - name: dual_role_rereviewer_reads_the_own_rereview_submission
+    basis: [RC-SBD-03, RC-SBV-03]
+    given: [{ use: dual_role_rereview_submitted }]
+    when: { run: GetSubmissionDetail, as: dual_role_h1, input: { submissionId: "${s2}" } }
+    then:
+      result: SUCCESS
+      output: { stage: REREVIEW, totalScore: "20", comment: "複審評語" }
+      absent: [maskedFields]
+
+  - name: rejects_submission_detail_for_a_dual_role_actor_outside_the_case
+    basis: [RC-SBD-01]
+    given: [{ use: rereview_submitted }]
+    when: { run: GetSubmissionDetail, as: dual_role_h1, input: { submissionId: "${s1}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+
   - name: rejects_submission_detail_for_a_rereviewer_outside_the_case
     basis: [RC-SBD-01]
     given: [{ use: rereview_submitted }]
@@ -2217,9 +2441,9 @@ examples:
         input: { caseId: "${c}", rereviewerId: u-rr2, dueAt: "2026-12-05T23:59:59Z" }
         expect: { result: REJECTED, code: REREVIEWER_HAS_READ_INITIAL }
 
-  # D-084 第 1 點：已立法的修正歷史也是院區先於多角色。
+  # D-084 第 1 點：修正歷史也是院區先於角色的判斷。
   - name: rejects_revision_history_for_a_dual_role_actor_of_another_hospital
-    basis: [RC-G-03, RC-RVH-01]
+    basis: [RC-G-03, RC-RVH-04]
     given: [{ use: rereview_submitted }]
     when: { run: GetRevisionHistory, as: dual_role_h2, input: { caseId: "${c}" } }
     then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
@@ -2452,6 +2676,27 @@ examples:
     basis: [RC-VIS-02]
     given: [{ use: rereview_submitted }]
     when: { run: GetRevisionHistory, as: rereviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[stage=INITIAL]": { submissionId: "${s1}", status: SUBMITTED, reviewerId: u-r1 }
+        "entries[stage=REREVIEW]": { submissionId: "${s2}", totalScore: "20", comment: "複審評語" }
+      absent: ["entries[stage=INITIAL].totalScore", "entries[stage=INITIAL].comment"]
+
+  # D-107：同時是初審與複審醫師的人，照他在本案的身分。
+  - name: dual_role_initial_reviewer_reads_the_full_history
+    basis: [RC-RVH-05, RC-VIS-01]
+    given: [{ use: dual_role_initial_review_completed }]
+    when: { run: GetRevisionHistory, as: dual_role_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[stage=INITIAL]": { submissionId: "${s1}", status: SUBMITTED, totalScore: "20", comment: "初審評語" }
+
+  - name: dual_role_rereviewer_history_hides_the_initial_review
+    basis: [RC-RVH-05, RC-VIS-02]
+    given: [{ use: dual_role_rereview_submitted }]
+    when: { run: GetRevisionHistory, as: dual_role_h1, input: { caseId: "${c}" } }
     then:
       result: SUCCESS
       output:

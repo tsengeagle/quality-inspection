@@ -1138,15 +1138,26 @@ usecases:
       - { guard: RC-G-03, text: SYSTEM_ADMIN 的讀取不受院區限制, status: decided, source: [{ decision: D-047 }] }
     rules:
       - id: RC-RVH-01
-        when: 操作者同時具備兩個以上的角色（院區範圍 RC-G-03 先檢查，D-084 第 1 點）
+        when: 操作者同時具備兩個以上的角色，而且不是剛好 REVIEWER 與 REREVIEWER 兩個（院區範圍 RC-G-03 先檢查，D-084 第 1 點）
         outcome: { result: REJECTED, code: ACCESS_DENIED }
         status: decided
-        source: [{ decision: D-035 }, { decision: D-055 }, { decision: D-084 }]
+        source: [{ decision: D-035 }, { decision: D-055 }, { decision: D-084 }, { decision: D-107 }]
       - id: RC-RVH-02
-        when: 操作者是 REVIEWER 或 REREVIEWER，但不是這個案件該階段受指派的醫師，也沒有在該階段提交過
+        when: 操作者只具備一個角色，是 REVIEWER 或 REREVIEWER，但不是這個案件該階段受指派的醫師，也沒有在該階段提交過
         outcome: { result: REJECTED, code: ACCESS_DENIED }
         status: decided
         source: [{ doc: docs/02-ddd/permission-matrix.md, section: "§5" }]
+      - id: RC-RVH-04
+        when: 操作者剛好具備 REVIEWER 與 REREVIEWER，而且案件詳情的 RC-DET-05 成立（以這個案件判斷）
+        outcome: { result: REJECTED, code: ACCESS_DENIED }
+        status: decided
+        source: [{ decision: D-107 }]
+      - id: RC-RVH-05
+        when: 操作者剛好具備 REVIEWER 與 REREVIEWER，沒有被 RC-RVH-04 拒絕
+        text: 採用的身分與案件詳情相同（RC-DET-04、RC-DET-06）。採用 REREVIEWER 時照 RC-VIS-02，不寫入讀取者紀錄；採用 REVIEWER 時照 RC-VIS-01、RC-VIS-04，並寫入讀取者紀錄
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-107 }]
       - id: RC-VIS-01
         when: 操作者是 HOSPITAL_MANAGER、AUDITOR，或本案的初審醫師，且不是本案現任或曾經的複審醫師
         text: 每一筆歷程都有 totalScore 與 comment
@@ -1199,20 +1210,37 @@ usecases:
       - { guard: RC-G-03, text: SYSTEM_ADMIN 的讀取不受院區限制, status: decided, source: [{ decision: D-047 }] }
     rules:
       - id: RC-DET-01
-        when: 操作者同時具備兩個以上的角色（院區範圍先檢查）
+        when: 操作者同時具備兩個以上的角色，而且不是剛好 REVIEWER 與 REREVIEWER 兩個（院區範圍先檢查）
         outcome: { result: REJECTED, code: ACCESS_DENIED }
         status: decided
-        source: [{ decision: D-035 }, { decision: D-055 }, { decision: D-084 }]
+        source: [{ decision: D-035 }, { decision: D-055 }, { decision: D-084 }, { decision: D-094 }, { decision: D-107 }]
       - id: RC-DET-02
-        when: 操作者是 REVIEWER，但不是本案的初審醫師，也沒有提交過本案的初審；或是 REREVIEWER，但不是本案目前的複審醫師，也沒有提交過本案的複審
+        when: 操作者只具備一個角色：是 REVIEWER，但不是本案的初審醫師，也沒有提交過本案的初審；或是 REREVIEWER，但不是本案目前的複審醫師，也沒有提交過本案的複審
         outcome: { result: REJECTED, code: ACCESS_DENIED }
         status: decided
         source: [{ doc: docs/02-ddd/permission-matrix.md, section: "§5" }, { decision: D-084 }]
       - id: RC-DET-03
-        when: 操作者是 HOSPITAL_MANAGER、AUDITOR 或 REVIEWER，而且是本案目前或曾經的複審醫師，或本案的複審指派歷史不完整
+        when: 操作者只具備一個角色，是 HOSPITAL_MANAGER、AUDITOR 或 REVIEWER，而且是本案目前或曾經的複審醫師，或本案的複審指派歷史不完整
         outcome: { result: REJECTED, code: ACCESS_DENIED }
         status: decided
         source: [{ decision: D-035 }, { decision: D-055 }]
+      - id: RC-DET-04
+        when: 操作者剛好具備 REVIEWER 與 REREVIEWER，而且是本案目前的複審醫師，或提交過本案的複審
+        text: 這次讀取採用 REREVIEWER 的身分（複審優先：即使他寫過本案的初審也一樣）。投影與作業情境和只具備 REREVIEWER 的操作者相同（RC-DTV-03、RC-DTC-02、RC-DTC-03），actorRole = REREVIEWER，不寫入讀取者紀錄
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-107 }, { decision: D-033 }]
+      - id: RC-DET-05
+        when: 操作者剛好具備 REVIEWER 與 REREVIEWER，不是本案目前的複審醫師，也沒有提交過本案的複審，而且以下任何一項成立：出現在本案的複審指派歷史裡；本案的複審指派歷史不完整；不是本案的初審醫師，也沒有提交過本案的初審
+        outcome: { result: REJECTED, code: ACCESS_DENIED }
+        status: decided
+        source: [{ decision: D-107 }, { decision: D-055 }]
+      - id: RC-DET-06
+        when: 操作者剛好具備 REVIEWER 與 REREVIEWER，沒有被 RC-DET-04、RC-DET-05 涵蓋：是本案的初審醫師或提交過本案的初審，與本案的複審無關，而且複審指派歷史完整
+        text: 這次讀取採用 REVIEWER 的身分。投影與作業情境和只具備 REVIEWER 的操作者相同（RC-DTV-01、RC-DTV-02、RC-DTC-01、RC-DTC-03），actorRole = REVIEWER，寫入讀取者紀錄
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-107 }, { decision: D-055 }]
       - id: RC-DTV-01
         when: 操作者是 HOSPITAL_MANAGER、AUDITOR 或 REVIEWER，通過前面的檢查
         text: 完整投影：projectionType = FULL，有 initialReviewScore、finalScore，每一筆提交都有 totalScore；寫入讀取者紀錄（同一人同一案一筆）
@@ -1346,15 +1374,21 @@ usecases:
       - { guard: RC-G-03, text: 院區是提交所屬案件的院區；SYSTEM_ADMIN 的讀取不受院區限制, status: decided, source: [{ decision: D-047 }, { decision: D-058 }] }
     rules:
       - id: RC-SBD-01
-        when: 案件詳情的授權不通過（RC-DET-01～03，以提交所屬的案件判斷）
+        when: 案件詳情的授權不通過（RC-DET-01～03、RC-DET-05，以提交所屬的案件判斷）
         outcome: { result: REJECTED, code: ACCESS_DENIED }
         status: decided
         source: [{ decision: D-035 }, { decision: D-055 }, { decision: D-084 }]
       - id: RC-SBD-02
-        when: 操作者是 REREVIEWER，提交是複審，但不是他的
+        when: 操作者是 REREVIEWER（剛好具備 REVIEWER 與 REREVIEWER 時，指採用 REREVIEWER 的身分），提交是複審，但不是他的
         outcome: { result: REJECTED, code: ACCESS_DENIED }
         status: decided
         source: [{ decision: D-033 }]
+      - id: RC-SBD-03
+        when: 操作者剛好具備 REVIEWER 與 REREVIEWER，通過 RC-SBD-01、RC-SBD-02
+        text: 採用的身分與案件詳情相同（RC-DET-04、RC-DET-06，以提交所屬的案件判斷）。採用 REREVIEWER 時，初審的提交照 RC-SBV-01 遮罩，自己的複審照 RC-SBV-03，不寫入讀取者紀錄；採用 REVIEWER 時照 RC-SBV-03，並寫入讀取者紀錄
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-107 }]
       - id: RC-SBV-01
         when: 操作者是 REREVIEWER，提交是初審；或操作者是 SYSTEM_ADMIN
         text: answers、comment、totalScore、attachmentRefsJson 是 null，maskedFields 依序列出這四個

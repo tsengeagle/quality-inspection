@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-04-d107-dual-role-read-access",
+  "decision": "D-107",
+  "reason": "D-107 的修法 PR：剛好具備 REVIEWER 與 REREVIEWER 的人依他在本案的身分讀取案件詳情、提交明細、修正歷史（複審優先），其他多角色維持拒絕；規格的 RC-DET、RC-SBD、RC-RVH 改寫與新增，範例新增 13 個；現在的程式上是紅的 10 個範例凍結在已知失敗清單，由建構 PR 解凍；權限矩陣與 api-spec 跟著改",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}
