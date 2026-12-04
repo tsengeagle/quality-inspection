@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-04-d100-export-masked-http-example",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:26c797dd67657be95af9e6b354ab492a3627252ea5c95c73ab1126c3b47e49c6",
+  "reviewed_commit": "5468d2601a80987eb38fe962299013864d748721",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEB9TNaisDxOZF6c3e7GUkzgsr5ol4kG1501MFz09fObvf2uqmSt9iRA\nr1D/tsAjILNchUSg0KV8YMpQ2zOllDYOAQAAATk=\n-----END SSH SIGNATURE-----\n"
+}

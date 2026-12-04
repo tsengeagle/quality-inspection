@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-04-d100-export-masked-http-example",
+  "decision": "D-100",
+  "reason": "D-100 的建構讓 SYSTEM_ADMIN 的匯出不再有 maskedFields，full 形狀的 maskedFields 非空就沒有任何走 HTTP 的回應觀察得到，契約的涵蓋檢查會擋下建構。補一個走 HTTP 的範例（管理者匯出還可能指派複審的案件，RC-RPT-08），斷言的是既有的行為",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/examples.yaml"
+  ]
+}
