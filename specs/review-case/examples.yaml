@@ -18,6 +18,8 @@ actors:
   admin:         { user: u-a1,  roles: [SYSTEM_ADMIN],         hospital: H-09 }
   dual_role_h1:  { user: u-d1,  roles: [REVIEWER, REREVIEWER], hospital: H-01 }
   dual_role_h2:  { user: u-d2,  roles: [REVIEWER, REREVIEWER], hospital: H-02 }
+  # D-101：同時具備 SYSTEM_ADMIN 與 HOSPITAL_MANAGER 的使用者（RC-CSS-06）。
+  admin_manager_h2: { user: u-am2, roles: [SYSTEM_ADMIN, HOSPITAL_MANAGER], hospital: H-02 }
   # D-071：同一個使用者 u-rr1 以 AUDITOR 角色登入（當時沒有 REREVIEWER 角色）。
   rr1_as_auditor_h1: { user: u-rr1, roles: [AUDITOR],         hospital: H-01 }
   # D-084：同一個使用者 u-rr2 以 AUDITOR 角色登入，用來做出「先讀過初審、之後才受派」。
@@ -1963,14 +1965,41 @@ examples:
     when: { run: GetReviewCaseScoreSheet, as: rereviewer_h1, input: { caseId: "${c}" } }
     then: { result: REJECTED, code: ACCESS_DENIED }
 
-  - name: rejects_case_score_sheet_for_a_dual_role_actor
-    basis: [RC-CSS-01]
+  # 同時是初審與複審醫師的人（D-101 第 7 點之 1）。同一個案件的初審與複審不會是同一人（D-017）。
+  - name: dual_role_initial_reviewer_reads_the_case_score_sheet
+    basis: [RC-CSS-01, RC-CSS-03]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - run: AssignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-d1, dueAt: "2026-11-26T23:59:59Z" }
+    when: { run: GetReviewCaseScoreSheet, as: dual_role_h1, input: { caseId: "${c}" } }
+    then: { result: SUCCESS, output: { caseId: "${c}", scoreSheetVersionId: "${sv}" } }
+
+  - name: dual_role_current_rereviewer_reads_the_case_score_sheet
+    basis: [RC-CSS-01, RC-CSS-03]
+    given:
+      - use: case_in_PENDING_REREVIEW
+      - run: AssignRereviewer
+        as: manager_h1
+        input: { caseId: "${c}", rereviewerId: u-d1, dueAt: "2026-12-03T23:59:59Z" }
+    when: { run: GetReviewCaseScoreSheet, as: dual_role_h1, input: { caseId: "${c}" } }
+    then: { result: SUCCESS, output: { caseId: "${c}", scoreSheetVersionId: "${sv}" } }
+
+  - name: rejects_case_score_sheet_for_an_unassigned_dual_role_actor
+    basis: [RC-CSS-02]
     given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
     when: { run: GetReviewCaseScoreSheet, as: dual_role_h1, input: { caseId: "${c}" } }
     then: { result: REJECTED, code: ACCESS_DENIED }
 
+  - name: rejects_case_score_sheet_for_a_system_admin_and_manager_of_another_hospital
+    basis: [RC-CSS-06]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when: { run: GetReviewCaseScoreSheet, as: admin_manager_h2, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
   - name: rejects_case_score_sheet_for_a_dual_role_actor_of_another_hospital
-    basis: [RC-G-03, RC-CSS-01]
+    basis: [RC-G-03]
     given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
     when: { run: GetReviewCaseScoreSheet, as: dual_role_h2, input: { caseId: "${c}" } }
     then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }

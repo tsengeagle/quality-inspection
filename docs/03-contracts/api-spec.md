@@ -1070,7 +1070,8 @@ Accept: application/json
 - `HOSPITAL_MANAGER`、`AUDITOR`：院區內的案件。
 - `REVIEWER`：本案的初審醫師，或提交過本案初審的人。`REREVIEWER`：本案目前的複審醫師，或提交過本案複審的人。其他人 `403 ACCESS_DENIED`。
 - `SYSTEM_ADMIN`：`403 ROLE_DENIED`（題目定義用 §8.6）。
-- 同時具備兩個以上的角色：`403 ACCESS_DENIED`（院區先檢查）。
+- 同時具備兩個以上的角色：只要其中一個角色符合上面的條件就可以讀，回應與單一角色相同；沒有一個符合時 `403 ACCESS_DENIED`。與案件詳情不同（§10.2 拒絕多角色）：題目裡沒有初審的資訊（D-101 第 7 點之 1）。
+- 同時具備 `SYSTEM_ADMIN` 與其他角色：院區照操作者的院區判斷（`SYSTEM_ADMIN` 的跨院區讀取不適用），不同時 `403 HOSPITAL_SCOPE_MISMATCH`。
 - 不限案件的狀態；讀取不留讀取者紀錄。
 
 #### Response
