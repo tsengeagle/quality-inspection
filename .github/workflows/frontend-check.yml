@@ -22,9 +22,29 @@ jobs:
       run:
         working-directory: frontends/quality-inspection-frontend
     steps:
+      # fetch-depth 2：pull_request 簽出的是合併提交，下一步要拿它的第一個 parent（base）來比
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
+
+      # D-105：PR 沒有動到前端或這份 workflow 時，跳過安裝 Playwright 與 E2E（其餘步驟照跑）。
+      # pull_request 的 HEAD 是合併提交，HEAD^1 是 base；兩者的差異就是這個 PR 帶來的修改。
+      # 不是 pull_request（main 的 push），或比不出來時，一律全跑。
+      - name: detect frontend changes
+        id: scope
+        working-directory: .
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          e2e=true
+          if [ "$EVENT_NAME" = "pull_request" ] && files=$(git diff --name-only HEAD^1 HEAD); then
+            if ! printf '%s\n' "$files" | grep -qE '^(frontends/|\.github/workflows/frontend-check\.yml$)'; then
+              e2e=false
+            fi
+          fi
+          echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
+          echo "e2e=$e2e"
 
       - uses: actions/setup-node@v4
         with:
@@ -47,6 +67,7 @@ jobs:
 
       # D-104：每次嘗試最多 180 秒，失敗或逾時重試一次，不讓卡住的安裝吃滿整個 job 的上限。
       - name: install playwright chromium
+        if: steps.scope.outputs.e2e == 'true'
         timeout-minutes: 7
         run: |
           timeout 180 ./node_modules/.bin/playwright install --with-deps chromium \
@@ -54,6 +75,7 @@ jobs:
 
       # demo／preflight／live 流程需要 QI_PLAYWRIGHT_FLOW 與真實後端，未設定時會自行 skip
       - name: e2e
+        if: steps.scope.outputs.e2e == 'true'
         run: npm run test:e2e
 
       - if: always()
