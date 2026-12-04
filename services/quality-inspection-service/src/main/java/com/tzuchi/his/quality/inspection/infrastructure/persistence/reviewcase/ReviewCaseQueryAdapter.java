@@ -2,6 +2,7 @@ package com.tzuchi.his.quality.inspection.infrastructure.persistence.reviewcase;
 
 import com.tzuchi.his.quality.inspection.application.common.Page;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.*;
+import com.tzuchi.his.quality.inspection.domain.reviewcase.CaseStatus;
 import com.tzuchi.his.quality.inspection.infrastructure.persistence.project.ReviewProjectEntity;
 import com.tzuchi.his.quality.inspection.infrastructure.persistence.submission.ReviewSubmissionEntity;
 import org.springframework.stereotype.Component;
@@ -105,6 +106,19 @@ public class ReviewCaseQueryAdapter implements ReviewCaseQueryPort, ReviewCaseAs
         }
         if (criteria.getRereviewerId() != null) {
             predicates.add(cb.equal(root.get("rereviewerId"), criteria.getRereviewerId()));
+        }
+        if (criteria.getAwaitingActionOfUserId() != null) {
+            // D-109（RC-LST-07）：等這個人處理的案件
+            String me = criteria.getAwaitingActionOfUserId();
+            predicates.add(cb.or(
+                    // 他是初審醫師：待初審、初審中，或初審完成但還沒固定
+                    cb.and(cb.equal(root.get("reviewerId"), me), cb.or(
+                            root.get("status").in(CaseStatus.PENDING_INITIAL_REVIEW, CaseStatus.INITIAL_REVIEW_IN_PROGRESS),
+                            cb.and(cb.equal(root.get("status"), CaseStatus.INITIAL_REVIEW_COMPLETED),
+                                    cb.isNull(root.get("initialFixedAt"))))),
+                    // 他是複審醫師：待複審、複審中
+                    cb.and(cb.equal(root.get("rereviewerId"), me),
+                            root.get("status").in(CaseStatus.PENDING_REREVIEW, CaseStatus.REREVIEW_IN_PROGRESS))));
         }
         if (criteria.getAssignedToUserId() != null) {
             // D-108（RC-LST-06）：目前的初審醫師或複審醫師是這個人

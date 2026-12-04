@@ -32,7 +32,7 @@ public class ListReviewCasesUseCase {
     public Page<ReviewCaseListItem> execute(ActorContext actor, String hospitalId, String projectId,
                                            String batchId, String status, String reviewerId,
                                            String rereviewerId, String medicalRecordType,
-                                           Boolean assignedToMe,
+                                           Boolean assignedToMe, Boolean awaitingMyAction,
                                            Integer page, Integer size) {
         actor.requireAnyRole(
                 DomainRole.HOSPITAL_MANAGER, DomainRole.REVIEWER,
@@ -46,6 +46,8 @@ public class ListReviewCasesUseCase {
                 reviewerId, rereviewerId, metadataOnly ? null : medicalRecordType,
                 // RC-LST-06（D-108）：用登入者的身分，輸入不能指定別人
                 Boolean.TRUE.equals(assignedToMe) ? actor.getUserId() : null,
+                // RC-LST-07（D-109）：等登入者本人處理的案件，同樣不能指定別人
+                Boolean.TRUE.equals(awaitingMyAction) ? actor.getUserId() : null,
                 page == null ? 0 : page, size == null ? 0 : size);
         Page<ReviewCaseSummary> raw = queryPort.findCases(criteria);
         // RC-LST-03（D-100 第 2、4 點）：SYSTEM_ADMIN 的每一筆只有白名單的欄位；兩種形狀都帶 projectionType
