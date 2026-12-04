@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-11-27-d099-frontend-gate",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:d5ebae0dcc7b1bfad42d5cf2a5fb1c9768c10be7b2df15cedff19b8509ca5429",
+  "reviewed_commit": "91e72c0257eb8211979b05acb4b759740d81c9a4",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDFAg51gDyY161woaLHxX9QspR28C0jVMjbQHFRjU9H4dJUUIxGSL5z\nxQ02ev4achE2fM2rMw/9HM7mlpMNmTsLAQAAAQE=\n-----END SSH SIGNATURE-----\n"
+}
