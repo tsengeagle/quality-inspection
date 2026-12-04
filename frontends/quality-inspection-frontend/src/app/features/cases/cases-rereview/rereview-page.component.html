@@ -37,25 +37,26 @@
 
 	<section class="rereview-form-placeholder" data-testid="rereview-form-placeholder">
 		<h2>複審表單</h2>
-		<p>limited deep payload wiring：僅綁定既有 answer rows 與最小 comment / draft score state。</p>
+		<p *ngIf="scoreSheetLoadFailed" class="score-sheet-load-failed" data-testid="rereview-score-sheet-load-failed">
+			題目載入失敗，無法作答。請重新整理頁面。
+		</p>
+		<p *ngIf="mode === 'NEW' && scoreSheetLoaded" data-testid="rereview-answer-not-started">
+			開始複審後才能作答。
+		</p>
 
-		<div *ngIf="formAnswers.length > 0; else rereviewNoAnswers">
-			<label *ngFor="let answer of formAnswers; let index = index" class="review-answer-row">
-				<span>{{ answer.itemId }}</span>
-				<input
-					type="text"
-					[name]="'rereview-answer-' + index"
-					[ngModel]="answer.answerValue"
-					(ngModelChange)="onAnswerValueChange(index, $event)"
-					[disabled]="formLocked"
-					[attr.data-testid]="'rereview-answer-input-' + index">
-			</label>
-		</div>
+		<app-score-sheet-answer-form
+			*ngIf="scoreSheetLoaded"
+			testIdPrefix="rereview"
+			[sections]="scoreSheetSections"
+			[answers]="formAnswers"
+			[disabled]="answersLocked"
+			(answerChange)="onItemAnswerChange($event)">
+		</app-score-sheet-answer-form>
 
-		<ng-template #rereviewNoAnswers>
-			<p data-testid="rereview-answer-empty">目前沒有可編輯 answer rows；本輪不自行補 score item 清單。</p>
-		</ng-template>
-
+		<p *ngIf="scoreSheetLoaded && mode !== 'NEW' && mode !== 'READONLY_BLOCKED' && missingRequiredCount > 0"
+			class="score-sheet-missing-required" data-testid="rereview-missing-required">
+			還有 {{ missingRequiredCount }} 題必答題沒有作答，作答完才能提交。
+		</p>
 		<!-- D-106：草稿總分由系統在保存時計算，只顯示、不可輸入 -->
 		<p *ngIf="mode === 'EDIT_DRAFT'" class="review-total-score-field">
 			<span>草稿總分</span>

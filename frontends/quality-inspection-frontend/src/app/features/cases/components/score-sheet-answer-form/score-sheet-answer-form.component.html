@@ -1,0 +1,61 @@
+<section *ngFor="let section of sections; trackBy: trackBySection" class="score-sheet-section"
+	[attr.data-testid]="testIdPrefix + '-section-' + section.sectionId">
+	<h3 class="score-sheet-section-title">{{ section.title }}</h3>
+
+	<div *ngFor="let item of section.items; trackBy: trackByItem" class="score-sheet-item"
+		[class.score-sheet-item-invalid]="isInvalid(item)"
+		[attr.data-testid]="testIdPrefix + '-item-' + item.itemId">
+		<div class="score-sheet-item-head">
+			<span class="score-sheet-item-title">{{ item.title }}</span>
+			<span class="score-sheet-item-code">{{ item.code }}</span>
+			<span *ngIf="item.requiredRule === 'ALWAYS_REQUIRED'" class="score-sheet-item-required"
+				[attr.data-testid]="testId(item, 'required')">必答</span>
+			<span *ngIf="item.requiredRule === 'CONDITIONAL'" class="score-sheet-item-condition"
+				[attr.data-testid]="testId(item, 'condition')">條件必答：{{ item.conditionExpression }}</span>
+			<span class="score-sheet-item-max">滿分 {{ item.maxScore }}</span>
+			<span class="score-sheet-item-weight">權重 {{ item.weight }}</span>
+		</div>
+
+		<div class="score-sheet-item-input" [ngSwitch]="item.scoreType">
+			<ng-container *ngSwitchCase="'BOOLEAN'">
+				<label>
+					<input type="radio" [name]="testId(item, 'answer')" [checked]="valueOf(item) === 'true'"
+						[disabled]="disabled" (change)="onValue(item, 'true')" [attr.data-testid]="testId(item, 'true')">
+					是
+				</label>
+				<label>
+					<input type="radio" [name]="testId(item, 'answer')" [checked]="valueOf(item) === 'false'"
+						[disabled]="disabled" (change)="onValue(item, 'false')" [attr.data-testid]="testId(item, 'false')">
+					否
+				</label>
+				<button type="button" class="score-sheet-item-clear" [disabled]="disabled || !isAnswered(item)"
+					(click)="onValue(item, null)" [attr.data-testid]="testId(item, 'clear')">清除作答</button>
+			</ng-container>
+
+			<ng-container *ngSwitchCase="'RANGE'">
+				<label>
+					分數（0～{{ item.maxScore }}）
+					<input type="number" min="0" [max]="item.maxScore" step="0.01" [value]="valueOf(item)"
+						[disabled]="disabled" (input)="onValue(item, $any($event.target).value)"
+						[attr.data-testid]="testId(item, 'input')">
+				</label>
+			</ng-container>
+
+			<ng-container *ngSwitchCase="'FIXED'">
+				<label>
+					<input type="checkbox" [checked]="isAnswered(item)" [disabled]="disabled"
+						(change)="onFixedToggle(item, $any($event.target).checked)" [attr.data-testid]="testId(item, 'input')">
+					給分（{{ item.maxScore }}）
+				</label>
+			</ng-container>
+
+			<ng-container *ngSwitchDefault>
+				<span [attr.data-testid]="testId(item, 'unsupported')">這個題型（{{ item.scoreType }}）畫面還不支援，無法作答。</span>
+			</ng-container>
+		</div>
+
+		<p *ngIf="isInvalid(item)" class="score-sheet-item-error" [attr.data-testid]="testId(item, 'error')">
+			請填 0 到 {{ item.maxScore }} 之間的數字，最多兩位小數。
+		</p>
+	</div>
+</section>

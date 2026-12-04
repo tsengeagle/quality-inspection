@@ -1,0 +1,44 @@
+.score-sheet-section {
+	margin-bottom: 16px;
+}
+
+.score-sheet-section-title {
+	font-size: 1rem;
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.score-sheet-item {
+	padding: 8px 0;
+	border-bottom: 1px solid #e0e0e0;
+}
+
+.score-sheet-item-head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: baseline;
+	margin-bottom: 4px;
+}
+
+.score-sheet-item-title {
+	font-weight: 600;
+}
+
+.score-sheet-item-code,
+.score-sheet-item-max,
+.score-sheet-item-weight,
+.score-sheet-item-condition {
+	color: #616161;
+	font-size: 0.875rem;
+}
+
+.score-sheet-item-required,
+.score-sheet-item-error {
+	color: #b00020;
+	font-size: 0.875rem;
+}
+
+.score-sheet-item-input label {
+	margin-right: 12px;
+}

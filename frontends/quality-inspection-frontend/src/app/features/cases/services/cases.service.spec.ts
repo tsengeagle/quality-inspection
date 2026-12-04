@@ -933,4 +933,41 @@ describe('CasesService', () => {
     expect(results).toEqual([]);
     expect(errors.length).toBe(1);
   });
+
+  // D-101：審查醫師作答時的題目（specs/review-case/http.yaml 的 GetReviewCaseScoreSheet）
+  it('reads the score sheet of a case and keeps a null condition as null', () => {
+    let actual: unknown;
+    service.getCaseScoreSheet('CASE-012').subscribe(result => (actual = result));
+
+    const request = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-012/score-sheet`);
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      success: true,
+      data: {
+        caseId: 'CASE-012',
+        scoreSheetVersionId: 'SS-001',
+        sections: [{
+          sectionId: 'S1',
+          title: '病歷品質',
+          items: [
+            { itemId: 'I1', code: 'c1', title: '完整性', scoreType: 'FIXED', maxScore: 20, weight: 1, requiredRule: 'ALWAYS_REQUIRED', conditionExpression: null },
+            { itemId: 'I2', code: 'c2', title: '簽章', scoreType: 'RANGE', maxScore: 20, weight: 0.5, requiredRule: 'CONDITIONAL', conditionExpression: 'inpatient' }
+          ]
+        }]
+      }
+    });
+
+    expect(actual).toEqual({
+      caseId: 'CASE-012',
+      scoreSheetVersionId: 'SS-001',
+      sections: [{
+        sectionId: 'S1',
+        title: '病歷品質',
+        items: [
+          { itemId: 'I1', code: 'c1', title: '完整性', scoreType: 'FIXED', maxScore: 20, weight: 1, requiredRule: 'ALWAYS_REQUIRED', conditionExpression: null },
+          { itemId: 'I2', code: 'c2', title: '簽章', scoreType: 'RANGE', maxScore: 20, weight: 0.5, requiredRule: 'CONDITIONAL', conditionExpression: 'inpatient' }
+        ]
+      }]
+    });
+  });
 });

@@ -400,6 +400,33 @@ export interface RereviewBootstrapViewModel {
   initialSubmittedAt?: string | null;
 }
 
+/** GET /review-cases/{caseId}/score-sheet（D-101）：審查醫師作答時的題目。形狀以 specs/review-case/http.yaml 為準。 */
+export interface CaseScoreSheetItem {
+  itemId: string;
+  code: string;
+  title: string;
+  /** FIXED、RANGE、BOOLEAN（specs/score-sheet/model.yaml）。 */
+  scoreType: string;
+  maxScore: number;
+  weight: number;
+  /** ALWAYS_REQUIRED、OPTIONAL、CONDITIONAL。 */
+  requiredRule: string;
+  /** 只有 CONDITIONAL 有值。 */
+  conditionExpression: string | null;
+}
+
+export interface CaseScoreSheetSection {
+  sectionId: string;
+  title: string;
+  items: CaseScoreSheetItem[];
+}
+
+export interface CaseScoreSheetViewModel {
+  caseId: string;
+  scoreSheetVersionId: string;
+  sections: CaseScoreSheetSection[];
+}
+
 export interface CommandAnswerInput {
   itemId: string;
   answerValue: string;
@@ -616,6 +643,30 @@ export class CasesService {
         actorRole: isCaseMetadata(detail) ? '' : detail.actorRole,
         projectionType: detail.projectionType,
         revisions: history.data.submissions.map(item => this.mapSubmission(item))
+      }))
+    );
+  }
+
+  /** GET /review-cases/{caseId}/score-sheet（D-101）。不寫入讀取者紀錄，不含任何人的作答。 */
+  getCaseScoreSheet(caseId: string): Observable<CaseScoreSheetViewModel> {
+    return this.http.get<ApiResponse<CaseScoreSheetViewModel>>(`${this.baseUrl}/${caseId}/score-sheet`).pipe(
+      map(response => ({
+        caseId: response.data.caseId,
+        scoreSheetVersionId: response.data.scoreSheetVersionId,
+        sections: (response.data.sections ?? []).map(section => ({
+          sectionId: section.sectionId,
+          title: section.title,
+          items: (section.items ?? []).map(item => ({
+            itemId: item.itemId,
+            code: item.code,
+            title: item.title,
+            scoreType: item.scoreType,
+            maxScore: Number(item.maxScore),
+            weight: Number(item.weight),
+            requiredRule: item.requiredRule,
+            conditionExpression: item.conditionExpression ?? null
+          }))
+        }))
       }))
     );
   }

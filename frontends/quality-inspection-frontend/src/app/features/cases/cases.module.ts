@@ -19,6 +19,7 @@ import { ProjectionNoticeBannerComponent } from './components/projection-notice-
 import { ReviewFormSummaryStripComponent } from './components/review-form-summary-strip/review-form-summary-strip.component';
 import { ReviewCommandBarComponent } from './components/review-command-bar/review-command-bar.component';
 import { ReviewVersionSummaryRegionComponent } from './components/review-version-summary-region/review-version-summary-region.component';
+import { ScoreSheetAnswerFormComponent } from './components/score-sheet-answer-form/score-sheet-answer-form.component';
 // Wave 3 — C-01~C-04 feature components
 import { CaseWorkQueueFilterBarComponent } from './cases-worklist/components/case-work-queue-filter-bar/case-work-queue-filter-bar.component';
 import { CaseWorkQueueTableComponent } from './cases-worklist/components/case-work-queue-table/case-work-queue-table.component';
@@ -49,6 +50,7 @@ import { RevisionCompareSummaryComponent } from './revision-history/components/r
     ReviewFormSummaryStripComponent,  // C15
     ReviewCommandBarComponent,        // C16
     ReviewVersionSummaryRegionComponent, // C17
+    ScoreSheetAnswerFormComponent,    // 評分表作答區（D-101）
     // Wave 3 — C-01: CaseListPage child components
     CaseWorkQueueFilterBarComponent,  // C05
     CaseWorkQueueTableComponent,      // C06

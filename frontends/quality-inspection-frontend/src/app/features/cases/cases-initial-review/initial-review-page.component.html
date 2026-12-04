@@ -34,30 +34,31 @@
 	</div>
 
 	<div *ngIf="mode === 'READONLY_BLOCKED'" class="readonly-form-guard" data-testid="initial-review-readonly-guard">
-		主作業表單已鎖定，僅保留 readonly grammar 與 placeholder 結構。
+		主作業表單已鎖定，只能查看。
 	</div>
 
 	<section class="review-form-placeholder" data-testid="initial-review-form-placeholder">
 		<h2>主作業表單</h2>
-		<p>limited deep payload wiring：僅綁定既有 answer rows，不自行發明新的 score items。</p>
+		<p *ngIf="scoreSheetLoadFailed" class="score-sheet-load-failed" data-testid="initial-review-score-sheet-load-failed">
+			題目載入失敗，無法作答。請重新整理頁面。
+		</p>
+		<p *ngIf="mode === 'NEW' && scoreSheetLoaded" data-testid="initial-review-answer-not-started">
+			開始初審後才能作答。
+		</p>
 
-		<div *ngIf="formAnswers.length > 0; else initialReviewNoAnswers">
-			<label *ngFor="let answer of formAnswers; let index = index" class="review-answer-row">
-				<span>{{ answer.itemId }}</span>
-				<input
-					type="text"
-					[name]="'initial-review-answer-' + index"
-					[ngModel]="answer.answerValue"
-					(ngModelChange)="onAnswerValueChange(index, $event)"
-					[disabled]="formLocked"
-					[attr.data-testid]="'initial-review-answer-input-' + index">
-			</label>
-		</div>
+		<app-score-sheet-answer-form
+			*ngIf="scoreSheetLoaded"
+			testIdPrefix="initial-review"
+			[sections]="scoreSheetSections"
+			[answers]="formAnswers"
+			[disabled]="answersLocked"
+			(answerChange)="onItemAnswerChange($event)">
+		</app-score-sheet-answer-form>
 
-		<ng-template #initialReviewNoAnswers>
-			<p data-testid="initial-review-answer-empty">目前沒有可編輯 answer rows；本輪不自行補 score item 清單。</p>
-		</ng-template>
-	</section>
+		<p *ngIf="scoreSheetLoaded && mode !== 'NEW' && mode !== 'READONLY_BLOCKED' && missingRequiredCount > 0"
+			class="score-sheet-missing-required" data-testid="initial-review-missing-required">
+			還有 {{ missingRequiredCount }} 題必答題沒有作答，作答完才能提交。
+		</p>	</section>
 
 	<section class="commentary-placeholder" data-testid="initial-review-commentary-placeholder">
 		<label class="review-commentary-field">
