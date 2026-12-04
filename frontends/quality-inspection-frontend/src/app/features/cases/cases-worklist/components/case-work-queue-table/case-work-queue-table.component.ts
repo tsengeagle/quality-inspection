@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { formatTaipeiDateTime } from '@shared/time/taipei-time';
 import { CaseSummaryItem } from '../../../services/cases.service';
+import { caseStatusLabel } from '../../../models/case-status';
 
 /** C06 — CaseWorkQueueTable (UI-009)
  *  顯示案件列表；metadata-only 時只顯示 shared base whitelist 欄位，隱藏 business commands。 */
@@ -30,13 +31,18 @@ import { CaseSummaryItem } from '../../../services/cases.service';
           <tr *ngFor="let c of cases">
             <td>{{ c.caseId }}</td>
             <td *ngIf="!metadataOnly">{{ c.sourceCaseKey }}</td>
-            <td>{{ c.status }}</td>
+            <td data-testid="case-row-status">{{ statusLabel(c.status) }}</td>
             <td *ngIf="!metadataOnly">{{ c.medicalRecordType }}</td>
             <td>{{ displayDate(c.dueAt) }}</td>
             <td>
               <app-case-row-action-set
                 [caseId]="c.caseId"
                 [status]="c.status"
+                [reviewerId]="c.reviewerId"
+                [rereviewerId]="c.rereviewerId"
+                [actorUserId]="actorUserId"
+                [listedAsAwaitingActor]="listedAsAwaitingActor"
+                [canAssign]="canAssign"
                 [showBusinessCommands]="showBusinessCommands">
               </app-case-row-action-set>
             </td>
@@ -59,6 +65,16 @@ export class CaseWorkQueueTableComponent {
   @Input() showBusinessCommands = true;
   /** metadata 模式的回應沒有來源案件、病歷類型（D-100，UI-009 §4.4），表格不顯示這兩欄 */
   @Input() metadataOnly = false;
+  /** 登入者的 id，用來判斷每一列是不是輪到他（D-109 第 7 點） */
+  @Input() actorUserId: string | null | undefined;
+  /** 這份列表是不是後端用 awaitingMyAction 篩出來的 */
+  @Input() listedAsAwaitingActor = false;
+  /** 登入者是不是管理者（「指派」只給管理者，D-109 第 8 點） */
+  @Input() canAssign = false;
+
+  statusLabel(status: string): string {
+    return caseStatusLabel(status);
+  }
 
   displayDate(value?: string | null): string {
     return formatTaipeiDateTime(value);

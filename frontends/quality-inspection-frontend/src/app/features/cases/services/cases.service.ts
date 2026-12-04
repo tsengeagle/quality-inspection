@@ -266,6 +266,8 @@ export interface CasesQueryCriteria {
   projectId?: string;
   /** D-108（RC-LST-06）：只列出目前的初審醫師或複審醫師是登入者本人的案件。 */
   assignedToMe?: boolean;
+  /** D-109（RC-LST-07）：只列出等登入者本人處理的案件。 */
+  awaitingMyAction?: boolean;
 }
 
 /** 案件摘要（列表用） */
@@ -581,6 +583,9 @@ export class CasesService {
     }
     if (criteria.assignedToMe) {
       params = params.set('assignedToMe', 'true');
+    }
+    if (criteria.awaitingMyAction) {
+      params = params.set('awaitingMyAction', 'true');
     }
 
     return this.http.get<ApiResponse<PageResponse<ReviewCaseSummaryDto>>>(this.baseUrl, { params }).pipe(
