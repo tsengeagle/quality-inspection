@@ -1,0 +1,9 @@
+{
+  "id": "2026-11-29-d102-query-single-aggregate",
+  "decision": "D-102",
+  "reason": "改寫 D-048 Pending 第 1 條：查詢 use case 可以用寫入側的 repository 依 id 載入單一 aggregate 做授權或組 view；清單、搜尋與跨資料列的投影一律經過查詢埠。只有裁決，沒有程式、規格、閘門的修改",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md"
+  ]
+}

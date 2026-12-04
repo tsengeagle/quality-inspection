@@ -4260,3 +4260,80 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/02-ddd/permission-matrix.md` §5；`docs/03-contracts/api-spec.md` §8.6、§10.2.1；`docs/05-ui/` 的 UI-012、UI-013
 - `docs/harness/25-topic-backlog.md`、`docs/harness/README.md`、草稿 52
 - 後續：建構 PR、修法 PR 二；前端的作業頁另立一題
+
+---
+
+## D-102 — 查詢 use case 可以依 id 載入單一 aggregate；清單與投影一律經過查詢埠
+
+### Status
+
+`accepted`（2026-11-29，負責人對 `docs/harness/53-pattern-language-inventory-draft.md` 的 M-6 照第九節的建議裁決）
+
+### Decision
+
+1. **改寫 D-048 Pending 的第 1 條。** 原文「查詢側不得依賴寫入用的 repository 或命令 use case」改為：
+   1. 查詢側不得依賴命令 use case。
+   2. 查詢側不得用寫入側的 repository 做清單、搜尋或跨資料列的投影；這些一律經過查詢埠（D-048 第 2 點）。
+   3. 查詢側**可以**用寫入側的 repository 依 id 載入單一 aggregate（含同一個案件底下的提交），用來做授權檢查、院區範圍的檢查，或直接從它組出 view。
+2. **回傳的型別不變**：第 1 點之 3 組出的仍是 `application` 自己的 view，不回傳 aggregate、不回傳 JPA entity（D-048 第 3 點）。
+3. **D-048 的其他 Pending 不變**：命令側不得依賴查詢的 view；查詢處理器一律是唯讀交易（D-055 第 5 點的讀取者紀錄是已裁決的例外）；每個查詢處理器都必須帶授權註解並接收範圍條件；原生 SQL 只能出現在 adapter。這些仍未寫成閘門。
+4. **不立閘門**：第 1 點的規則這次不寫成 ArchUnit 規則；要不要寫，另外裁決。
+5. **D-048 本身的條文不改**；本裁決是它 Pending 第 1 條的現行版本。
+
+### Relationship / Evidence
+
+- **起因**：模式語言的四形式盤點（草稿 53，PR #219）。D-048（2026-11-14）的 Pending 第 1 條擱了兩週沒有寫成閘門；照字面，現在有 9 支查詢 use case 不符。
+- **查證**（2026-11-28，main = `02811a3`，讀程式，沒有執行）：名稱以 `Get`、`List`、`Preview`、`Export` 開頭或含 `Dashboard` 的 use case 22 支，其中 9 支匯入寫入側的 repository。逐一打開 `execute`：
+  - 只用來檢查存在、院區或狀態，資料來自查詢埠或別的埠：`GetCaseLifecycleUseCase`、`GetSamplingBatchDetailUseCase`、`ExportSamplingBatchResultUseCase`、`GetSamplingExecuteContextUseCase`、`PreviewSamplingPopulationUseCase`。
+  - 直接從載入的 aggregate 組出 view：`GetScoreSheetSectionsUseCase`、`GetScoreSheetVersionUseCase`、`GetReviewProjectVersionUseCase`。
+  - 載入案件與它的全部提交，做讀取授權並組出 view：`GetRevisionHistoryUseCase`。
+  - 沒有一支用 repository 做清單或搜尋。依本裁決，9 支都符合。
+- **理由**：D-048 的 Evidence 記載的風險是「讀取側另走一條路徑時，範圍規則容易漏掉」，實例是報表另走一條讀取路徑漏掉了院區範圍，發生在清單與報表。依 id 載入單一 aggregate 的院區檢查用的是 aggregate 本身的院區，不會漏。照原文的話，9 支都要改成經過查詢埠，換來的只是多一層轉手。
+- **已知的不一致（沒有裁決）**：D-048 Pending 的「帶授權註解」與現況不符：程式在 `execute` 裡呼叫 `actor.requireAnyRole`，沒有註解。`PreviewSamplingPopulationUseCase` 沒有 `@Transactional`，不符「唯讀交易」。兩件都記在草稿 53 與 `patterns/backend/query-use-case/`。
+- **與既有裁決的關係**：修改 D-048 Pending 的第 1 條；D-101 的 `GetReviewCaseScoreSheet`（載入案件做授權，再載入評分表）屬於第 1 點之 3。
+
+### Mapping
+
+- 草稿 53 第九、十節；`patterns/backend/query-use-case/doctrine.md` 第二節第 9 點、`prohibitions.md` 的 QUC-P3（重述，不是律法）。
+- 沒有程式、規格、範例、閘門的修改。
+
+---
+
+## D-103 — 沒有範例的規則要在 `not_covered` 留下理由，`spec_lint` 擋下沒有紀錄的
+
+### Status
+
+`accepted`（2026-11-29，負責人對 `docs/harness/54-uncovered-rules-classification-draft.md` 的 U-1～U-6 照建議裁決；U-3、U-6 同日確認）
+
+### Decision
+
+點號 1～6 對應草稿的 U-1～U-6。
+
+1. **補範例（U-1）**：草稿 A 類的 7 條中，6 條各補一個範例：RC-CLR-03、RC-RDR-04、RC-SRR-04、RC-RVI-02、RC-RVR-03（提交不存在）、RC-RVR-02（不是受指派的複審醫師）。第 7 條 RS-INV-06 的複審部分（複審草稿沒有分數）見第 8 點。另外 RS-INV-01、RS-INV-06 的初審部分合寫一個範例（第 7 點）。新範例共 7 個。
+2. **補引用（U-2）**：已經斷言了規則內容的既有範例，`basis` 補上規則 id：RC-INV-05（`rejects_the_initial_reviewer_as_rereviewer`）、RS-INV-02（`rejects_rereview_draft_after_submit`、`revises_a_submitted_initial_review`）、RS-INV-01（`revises_a_submitted_initial_review` 的「修正直接建立 SUBMITTED」）、RP-INV-04（`sampling-batch` 的 `rejects_sampling_of_a_project_not_activated`）。刪掉 RP-INV-04 過期的 `not_covered`。
+3. **寫不出範例的（U-3）**：RC-ACD-01～04 等範例執行器能把埠的 `returns` 轉成目錄項目、路徑語法能選最外層的清單，另列一題；在那之前由單元測試驗證，RC-ACD-01 起草時沒有找到單元測試，由建構補上。RC-STR-S4、RS-INV-05（沒有查詢輸出提交的評分表版本）、RC-AUD-03、RC-RPT-13（讀取者紀錄與案件版本沒有查詢可以觀察）列為豁免，理由寫在 `not_covered.rules`。
+4. **理由寫在 `rules`（U-4）**：`not_covered` 裡有規則 id 的理由一律寫在 `rules`；`item` 只留給對不到規則的說明。原本只在 `item` 文字裡的 21 條、完全沒有紀錄的 RC-RDR-06、RC-SRR-06、RC-AUD-03 都改寫進 `rules`。
+5. **擋下（U-5）**：`spec_lint` 對 `spec_version: 2`、擋下的目錄，把「沒有任何範例涵蓋、也沒有列在任何一份 `not_covered.rules`」的規則判為問題。跨目錄的紀錄算數（`review-submission` 沒有 `examples.yaml`，它的紀錄寫在 `review-case`）。只在 `item` 裡提到不算。草稿（`--report-only`）與 `spec_version: 1` 照舊只列出。有紀錄的規則另外列出條數與 id。
+6. **RP-BND-03 留著（U-6）**：當作防禦性的檢查保留；`not_covered` 的理由改寫成「D-094 不開放改版之後，沒有任何路徑做得出來」。
+8. **複審草稿的分數不寫範例（2026-12-04 改定）**：
+   - 起草時寫了 `a_rereview_draft_is_not_scored`（複審草稿沒有分數），它在現在的程式上是紅的：開始複審時分數是 null，但保存之後是 0（`SaveRereviewDraftUseCase` 以 0 代替 null）。這個 0 不是算出來的分數。
+   - 負責人 2026-12-04 查清楚之後決定：複審草稿保存時也要像初審一樣檢查作答並計分。D-085 第 10 點「複審草稿不計分」是照當時的程式寫的，沒有業務上的理由；兩邊的草稿分數都不被任何判斷使用，作用只有讓醫師看到目前的總分、提早擋下不合法的作答。
+   - 所以本裁決拿掉這個範例，不凍結，也不記漏網紀錄。RS-INV-06 的複審部分改由新的裁決處理（草稿 55），在那之前它的理由記在 `not_covered`。RS-INV-06 的條文本裁決不改。
+   - 7 個新範例在現在的程式上都通過。
+7. **與草稿不同的地方**：草稿把 RS-INV-01 歸為「只差 `basis`」，但兩個開始審查的範例都沒有斷言 `DRAFT` 或 `revisionNo: 1`。改為新增範例 `a_started_initial_review_is_a_first_draft_scored_zero`（同時斷言 RS-INV-06 的「建立時是 0」）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「沒有範例涵蓋的規則」（2026-11-26 列入）；`10-spec-format.md` 的決定 6「先只列出，第 4 期之後改為擋下」。
+- **草稿**：`docs/harness/54-uncovered-rules-classification-draft.md`（main = `02811a3`，PR #219）。35 條：A 7、B 8、C1 4、C2 15、D 1。
+- **檢查程式**：先寫 4 個測試（`SpecLintV2Test`：沒有紀錄被擋下、跨目錄的 `rules` 通過並列出、只在 `item` 提到仍被擋下、草稿只列出），改程式之前 3 個失敗；改完之後 `harness-core/tests` 231 個全過（本機，含 34 個簽章測試，需要 `ssh-keygen`）。
+- **後端**（本機，JDK 17）：`./gradlew test` 1851 個測試，失敗 22 個：21 個是已在清單上的 D-100、D-101 範例，1 個是 `a_rereview_draft_is_not_scored`（第 8 點）。凍結之後失敗的與清單完全相同。2026-12-04 拿掉這個範例之後重跑（併入 D-101、D-102 之後）：1853 個測試，失敗的 24 個與清單完全相同（D-100 的 7 個、D-101 的 17 個），建置成功；`spec_lint` 通過。
+- **規格**：改程式之後、改規格之前，`spec_lint` 對 `specs/` 擋下 28 條（35 條減掉原本就寫在 `rules` 的 7 條）；改完規格之後通過，列為豁免的 24 條。
+- **與既有裁決的關係**：延伸 D-063（引用完整性）、D-065 第 8 點（v2 的轉移一定要有範例）與第 13 點（用 use case 做不出來的前提列在 `not_covered`）。
+- **擋不到的**：理由寫得對不對、有沒有過期（RP-INV-04 就是過期的例子）；範例只涵蓋了規則的一部分（草稿第二節 2.4 第 2 點的 6 條）；RC-AUD-03 有沒有整合測試。
+
+### Mapping
+
+- `harness-core/spec_lint.py`、`harness-core/tests/test_spec_lint.py`
+- `specs/review-case/examples.yaml`、`specs/review-project/examples.yaml`、`specs/sampling-batch/examples.yaml`、`specs/README.md` 第六、十節
+- 後續：RC-ACD-01 的單元測試（建構）；範例執行器的擴充（另一題）
