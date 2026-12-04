@@ -4045,7 +4045,19 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **第 3 點之 2 的來源**：建構前的唯讀查證 `docs/harness/47a-event-detail-prebuild-check.md`（PR #219）第二節的 a：`String.format` 的 `"%s"` 遇到 null 輸出 `"null"`，Jackson 的 Map 輸出 `null`，所以改成 Map 之後不是逐字相同。負責人 2026-11-29 裁決以 null 比對，於本修法 PR 簽章前加入條文。
 - **草案**：`docs/harness/47-event-detail-draft.md`（main = `5d1f462`）。事實是讀程式、規格與測試，沒有實測；事件的分類用字串樣式掃過，只打開看了其中 11 個檔案。沒有確認的項目在草稿第七節，動工時要確認。
 - **律法現況**：`specs/review-case/examples.yaml` 有 11 處直接比對 `detail` 的字串，涵蓋 8 種 action（`ASSIGNED`、`REOPENED`、`REASSIGNED`、`SUBMITTED`、`REREVIEW_SUBMITTED`、`CASE_CLOSED_WITHOUT_REREVIEW`、`RETURNED`、`CANCELLED`）。這些範例不動，重構後必須照常通過。
-- **與既有裁決的關係**：延伸 D-080 第 5 點（`detail` 以 JSON 序列化產生）；D-070、D-071、D-078 的 `detail` 內容與遮罩不變；第 7 點延伸 D-096 第 2 點；依 D-097 的順序（修法在前）。
+- **第 6 點的範圍**（2026-12-04 負責人確認）：一次改完全部 27 個事件，只留一個建構子；切成兩個建構 PR——#235 只有特徵測試（`domain/EventDetailCharacterizationTest`），#236 是重構本體。動工時的盤點與起草時相同：事件類別 32 個，有 `detail` 的 27 個（`String.format` 17、字串相加 4、`ObjectMapper` 5、由 use case 傳入字串 1）。
+- **建構的結果**（#236，2026-12-04）：
+  - `DomainEvent` 的 `detail` 是 `Map<String, Object>`，新增 `detailOf(...)`；序列化在 `infrastructure/audit/AuditDetailJson`（專屬的 `ObjectMapper`）。`domain` 底下搜尋 `jackson` 是 0 筆。
+  - 寫進稽核表的字串：特徵測試只改了第 3 點的兩種例外共 6 個預期值（5 處 `"null"` 變 `null`；`SamplingBatchFailed` 的 `failureReason` 變成合法的 JSON）。特徵測試沒有逐欄列出 null：所有原本用 `String.format` 或字串相加的字串欄位，值是 null 時都從 `"null"` 變成 `null`。
+  - 不允許的值、重複或不成對的鍵丟 `IllegalStateException`（ARCH-03 不准 `domain` 丟 `IllegalArgumentException`；這是事件類別寫錯，不是輸入錯）。
+  - 其他測試讀事件 `detail` 的地方照舊比對字串，先經過 `AuditDetailJson`。
+  - 本機 `./gradlew test --rerun-tasks`：1630 個測試方法，失敗 0；`specs/review-case/examples.yaml` 裡直接比對 `detail` 的範例照常通過。
+  - 稽核表裡已有的舊資料沒有轉換，新舊資料在 null 的寫法上不一致。
+- **修法 PR 二**（第 7 點，2026-12-04）：ARCH-06 的範圍加上 `domain`，規則的名稱改成「ARCH-06 domain、application 與 reporting 不得依賴 Jackson」。
+  - 違規樣本：原本的合規對照 `AllowedDomainEventUsesObjectMapper` 改成違規樣本 `DomainEventUsesObjectMapper`；新增兩個合規對照（`AllowedDomainEventCarriesMap`、infrastructure 的 `AllowedAuditWriterUsesObjectMapper`）。
+  - 凍結基線：`stored.rules` 裡這條規則的鍵跟著名稱改；基線的內容（`application` 既有的 4 處）沒有變，`domain` 沒有既有違規。
+  - 本機 `./gradlew test --tests '*Architecture*'`：10 個測試方法，失敗 0。完整的測試以修法 PR 的 CI 為準。
+- **沒有驗證的**：對執行中的系統與真實資料庫的行為。- **與既有裁決的關係**：延伸 D-080 第 5 點（`detail` 以 JSON 序列化產生）；D-070、D-071、D-078 的 `detail` 內容與遮罩不變；第 7 點延伸 D-096 第 2 點；依 D-097 的順序（修法在前）。
 
 ### Mapping
 
