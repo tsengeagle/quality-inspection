@@ -135,7 +135,8 @@
 | `lib.js`、`steps.js` | 同上次。步驟檔的 `role` 可以是陣列，例如 `["REVIEWER","REREVIEWER"]` |
 | `api.py` | 同上次。角色可以寫成 `'reviewer+rereviewer'` |
 | `setup.py` | 建立專案、評分表、抽選，把 A、B、C 排成第一節的樣子，結果寫到 `state.json` |
-| `checks.py`、`checks2.py` | 第二節裡標「API」的檢查。只印出結果，沒有斷言 |
+| `checks.py`、`checks2.py` | 第二節裡標「API」的檢查。只印出結果，沒有斷言（第一次探索時用的） |
+| `live-run.js` | **有斷言的版本**（實測之後補的）。自己建立資料，用瀏覽器與 API 走第二節的步驟，逐項比對，有任何一項不符就以 1 結束。每次都建立新的專案，可以對同一個後端重複跑 |
 
 ```bash
 # Node 要 18 以上（Playwright）
@@ -149,13 +150,14 @@ cd frontends/quality-inspection-frontend
 git apply ../../docs/review/tools-2026-11-28/standalone-actor-switch.patch
 npx ng serve --configuration=standalone --port 4200
 
-# 3. 資料與 API 檢查
+# 3. 有斷言的整段實測（NODE_PATH 指到前端的 node_modules）
+node docs/review/tools-2026-12-04/live-run.js
+
+# 4. 探索用：資料、API 檢查、以雙角色的醫師開我的佇列（沒有斷言，輸出要人讀）
 python -I docs/review/tools-2026-12-04/setup.py
 python -I docs/review/tools-2026-12-04/checks.py
-
-# 4. 瀏覽器：以雙角色的醫師開我的佇列（NODE_PATH 指到前端的 node_modules）
 echo '[{"role":["REVIEWER","REREVIEWER"],"uid":"reviewer-1","goto":"/cases","acts":[]}]' > steps.json
 node docs/review/tools-2026-12-04/steps.js steps.json
 ```
 
-`checks.py` 假設案件還在 `setup.py` 剛跑完的狀態之後、已經在畫面上做完第二節的第 2～5 步；在別的時點跑，狀態與分數會不同。步驟檔沒有收進來，因為裡面是這次執行產生的 id。
+`live-run.js` 的最後一項記的是現況（Y-01），草稿 58 的裁決生效之後要跟著改；「種子案件讀得到評分表」那一項要等 Y-05 的修正合併才會通過。`checks.py` 假設案件還在 `setup.py` 剛跑完的狀態之後、已經在畫面上做完第二節的第 2～5 步；在別的時點跑，狀態與分數會不同。步驟檔沒有收進來，因為裡面是這次執行產生的 id。
