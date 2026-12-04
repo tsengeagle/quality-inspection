@@ -122,12 +122,13 @@ public class ReviewCaseController {
             @RequestParam(required = false) String rereviewerId,
             @RequestParam(required = false) String medicalRecordType,
             @RequestParam(required = false) Boolean assignedToMe,
+            @RequestParam(required = false) Boolean awaitingMyAction,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         // RC-LST-02（D-088 第 13 點）：status 由 use case 檢查，角色在前
         Page<ReviewCaseListItem> result = listReviewCasesUseCase.execute(actor,
                 hospitalId, projectId, batchId, status,
-                reviewerId, rereviewerId, medicalRecordType, assignedToMe, page, size);
+                reviewerId, rereviewerId, medicalRecordType, assignedToMe, awaitingMyAction, page, size);
         return ResponseEntity.ok(ApiResponse.ok(result));
     }
 

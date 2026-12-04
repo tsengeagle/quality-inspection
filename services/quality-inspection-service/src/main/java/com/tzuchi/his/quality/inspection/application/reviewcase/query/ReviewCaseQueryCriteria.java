@@ -13,18 +13,21 @@ public class ReviewCaseQueryCriteria {
     private final String medicalRecordType;
     /** D-108（RC-LST-06）：有值時只列出目前的初審醫師或複審醫師是這個人的案件。 */
     private final String assignedToUserId;
+    /** D-109（RC-LST-07）：有值時只列出等這個人處理的案件（他當初審醫師而初審還沒固定，或他當複審醫師而複審還沒結束）。 */
+    private final String awaitingActionOfUserId;
     private final int page;
     private final int size;
 
     public ReviewCaseQueryCriteria(String hospitalId, String projectId, String batchId,
                                     CaseStatus status, String reviewerId, String rereviewerId,
                                     String medicalRecordType, int page, int size) {
-        this(hospitalId, projectId, batchId, status, reviewerId, rereviewerId, medicalRecordType, null, page, size);
+        this(hospitalId, projectId, batchId, status, reviewerId, rereviewerId, medicalRecordType, null, null, page, size);
     }
 
     public ReviewCaseQueryCriteria(String hospitalId, String projectId, String batchId,
                                     CaseStatus status, String reviewerId, String rereviewerId,
-                                    String medicalRecordType, String assignedToUserId, int page, int size) {
+                                    String medicalRecordType, String assignedToUserId,
+                                    String awaitingActionOfUserId, int page, int size) {
         this.hospitalId = hospitalId;
         this.projectId = projectId;
         this.batchId = batchId;
@@ -33,13 +36,14 @@ public class ReviewCaseQueryCriteria {
         this.rereviewerId = rereviewerId;
         this.medicalRecordType = medicalRecordType;
         this.assignedToUserId = assignedToUserId;
+        this.awaitingActionOfUserId = awaitingActionOfUserId;
         this.page = Math.max(0, page);
         this.size = size > 0 ? Math.min(size, 100) : 20;
     }
 
     public ReviewCaseQueryCriteria withHospitalId(String hospitalId) {
         return new ReviewCaseQueryCriteria(hospitalId, projectId, batchId, status,
-                reviewerId, rereviewerId, medicalRecordType, assignedToUserId, page, size);
+                reviewerId, rereviewerId, medicalRecordType, assignedToUserId, awaitingActionOfUserId, page, size);
     }
 
     public String getHospitalId() { return hospitalId; }
@@ -50,6 +54,7 @@ public class ReviewCaseQueryCriteria {
     public String getRereviewerId() { return rereviewerId; }
     public String getMedicalRecordType() { return medicalRecordType; }
     public String getAssignedToUserId() { return assignedToUserId; }
+    public String getAwaitingActionOfUserId() { return awaitingActionOfUserId; }
     public int getPage() { return page; }
     public int getSize() { return size; }
 }

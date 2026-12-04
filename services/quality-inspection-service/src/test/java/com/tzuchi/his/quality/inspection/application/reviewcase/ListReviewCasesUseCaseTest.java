@@ -34,7 +34,7 @@ class ListReviewCasesUseCaseTest {
     void hospitalManager_canListCases() {
         ActorContext actor = new ActorContext("u1", "Manager", EnumSet.of(DomainRole.HOSPITAL_MANAGER), Optional.of("H001"));
 
-        Page<ReviewCaseListItem> result = useCase.execute(actor, null, null, null, null, null, null, null, null, 0, 20);
+        Page<ReviewCaseListItem> result = useCase.execute(actor, null, null, null, null, null, null, null, null, null, 0, 20);
 
         assertNotNull(result);
         assertEquals(0, result.getContent().size());
@@ -44,7 +44,7 @@ class ListReviewCasesUseCaseTest {
     void reviewer_canListCases() {
         ActorContext actor = new ActorContext("r1", "Reviewer", EnumSet.of(DomainRole.REVIEWER), Optional.of("H001"));
 
-        Page<ReviewCaseListItem> result = useCase.execute(actor, null, null, null, null, null, null, null, null, 0, 20);
+        Page<ReviewCaseListItem> result = useCase.execute(actor, null, null, null, null, null, null, null, null, null, 0, 20);
 
         assertNotNull(result);
     }
@@ -53,7 +53,7 @@ class ListReviewCasesUseCaseTest {
     void unknownRole_shouldThrowUnauthorized() {
         ActorContext actor = new ActorContext("u1", "Nobody", EnumSet.noneOf(DomainRole.class), Optional.empty());
 
-        assertThrows(RoleDeniedException.class, () -> useCase.execute(actor, null, null, null, null, null, null, null, null, 0, 20));
+        assertThrows(RoleDeniedException.class, () -> useCase.execute(actor, null, null, null, null, null, null, null, null, null, 0, 20));
     }
 
     @Test
@@ -63,7 +63,7 @@ class ListReviewCasesUseCaseTest {
                 0, 20, 1));
         ActorContext actor = new ActorContext("u1", "Manager", EnumSet.of(DomainRole.HOSPITAL_MANAGER), Optional.of("H001"));
 
-        Page<ReviewCaseListItem> result = useCase.execute(actor, null, null, null, null, null, null, null, null, 0, 20);
+        Page<ReviewCaseListItem> result = useCase.execute(actor, null, null, null, null, null, null, null, null, null, 0, 20);
 
         assertEquals(1, result.getContent().size());
         assertEquals("c1", result.getContent().get(0).getCaseId());
@@ -73,10 +73,10 @@ class ListReviewCasesUseCaseTest {
     void nonAdmin_queriesOwnHospital_ignoringRequestedHospital() {
         ActorContext actor = new ActorContext("u1", "Manager", EnumSet.of(DomainRole.HOSPITAL_MANAGER), Optional.of("H001"));
 
-        useCase.execute(actor, "H002", null, null, null, null, null, null, null, 0, 20);
+        useCase.execute(actor, "H002", null, null, null, null, null, null, null, null, 0, 20);
         assertEquals("H001", queryPort.lastCriteria.getHospitalId());
 
-        useCase.execute(actor, null, null, null, null, null, null, null, null, 0, 20);
+        useCase.execute(actor, null, null, null, null, null, null, null, null, null, 0, 20);
         assertEquals("H001", queryPort.lastCriteria.getHospitalId());
     }
 
@@ -84,10 +84,10 @@ class ListReviewCasesUseCaseTest {
     void systemAdmin_mayQueryAnyHospital() {
         ActorContext actor = new ActorContext("u1", "Admin", EnumSet.of(DomainRole.SYSTEM_ADMIN), Optional.empty());
 
-        useCase.execute(actor, "H002", null, null, null, null, null, null, null, 0, 20);
+        useCase.execute(actor, "H002", null, null, null, null, null, null, null, null, 0, 20);
         assertEquals("H002", queryPort.lastCriteria.getHospitalId());
 
-        useCase.execute(actor, null, null, null, null, null, null, null, null, 0, 20);
+        useCase.execute(actor, null, null, null, null, null, null, null, null, null, 0, 20);
         assertNull(queryPort.lastCriteria.getHospitalId());
     }
 
@@ -102,7 +102,7 @@ class ListReviewCasesUseCaseTest {
 
         ReviewCaseListItem forAdmin = useCase.execute(
                 new ActorContext("u1", "Admin", EnumSet.of(DomainRole.SYSTEM_ADMIN), Optional.empty()),
-                null, null, null, null, null, null, null, null, 0, 20).getContent().get(0);
+                null, null, null, null, null, null, null, null, null, 0, 20).getContent().get(0);
         assertEquals(ReviewCaseMetadataSummary.class, forAdmin.getClass());
         assertEquals("METADATA_ONLY", forAdmin.getProjectionType());
         assertEquals("c1", forAdmin.getCaseId());
@@ -112,7 +112,7 @@ class ListReviewCasesUseCaseTest {
 
         ReviewCaseListItem forManager = useCase.execute(
                 new ActorContext("u2", "Manager", EnumSet.of(DomainRole.HOSPITAL_MANAGER), Optional.of("H001")),
-                null, null, null, null, null, null, null, null, 0, 20).getContent().get(0);
+                null, null, null, null, null, null, null, null, null, 0, 20).getContent().get(0);
         assertEquals(ReviewCaseSummary.class, forManager.getClass());
         assertEquals("FULL", forManager.getProjectionType());
     }
@@ -121,12 +121,12 @@ class ListReviewCasesUseCaseTest {
     @Test
     void systemAdmin_medicalRecordTypeFilterIsIgnored() {
         useCase.execute(new ActorContext("u1", "Admin", EnumSet.of(DomainRole.SYSTEM_ADMIN), Optional.empty()),
-                null, "p1", null, null, null, null, "OUTPATIENT", null, 0, 20);
+                null, "p1", null, null, null, null, "OUTPATIENT", null, null, 0, 20);
         assertNull(queryPort.lastCriteria.getMedicalRecordType());
         assertEquals("p1", queryPort.lastCriteria.getProjectId());
 
         useCase.execute(new ActorContext("u2", "Manager", EnumSet.of(DomainRole.HOSPITAL_MANAGER), Optional.of("H001")),
-                null, null, null, null, null, null, "OUTPATIENT", null, 0, 20);
+                null, null, null, null, null, null, "OUTPATIENT", null, null, 0, 20);
         assertEquals("OUTPATIENT", queryPort.lastCriteria.getMedicalRecordType());
     }
 
@@ -134,7 +134,7 @@ class ListReviewCasesUseCaseTest {
     void pageAndSize_defaultWhenNotGiven() {
         ActorContext actor = new ActorContext("u1", "Manager", EnumSet.of(DomainRole.HOSPITAL_MANAGER), Optional.of("H001"));
 
-        useCase.execute(actor, null, null, "b1", "PENDING_INITIAL_REVIEW", null, null, null, null, null, null);
+        useCase.execute(actor, null, null, "b1", "PENDING_INITIAL_REVIEW", null, null, null, null, null, null, null);
 
         assertEquals(0, queryPort.lastCriteria.getPage());
         assertEquals(20, queryPort.lastCriteria.getSize());
@@ -146,7 +146,7 @@ class ListReviewCasesUseCaseTest {
     void size_isCappedAt100() {
         ActorContext actor = new ActorContext("u1", "Manager", EnumSet.of(DomainRole.HOSPITAL_MANAGER), Optional.of("H001"));
 
-        useCase.execute(actor, null, null, null, null, null, null, null, null, 2, 500);
+        useCase.execute(actor, null, null, null, null, null, null, null, null, null, 2, 500);
 
         assertEquals(2, queryPort.lastCriteria.getPage());
         assertEquals(100, queryPort.lastCriteria.getSize());
@@ -158,7 +158,7 @@ class ListReviewCasesUseCaseTest {
         ActorContext actor = new ActorContext("d1", "Doctor",
                 EnumSet.of(DomainRole.REVIEWER, DomainRole.REREVIEWER), Optional.of("H001"));
 
-        useCase.execute(actor, null, null, null, null, null, null, null, true, 0, 20);
+        useCase.execute(actor, null, null, null, null, null, null, null, true, null, 0, 20);
 
         assertEquals("d1", queryPort.lastCriteria.getAssignedToUserId());
         assertNull(queryPort.lastCriteria.getReviewerId());
@@ -169,11 +169,34 @@ class ListReviewCasesUseCaseTest {
     void assignedToMe_falseOrAbsent_doesNotNarrow_D108() {
         ActorContext actor = new ActorContext("r1", "Reviewer", EnumSet.of(DomainRole.REVIEWER), Optional.of("H001"));
 
-        useCase.execute(actor, null, null, null, null, null, null, null, false, 0, 20);
+        useCase.execute(actor, null, null, null, null, null, null, null, false, null, 0, 20);
         assertNull(queryPort.lastCriteria.getAssignedToUserId());
 
-        useCase.execute(actor, null, null, null, null, null, null, null, null, 0, 20);
+        useCase.execute(actor, null, null, null, null, null, null, null, null, null, 0, 20);
         assertNull(queryPort.lastCriteria.getAssignedToUserId());
+    }
+
+    // D-109（RC-LST-07）：awaitingMyAction 用登入者的身分，輸入不能指定別人
+    @Test
+    void awaitingMyAction_usesTheActorsOwnId_D109() {
+        ActorContext actor = new ActorContext("d1", "Doctor",
+                EnumSet.of(DomainRole.REVIEWER, DomainRole.REREVIEWER), Optional.of("H001"));
+
+        useCase.execute(actor, null, null, null, null, null, null, null, null, true, 0, 20);
+
+        assertEquals("d1", queryPort.lastCriteria.getAwaitingActionOfUserId());
+        assertNull(queryPort.lastCriteria.getAssignedToUserId());
+    }
+
+    @Test
+    void awaitingMyAction_falseOrAbsent_doesNotNarrow_D109() {
+        ActorContext actor = new ActorContext("r1", "Reviewer", EnumSet.of(DomainRole.REVIEWER), Optional.of("H001"));
+
+        useCase.execute(actor, null, null, null, null, null, null, null, null, false, 0, 20);
+        assertNull(queryPort.lastCriteria.getAwaitingActionOfUserId());
+
+        useCase.execute(actor, null, null, null, null, null, null, null, null, null, 0, 20);
+        assertNull(queryPort.lastCriteria.getAwaitingActionOfUserId());
     }
 
     // --- InMemory test double ---
