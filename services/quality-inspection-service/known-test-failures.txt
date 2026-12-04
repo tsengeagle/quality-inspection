@@ -6,15 +6,3 @@
 # 本清單只能縮短。測試變綠後，在同一個修改裡把它從清單移除。
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
-# ---- D-108：案件列表的 assignedToMe（只列本人的案件）。規格先立法，程式由建構 PR 配合（D-108 第 10、11 點）----
-# 現在的 use case 沒有 assignedToMe 這個輸入；走 HTTP 的那一個是後端不認得這個查詢參數
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/my_queue_lists_only_the_cases_assigned_to_the_reviewer
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/the_list_is_not_narrowed_without_assigned_to_me
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/my_queue_lists_the_case_of_its_rereviewer
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/my_queue_of_a_dual_role_doctor_lists_both_sides
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/my_queue_combines_with_the_status
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/my_queue_leaves_out_a_case_that_was_reassigned_away
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/my_queue_is_empty_for_roles_without_assignments.manager_h1
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/my_queue_is_empty_for_roles_without_assignments.auditor_h1
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/my_queue_is_empty_for_roles_without_assignments.admin
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/my_queue_over_http

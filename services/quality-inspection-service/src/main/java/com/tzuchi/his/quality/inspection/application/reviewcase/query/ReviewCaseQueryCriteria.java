@@ -11,12 +11,20 @@ public class ReviewCaseQueryCriteria {
     private final String reviewerId;
     private final String rereviewerId;
     private final String medicalRecordType;
+    /** D-108（RC-LST-06）：有值時只列出目前的初審醫師或複審醫師是這個人的案件。 */
+    private final String assignedToUserId;
     private final int page;
     private final int size;
 
     public ReviewCaseQueryCriteria(String hospitalId, String projectId, String batchId,
                                     CaseStatus status, String reviewerId, String rereviewerId,
                                     String medicalRecordType, int page, int size) {
+        this(hospitalId, projectId, batchId, status, reviewerId, rereviewerId, medicalRecordType, null, page, size);
+    }
+
+    public ReviewCaseQueryCriteria(String hospitalId, String projectId, String batchId,
+                                    CaseStatus status, String reviewerId, String rereviewerId,
+                                    String medicalRecordType, String assignedToUserId, int page, int size) {
         this.hospitalId = hospitalId;
         this.projectId = projectId;
         this.batchId = batchId;
@@ -24,13 +32,14 @@ public class ReviewCaseQueryCriteria {
         this.reviewerId = reviewerId;
         this.rereviewerId = rereviewerId;
         this.medicalRecordType = medicalRecordType;
+        this.assignedToUserId = assignedToUserId;
         this.page = Math.max(0, page);
         this.size = size > 0 ? Math.min(size, 100) : 20;
     }
 
     public ReviewCaseQueryCriteria withHospitalId(String hospitalId) {
         return new ReviewCaseQueryCriteria(hospitalId, projectId, batchId, status,
-                reviewerId, rereviewerId, medicalRecordType, page, size);
+                reviewerId, rereviewerId, medicalRecordType, assignedToUserId, page, size);
     }
 
     public String getHospitalId() { return hospitalId; }
@@ -40,6 +49,7 @@ public class ReviewCaseQueryCriteria {
     public String getReviewerId() { return reviewerId; }
     public String getRereviewerId() { return rereviewerId; }
     public String getMedicalRecordType() { return medicalRecordType; }
+    public String getAssignedToUserId() { return assignedToUserId; }
     public int getPage() { return page; }
     public int getSize() { return size; }
 }
