@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-04-d104-frontend-ci-install-timeout",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:25310d224e6f3e5e12682555b9e0496886198c1da9a4e0eb86b558b51b0a6bfe",
+  "reviewed_commit": "29e213d6f1eb7eee6ebed33f03bf5797e72e5eb6",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBl0yeKNGbWosui9PW7tvkGEJL5JgYDI+4Kh0Be/cyNZfI5zFAlBbCN\nFLo80ufqBvmsBQOymVhQFrpnrQIH7ncEAQAAAR4=\n-----END SSH SIGNATURE-----\n"
+}
