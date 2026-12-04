@@ -80,6 +80,8 @@ public class ReviewSubmission {
         s.status = SubmissionStatus.DRAFT;
         s.revisionNo = 1;
         s.answerSet = new ArrayList<>();
+        // D-106 第 3 點：與初審相同，建立時是 0
+        s.totalScore = BigDecimal.ZERO;
         s.createdAt = Objects.requireNonNull(createdAt, "createdAt must not be null");
         s.updatedAt = createdAt;
         return s;

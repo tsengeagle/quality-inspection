@@ -289,8 +289,9 @@ class UpdatedAtContractIntegrationTest {
         ReviewSubmissionEntity persisted = submissions.findById("s1").orElseThrow();
         assertEquals("HTTP baseline", persisted.getComment());
         assertEquals("false", persisted.getAnswerSet().get(0).getAnswerValue());
-        // D-069 第 7 點：複審草稿的分數不是輸入，請求裡的 totalScore 不使用，維持原值
-        if (rr) assertEquals(0, BigDecimal.TEN.compareTo(persisted.getTotalScore()));
+        // D-069 第 7 點：分數不是輸入，請求裡的 totalScore（3）不使用。
+        // D-106：複審草稿保存時由系統計分，BOOLEAN 題目答 false 得 0
+        if (rr) assertEquals(0, BigDecimal.ZERO.compareTo(persisted.getTotalScore()));
     }
 
     @ParameterizedTest
