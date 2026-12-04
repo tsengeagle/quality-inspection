@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-public class ExportRow {
+public class ExportRow implements ExportRowView {
 
     private final String caseId;
     private final String projectId;

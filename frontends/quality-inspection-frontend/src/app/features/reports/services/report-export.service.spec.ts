@@ -62,7 +62,7 @@ describe('ReportExportService', () => {
       });
       req.flush(pageBody(2, 3, 1, ['CASE-001']));
 
-      expect(result?.rows[0]).toEqual(rowDto('CASE-001') as ExportRowView);
+      expect(result?.rows[0]).toEqual({ shape: 'full', ...rowDto('CASE-001') } as ExportRowView);
       expect(result?.summary).toEqual(SUMMARY);
       expect(result?.totalElements).toBe(3);
       expect(result?.page).toBe(2);
@@ -76,7 +76,26 @@ describe('ReportExportService', () => {
       expect('hospitalId' in http.expectOne(URL).request.body).toBeFalse();
     });
 
-    it('treats missing maskedFields as no masking', () => {
+      // UI-017 §3.4（D-100）：資料列沒有 maskedFields 這個欄位就是 metadata 形狀
+    it('marks rows without maskedFields as the metadata shape and the others as full', () => {
+      let result: ExportPageResult | undefined;
+      service.fetchPage({ ...CRITERIA, page: 0, size: 100 }).subscribe(r => (result = r));
+      const body = pageBody(0, 2, 1, ['CASE-001', 'CASE-002']);
+      const metadataRow = body.data.rows[1] as Partial<ReturnType<typeof rowDto>>;
+      delete metadataRow.maskedFields;
+      delete metadataRow.projectId;
+      delete metadataRow.initialScore;
+      delete metadataRow.finalScore;
+      http.expectOne(URL).flush(body);
+
+      expect(result?.rows.map(r => r.shape)).toEqual(['full', 'metadata']);
+      expect(result?.rows[1].projectId).toBeNull();
+      expect(result?.rows[1].initialScore).toBeNull();
+      expect(result?.rows[1].finalScore).toBeNull();
+      expect(result?.rows[1].maskedFields).toEqual([]);
+    });
+
+    it('gives a row without maskedFields an empty list (metadata shape)', () => {
       let result: ExportPageResult | undefined;
       service.fetchPage({ ...CRITERIA, page: 0, size: 100 }).subscribe(r => (result = r));
       const body = pageBody(0, 1, 1, ['CASE-001']);

@@ -29,6 +29,19 @@ export const EXPORT_COLUMNS: readonly ExportColumn[] = [
   { field: 'closedAt', header: '結案時間' }
 ];
 
+/** metadata 形狀（SYSTEM_ADMIN，D-100）沒有的三欄。 */
+const FULL_ONLY_FIELDS: readonly ExportField[] = ['projectId', 'initialScore', 'finalScore'];
+
+/**
+ * 依回應的形狀決定欄位（UI-017 §3.4、§5.2）：只要有一列是 metadata 形狀，就沒有「專案」「初審分數」「最終分數」三欄。
+ * 沒有資料列時分不出形狀，用完整的欄位（表格是空的）。
+ */
+export function exportColumnsFor(rows: readonly ExportRowView[]): readonly ExportColumn[] {
+  return rows.some(row => row.shape === 'metadata')
+    ? EXPORT_COLUMNS.filter(c => !FULL_ONLY_FIELDS.includes(c.field))
+    : EXPORT_COLUMNS;
+}
+
 const BOM = '﻿';
 const CRLF = '\r\n';
 const FORMULA_PREFIX = /^[=+\-@\t\r]/;
@@ -61,8 +74,9 @@ function toLine(cells: string[]): string {
 
 /** UTF-8 BOM＋標題列＋資料列，CRLF 換行，RFC 4180 跳脫，防公式注入。 */
 export function buildExportCsv(rows: readonly ExportRowView[]): string {
-  const header = toLine(EXPORT_COLUMNS.map(c => c.header));
-  const body = rows.map(row => toLine(EXPORT_COLUMNS.map(c => rawCell(row, c.field)))).join('');
+  const columns = exportColumnsFor(rows);
+  const header = toLine(columns.map(c => c.header));
+  const body = rows.map(row => toLine(columns.map(c => rawCell(row, c.field)))).join('');
   return BOM + header + body;
 }
 

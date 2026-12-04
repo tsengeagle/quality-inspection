@@ -37,6 +37,7 @@ class ActorContextServiceStub {
 
 function row(overrides: Partial<ExportRowView> = {}): ExportRowView {
   return {
+    shape: 'full',
     caseId: 'CASE-001', projectId: 'PRJ-001', hospitalId: 'H001', status: 'CLOSED',
     reviewerId: 'reviewer-1', rereviewerId: null, initialScore: 85.5, finalScore: 0,
     createdAt: '2026-10-02T01:00:00Z', closedAt: '2026-10-05T01:30:00Z', maskedFields: [],

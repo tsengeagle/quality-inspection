@@ -8,7 +8,7 @@ import com.tzuchi.his.quality.inspection.application.reviewcase.*;
 import com.tzuchi.his.quality.inspection.application.reviewcase.dto.AnswerInput;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.AssignmentBootstrapView;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.AssignmentCandidateView;
-import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseSummary;
+import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseListItem;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseDetailView;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseScoreSheetView;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.RevisionHistoryView;
@@ -112,7 +112,7 @@ public class ReviewCaseController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<ReviewCaseSummary>>> listCases(
+    public ResponseEntity<ApiResponse<Page<ReviewCaseListItem>>> listCases(
             @CurrentActor ActorContext actor,
             @RequestParam(required = false) String hospitalId,
             @RequestParam(required = false) String projectId,
@@ -124,7 +124,7 @@ public class ReviewCaseController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         // RC-LST-02（D-088 第 13 點）：status 由 use case 檢查，角色在前
-        Page<ReviewCaseSummary> result = listReviewCasesUseCase.execute(actor,
+        Page<ReviewCaseListItem> result = listReviewCasesUseCase.execute(actor,
                 hospitalId, projectId, batchId, status,
                 reviewerId, rereviewerId, medicalRecordType, page, size);
         return ResponseEntity.ok(ApiResponse.ok(result));

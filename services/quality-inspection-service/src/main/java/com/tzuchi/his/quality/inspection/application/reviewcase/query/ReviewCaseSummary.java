@@ -2,7 +2,7 @@ package com.tzuchi.his.quality.inspection.application.reviewcase.query;
 
 import java.time.Instant;
 
-public class ReviewCaseSummary {
+public class ReviewCaseSummary implements ReviewCaseListItem {
 
     private final String caseId;
     private final String projectId;

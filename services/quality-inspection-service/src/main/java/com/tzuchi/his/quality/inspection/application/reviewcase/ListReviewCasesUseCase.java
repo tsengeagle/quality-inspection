@@ -4,6 +4,8 @@ import com.tzuchi.his.quality.inspection.domain.common.DomainValidationException
 import com.tzuchi.his.quality.inspection.application.common.ActorContext;
 import com.tzuchi.his.quality.inspection.application.common.DomainRole;
 import com.tzuchi.his.quality.inspection.application.common.Page;
+import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseListItem;
+import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseMetadataSummary;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseQueryCriteria;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseQueryPort;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseSummary;
@@ -27,7 +29,7 @@ public class ListReviewCasesUseCase {
     /**
      * 輸入依規格的名稱攤平（D-066 第 4 點）。沒給的條件是 null；page、size 沒給時是第 0 頁、每頁 20，size 上限 100。
      */
-    public Page<ReviewCaseSummary> execute(ActorContext actor, String hospitalId, String projectId,
+    public Page<ReviewCaseListItem> execute(ActorContext actor, String hospitalId, String projectId,
                                            String batchId, String status, String reviewerId,
                                            String rereviewerId, String medicalRecordType,
                                            Integer page, Integer size) {
@@ -35,15 +37,17 @@ public class ListReviewCasesUseCase {
                 DomainRole.HOSPITAL_MANAGER, DomainRole.REVIEWER,
                 DomainRole.REREVIEWER, DomainRole.AUDITOR, DomainRole.SYSTEM_ADMIN);
         CaseStatus caseStatus = parseStatus(status);
+        boolean metadataOnly = actor.hasRole(DomainRole.SYSTEM_ADMIN);
 
         ReviewCaseQueryCriteria criteria = new ReviewCaseQueryCriteria(
                 actor.readScopeHospitalId(hospitalId), projectId, batchId, caseStatus,
-                reviewerId, rereviewerId, medicalRecordType,
+                // RC-LST-05（D-100 第 5 點）：SYSTEM_ADMIN 帶 medicalRecordType 時不採用，當成沒有給
+                reviewerId, rereviewerId, metadataOnly ? null : medicalRecordType,
                 page == null ? 0 : page, size == null ? 0 : size);
         Page<ReviewCaseSummary> raw = queryPort.findCases(criteria);
-        String projectionType = actor.hasRole(DomainRole.SYSTEM_ADMIN) ? "METADATA_ONLY" : "FULL";
-        List<ReviewCaseSummary> enriched = raw.getContent().stream()
-                .map(s -> s.withProjectionType(projectionType))
+        // RC-LST-03（D-100 第 2、4 點）：SYSTEM_ADMIN 的每一筆只有白名單的欄位；兩種形狀都帶 projectionType
+        List<ReviewCaseListItem> enriched = raw.getContent().stream()
+                .map(s -> metadataOnly ? new ReviewCaseMetadataSummary(s) : s.withProjectionType("FULL"))
                 .collect(Collectors.toList());
         return new Page<>(enriched, raw.getPage(), raw.getSize(), raw.getTotalElements());
     }

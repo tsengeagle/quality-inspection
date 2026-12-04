@@ -66,7 +66,8 @@ class ExportScoreMaskingIntegrationTest {
         for (int page = 0; ; page++) {
             ExportResult result = export.execute(actor, "REVIEW_COMPLETION", null,
                     java.time.Instant.parse("2026-04-01T00:00:00Z"), java.time.Instant.parse("2026-05-01T00:00:00Z"), page, 1000);
-            result.getRows().forEach(r -> all.put(r.getCaseId(), r));
+            // 非 SYSTEM_ADMIN 的列是 full 形狀（D-100 第 10 點）
+            result.getRows().forEach(r -> all.put(r.getCaseId(), (ExportRow) r));
             if (page + 1 >= result.getTotalPages()) return all;
         }
     }
@@ -126,7 +127,12 @@ class ExportScoreMaskingIntegrationTest {
     @Test
     void systemAdmin_neverGetsPerCaseScores() {
         save("c", CaseStatus.CLOSED, "rr");
-        assertMasked(exportAs("admin", DomainRole.SYSTEM_ADMIN).get("c"));
+        ActorContext admin = new ActorContext("admin", "admin", EnumSet.of(DomainRole.SYSTEM_ADMIN), Optional.of("H001"));
+        ExportResult result = export.execute(admin, "REVIEW_COMPLETION", null,
+                java.time.Instant.parse("2026-04-01T00:00:00Z"), java.time.Instant.parse("2026-05-01T00:00:00Z"), 0, 1000);
+        // D-100 第 7 點（RC-RPT-07）：SYSTEM_ADMIN 的列是 metadata 形狀，沒有分數、maskedFields、projectId 這些欄位
+        assertThat(result.getRows()).isNotEmpty().allSatisfy(r -> assertThat(r).isExactlyInstanceOf(ExportMetadataRow.class));
+        assertThat(result.getRows()).extracting(ExportRowView::getCaseId).contains("c");
     }
 
     /** 候選案件超過 Oracle IN 清單上限（1000）時分批查詢，第 1001 筆之後的案件仍正確遮罩。 */
