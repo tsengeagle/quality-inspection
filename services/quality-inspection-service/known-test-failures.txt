@@ -35,8 +35,3 @@ com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/
 com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_case_score_sheet_for_a_system_admin
 com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_case_score_sheet_of_another_hospital
 com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_case_score_sheet_of_a_missing_case
-# ---- D-106：複審草稿保存時檢查作答並計分。規格先立法，程式由建構 PR 配合（D-106 第 11 點）----
-# 現在開始複審時分數是 null、保存之後是 0（不計分）、保存時不檢查作答
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/a_started_rereview_is_a_draft_scored_zero
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/a_saved_rereview_draft_is_scored
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_saving_a_rereview_draft_with_an_invalid_answer

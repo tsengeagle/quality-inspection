@@ -13,6 +13,13 @@ import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.Submission
 import com.tzuchi.his.quality.inspection.testfixture.CapturingDomainEventPublisher;
 import com.tzuchi.his.quality.inspection.testfixture.InMemoryReviewCaseRepository;
 import com.tzuchi.his.quality.inspection.testfixture.InMemoryReviewSubmissionRepository;
+import com.tzuchi.his.quality.inspection.testfixture.InMemoryScoreSheetRepository;
+import com.tzuchi.his.quality.inspection.domain.common.DomainValidationException;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreItem;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetDefinition;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetSection;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetVersionId;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,13 +36,25 @@ class SaveRereviewDraftUseCaseTest {
 
     private InMemoryReviewCaseRepository caseRepository;
     private InMemoryReviewSubmissionRepository submissionRepository;
+    private InMemoryScoreSheetRepository scoreSheetRepository;
     private SaveRereviewDraftUseCase useCase;
 
     @BeforeEach
     void setUp() {
         caseRepository = new InMemoryReviewCaseRepository();
         submissionRepository = new InMemoryReviewSubmissionRepository();
+        scoreSheetRepository = new InMemoryScoreSheetRepository();
+        ScoreSheetDefinition ss = ScoreSheetDefinition.createDraft("ss-1", "p1");
+        ScoreSheetSection section = new ScoreSheetSection("sec-1", "Section 1");
+        section.addItem(new ScoreItem("Q001", "Q001", "Bool Question", ScoreType.BOOLEAN,
+                new BigDecimal("10"), new BigDecimal("1.0")));
+        section.addItem(new ScoreItem("Q002", "Q002", "Range Question", ScoreType.RANGE,
+                new BigDecimal("20"), new BigDecimal("0.5")));
+        ss.addSection(section);
+        ss.publishVersion();
+        scoreSheetRepository.save(ss);
         useCase = new SaveRereviewDraftUseCase(caseRepository, submissionRepository,
+                scoreSheetRepository, new ScoreCalculationService(),
                 new CapturingDomainEventPublisher(), Clock.systemDefaultZone(), () -> java.util.UUID.randomUUID().toString());
     }
 
@@ -58,7 +77,8 @@ class SaveRereviewDraftUseCaseTest {
         com.tzuchi.his.quality.inspection.domain.reviewcase.ReviewCaseTestSupport.pointRereviewAt(rc, "sub-r1");
         caseRepository.save(rc);
 
-        ReviewSubmission draft = ReviewSubmission.createRereviewDraft("sub-r1", "c1", "rereviewer-1", "ssv-1", Instant.now());
+        ReviewSubmission draft = ReviewSubmission.createRereviewDraft("sub-r1", "c1", "rereviewer-1",
+                ScoreSheetVersionId.of("ss-1", 1), Instant.now());
         submissionRepository.save(draft);
     }
 
@@ -75,6 +95,52 @@ class SaveRereviewDraftUseCaseTest {
         ReviewSubmission saved = submissionRepository.findById("sub-r1").orElseThrow();
         assertEquals(SubmissionStatus.DRAFT, saved.getStatus());
         assertEquals("draft comment", saved.getComment());
+    }
+
+    // D-106 第 3 點：開始複審時是 0
+    @Test
+    void newRereviewDraft_isScoredZero() {
+        seedCaseAndDraft();
+
+        assertEquals(0, BigDecimal.ZERO.compareTo(submissionRepository.findById("sub-r1").orElseThrow().getTotalScore()));
+    }
+
+    // D-106 第 2 點：保存時計分，與初審相同
+    @Test
+    void execute_withAnswers_shouldScoreTheDraft() {
+        seedCaseAndDraft();
+
+        SaveDraftResult result = useCase.execute(rereviewerActor(), "c1", "sub-r1",
+                List.of(new AnswerInput("Q001", "true"), new AnswerInput("Q002", "15")), "draft comment");
+
+        // Q001 BOOLEAN true：10 × 1.0；Q002 RANGE 15：15 × 0.5
+        assertEquals(0, new BigDecimal("17.5").compareTo(result.getTotalScore()));
+        ReviewSubmission saved = submissionRepository.findById("sub-r1").orElseThrow();
+        assertEquals(0, new BigDecimal("17.5").compareTo(saved.getTotalScore()));
+        assertEquals(2, saved.getAnswerSet().size());
+    }
+
+    // D-106 第 2 點：清空作答之後是 0
+    @Test
+    void execute_clearingTheAnswers_shouldScoreZero() {
+        seedCaseAndDraft();
+        useCase.execute(rereviewerActor(), "c1", "sub-r1", List.of(new AnswerInput("Q001", "true")), "c");
+
+        SaveDraftResult result = useCase.execute(rereviewerActor(), "c1", "sub-r1", Collections.emptyList(), "c");
+
+        assertEquals(0, BigDecimal.ZERO.compareTo(result.getTotalScore()));
+    }
+
+    // D-106 第 1 點（RC-RDR-11）：不合法的作答在保存時就擋下，不寫入
+    @Test
+    void execute_invalidAnswer_shouldRejectWithoutSaving() {
+        seedCaseAndDraft();
+
+        DomainValidationException ex = assertThrows(DomainValidationException.class,
+                () -> useCase.execute(rereviewerActor(), "c1", "sub-r1",
+                        List.of(new AnswerInput("Q002", "abc")), "draft comment"));
+        assertEquals("VALIDATION_ERROR", ex.getErrorCode());
+        assertNull(submissionRepository.findById("sub-r1").orElseThrow().getComment());
     }
 
     @Test
