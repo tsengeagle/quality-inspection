@@ -982,4 +982,42 @@ describe('RereviewPageComponent', () => {
       expect(testEl<HTMLInputElement>('rereview-item-ITEM-1-input')?.disabled).toBeTrue();
     });
   });
+
+  describe('案件載入失敗時的畫面（UI-013 §9.5；實測的 Y-04）', () => {
+    function renderLoadError(status: number): void {
+      casesService.getCaseDetail.and.returnValue(throwError(() => ({ status })));
+      fixture.detectChanges();
+      fixture.detectChanges();
+    }
+
+    it('says the actor has no permission on 403, and shows neither the form nor a cancelled case', () => {
+      renderLoadError(403);
+
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain('無權限處理此案件');
+      expect(text).not.toContain('CANCELLED');
+      expect(text).not.toContain('已取消');
+      expect(fixture.nativeElement.querySelector('.rereview-shell')).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-review-command-bar')).toBeNull();
+    });
+
+    it('says the case does not exist on 404', () => {
+      renderLoadError(404);
+
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain('案件不存在');
+      expect(text).not.toContain('CANCELLED');
+      expect(fixture.nativeElement.querySelector('.rereview-shell')).toBeNull();
+    });
+
+    it('says loading failed on any other error, without calling the case cancelled', () => {
+      renderLoadError(500);
+
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain('案件載入失敗');
+      expect(text).not.toContain('CANCELLED');
+      expect(text).not.toContain('無權限');
+      expect(fixture.nativeElement.querySelector('.rereview-shell')).toBeNull();
+    });
+  });
 });

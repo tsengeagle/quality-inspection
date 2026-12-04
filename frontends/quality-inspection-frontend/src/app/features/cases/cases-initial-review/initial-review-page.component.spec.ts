@@ -968,4 +968,91 @@ describe('InitialReviewPageComponent', () => {
       expect(testEl<HTMLInputElement>('initial-review-item-ITEM-1-input')?.disabled).toBeTrue();
     });
   });
+
+  describe('案件載入失敗時的畫面（UI-012 §4.3、§9.5；實測的 Y-04）', () => {
+    function renderLoadError(status: number): void {
+      casesService.getCaseDetail.and.returnValue(throwError(() => ({ status })));
+      fixture.detectChanges();
+      fixture.detectChanges();
+    }
+
+    it('says the actor has no permission on 403, and shows neither the form nor a cancelled case', () => {
+      renderLoadError(403);
+
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain('無權限處理此案件');
+      expect(text).not.toContain('CANCELLED');
+      expect(text).not.toContain('已取消');
+      expect(fixture.nativeElement.querySelector('.initial-review-shell')).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-review-command-bar')).toBeNull();
+    });
+
+    it('says the case does not exist on 404', () => {
+      renderLoadError(404);
+
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain('案件不存在');
+      expect(text).not.toContain('CANCELLED');
+      expect(fixture.nativeElement.querySelector('.initial-review-shell')).toBeNull();
+    });
+
+    it('says loading failed on any other error, without calling the case cancelled', () => {
+      renderLoadError(500);
+
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain('案件載入失敗');
+      expect(text).not.toContain('CANCELLED');
+      expect(text).not.toContain('無權限');
+      expect(fixture.nativeElement.querySelector('.initial-review-shell')).toBeNull();
+    });
+  });
+
+  describe('提交初審時的保存草稿（實測的 Y-06）', () => {
+    function draftDetailForSubmit(): CaseDetailViewModel {
+      return buildDetail({
+        status: 'INITIAL_REVIEW_IN_PROGRESS',
+        initialReviewContext: {
+          pageMode: 'EDIT_DRAFT',
+          hasDraft: true,
+          hasSubmittedBase: false,
+          readonly: false,
+          blocked: false,
+          blockedReason: null,
+          scoreSheetVersionId: 'SS-001',
+          allowedActions: ['SAVE_INITIAL_REVIEW_DRAFT', 'SUBMIT_INITIAL_REVIEW'],
+          currentSubmission: { submissionId: 'SUB-DRAFT-001', version: 1, status: 'DRAFT' },
+          editableSubmission: { submissionId: 'SUB-DRAFT-001', version: 1, status: 'DRAFT' }
+        }
+      });
+    }
+
+    it('submits without saving the draft again when the form has not changed since it was loaded', () => {
+      render(draftDetailForSubmit());
+      casesService.submitInitialReview.and.returnValue(of({
+        submissionId: 'SUB-DRAFT-001', caseId: 'CASE-012', caseStatus: 'INITIAL_REVIEW_COMPLETED', status: 'SUBMITTED', totalScore: 10
+      }));
+
+      getButtonByText('提交初審')?.click();
+      fixture.detectChanges();
+
+      expect(casesService.saveInitialReviewDraft).not.toHaveBeenCalled();
+      expect(casesService.submitInitialReview).toHaveBeenCalledWith('CASE-012');
+      expect(fixture.nativeElement.textContent).toContain('初審已提交，尚未固定。');
+    });
+
+    it('saves the draft first when the form has unsaved changes', () => {
+      render(draftDetailForSubmit());
+      casesService.saveInitialReviewDraft.and.returnValue(of({ submissionId: 'SUB-DRAFT-001', status: 'DRAFT' }));
+      casesService.submitInitialReview.and.returnValue(of({
+        submissionId: 'SUB-DRAFT-001', caseId: 'CASE-012', caseStatus: 'INITIAL_REVIEW_COMPLETED', status: 'SUBMITTED', totalScore: 10
+      }));
+      setInputValue('[data-testid="initial-review-comment-input"]', 'changed');
+
+      getButtonByText('提交初審')?.click();
+      fixture.detectChanges();
+
+      expect(casesService.saveInitialReviewDraft).toHaveBeenCalledTimes(1);
+      expect(casesService.submitInitialReview).toHaveBeenCalledWith('CASE-012');
+    });
+  });
 });

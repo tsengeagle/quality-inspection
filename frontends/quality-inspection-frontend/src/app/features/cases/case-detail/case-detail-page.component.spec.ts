@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { CaseSummaryHeaderComponent } from '../components/case-summary-header/case-summary-header.component';
@@ -289,5 +289,50 @@ describe('CaseDetailPageComponent', () => {
     ]);
     expect(fixture.nativeElement.textContent).not.toContain('案件指派');
     expect(fixture.nativeElement.textContent).not.toContain('前往複審修正');
+  });
+
+  describe('案件載入失敗時的畫面（UI-010 §9.2、§9.3；實測的 Y-04）', () => {
+    function renderLoadError(status: number): void {
+      casesService.getCaseDetailOrMetadata.and.returnValue(throwError(() => ({ status })));
+      fixture.detectChanges();
+    }
+
+    function element(): HTMLElement {
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    it('says the actor has no permission on 403 and shows no summary regions', () => {
+      renderLoadError(403);
+
+      expect(element().textContent).toContain('無權限查看此案件');
+      expect(element().querySelector('.case-detail-content')).toBeNull();
+      expect(element().textContent).not.toContain('已結案/取消');
+      expect(element().textContent).not.toContain('終止狀態');
+      expect(element().querySelector('[data-testid="case-detail-back-to-list"]')).not.toBeNull();
+    });
+
+    it('says the case does not exist on 404 and offers the way back to the list', () => {
+      renderLoadError(404);
+
+      expect(element().textContent).toContain('案件不存在');
+      expect(element().querySelector('.case-detail-content')).toBeNull();
+      expect(element().querySelector('[data-testid="case-detail-back-to-list"]')).not.toBeNull();
+    });
+
+    it('says loading failed on any other error', () => {
+      renderLoadError(500);
+
+      expect(element().textContent).toContain('案件載入失敗');
+      expect(element().textContent).not.toContain('無權限');
+      expect(element().querySelector('.case-detail-content')).toBeNull();
+    });
+
+    it('goes back to the case list', () => {
+      renderLoadError(404);
+
+      (element().querySelector('[data-testid="case-detail-back-to-list"]') as HTMLButtonElement).click();
+
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/cases']);
+    });
   });
 });

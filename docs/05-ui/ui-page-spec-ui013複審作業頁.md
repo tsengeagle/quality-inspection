@@ -548,6 +548,8 @@ READONLY_BLOCKED；禁止新提交、revision 與 reopen，不顯示例外修正
 * 顯示無權限處理此案件
 * 不顯示表單
 
+進頁面時讀案件詳情失敗的三種提示（403、404、其他）與 UI-012 §9.5 相同：不顯示表單與操作列，頁首不顯示任何案件狀態。
+
 ### 9.6 Closed / Cancelled Blocked
 
 * 顯示 terminal state 提示

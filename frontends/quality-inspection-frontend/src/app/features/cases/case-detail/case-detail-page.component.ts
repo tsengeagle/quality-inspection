@@ -5,6 +5,7 @@ import { CasesService, CaseDetailViewModel, CaseMetadataViewModel, isCaseMetadat
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { CanonicalActorRole } from '@core/actor-context/actor-context.model';
 import { formatTaipeiDateTime } from '@shared/time/taipei-time';
+import { CaseLoadError, caseLoadErrorLabel, classifyCaseLoadError } from '../models/case-load-error';
 
 /** C-03 CaseDetailPage mode 列舉 */
 export type CaseDetailMode =
@@ -31,6 +32,9 @@ export class CaseDetailPageComponent implements OnInit {
   caseMetadata: CaseMetadataViewModel | null = null;
 
   readonly displayTime = formatTaipeiDateTime;
+
+  /** 載入失敗的種類（UI-010 §9.2、§9.3）；有值時不顯示任何摘要區 */
+  loadError: CaseLoadError | null = null;
 
   /** 4-mode resolution 結果 */
   mode: CaseDetailMode = 'READONLY_TERMINAL';
@@ -69,7 +73,7 @@ export class CaseDetailPageComponent implements OnInit {
   }
 
   get stageLabel(): string {
-    return this.caseStatus;
+    return this.loadError ? caseLoadErrorLabel(this.loadError) : this.caseStatus;
   }
 
   get initialSummary(): string | undefined {
@@ -134,18 +138,47 @@ export class CaseDetailPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.caseId = this.route.snapshot.paramMap.get('caseId') ?? '';
-    this.casesService.getCaseDetailOrMetadata(this.caseId).subscribe(detail => {
-      if (isCaseMetadata(detail)) {
-        this.caseDetail = null;
-        this.caseMetadata = detail;
-        this.mode = 'METADATA_CONTROL_CENTER';
-        this._applyMode();
-        return;
-      }
-      this.caseMetadata = null;
-      this.caseDetail = detail;
-      this._resolveMode();
+    this.casesService.getCaseDetailOrMetadata(this.caseId).subscribe({
+      next: detail => {
+        this.loadError = null;
+        if (isCaseMetadata(detail)) {
+          this.caseDetail = null;
+          this.caseMetadata = detail;
+          this.mode = 'METADATA_CONTROL_CENTER';
+          this._applyMode();
+          return;
+        }
+        this.caseMetadata = null;
+        this.caseDetail = detail;
+        this._resolveMode();
+      },
+      error: (error: unknown) => this._applyLoadError(classifyCaseLoadError(error))
     });
+  }
+
+  /** 載入失敗：只顯示提示與返回列表的按鈕，不顯示摘要、生命週期與導頁入口。 */
+  private _applyLoadError(loadError: CaseLoadError): void {
+    this.loadError = loadError;
+    this.caseDetail = null;
+    this.caseMetadata = null;
+    this.modeLabel = '';
+    this.showProjectionNotice = false;
+    this.showBanner = true;
+    this.bannerTone = 'blocked';
+    switch (loadError) {
+      case 'FORBIDDEN':
+        this.bannerMessage = '無權限查看此案件。';
+        break;
+      case 'NOT_FOUND':
+        this.bannerMessage = '案件不存在。';
+        break;
+      default:
+        this.bannerMessage = '案件載入失敗，請重新整理頁面。';
+    }
+  }
+
+  backToCaseList(): void {
+    this.router.navigate(['/cases']);
   }
 
   /** 4-mode resolution: role + caseState + ownership + projectionType */

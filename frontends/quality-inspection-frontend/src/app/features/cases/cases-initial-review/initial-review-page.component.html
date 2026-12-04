@@ -26,7 +26,7 @@
 	[basedOnVersion]="context.basedOnVersion">
 </app-review-version-summary-region>
 
-<section class="initial-review-shell">
+<section class="initial-review-shell" *ngIf="!loadError">
 	<h1 class="initial-review-title">初審作業頁</h1>
 
 	<div *ngIf="mode === 'REVISION'" class="append-only-baseline" data-testid="initial-review-append-only-baseline">
