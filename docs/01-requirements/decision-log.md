@@ -4388,3 +4388,45 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - `.github/workflows/frontend-check.yml`
 - `docs/harness/25-topic-backlog.md` 第 14 題
+## D-106 — 複審草稿保存時檢查作答並計分，與初審相同
+
+### Status
+
+`accepted`（2026-12-04，負責人對 `docs/harness/55-rereview-draft-scoring-draft.md` 的 S-1～S-8 全部照建議裁決）
+
+### Decision
+
+點號 1～8 對應草稿的 S-1～S-8。
+
+1. **保存時檢查作答（S-1）**：保存複審草稿時，輸入的 `answers` 不合法（RC-INV-07）回 `VALIDATION_ERROR`，不寫入。位置在狀態、指派、提交歸屬的檢查之後，沒有變更的檢查之前。規則是 RC-RDR-11。
+2. **保存時計分（S-2）**：`totalScore` 是依這份提交的評分表版本算出的分數（RC-INV-08）；`answers` 是空清單時是 0。存下的作答帶每題的分數。
+3. **開始複審時是 0（S-3）**：與初審相同。RS-INV-06 改寫成不分階段：「建立時是 0，保存時依作答計分」。
+4. **沒有變更的檢查不變（S-4）**：RC-RDR-09 比的仍是答案與評語。
+5. **`ReviewDraftSaved` 的分數（S-5）**：保存複審草稿的稽核 `detail.totalScore` 是算出來的分數，與初審相同。
+6. **誰看得到不變（S-6）**：RC-VIS 不改。管理者、稽核、本案的初審醫師、複審醫師本人看得到複審草稿的 `totalScore`；`SYSTEM_ADMIN` 看不到。
+7. **前端（S-7）**：複審作業頁的「草稿總分」改成唯讀，顯示後端回傳的 `totalScore`；保存時不送 `totalScore`。`ui-page-spec-ui013` 一併改。
+8. **分批（S-8）**：本裁決的修法 PR（規格、範例、文件）→ 後端的建構 PR（解凍範例）→ 前端的 PR。
+9. **改寫的舊裁決**：
+   - D-085 第 10 點的「複審草稿不計分，是 `null`」、第 8 點的「複審草稿保存時不檢查」。
+   - D-076 第 1 點的「複審草稿的 `totalScore` 寫 `null`」。
+   - D-069 第 7 點不變：保存複審草稿的**輸入**沒有分數，分數由系統計算。
+10. **與草稿不同的地方**：草稿說 RC-SRR-10（提交複審時的作答檢查）會做不出範例。查了之後不是：提交複審的輸入可以帶 `answers`（RC-SRR-09），不合法的作答從這裡進來。所以 RC-SRR-10 保留範例，改成從輸入帶入不合法的作答；條文改寫成「草稿的答案在保存時已經檢查過，擋下的是輸入裡的 answers」。
+11. **凍結三個範例**：`a_started_rereview_is_a_draft_scored_zero`、`a_saved_rereview_draft_is_scored`、`rejects_saving_a_rereview_draft_with_an_invalid_answer` 在現在的程式上是紅的，凍結在 `known-test-failures.txt`，由建構 PR 解凍。
+
+### Relationship / Evidence
+
+- **起因**：D-103 第 8 點。D-103 起草時範例擋下「複審草稿保存之後 `totalScore` 是 0」；負責人查清楚 `totalScore` 之後決定方向。
+- **理由**：草稿的分數不被任何判斷使用（提交時一律重新計分），作用只有讓醫師看到目前的總分、提早擋下不合法的作答。複審「不計分」是 D-085 照當時的程式立法，沒有業務上的理由。
+- **盲審**：D-033 保護的是初審不被複審醫師看到。複審草稿的分數給初審醫師、管理者、稽核看到，方向相反，不受影響。
+- **現在的程式**（本機，JDK 17，`AcceptanceExamplesTest`）：新增與改寫的範例裡，上面三個失敗，訊息分別是「`totalScore=null`」「`totalScore=0`」「預期 REJECTED VALIDATION_ERROR，實際 SUCCESS」；其餘通過。
+- **預期值的確認**：本機先把建構做出來（`SaveRereviewDraftUseCase` 計分、`createRereviewDraft` 設 0），跑 `./gradlew test`：1861 個測試，失敗的 24 個與併入本裁決之前的清單完全相同，新增與改寫的範例全部通過。起草時把 `a_saved_rereview_draft_is_scored` 的預期值寫成 10，實跑得到 20（那個準備步驟的題目是 FIXED）；改用 RANGE 題目的準備步驟，作答 15 得 15。建構另開 PR。
+- **修法 PR 的狀態**（沒有建構，凍結之後）：`./gradlew test` 失敗 27 個，與清單完全相同（D-100 的 7 個、D-101 的 17 個、本裁決的 3 個），建置成功；`spec_lint` 通過。
+
+### Mapping
+
+- `specs/review-submission/model.yaml`（RS-INV-06）
+- `specs/review-case/usecases.yaml`（RC-RDR-11、RC-SRR-10）
+- `specs/review-case/examples.yaml`
+- `services/quality-inspection-service/known-test-failures.txt`
+- `docs/03-contracts/api-spec.md`、`docs/02-ddd/domain-events.md`、`docs/05-ui/ui-page-spec-ui013複審作業頁.md`
+- 後續：後端的建構 PR（`SaveRereviewDraftUseCase`、`ReviewSubmission.createRereviewDraft`）；前端的 PR（複審作業頁，實測的 X-10）

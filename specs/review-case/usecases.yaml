@@ -636,6 +636,11 @@ usecases:
         outcome: { result: REJECTED, code: CONFLICT }
         status: decided
         source: [{ decision: D-053 }]
+      - id: RC-RDR-11
+        when: 輸入的 answers 不合法（RC-INV-07），在狀態、指派、提交歸屬的檢查之後、沒有變更的檢查之前
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-106 }, { rule: RC-INV-07 }]
       - id: RC-RDR-09
         when: 答案與評語和已保存的草稿完全相同
         outcome: { result: REJECTED, code: NO_CHANGES, no_change: true }
@@ -710,10 +715,10 @@ usecases:
         status: decided
         source: [{ decision: D-076 }]
       - id: RC-SRR-10
-        when: 這次提交採用的答案不合法（RC-INV-07），在必答題的檢查之前。複審草稿保存時不計分（D-069 第 7 點），所以不合法的作答在提交時才擋下
+        when: 這次提交採用的答案不合法（RC-INV-07），在必答題的檢查之前。草稿的答案在保存時已經檢查過（RC-RDR-11），所以擋下的是輸入裡的 answers
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
         status: decided
-        source: [{ decision: D-085 }, { rule: RC-INV-07 }]
+        source: [{ decision: D-085 }, { decision: D-106 }, { rule: RC-INV-07 }]
     success:
       state:
         - { id: RC-SRR-S1, text: status 維持 REREVIEW_IN_PROGRESS，不結案、不固定, status: decided, source: [{ decision: D-032 }, { decision: D-053 }, { scenario: TS-RR-003 }] }

@@ -761,6 +761,43 @@ examples:
           output:
             "entries[submissionId=${s1}]": { stage: INITIAL, status: DRAFT, revisionNo: 1, totalScore: "0" }
 
+  # D-106：複審草稿與初審相同，建立時是 0，保存時計分。
+  - name: a_started_rereview_is_a_draft_scored_zero
+    basis: [RS-INV-06]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: GetRevisionHistory, as: rereviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[submissionId=${s2}]": { stage: REREVIEW, status: DRAFT, revisionNo: 1, totalScore: "0" }
+
+  # RANGE 題目（權重 1），複審作答 15：草稿的分數是 15。
+  - name: a_saved_rereview_draft_is_scored
+    basis: [RS-INV-06]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: GetRevisionHistory, as: rereviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[submissionId=${s2}]": { stage: REREVIEW, status: DRAFT, totalScore: "15", comment: "複審評語" }
+
+  - name: a_rereview_draft_cleared_of_answers_is_scored_zero
+    basis: [RS-INV-06]
+    given: [{ use: weighted_rereview_answered }]
+    when:
+      run: SaveRereviewDraft
+      as: rereviewer_h1
+      input: { caseId: "${c}", submissionId: "${s2}", answers: [], comment: "複審評語" }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetRevisionHistory
+        as: rereviewer_h1
+        input: { caseId: "${c}" }
+        expect:
+          result: SUCCESS
+          output:
+            "entries[submissionId=${s2}]": { stage: REREVIEW, status: DRAFT, totalScore: "0" }
+
   - name: starts_the_rereview
     basis: [RC-T-07, RC-STR-S1, RC-STR-S2]
     derived_from: [TS-RR-002]
@@ -2384,17 +2421,19 @@ examples:
     when: { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "20" }, { itemId: X9, answerValue: "1" }] } }
     then: { result: REJECTED, code: VALIDATION_ERROR }
 
-  # 複審草稿保存時不計分，不合法的作答在提交時才擋下（RC-SRR-10）。
-  - name: rejects_submitting_a_rereview_draft_with_an_invalid_answer
-    basis: [RC-SRR-10, RC-INV-07]
+  # D-106：複審草稿保存時就檢查作答（RC-RDR-11），與初審相同。
+  - name: rejects_saving_a_rereview_draft_with_an_invalid_answer
+    basis: [RC-RDR-11, RC-INV-07]
     given: [{ use: weighted_rereview_answered }]
     when: { run: SaveRereviewDraft, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "abc" }], comment: "複審評語" } }
-    then: { result: SUCCESS }
-    observe:
-      - run: SubmitRereview
-        as: rereviewer_h1
-        input: { caseId: "${c}", submissionId: "${s2}" }
-        expect: { result: REJECTED, code: VALIDATION_ERROR }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  # 草稿的答案保存時已經檢查過；提交時擋下的是輸入裡的 answers（RC-SRR-10）。
+  - name: rejects_submitting_a_rereview_with_an_invalid_answer_in_the_input
+    basis: [RC-SRR-10, RC-INV-07]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: SubmitRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "abc" }], comment: "複審評語" } }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
 
   - name: rejects_revising_a_rereview_with_an_invalid_answer
     basis: [RC-RVR-10, RC-INV-07]
@@ -3258,7 +3297,3 @@ not_covered:
       RC-AUD-03 有沒有對應的整合測試，D-103 起草時沒有確認
   - item: 稽核紀錄同時間時的順序（RC-LCY-05、RC-AUD-04 的排序部分）
     reason: 範例比對清單時不比順序（specs/README.md 第四節）；由建構 PR 的整合測試驗證（D-092 第 4 點）
-  - item: 複審草稿的分數（RS-INV-06 的複審部分）
-    reason: >
-      負責人 2026-12-04 決定方向改為複審草稿保存時也計分（D-103 第 8 點），條文待新的裁決（草稿 55）。
-      現在的程式在保存之後是 0，既不是規則寫的 null，也不是算出來的分數；在新的裁決之前不寫範例

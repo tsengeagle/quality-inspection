@@ -52,9 +52,9 @@ invariants:
     status: decided
     source: [{ decision: D-085 }]
   - id: RS-INV-06
-    text: 草稿的 totalScore：初審草稿保存時計分（建立時是 0）；複審草稿不計分，是 null，提交時才計分（D-069 第 7 點）
+    text: 草稿的 totalScore：建立時是 0，保存時依作答計分（沒有作答是 0）；初審與複審相同。提交時重新計分
     status: decided
-    source: [{ decision: D-069 }, { decision: D-085 }]
+    source: [{ decision: D-085 }, { decision: D-106 }]
 
 deferred_behaviors:
   - 附件（attachmentRefsJson）：沒有任何行為寫入，修正時也不帶到新的提交；等附件的上傳與儲存策略裁決（D-085 第 11 點）
