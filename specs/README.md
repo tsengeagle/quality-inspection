@@ -131,9 +131,13 @@ specs/
 | 無法評估（D-065） | 有 `spec_version: 2` 的規格，而 `spec-profile.yaml` 是 `profile_version: 1` |
 | 只列出（D-063） | `given`、`when`、`then`、`observe` 完全相同的兩個範例：可能是刻意的重複 |
 | 只列出（`spec_version: 2`，D-065） | `given`、`when` 相同、`result` 與 `code` 也相同，但其餘斷言不同的兩個範例；斷言了 `proposed` 事件的範例 |
-| 只列出 | 沒有任何範例涵蓋的規則；`basis` 含 `proposed` 規則的範例 |
+| 擋下（`spec_version: 2`，D-103） | 沒有任何範例涵蓋、也沒有列在任何一份 `not_covered` 的 `rules` 的規則。跨目錄的紀錄算數；只在 `item` 的文字裡提到規則 id 不算 |
+| 只列出（`spec_version: 2`，D-103） | 沒有範例、列在 `not_covered` 的 `rules` 的規則 |
+| 只列出 | `spec_version: 1` 的目錄與草稿裡沒有任何範例涵蓋的規則；`basis` 含 `proposed` 規則的範例 |
 
-「只列出」的兩項原定在第 4 期完成後改為擋下。執行器已完成（第四節「執行」），改為擋下另案處理：`RP-INV-04` 由抽選的 use case 執行，現在擋下會卡住。
+「沒有範例的規則」原定在第 4 期完成後改為擋下，D-103 改為擋下 `spec_version: 2` 的目錄。擋下之後，一條規則要嘛有範例，要嘛在 `not_covered` 的 `rules` 留下不寫範例的理由。檢查程式不判斷理由寫得對不對、有沒有過期，也看不出範例只涵蓋了規則的一部分；這些靠人審。
+
+`basis` 含 `proposed` 規則的範例仍然只列出。
 
 ## 七、HTTP 契約（D-061）
 
@@ -304,7 +308,7 @@ use case：
 | `usecases.yaml` | `output_types`（名稱 → `name`、`type` 的清單）。命令與查詢的輸出都寫 `output.fields` | `input_note`、`success.output` |
 | `examples.yaml` | `expectations`（名稱 → 斷言）；範例的 `clock`（`start`）、`matrix`（`columns`、`key`、`rows`）；步驟的 `advance`、`port`、`returns`；`then` 與 `expect` 的斷言欄位（見下） | |
 
-`not_covered[].rules` 只能放規則 id。
+`not_covered[].rules` 只能放規則 id，可以是另一個目錄的規則（D-103）。不寫範例的規則要列在這裡，不能只寫在 `item` 的文字裡（第六節）。
 
 ### 斷言
 

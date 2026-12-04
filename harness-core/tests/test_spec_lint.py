@@ -998,6 +998,40 @@ class SpecLintV2Test(unittest.TestCase):
         self.change("specs/review-case/examples.yaml", "basis: [RC-DRF-S1, RS-T-01]", "basis: [RC-DRF-S1]")
         self.assert_blocked("model.yaml RS-T-01：這條轉移沒有任何範例涵蓋")
 
+    # --- D-103：沒有範例的規則要有 not_covered 的紀錄 ---
+
+    INVARIANT = ("deferred_transitions:",
+                 "invariants:\n  - { id: RS-INV-09, text: 測試用的不變量, status: decided, "
+                 "source: [{ doc: docs/02-ddd/state-machine.md }] }\n\ndeferred_transitions:")
+
+    def test_uncovered_rule_without_a_not_covered_record_is_blocked(self):
+        self.change("specs/review-submission/model.yaml", *self.INVARIANT)
+        self.assert_blocked("RS-INV-09：沒有任何範例涵蓋，也沒有列在任何 not_covered 的 rules")
+
+    def test_uncovered_rule_listed_in_not_covered_rules_passes(self):
+        # 跨目錄：review-submission 的規則寫在 review-case 的 not_covered
+        self.change("specs/review-submission/model.yaml", *self.INVARIANT)
+        self.change("specs/review-case/examples.yaml", "not_covered:\n",
+                    "not_covered:\n  - rules: [RS-INV-09]\n    reason: 測試用\n")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+        self.assertIn("沒有範例、列在 not_covered 的規則（1）：RS-INV-09", report)
+
+    def test_rule_id_mentioned_only_in_an_item_does_not_count(self):
+        self.change("specs/review-submission/model.yaml", *self.INVARIANT)
+        self.change("specs/review-case/examples.yaml", "not_covered:\n",
+                    "not_covered:\n  - item: 只在文字裡提到 RS-INV-09\n    reason: 測試用\n")
+        self.assert_blocked("RS-INV-09：沒有任何範例涵蓋，也沒有列在任何 not_covered 的 rules")
+
+    def test_uncovered_rule_in_a_draft_is_only_listed(self):
+        self.change("specs/review-submission/model.yaml", *self.INVARIANT)
+        # 擋下的規格不能引用草稿，所以三個 v2 的目錄一起移到草稿
+        for name in ("review-submission", "review-case", "sampling-batch"):
+            shutil.move(os.path.join(self.tmp, "specs", name), os.path.join(self.tmp, "draft", name))
+        passed, report = self.lint(report_only=["draft"])
+        self.assertTrue(passed, report)
+        self.assertIn("沒有任何範例涵蓋的規則（1）：RS-INV-09", report)
+
     def test_transitions_sharing_from_and_by_need_different_conditions(self):
         rel = "specs/review-submission/model.yaml"
         self.change(rel, "deferred_transitions:",

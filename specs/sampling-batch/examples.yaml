@@ -117,7 +117,7 @@ examples:
     then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
 
   - name: rejects_sampling_of_a_project_not_activated
-    basis: [SB-EXE-01]
+    basis: [SB-EXE-01, RP-INV-04]
     given:
       - use: review-project.published_project
       - use: two_candidates

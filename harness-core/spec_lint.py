@@ -485,6 +485,7 @@ class Aggregate:
         self.rules = {}          # id -> (檔案, 規則)
         self.needs_outcome = set()
         self.covered = set()
+        self.exempt = set()      # not_covered 的 rules 列出的規則 id（D-103）
         self.usecases = {}
         self.error_codes = set()
         self.guards = set()
@@ -1207,6 +1208,8 @@ class Aggregate:
                 if rule_id not in all_ids:
                     self.error("examples.yaml not_covered 第 %d 項" % index,
                                "rules 只能放規則 id，%s 不是；其他的項目寫在 item" % (rule_id,))
+                elif isinstance(rule_id, str):
+                    self.exempt.add(rule_id)
         return covered
 
     def check_distinguishable(self, doc, fixtures):
@@ -1336,6 +1339,8 @@ def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design
     # 涵蓋：擋下的規則只算擋下的範例；草稿的規則算所有範例
     covered_strict = {r for agg in aggregates if not agg.lenient for r in agg.covered}
     covered_all = {r for agg in aggregates for r in agg.covered}
+    # D-103：不寫範例的理由要寫在 not_covered 的 rules。跨目錄的引用算數；擋下的規則只算擋下的紀錄
+    exempt_strict = {r for agg in aggregates if not agg.lenient for r in agg.exempt}
     report, failed = [], False
     strict_count = 0
     for agg in aggregates:
@@ -1345,7 +1350,14 @@ def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design
         for rule_id in [r for r in uncovered if r in agg.transitions]:
             agg.error("model.yaml %s" % rule_id, "這條轉移沒有任何範例涵蓋")
         uncovered = [r for r in uncovered if r not in agg.transitions]
-        if uncovered:
+        if agg.version == 2 and not agg.lenient:
+            # D-103：v2 擋下的目錄，沒有範例的規則要列在某一份 not_covered 的 rules
+            exempted = [r for r in uncovered if r in exempt_strict]
+            for rule_id in [r for r in uncovered if r not in exempt_strict]:
+                agg.error(rule_id, "沒有任何範例涵蓋，也沒有列在任何 not_covered 的 rules：補範例，或在 not_covered 寫明理由")
+            if exempted:
+                agg.notes.append("沒有範例、列在 not_covered 的規則（%d）：%s" % (len(exempted), "、".join(exempted)))
+        elif uncovered:
             agg.notes.append("沒有任何範例涵蓋的規則（%d）：%s" % (len(uncovered), "、".join(uncovered)))
         if not agg.lenient:
             strict_count += 1
