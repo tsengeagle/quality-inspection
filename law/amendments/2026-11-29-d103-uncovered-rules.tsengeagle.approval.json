@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-11-29-d103-uncovered-rules",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:7831294d53ae22839db97d9eada04c919658f6eec8d61751c091adc0d8a44695",
+  "reviewed_commit": "2e0df59e47c0cbcb9ba6af0a6a2f81fb8eb5c4ab",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDqf0wgvEMMWMrJ6HI1xncHGLxtNVZ4s8LkDVAqp5VT7J2rgz2ROVLi\nZE7KcIFZ+VAooSbFWR+9SUdLiYrypdIKAQAAARc=\n-----END SSH SIGNATURE-----\n"
+}
