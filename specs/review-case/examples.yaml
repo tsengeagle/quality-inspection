@@ -761,16 +761,6 @@ examples:
           output:
             "entries[submissionId=${s1}]": { stage: INITIAL, status: DRAFT, revisionNo: 1, totalScore: "0" }
 
-  - name: a_rereview_draft_is_not_scored
-    basis: [RS-INV-06]
-    given: [{ use: rereview_answered }]
-    when: { run: GetRevisionHistory, as: rereviewer_h1, input: { caseId: "${c}" } }
-    then:
-      result: SUCCESS
-      output:
-        "entries[submissionId=${s2}]": { stage: REREVIEW, status: DRAFT, revisionNo: 1, comment: "複審評語" }
-      absent: ["entries[submissionId=${s2}].totalScore"]
-
   - name: starts_the_rereview
     basis: [RC-T-07, RC-STR-S1, RC-STR-S2]
     derived_from: [TS-RR-002]
@@ -3268,3 +3258,7 @@ not_covered:
       RC-AUD-03 有沒有對應的整合測試，D-103 起草時沒有確認
   - item: 稽核紀錄同時間時的順序（RC-LCY-05、RC-AUD-04 的排序部分）
     reason: 範例比對清單時不比順序（specs/README.md 第四節）；由建構 PR 的整合測試驗證（D-092 第 4 點）
+  - item: 複審草稿的分數（RS-INV-06 的複審部分）
+    reason: >
+      負責人 2026-12-04 決定方向改為複審草稿保存時也計分（D-103 第 8 點），條文待新的裁決（草稿 55）。
+      現在的程式在保存之後是 0，既不是規則寫的 null，也不是算出來的分數；在新的裁決之前不寫範例

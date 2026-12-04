@@ -119,14 +119,6 @@ E-04、E-05 與 E-03 是同一類：兩個各自有測試的部分，中間的�
 
 E-10、E-11 加起來，指出同一件事：白名單是一張表，但「哪些端點要套用它」沒有清單。每個端點各自裁決遮罩時，沒有人回頭對照。草稿 49 第五節建議的檢查（`SYSTEM_ADMIN` 讀得到的查詢必須有以 `SYSTEM_ADMIN` 身分、用 `only` 封閉的範例）可以把這件事變成閘門。
 
-## 2026-11-29
-
-寫 D-103 的範例時，後端測試擋下來的（RS-INV-06 原本沒有任何範例）。**起草者判斷是缺陷，負責人還沒有確認。** 本機 JDK 17 實測。
-
-| # | 缺陷 | 當時的律法 | 為什麼沒被擋下 | 修正 | 對 harness 的回應 |
-|---|---|---|---|---|---|
-| E-12 | 複審草稿保存之後，`totalScore` 是 0，不是 null。`ReviewSubmission.createRereviewDraft` 沒有設定分數（null），但 `SaveRereviewDraftUseCase` 第 107 行以 `BigDecimal.ZERO` 代替 null 再呼叫 `updateDraft`（它不接受 null）。修正歷程對複審醫師顯示這份草稿的分數是 0 | RS-INV-06「複審草稿不計分，是 null，提交時才計分」已立法（D-069 第 7 點、D-085） | RS-INV-06 沒有任何範例（`spec_lint` 只列出、不擋）。`ReviewDraftSaved` 事件的 `detail` 刻意寫 null，所以看事件也看不出來 | 範例 `a_rereview_draft_is_not_scored` 凍結在 `known-test-failures.txt`（D-103 的修法 PR）；建構 PR 讓複審草稿的分數維持 null | D-103 本身：沒有範例的規則改為擋下，之後同類的規則一定有範例或有紀錄的理由。另外待裁決：分數是 0 與 null 對使用者有沒有差別（前端怎麼顯示），起草者沒有查 |
-
 ## 之後怎麼記
 
 負責人 2026-11-27 裁決（草稿 48 的 L-3、L-4）：
