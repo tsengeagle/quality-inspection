@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-04-d098-decision-log-line-break",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:b251e41e182ed613d1eb7bf214c644eda4e090a8226b1431710a0e9204ee29fc",
+  "reviewed_commit": "56e5df6c33cde2becbe0adbf1b5de8cf936f688a",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDIrfZ6Jbd0XxlZwaEXOkJB4j79tSrLIBgBzGx3SrpbsFcnCEk9NqMh\n7j6rEP4qybKeuBiftaO8khEpLu7xARcOAQAAAUY=\n-----END SSH SIGNATURE-----\n"
+}
