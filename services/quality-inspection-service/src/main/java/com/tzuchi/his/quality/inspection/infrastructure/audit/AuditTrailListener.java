@@ -32,7 +32,8 @@ public class AuditTrailListener {
         entity.setActorUserName(event.getActorUserName());
         entity.setHospitalId(event.getHospitalId());
         entity.setOccurredAt(event.getOccurredAt());
-        entity.setDetail(event.getDetail());
+        // D-098：事件帶結構化的資料，在這裡才變成字串
+        entity.setDetail(AuditDetailJson.write(event.getDetail()));
         repository.save(entity);
 
         log.debug("Audit trail recorded: {} {} {} by {}",

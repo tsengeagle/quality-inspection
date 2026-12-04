@@ -1,5 +1,6 @@
 package com.tzuchi.his.quality.inspection.domain;
 
+import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditDetailJson;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.event.InitialReviewFixedEvent;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.event.RereviewCompletedEvent;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.event.RereviewStartedEvent;
@@ -31,7 +32,7 @@ class RereviewSliceEventPropertiesTest {
                 () -> assertEquals("c1", e.getCaseId()),
                 () -> assertEquals("s1", e.getSubmissionId()),
                 () -> assertEquals("INITIAL_REVIEW_FIXED", e.getAction()),
-                () -> assertEquals("{\"submissionId\":\"s1\"}", e.getDetail()));
+                () -> assertEquals("{\"submissionId\":\"s1\"}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -45,7 +46,7 @@ class RereviewSliceEventPropertiesTest {
                 () -> assertEquals(new BigDecimal("20"), e.getInitialScore()),
                 () -> assertEquals(new BigDecimal("5"), e.getQualityThreshold()),
                 () -> assertEquals("CASE_ESCALATED_TO_REREVIEW", e.getAction()),
-                () -> assertEquals("{\"score\":20,\"threshold\":5}", e.getDetail()));
+                () -> assertEquals("{\"score\":20,\"threshold\":5}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -58,7 +59,7 @@ class RereviewSliceEventPropertiesTest {
                 () -> assertNull(e.getTriggeredBySubmissionId()),
                 () -> assertNull(e.getQualityThreshold()),
                 () -> assertEquals("CASE_ESCALATED_TO_REREVIEW", e.getAction()),
-                () -> assertEquals("{\"trigger\":\"manual\"}", e.getDetail()));
+                () -> assertEquals("{\"trigger\":\"manual\"}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -69,7 +70,7 @@ class RereviewSliceEventPropertiesTest {
                 () -> assertEquals("rr1", e.getRereviewerId()),
                 () -> assertEquals(DUE_AT, e.getDueAt()),
                 () -> assertEquals("REREVIEWER_ASSIGNED", e.getAction()),
-                () -> assertEquals("{\"rereviewerId\":\"rr1\"}", e.getDetail()));
+                () -> assertEquals("{\"rereviewerId\":\"rr1\"}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -78,7 +79,7 @@ class RereviewSliceEventPropertiesTest {
         assertAll(
                 () -> assertEquals("rr2", e.getRereviewerId()),
                 () -> assertEquals("REREVIEWER_ASSIGNED", e.getAction()),
-                () -> assertEquals("{\"rereviewerId\":\"rr2\",\"reassignment\":true}", e.getDetail()));
+                () -> assertEquals("{\"rereviewerId\":\"rr2\",\"reassignment\":true}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -89,7 +90,7 @@ class RereviewSliceEventPropertiesTest {
                 () -> assertEquals("s2", e.getSubmissionId()),
                 () -> assertEquals("rr1", e.getRereviewerId()),
                 () -> assertEquals("REREVIEW_STARTED", e.getAction()),
-                () -> assertEquals("{\"submissionId\":\"s2\"}", e.getDetail()));
+                () -> assertEquals("{\"submissionId\":\"s2\"}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -103,7 +104,7 @@ class RereviewSliceEventPropertiesTest {
                 () -> assertEquals(new BigDecimal("15"), e.getRereviewScore()),
                 () -> assertEquals(new BigDecimal("10.00"), e.getFinalScore()),
                 () -> assertEquals("REREVIEW_SUBMITTED", e.getAction()),
-                () -> assertEquals("{\"rereviewScore\":15,\"finalScore\":10.00}", e.getDetail()));
+                () -> assertEquals("{\"rereviewScore\":15,\"finalScore\":10.00}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -113,6 +114,6 @@ class RereviewSliceEventPropertiesTest {
                 () -> assertEquals("c1", e.getCaseId()),
                 () -> assertEquals("s2", e.getSubmissionId()),
                 () -> assertEquals("CASE_CLOSED_AFTER_REREVIEW", e.getAction()),
-                () -> assertEquals("{\"submissionId\":\"s2\"}", e.getDetail()));
+                () -> assertEquals("{\"submissionId\":\"s2\"}", AuditDetailJson.write(e.getDetail())));
     }
 }

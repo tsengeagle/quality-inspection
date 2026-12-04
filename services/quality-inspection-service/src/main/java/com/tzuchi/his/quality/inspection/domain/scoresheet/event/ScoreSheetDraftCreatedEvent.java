@@ -12,7 +12,7 @@ public class ScoreSheetDraftCreatedEvent extends DomainEvent {
                                         String hospitalId) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "ScoreSheetDefinition", scoreSheetId, "DRAFT_CREATED",
-              "{\"projectId\":\"" + projectId + "\"}");
+              detailOf("projectId", projectId));
         this.projectId = projectId;
     }
 

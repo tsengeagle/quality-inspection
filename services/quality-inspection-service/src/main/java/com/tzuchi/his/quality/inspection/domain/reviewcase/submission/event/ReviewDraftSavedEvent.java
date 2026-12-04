@@ -17,7 +17,7 @@ public class ReviewDraftSavedEvent extends DomainEvent {
                                   String submissionId, BigDecimal totalScore) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "ReviewSubmission", submissionId, "DRAFT_SAVED",
-              String.format("{\"caseId\":\"%s\",\"totalScore\":%s}", caseId, totalScore));
+              detailOf("caseId", caseId, "totalScore", totalScore));
         this.caseId = caseId;
     }
 

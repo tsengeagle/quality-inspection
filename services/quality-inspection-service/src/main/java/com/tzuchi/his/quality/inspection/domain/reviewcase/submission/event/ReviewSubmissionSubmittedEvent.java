@@ -21,8 +21,7 @@ public class ReviewSubmissionSubmittedEvent extends DomainEvent {
                                            BigDecimal totalScore, String reviewerId) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "ReviewSubmission", submissionId, "SUBMITTED",
-              String.format("{\"caseId\":\"%s\",\"totalScore\":%s,\"reviewerId\":\"%s\"}",
-                      caseId, totalScore, reviewerId));
+              detailOf("caseId", caseId, "totalScore", totalScore, "reviewerId", reviewerId));
         this.caseId = caseId;
         this.stage = stage;
     }

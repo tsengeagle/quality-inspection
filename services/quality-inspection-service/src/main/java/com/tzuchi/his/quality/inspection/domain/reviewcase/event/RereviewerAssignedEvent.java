@@ -23,9 +23,9 @@ public class RereviewerAssignedEvent extends DomainEvent {
                                    Instant dueAt,
                                    boolean reassignment) {
         super(source, eventId, occurredAt, actorUserId, actorUserName, hospitalId, "ReviewCase", caseId, "REREVIEWER_ASSIGNED",
-                reassignment
-                        ? String.format("{\"rereviewerId\":\"%s\",\"reassignment\":true}", rereviewerId)
-                        : String.format("{\"rereviewerId\":\"%s\"}", rereviewerId));
+              reassignment
+                      ? detailOf("rereviewerId", rereviewerId, "reassignment", true)
+                      : detailOf("rereviewerId", rereviewerId));
         this.rereviewerId = rereviewerId;
         this.dueAt = dueAt;
         this.reassignment = reassignment;

@@ -12,7 +12,7 @@ public class SamplingBatchStartedEvent extends DomainEvent {
                                       String executionMode) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "SamplingBatch", batchId, "STARTED",
-              String.format("{\"projectId\":\"%s\",\"executionMode\":\"%s\"}", projectId, executionMode));
+              detailOf("projectId", projectId, "executionMode", executionMode));
         this.projectId = projectId;
     }
 

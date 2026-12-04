@@ -14,8 +14,7 @@ public class SamplingCandidatesPreparedEvent extends DomainEvent {
                                             int populationCount, int eligibleCount, int excludedCount) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "SamplingBatch", batchId, "CANDIDATES_PREPARED",
-              String.format("{\"populationCount\":%d,\"eligibleCount\":%d,\"excludedCount\":%d}",
-                      populationCount, eligibleCount, excludedCount));
+              detailOf("populationCount", populationCount, "eligibleCount", eligibleCount, "excludedCount", excludedCount));
         this.populationCount = populationCount;
         this.eligibleCount = eligibleCount;
         this.excludedCount = excludedCount;

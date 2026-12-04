@@ -1,11 +1,7 @@
 package com.tzuchi.his.quality.inspection.domain.reviewcase.submission.event;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tzuchi.his.quality.inspection.domain.common.DomainEvent;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.time.Instant;
 
 /**
@@ -13,8 +9,6 @@ import java.time.Instant;
  * 稽核 detail 不帶分數，格式 {"caseId","oldSubmissionId","stage","revisionNo"}，以 JSON 序列化產生（D-083 第 5 點）。
  */
 public class ReviewSubmissionRevisedEvent extends DomainEvent {
-
-    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final String caseId;
     private final String oldSubmissionId;
@@ -27,24 +21,11 @@ public class ReviewSubmissionRevisedEvent extends DomainEvent {
                                          String stage, int revisionNo) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "ReviewSubmission", newSubmissionId, "REVISED",
-              detail(caseId, oldSubmissionId, stage, revisionNo));
+              detailOf("caseId", caseId, "oldSubmissionId", oldSubmissionId, "stage", stage, "revisionNo", revisionNo));
         this.caseId = caseId;
         this.oldSubmissionId = oldSubmissionId;
         this.stage = stage;
         this.revisionNo = revisionNo;
-    }
-
-    private static String detail(String caseId, String oldSubmissionId, String stage, int revisionNo) {
-        Map<String, Object> d = new LinkedHashMap<>();
-        d.put("caseId", caseId);
-        d.put("oldSubmissionId", oldSubmissionId);
-        d.put("stage", stage);
-        d.put("revisionNo", revisionNo);
-        try {
-            return JSON.writeValueAsString(d);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException(e);
-        }
     }
 
     public String getCaseId() { return caseId; }

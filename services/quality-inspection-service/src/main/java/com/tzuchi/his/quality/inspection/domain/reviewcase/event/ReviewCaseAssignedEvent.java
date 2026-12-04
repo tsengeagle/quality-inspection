@@ -18,8 +18,7 @@ public class ReviewCaseAssignedEvent extends DomainEvent {
                                     String reviewerId, Instant dueAt) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "ReviewCase", caseId, "ASSIGNED",
-              String.format("{\"reviewerId\":\"%s\",\"dueAt\":\"%s\"}", reviewerId,
-                      dueAt));
+              detailOf("reviewerId", reviewerId, "dueAt", dueAt == null ? null : dueAt.toString()));
         this.assignedReviewerId = reviewerId;
     }
 

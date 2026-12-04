@@ -15,7 +15,7 @@ public class InitialReviewFixedEvent extends DomainEvent {
                                    String caseId,
                                    String submissionId) {
         super(source, eventId, occurredAt, actorUserId, actorUserName, hospitalId, "ReviewCase", caseId, "INITIAL_REVIEW_FIXED",
-                String.format("{\"submissionId\":\"%s\"}", submissionId));
+              detailOf("submissionId", submissionId));
         this.submissionId = submissionId;
     }
 

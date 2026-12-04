@@ -1,5 +1,6 @@
 package com.tzuchi.his.quality.inspection.application.reviewcase;
 
+import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditDetailJson;
 import com.tzuchi.his.quality.inspection.application.common.AccessDeniedException;
 import com.tzuchi.his.quality.inspection.application.common.ActorContext;
 import com.tzuchi.his.quality.inspection.application.common.DomainRole;
@@ -121,6 +122,6 @@ class CancelReviewCaseUseCaseTest {
         ReviewCaseCancelledEvent event = (ReviewCaseCancelledEvent) eventPublisher.events.get(0);
         assertEquals("c1", event.getCaseId());
         assertEquals("a\"b\\c\nd", event.getReason());
-        assertEquals("{\"reason\":\"a\\\"b\\\\c\\nd\"}", event.getDetail());
+        assertEquals("{\"reason\":\"a\\\"b\\\\c\\nd\"}", AuditDetailJson.write(event.getDetail()));
     }
 }

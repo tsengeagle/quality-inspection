@@ -12,7 +12,7 @@ public class ScoreSheetBoundToProjectEvent extends DomainEvent {
                                           String scoreSheetId) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "ReviewProject", projectId, "SCORE_SHEET_BOUND",
-              "{\"scoreSheetId\":\"" + scoreSheetId + "\"}");
+              detailOf("scoreSheetId", scoreSheetId));
         this.scoreSheetId = scoreSheetId;
     }
 

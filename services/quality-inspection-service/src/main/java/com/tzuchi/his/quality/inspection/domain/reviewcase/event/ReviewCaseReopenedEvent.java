@@ -19,7 +19,7 @@ public class ReviewCaseReopenedEvent extends DomainEvent {
                                     String reviewerId, Instant dueAt) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "ReviewCase", caseId, "REOPENED",
-              String.format("{\"reviewerId\":\"%s\",\"dueAt\":\"%s\"}", reviewerId, dueAt));
+              detailOf("reviewerId", reviewerId, "dueAt", dueAt == null ? null : dueAt.toString()));
         this.reviewerId = reviewerId;
         this.dueAt = dueAt;
     }

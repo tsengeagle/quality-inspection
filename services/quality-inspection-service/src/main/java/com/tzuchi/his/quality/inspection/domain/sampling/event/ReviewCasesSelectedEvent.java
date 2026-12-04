@@ -11,7 +11,7 @@ public class ReviewCasesSelectedEvent extends DomainEvent {
                                      String hospitalId, String batchId, int selectedCount) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "SamplingBatch", batchId, "CASES_SELECTED",
-              String.format("{\"selectedCount\":%d}", selectedCount));
+              detailOf("selectedCount", selectedCount));
         this.selectedCount = selectedCount;
     }
 

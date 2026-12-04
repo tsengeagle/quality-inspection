@@ -23,9 +23,8 @@ public class InitialReviewCompletedEvent extends DomainEvent {
                                         BigDecimal totalScore, BigDecimal qualityThreshold) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "ReviewCase", caseId, "INITIAL_REVIEW_COMPLETED",
-              String.format("{\"projectId\":\"%s\",\"submissionId\":\"%s\",\"reviewerId\":\"%s\","
-                              + "\"totalScore\":%s,\"qualityThreshold\":%s}",
-                      projectId, submissionId, reviewerId, totalScore, qualityThreshold));
+              detailOf("projectId", projectId, "submissionId", submissionId, "reviewerId", reviewerId,
+                      "totalScore", totalScore, "qualityThreshold", qualityThreshold));
         this.projectId = projectId;
         this.submissionId = submissionId;
         this.reviewerId = reviewerId;

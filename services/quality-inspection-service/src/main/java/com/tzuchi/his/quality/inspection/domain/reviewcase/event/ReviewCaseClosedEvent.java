@@ -18,7 +18,7 @@ public class ReviewCaseClosedEvent extends DomainEvent {
                                  String caseId,
                                  String submissionId) {
         super(source, eventId, occurredAt, actorUserId, actorUserName, hospitalId, "ReviewCase", caseId, "CASE_CLOSED_AFTER_REREVIEW",
-                String.format("{\"submissionId\":\"%s\"}", submissionId));
+              detailOf("submissionId", submissionId));
         this.submissionId = submissionId;
     }
 

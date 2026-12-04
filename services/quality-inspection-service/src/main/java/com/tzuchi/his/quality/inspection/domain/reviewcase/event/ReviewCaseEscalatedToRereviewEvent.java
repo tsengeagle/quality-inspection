@@ -4,6 +4,7 @@ import com.tzuchi.his.quality.inspection.domain.common.DomainEvent;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Map;
 
 /**
  * 案件進入複審（domain-events.md §6.5，D-069 第 4 點）。固定初審時分數大於品質線自動進入，
@@ -20,7 +21,7 @@ public class ReviewCaseEscalatedToRereviewEvent extends DomainEvent {
     private ReviewCaseEscalatedToRereviewEvent(Object source, String eventId, Instant occurredAt, String actorUserId, String actorUserName,
                                                String hospitalId, String caseId, String projectId,
                                                String triggeredBySubmissionId, BigDecimal initialScore,
-                                               BigDecimal qualityThreshold, String detail) {
+                                               BigDecimal qualityThreshold, Map<String, Object> detail) {
         super(source, eventId, occurredAt, actorUserId, actorUserName, hospitalId, "ReviewCase", caseId, "CASE_ESCALATED_TO_REREVIEW", detail);
         this.projectId = projectId;
         this.triggeredBySubmissionId = triggeredBySubmissionId;
@@ -35,7 +36,7 @@ public class ReviewCaseEscalatedToRereviewEvent extends DomainEvent {
                                                            BigDecimal qualityThreshold) {
         return new ReviewCaseEscalatedToRereviewEvent(source, eventId, occurredAt, actorUserId, actorUserName, hospitalId, caseId,
                 projectId, fixedSubmissionId, initialScore, qualityThreshold,
-                String.format("{\"score\":%s,\"threshold\":%s}", initialScore, qualityThreshold));
+                detailOf("score", initialScore, "threshold", qualityThreshold));
     }
 
     /** 管理者手工送複審。 */
@@ -43,7 +44,7 @@ public class ReviewCaseEscalatedToRereviewEvent extends DomainEvent {
                                                             String hospitalId, String caseId, String projectId,
                                                             BigDecimal initialScore) {
         return new ReviewCaseEscalatedToRereviewEvent(source, eventId, occurredAt, actorUserId, actorUserName, hospitalId, caseId,
-                projectId, null, initialScore, null, "{\"trigger\":\"manual\"}");
+                projectId, null, initialScore, null, detailOf("trigger", "manual"));
     }
 
     public String getCaseId() { return getEntityId(); }

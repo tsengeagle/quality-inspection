@@ -1,5 +1,6 @@
 package com.tzuchi.his.quality.inspection.application.reviewcase;
 
+import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditDetailJson;
 import com.tzuchi.his.quality.inspection.application.common.AccessDeniedException;
 import com.tzuchi.his.quality.inspection.application.common.ActorContext;
 import com.tzuchi.his.quality.inspection.application.common.DomainRole;
@@ -132,7 +133,7 @@ class CloseRereviewUseCaseTest {
         assertEquals(1, eventPublisher.events.size());
         assertEquals("CASE_CLOSED_AFTER_REREVIEW", eventPublisher.events.get(0).getAction());
         assertEquals(REREVIEWER_ID, eventPublisher.events.get(0).getActorUserId());
-        assertFalse(eventPublisher.events.get(0).getDetail().contains("finalScore"),
+        assertFalse(AuditDetailJson.write(eventPublisher.events.get(0).getDetail()).contains("finalScore"),
                 "close event detail must not carry finalScore (D-033)");
     }
 

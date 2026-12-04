@@ -1,5 +1,6 @@
 package com.tzuchi.his.quality.inspection.application.reviewcase;
 
+import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditDetailJson;
 import com.tzuchi.his.quality.inspection.application.common.AccessDeniedException;
 import com.tzuchi.his.quality.inspection.application.common.ActorContext;
 import com.tzuchi.his.quality.inspection.application.common.DomainRole;
@@ -342,6 +343,6 @@ class ReviseInitialReviewUseCaseTest {
         assertEquals("INITIAL", event.getStage());
         assertEquals(2, event.getRevisionNo());
         assertEquals("{\"caseId\":\"" + CASE_ID + "\",\"oldSubmissionId\":\"" + SUBMISSION_ID
-                + "\",\"stage\":\"INITIAL\",\"revisionNo\":2}", event.getDetail());
+                + "\",\"stage\":\"INITIAL\",\"revisionNo\":2}", AuditDetailJson.write(event.getDetail()));
     }
 }

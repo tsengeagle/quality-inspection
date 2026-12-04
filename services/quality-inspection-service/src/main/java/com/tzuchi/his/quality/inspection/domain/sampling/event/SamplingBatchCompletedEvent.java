@@ -17,10 +17,8 @@ public class SamplingBatchCompletedEvent extends DomainEvent {
                                         int eligibleCount, int excludedCount) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "SamplingBatch", batchId, "COMPLETED",
-              // D-068 第 3 點：原有三個鍵的順序不變，兩個計數接在後面
-              String.format("{\"projectId\":\"%s\",\"selectedCount\":%d,\"populationCount\":%d,"
-                              + "\"eligibleCount\":%d,\"excludedCount\":%d}",
-                      projectId, selectedCount, populationCount, eligibleCount, excludedCount));
+              detailOf("projectId", projectId, "selectedCount", selectedCount, "populationCount", populationCount,
+                      "eligibleCount", eligibleCount, "excludedCount", excludedCount));
         this.projectId = projectId;
         this.selectedCount = selectedCount;
         this.populationCount = populationCount;
