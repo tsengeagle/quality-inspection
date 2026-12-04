@@ -23,6 +23,21 @@ describe('CasesService', () => {
     httpMock.verify();
   });
 
+  // D-108（RC-LST-06）
+  it('sends assignedToMe only when asked for the cases of the actor', () => {
+    const empty = { success: true, data: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } };
+
+    service.getCases({ assignedToMe: true, page: 0, size: 20 }).subscribe();
+    const mine = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
+    expect(mine.request.params.get('assignedToMe')).toBe('true');
+    mine.flush(empty);
+
+    service.getCases({ page: 0, size: 20 }).subscribe();
+    const all = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
+    expect(all.request.params.has('assignedToMe')).toBeFalse();
+    all.flush(empty);
+  });
+
   it('maps review case list query truth from backend response', () => {
     let actual: unknown;
 

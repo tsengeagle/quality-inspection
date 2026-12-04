@@ -39,6 +39,14 @@ class ActorContextServiceStub {
     });
   }
 
+  setRoles(currentRole: string, roles: string[]): void {
+    this.subject.next({ userId: 'U-REVIEWER', userName: 'Reviewer', roles, currentRole, hospitalId: 'H-001' });
+  }
+
+  getSnapshot(): { currentRole: string | null; roles: string[] } {
+    return this.subject.getValue();
+  }
+
   resolvePrimaryRole(fallbackRole: string): string {
     return this.subject.getValue().currentRole ?? fallbackRole;
   }
@@ -182,5 +190,69 @@ describe('CaseListPageComponent', () => {
       }
     }
   });
-});
+  // D-108（RC-LST-06）：「我的佇列」只列本人的案件
+  describe('my queue (D-108)', () => {
+    const lastCriteria = () => casesService.getCases.calls.mostRecent().args[0];
 
+    it('asks the backend for the cases assigned to the actor on the my-queue tab', () => {
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+
+      expect(component.uiState.tab).toBe('MY_QUEUE');
+      expect(lastCriteria().assignedToMe).toBeTrue();
+      expect(lastCriteria().status).toBe('PENDING_INITIAL_REVIEW');
+    });
+
+    it('does not narrow the list on the other tabs', () => {
+      activatedRoute.setQueryParams({ tab: 'ALL_CASES' });
+      fixture.detectChanges();
+
+      expect(lastCriteria().assignedToMe).toBeUndefined();
+    });
+
+    it('keeps the rereviewer default status', () => {
+      actorContextService.setRole('REREVIEWER');
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+
+      expect(lastCriteria().assignedToMe).toBeTrue();
+      expect(lastCriteria().status).toBe('PENDING_REREVIEW');
+    });
+
+    it('lists both sides for a doctor who is reviewer and rereviewer: no default status', () => {
+      actorContextService.setRoles('REREVIEWER', ['REREVIEWER', 'REVIEWER']);
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+
+      expect(component.uiState.tab).toBe('MY_QUEUE');
+      expect(lastCriteria().assignedToMe).toBeTrue();
+      expect(lastCriteria().status).toBeUndefined();
+    });
+
+    it('still lets a dual-role doctor narrow the queue by status', () => {
+      actorContextService.setRoles('REREVIEWER', ['REREVIEWER', 'REVIEWER']);
+      activatedRoute.setQueryParams({ tab: 'MY_QUEUE', status: 'PENDING_REREVIEW' });
+      fixture.detectChanges();
+
+      expect(lastCriteria().assignedToMe).toBeTrue();
+      expect(lastCriteria().status).toBe('PENDING_REREVIEW');
+    });
+
+    it('shows the my-queue tab to doctors only, and sends other roles to all cases', () => {
+      for (const [role, shown, tab] of [
+        ['REVIEWER', true, 'MY_QUEUE'], ['REREVIEWER', true, 'MY_QUEUE'],
+        ['AUDITOR', false, 'ALL_CASES'], ['HOSPITAL_MANAGER', false, 'MY_MANAGED_PROJECTS'],
+        ['SYSTEM_ADMIN', false, 'ALL_CASES']
+      ] as Array<[string, boolean, string]>) {
+        actorContextService.setRole(role);
+        fixture = TestBed.createComponent(CaseListPageComponent);
+        activatedRoute.setQueryParams({});
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.showMyQueueTab).withContext(role).toBe(shown);
+        expect(fixture.componentInstance.uiState.tab).withContext(role).toBe(tab);
+        expect(!!fixture.nativeElement.querySelector('[data-testid="case-list-tab-my-queue"]')).withContext(role).toBe(shown);
+      }
+    });
+  });
+});
