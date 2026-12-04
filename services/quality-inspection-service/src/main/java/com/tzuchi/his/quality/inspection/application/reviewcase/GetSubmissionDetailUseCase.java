@@ -39,13 +39,13 @@ public class GetSubmissionDetailUseCase {
         SubmissionDetailView view = queryPort.findDetailById(submissionId)
                 .orElseThrow(() -> new ResourceNotFoundException("SUBMISSION_NOT_FOUND", "ReviewSubmission not found: " + submissionId));
 
-        accessPolicy.requireAccess(actor, caseQueryPort.findDetailById(view.getCaseId())
+        DomainRole role = accessPolicy.requireAccess(actor, caseQueryPort.findDetailById(view.getCaseId())
                 .orElseThrow(() -> new ResourceNotFoundException("CASE_NOT_FOUND", "ReviewCase not found: " + view.getCaseId())));
-        if (actor.hasRole(DomainRole.REREVIEWER) && "REREVIEW".equals(view.getStage())
+        if (role == DomainRole.REREVIEWER && "REREVIEW".equals(view.getStage())
                 && !actor.getUserId().equals(view.getReviewerId())) {
             throw new AccessDeniedException("Cannot read another rereviewer's submission content");
         }
-        boolean shouldMask = !accessPolicy.canReadContent(actor, view.getStage(), view.getReviewerId());
+        boolean shouldMask = !accessPolicy.canReadContent(role, actor.getUserId(), view.getStage(), view.getReviewerId());
 
         if (!shouldMask) {
             return view;
@@ -53,7 +53,7 @@ public class GetSubmissionDetailUseCase {
 
         List<String> maskedFields = List.of("answers", "comment", "totalScore", "attachmentRefsJson");
         // D-084 第 4 點：SYSTEM_ADMIN 只取得白名單欄位（permission-matrix §5.1），沒有 createdAt
-        if (actor.hasRole(DomainRole.SYSTEM_ADMIN)) {
+        if (role == DomainRole.SYSTEM_ADMIN) {
             return new WhitelistedSubmissionDetailView(view.getSubmissionId(), view.getCaseId(), view.getStage(),
                     view.getRevisionNo(), view.getStatus(), view.getReviewerId(), view.getSubmittedAt(), maskedFields);
         }

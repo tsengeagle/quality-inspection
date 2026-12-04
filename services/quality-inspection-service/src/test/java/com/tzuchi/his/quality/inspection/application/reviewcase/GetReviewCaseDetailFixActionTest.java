@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -30,8 +31,11 @@ class GetReviewCaseDetailFixActionTest {
     @BeforeEach
     void setUp() {
         queryPort = mock(ReviewCaseQueryPort.class);
-        useCase = new GetReviewCaseDetailUseCase(queryPort, mock(ReviewReadAccessPolicy.class),
-                mock(CaseDetailMetadataMapper.class));
+        // D-107：授權政策回傳這次讀取採用的身分
+        ReviewReadAccessPolicy accessPolicy = mock(ReviewReadAccessPolicy.class);
+        when(accessPolicy.requireAccess(any(ActorContext.class), any(ReviewCaseDetailView.class)))
+                .thenReturn(DomainRole.REVIEWER);
+        useCase = new GetReviewCaseDetailUseCase(queryPort, accessPolicy, mock(CaseDetailMetadataMapper.class));
     }
 
     private static ActorContext doctor() {

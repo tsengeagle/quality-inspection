@@ -42,7 +42,7 @@ public class GetRevisionHistoryUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("CASE_NOT_FOUND", "ReviewCase not found: " + caseId));
 
         List<ReviewSubmission> submissions = submissionRepository.findAllByCaseId(caseId);
-        accessPolicy.requireAccess(actor, reviewCase, submissions);
+        DomainRole role = accessPolicy.requireAccess(actor, reviewCase, submissions);
 
         List<ReviewSubmission> sorted = submissions.stream()
                 .sorted(Comparator.comparing(ReviewSubmission::getStage)
@@ -53,8 +53,8 @@ public class GetRevisionHistoryUseCase {
                 .map(s -> new RevisionHistoryEntry(
                         s.getSubmissionId(), s.getStage().name(), s.getReviewerId(),
                         s.getStatus().name(), s.getRevisionNo(),
-                        accessPolicy.canReadContent(actor, s.getStage().name(), s.getReviewerId()) ? s.getTotalScore() : null,
-                        accessPolicy.canReadContent(actor, s.getStage().name(), s.getReviewerId()) ? s.getComment() : null, s.getSubmittedAt(), s.getSupersededBySubmissionId()))
+                        accessPolicy.canReadContent(role, actor.getUserId(), s.getStage().name(), s.getReviewerId()) ? s.getTotalScore() : null,
+                        accessPolicy.canReadContent(role, actor.getUserId(), s.getStage().name(), s.getReviewerId()) ? s.getComment() : null, s.getSubmittedAt(), s.getSupersededBySubmissionId()))
                 .collect(Collectors.toList());
 
         return new RevisionHistoryView(caseId, entries);

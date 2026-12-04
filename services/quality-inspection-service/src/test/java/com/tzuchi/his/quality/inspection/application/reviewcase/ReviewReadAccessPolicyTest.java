@@ -131,4 +131,79 @@ class ReviewReadAccessPolicyTest {
         assertEquals("HOSPITAL_SCOPE_MISMATCH", e.getErrorCode());
         assertTrue(records.readers.isEmpty());
     }
+
+    // ---- D-107：剛好具備 REVIEWER 與 REREVIEWER 的人，依他在本案的身分讀取 ----
+
+    private static ActorContext dual(String id) {
+        return new ActorContext(id, id, EnumSet.of(DomainRole.REVIEWER, DomainRole.REREVIEWER), Optional.of("H001"));
+    }
+
+    @Test
+    void singleRole_returnsThatRole_D107() {
+        history("someone-else");
+
+        assertEquals(DomainRole.AUDITOR, policy.requireAccess(actor("A", DomainRole.AUDITOR), caseView(null)));
+        assertEquals(DomainRole.REREVIEWER, policy.requireAccess(actor("B", DomainRole.REREVIEWER), caseView("B")));
+        assertEquals(DomainRole.SYSTEM_ADMIN, policy.requireAccess(actor("S", DomainRole.SYSTEM_ADMIN), caseView("B")));
+    }
+
+    @Test
+    void dualRoleInitialReviewer_readsAsReviewerAndIsRecorded_D107() {
+        history("someone-else");
+
+        assertEquals(DomainRole.REVIEWER, policy.requireAccess(dual("initial"), caseView("someone-else")));
+        assertEquals(Set.of("c|initial"), records.readers.keySet());
+    }
+
+    @Test
+    void dualRoleCurrentRereviewer_readsAsRereviewerWithoutReaderRecord_D107() {
+        history("B");
+
+        assertEquals(DomainRole.REREVIEWER, policy.requireAccess(dual("B"), caseView("B")));
+        assertTrue(records.readers.isEmpty());
+        assertFalse(records.calls.contains("pin:c"));
+    }
+
+    // 複審優先：他同時是本案的初審醫師也一樣（狀態機走不到，這裡是防線）
+    @Test
+    void dualRoleOnBothSides_readsAsRereviewer_D107() {
+        history("initial");
+
+        assertEquals(DomainRole.REREVIEWER, policy.requireAccess(dual("initial"), caseView("initial")));
+        assertTrue(records.readers.isEmpty());
+    }
+
+    @Test
+    void dualRoleInitialReviewerInRereviewHistory_isDenied_D107() {
+        history("initial");
+
+        assertThrows(AccessDeniedException.class, () -> policy.requireAccess(dual("initial"), caseView("someone-else")));
+        assertTrue(records.readers.isEmpty());
+    }
+
+    @Test
+    void dualRoleInitialReviewerWithIncompleteHistory_isDenied_D107() {
+        records.incompleteCases.add("c");
+
+        assertThrows(AccessDeniedException.class, () -> policy.requireAccess(dual("initial"), caseView(null)));
+        assertTrue(records.readers.isEmpty());
+    }
+
+    @Test
+    void dualRoleOutsideTheCase_isDenied_D107() {
+        history("someone-else");
+
+        assertThrows(AccessDeniedException.class, () -> policy.requireAccess(dual("A"), caseView("someone-else")));
+        assertTrue(records.readers.isEmpty());
+    }
+
+    @Test
+    void canReadContent_followsTheAdoptedRole_D107() {
+        assertTrue(policy.canReadContent(DomainRole.REVIEWER, "A", "INITIAL", "A"));
+        assertTrue(policy.canReadContent(DomainRole.REVIEWER, "A", "REREVIEW", "B"));
+        assertFalse(policy.canReadContent(DomainRole.REREVIEWER, "A", "INITIAL", "A"));
+        assertTrue(policy.canReadContent(DomainRole.REREVIEWER, "A", "REREVIEW", "A"));
+        assertFalse(policy.canReadContent(DomainRole.REREVIEWER, "A", "REREVIEW", "B"));
+        assertFalse(policy.canReadContent(DomainRole.SYSTEM_ADMIN, "A", "INITIAL", "A"));
+    }
 }
