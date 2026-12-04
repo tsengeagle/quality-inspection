@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-11-27-d100-admin-whitelist",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:99e3799a3b434fa58af1f166e65ded85417f485282042bdf3bb13d79e894022e",
+  "reviewed_commit": "fd582d5173c5aa1e008e405bf98dabb7fc7944c6",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAB7ylOygRDd5YJgL689RcOAReNneUV1rCHgyXHXR5JB2lGZwU2GSH9\naWy4nXbTk4Vj9x/G2GfYHXld8VJVnCkOAQAAAQU=\n-----END SSH SIGNATURE-----\n"
+}
