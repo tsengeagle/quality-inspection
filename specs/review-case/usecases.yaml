@@ -1288,15 +1288,22 @@ usecases:
     guards: [RC-G-01, RC-G-02, RC-G-03]
     rules:
       - id: RC-CSS-01
-        when: 操作者同時具備兩個以上的角色（院區範圍先檢查）
-        outcome: { result: REJECTED, code: ACCESS_DENIED }
+        when: 操作者同時具備兩個以上的角色，其中至少一個角色符合讀取的條件（見 RC-CSS-02）
+        text: 照常成功，不因為多角色拒絕；回應與單一角色相同。與案件詳情的 RC-DET-01 不同：題目裡沒有初審的資訊（D-033），多角色的保護在這支查詢沒有作用
+        outcome: { result: SUCCESS }
         status: decided
-        source: [{ decision: D-101 }, { rule: RC-DET-01 }]
+        source: [{ decision: D-101 }]
       - id: RC-CSS-02
-        when: 操作者是 REVIEWER，但不是本案的初審醫師，也沒有提交過本案的初審；或是 REREVIEWER，但不是本案目前的複審醫師，也沒有提交過本案的複審
+        when: 操作者具備的角色裡，沒有一個符合下列任一條件：HOSPITAL_MANAGER 或 AUDITOR；REVIEWER，而且是本案的初審醫師或提交過本案的初審；REREVIEWER，而且是本案目前的複審醫師或提交過本案的複審
         outcome: { result: REJECTED, code: ACCESS_DENIED }
         status: decided
         source: [{ decision: D-101 }, { rule: RC-DET-02 }]
+      - id: RC-CSS-06
+        when: 操作者同時具備 SYSTEM_ADMIN 與其他角色，操作者的院區與案件的 hospitalId 不同
+        text: SYSTEM_ADMIN 不在這支查詢的角色裡，它的跨院區讀取（D-042、D-047）不適用；院區範圍（RC-G-03）照操作者的院區判斷
+        outcome: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+        status: decided
+        source: [{ decision: D-101 }, { rule: RC-G-03 }]
       - id: RC-CSS-03
         when: 通過前面的檢查，不論案件的狀態
         text: caseId 等於輸入；scoreSheetVersionId 是案件的評分表版本；sections 是那份評分表的章節與題目，內容與 score-sheet 的 GetScoreSheetSections 相同
