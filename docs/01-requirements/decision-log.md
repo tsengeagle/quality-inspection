@@ -4338,26 +4338,26 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/examples.yaml`、`specs/review-project/examples.yaml`、`specs/sampling-batch/examples.yaml`、`specs/README.md` 第六、十節
 - 後續：RC-ACD-01 的單元測試（建構）；範例執行器的擴充（另一題）
 
-## D-104 — `frontend-check` 快取 Playwright 的瀏覽器，安裝步驟自己設上限並重試
+
+## D-104 — `frontend-check` 安裝 Playwright 的步驟自己設上限並重試
 
 ### Status
 
-`accepted`（2026-12-04，負責人在 #220 的 `frontend-check` 被取消之後提出，照起草者的建議裁決）
+`accepted`（2026-12-04，負責人在 #220 的 `frontend-check` 被取消之後提出；實測之後負責人選擇不做快取，只留上限與重試）
 
 ### Decision
 
-1. **快取瀏覽器**：`frontend-check` 以 `actions/cache` 快取 `~/.cache/ms-playwright`，鍵值是作業系統加 `frontends/quality-inspection-frontend/package-lock.json` 的雜湊。Playwright 的版本由 lockfile 決定，所以 lockfile 不變時瀏覽器不必重新下載。
-2. **安裝的指令不變**：仍是 `playwright install --with-deps chromium`。瀏覽器已經在快取裡時，它自己會跳過下載；系統套件（apt）每次仍然安裝，快取不涵蓋。
-3. **安裝步驟自己設上限並重試**：每一次嘗試最多 180 秒（`timeout 180`），失敗或逾時重試一次；整個步驟 `timeout-minutes: 7`。卡住時不再吃滿整個 job 的 20 分鐘。
+1. **安裝步驟自己設上限並重試**：每一次嘗試最多 180 秒（`timeout 180`），失敗或逾時重試一次；整個步驟 `timeout-minutes: 7`。卡住時不再吃滿整個 job 的 20 分鐘。
+2. **安裝的指令不變**：仍是 `playwright install --with-deps chromium`。
+3. **不快取瀏覽器**：實測沒有省到時間（見 Evidence）。
 4. **檢查的內容不變**：型別檢查、單元測試、E2E 跑的指令與判定都不改；job 的 20 分鐘上限不改。
-5. **不做的**：不改用 Playwright 的容器映像（單元測試用的 Chrome 要跟著調整，改動比較大）。
+5. **不做的**：不改用 Playwright 的容器映像（單元測試用的 Chrome 要跟著調整，改動比較大）。縮短安裝時間的其他做法另外討論。
 
 ### Relationship / Evidence
 
 - **起因**：2026-12-04，#220 的 `frontend-check`（run `47259739360`）在「install playwright chromium」卡住，20 分鐘後被取消，PR 不能合併；人工重跑之後 2 分 10 秒通過。log 看不出卡在下載還是 apt。
-- **量到的時間**（重跑成功的那一次）：安裝 40 秒，整個 job 約 2 分 10 秒。所以快取每次省的時間不多，這個裁決主要解決的是卡住（第 3 點）。
-- **快取的範圍**：GitHub 的快取依分支隔離，PR 寫入的快取只有同一個分支讀得到，`main` 的快取 PR 只能讀。PR 不能替別的 PR 或 `main` 換掉瀏覽器。
-- **沒有確認的**：新的 workflow 只在本裁決的修法 PR 上實際跑過；重試在真的卡住時有沒有作用，沒有辦法刻意重現。
+- **快取的實測**（PR #223 的提交 `0d4066c`，run `47278807781` 跑兩次，第二次快取命中）：還原 253 MB 的快取 7 秒，安裝步驟 36 秒，合計 43 秒；沒有快取時安裝是 40 秒。安裝的時間幾乎都在系統套件（apt，主要是字型），瀏覽器的下載只占幾秒。所以不做快取。
+- **沒有確認的**：重試在真的卡住時有沒有作用，沒有辦法刻意重現。上限與重試的寫法在 #223 上正常安裝時通過。
 
 ### Mapping
 
