@@ -2783,6 +2783,43 @@ examples:
       result: SUCCESS
       output: { "content[caseId=${c}]": { status: CLOSED, reviewerId: u-r1, rereviewerId: u-rr1 } }
 
+  # D-101 第 7 點之 4：案件的評分表走 HTTP。兩題的評分表讓 conditionExpression 的 null 與非 null 都被觀察到。
+  - name: reads_the_case_score_sheet_over_http
+    basis: [RC-CSS-03]
+    given: [{ use: two_item_sheet_case }]
+    when:
+      http: { method: GET, path: "/review-cases/${c}/score-sheet" }
+      as: manager_h1
+    then:
+      result: SUCCESS
+      output:
+        caseId: "${c}"
+        scoreSheetVersionId: "${sv}"
+        sections:
+          - sectionId: S1
+            items:
+              - { itemId: I1, scoreType: BOOLEAN, maxScore: "10", weight: "1", requiredRule: ALWAYS_REQUIRED }
+              - { itemId: I2, scoreType: RANGE, maxScore: "20", weight: "0.5", requiredRule: CONDITIONAL, conditionExpression: "I1 == true" }
+
+  # 還沒有開始初審的案件：受指派的初審醫師走 HTTP 拿到題目（實測的 X-01）。
+  - name: assigned_reviewer_reads_the_case_score_sheet_over_http
+    basis: [RC-CSS-03]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when:
+      http: { method: GET, path: "/review-cases/${c}/score-sheet" }
+      as: reviewer_h1
+    then:
+      result: SUCCESS
+      output: { caseId: "${c}", scoreSheetVersionId: "${sv}" }
+
+  - name: rejects_the_case_score_sheet_for_a_system_admin_over_http
+    basis: [RC-G-01]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when:
+      http: { method: GET, path: "/review-cases/${c}/score-sheet" }
+      as: admin
+    then: { result: REJECTED, code: ROLE_DENIED }
+
   - name: reads_a_closed_case_detail_over_http
     basis: [RC-DTV-01]
     given: [{ use: case_in_CLOSED }]
