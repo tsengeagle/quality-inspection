@@ -27,8 +27,8 @@ class ArchitectureRulesTest {
     static final ArchRule arch05ReportingUsesOnlyApplicationCommon =
             ArchitectureRules.ARCH_05_REPORTING_USES_ONLY_APPLICATION_COMMON;
 
-    /** D-096 第 2 點：既有的三個讀取模型凍結在基線，只擋新增。 */
+    /** D-096 第 2 點：既有的三個讀取模型凍結在基線，只擋新增。D-098 第 7 點：範圍加上 domain，沒有既有違規。 */
     @ArchTest
-    static final ArchRule arch06NoJacksonInApplicationOrReporting =
-            freeze(ArchitectureRules.ARCH_06_NO_JACKSON_IN_APPLICATION_OR_REPORTING);
+    static final ArchRule arch06NoJacksonInDomainApplicationOrReporting =
+            freeze(ArchitectureRules.ARCH_06_NO_JACKSON_IN_DOMAIN_APPLICATION_OR_REPORTING);
 }

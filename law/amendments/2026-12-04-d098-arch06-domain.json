@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-04-d098-arch06-domain",
+  "decision": "D-098",
+  "reason": "D-098 第 7 點的修法 PR 二：建構（#235、#236）完成後 domain 已經沒有 Jackson，ARCH-06 的範圍加上 domain；違規樣本與合規對照跟著改；凍結基線裡這條規則的鍵跟著名稱改，基線的內容不變；D-098 的 Evidence 補上第 6 點確認的範圍與建構的結果",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/architecture/",
+    "services/quality-inspection-service/src/test/resources/archunit_store/"
+  ]
+}

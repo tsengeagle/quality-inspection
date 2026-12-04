@@ -65,14 +65,16 @@ class ArchitectureRuleSamplesTest {
     }
 
     @Test
-    void arch06_detectsJacksonInApplicationAndReporting() {
-        List<String> violations = violations("jackson", ArchitectureRules::noJacksonInApplicationOrReporting);
+    void arch06_detectsJacksonInDomainApplicationAndReporting() {
+        List<String> violations = violations("jackson", ArchitectureRules::noJacksonInDomainApplicationOrReporting);
 
         assertReported(violations, "ApplicationViewUsesJsonIgnore");
         assertReported(violations, "ApplicationViewUsesJsonIgnoreProperties");
         assertReported(violations, "ReportingUsesObjectMapper");
         assertNotReported(violations, "AllowedPlainView");
-        assertNotReported(violations, "AllowedDomainEventUsesObjectMapper");
+        assertReported(violations, "DomainEventUsesObjectMapper");
+        assertNotReported(violations, "AllowedDomainEventCarriesMap");
+        assertNotReported(violations, "AllowedAuditWriterUsesObjectMapper");
     }
 
     private static List<String> violations(String sample, Function<String, ArchRule> rule) {

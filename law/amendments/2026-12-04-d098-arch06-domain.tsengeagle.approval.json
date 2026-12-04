@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-04-d098-arch06-domain",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:75a9e676437406d831b2cb2de5a8ab8205e7425bd129303622f788fc5d257c2c",
+  "reviewed_commit": "7cd9b7ed703b77995c19ed7c4bd790e859e276c8",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECYD90vQFXuldMUQROKpxmG+zvPZseScJLJFMQTUz6SqktWL6pxKsJL\n38LAdvKN8vjvlEnxhYk48V0fnyWgIjMMAQAAAUE=\n-----END SSH SIGNATURE-----\n"
+}
