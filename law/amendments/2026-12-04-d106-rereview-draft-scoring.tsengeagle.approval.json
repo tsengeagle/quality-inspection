@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-04-d106-rereview-draft-scoring",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:e34feb95bd927f22574b089985648f4715fb507e3e3a2360143e5bbf5ae4dd53",
+  "reviewed_commit": "ee93919d63ec959a116e652db12008b4f1f50cf5",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDnDg/QopwZT2wgroLaRZpBTJtANQkxRoMlH3XcVTwDK84r+ejGMJPe\nGnJORysume810yrnR94IMPsiCob/AHoEAQAAASs=\n-----END SSH SIGNATURE-----\n"
+}
