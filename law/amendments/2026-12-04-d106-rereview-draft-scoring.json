@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-04-d106-rereview-draft-scoring",
+  "decision": "D-106",
+  "reason": "複審草稿保存時檢查作答並計分，與初審相同（負責人 2026-12-04 對草稿 55 全部照建議裁決）：RS-INV-06 改寫成不分階段；新增 RC-RDR-11；RC-SRR-10 改寫；新增 4 個範例、改寫 1 個；3 個範例在現在的程式上是紅的，凍結在已知失敗清單，由建構 PR 解凍",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-submission/model.yaml",
+    "specs/review-case/usecases.yaml",
+    "specs/review-case/examples.yaml",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}
