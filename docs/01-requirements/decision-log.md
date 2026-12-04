@@ -4447,3 +4447,53 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/known-test-failures.txt`
 - `docs/03-contracts/api-spec.md`、`docs/02-ddd/domain-events.md`、`docs/05-ui/ui-page-spec-ui013複審作業頁.md`
 - 後續：後端的建構 PR（`SaveRereviewDraftUseCase`、`ReviewSubmission.createRereviewDraft`）；前端的 PR（複審作業頁，實測的 X-10）
+
+## D-107 — 同時是初審與複審醫師的人，依他在本案的身分讀取案件內容
+
+### Status
+
+`accepted`（2026-12-04，負責人對 `docs/harness/56-multi-role-read-access-draft.md` 的 M-1～M-8 全部照建議裁決）
+
+### Decision
+
+點號 1～8 對應草稿的 M-1～M-8。
+
+1. **開放的組合（M-1）**：只開放「剛好具備 `REVIEWER` 與 `REREVIEWER` 兩個角色」。其他的多角色（含 `HOSPITAL_MANAGER`、`AUDITOR`、`SYSTEM_ADMIN` 的任何組合）讀案件內容（案件詳情、提交明細、修正歷史）仍然一律 `ACCESS_DENIED`。
+2. **採用的身分（M-2）**：由後端依這個人在本案的身分決定，請求不能指定。複審優先：是本案目前的複審醫師，或提交過本案的複審，採用 `REREVIEWER`；否則採用 `REVIEWER`。採用之後，授權、投影、作業情境都與只具備該角色的操作者相同。
+   - 採用 `REVIEWER` 的人要是本案的初審醫師，或提交過本案的初審；否則 `ACCESS_DENIED`。
+   - 只出現在本案複審指派歷史裡的人（被指派過、開始複審之前被改派走）：`ACCESS_DENIED`，即使他是本案的初審醫師。
+3. **複審指派歷史不完整（M-3）**：採用 `REVIEWER` 時與單一角色相同，不能證明不是歷史複審醫師就 `ACCESS_DENIED`。採用 `REREVIEWER` 的不受影響。
+4. **讀取者紀錄（M-4）**：照採用的身分。採用 `REVIEWER` 寫入，採用 `REREVIEWER` 不寫。
+5. **回應（M-5）**：`actorRole` 是採用的身分。兩個作業情境照採用的身分建立：採用 `REVIEWER` 時 `rereviewContext` 是 `READONLY_BLOCKED`、`ROLE_DENIED`，反過來也一樣。回應的形狀不變，HTTP 契約不改。
+6. **提交明細、修正歷史（M-6）**：與案件詳情同一套，以提交或歷程所屬的案件判斷身分。
+7. **不動的（M-7）**：稽核的兩個查詢（持有 `REREVIEWER` 就遮罩）、案件列表、案件的評分表（D-101）、寫入的命令。
+8. **分批（M-8）**：本裁決的修法 PR（規格、範例、文件）→ 後端的建構 PR（解凍範例）→ 前端（先寫頁面規格）。
+9. **改寫的舊裁決**：
+   - D-094 第 7 點的「多角色讀案件內容一律 `ACCESS_DENIED`」：範圍改成第 1 點。D-035 第 5 點、D-055 第 7 點已由 D-094 更正，跟著改。
+   - D-033 不變：採用 `REREVIEWER` 的人拿到的就是盲審的投影。
+10. **與草稿不同的地方**：
+    - 草稿 2.4 與第六節說「提交過本案的初審、被改派走、再被指派為複審醫師」走得通。查了狀態機之後不是：改派初審醫師只能在 `PENDING_INITIAL_REVIEW`（RC-T-20），提交初審之後回不到這個狀態（退回只能在 `INITIAL_REVIEW_IN_PROGRESS`，RC-T-10）。走得通的是「寫過初審的**草稿**、案件退回重開並改派、再被指派為複審醫師」。他以複審醫師的身分讀，看不到任何一筆初審的分數，包括自己那份草稿的（範例 `dual_role_former_initial_reviewer_reads_blind_as_the_rereviewer`）。
+    - 所以「同一個人在同一個案件兩邊都符合」在狀態機裡走不到。第 2 點的複審優先仍然寫明，作為防線，由建構 PR 的單元測試驗證。
+    - 草稿 M-8 列的範例「以初審醫師的身分讀過之後，被指派為本案的複審醫師，得到 `REREVIEWER_HAS_READ_INITIAL`」做不出來：採用 `REVIEWER` 的人一定還是本案的初審醫師，指派他當複審醫師會先被 `REREVIEWER_SAME_AS_REVIEWER` 擋下。第 4 點的讀取者紀錄由建構 PR 的單元測試驗證。
+    - 草稿 M-2 把「出現在複審指派歷史」放在採用 `REREVIEWER` 的那一步，再由 RC-DET-02 拒絕。規格寫成一條直接拒絕的規則（RC-DET-05），結果相同。
+11. **凍結十個範例**：下列範例在現在的程式上是紅的（都得到 `ACCESS_DENIED`），凍結在 `known-test-failures.txt`，由建構 PR 解凍：`dual_role_initial_reviewer_opens_a_new_initial_review`、`dual_role_initial_reviewer_reads_the_full_case_detail`、`dual_role_rereviewer_opens_a_new_rereview_blind`、`dual_role_rereviewer_reads_a_blind_case_detail`、`dual_role_former_initial_reviewer_reads_blind_as_the_rereviewer`、`dual_role_initial_reviewer_reads_the_own_initial_submission`、`dual_role_rereviewer_reads_the_initial_submission_masked`、`dual_role_rereviewer_reads_the_own_rereview_submission`、`dual_role_initial_reviewer_reads_the_full_history`、`dual_role_rereviewer_history_hides_the_initial_review`。
+
+### Relationship / Evidence
+
+- **起因**：D-101 第 14 點、題目清單 12。醫院有同時是初審與複審醫師的人（負責人 2026-12-04 確認）；他們寫入做得到、題目讀得到，但案件詳情被 D-094 第 7 點拒絕，作業頁開不了。
+- **理由**：多角色拒絕保護的是盲審（D-033）：不能讓複審醫師用另一個角色讀到同一個案件的初審。由後端依本案的身分決定、複審優先，保護不靠前端傳對角色。判斷用的資料（目前的複審醫師、複審的提交、複審指派歷史）就是 RC-DET-03 已經在用的。
+- **規則**：`GetReviewCaseDetail` 的 RC-DET-01（改寫）、RC-DET-04～06（新增）；RC-DET-02、03 寫明只適用於單一角色。`GetSubmissionDetail` 的 RC-SBD-01、02（改寫）、RC-SBD-03（新增）。`GetRevisionHistory` 的 RC-RVH-01、02（改寫）、RC-RVH-04、05（新增）。
+- **範例**：新增 13 個，修正歷史的矩陣加一列（管理者兼初審醫師，拒絕）；3 個既有範例改 `basis`（預期不變）。範例的操作者加上 `manager_reviewer_h1`。
+- **現在的程式**（本機，JDK 17，只跑 `AcceptanceExamplesTest`）：503 個測試，失敗的 10 個就是第 11 點列的；其餘新增的範例（拒絕的 3 個與矩陣的新列）在現在的程式上就通過。
+- **預期值的確認**：本機先把建構做出來（`ReviewReadAccessPolicy` 回傳採用的身分，三支讀取照它決定投影），跑 `./gradlew test`：1656 個測試方法，0 個失敗，新增的範例全部通過，HTTP 契約的檢查通過。起草時把雙角色複審醫師的複審分數寫成 10，實跑得到 20（準備步驟的題目是 FIXED，作答就得滿分，與 D-106 起草時相同的錯）；三個範例已改成 20。建構另開 PR。
+- **原型裡跟著改的測試**（都在建構 PR）：`PermanentBlindReviewReadApiTest` 原本驗證「複審醫師加初審醫師」一律 403，改成只驗其他組合，並加上雙角色在兩種身分下的讀取（真的 HTTP 與內嵌資料庫）；`ReviewReadAccessPolicyTest` 加上採用身分的八個測試，包含複審優先、歷史不完整、讀取者紀錄。
+- **修法 PR 的狀態**（沒有建構，凍結之後）：`./gradlew test` 執行 1644 個測試方法，失敗 10 個，與清單完全相同，建置成功；`spec_lint` 通過。
+- **沒有驗證的**：對執行中的系統與真實資料庫的行為；前端（雙角色的人登入後的角色、案件列表與作業頁的入口）；雙角色遇到複審指派歷史不完整的情況沒有範例（範例做不出不完整的歷史，與 RC-DET-03 的那一半相同）。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（RC-DET-01～06、RC-SBD-01～03、RC-RVH-01、02、04、05）
+- `specs/review-case/examples.yaml`
+- `services/quality-inspection-service/known-test-failures.txt`
+- `docs/02-ddd/permission-matrix.md` §5、`docs/03-contracts/api-spec.md` §10.2
+- 後續：後端的建構 PR（`ReviewReadAccessPolicy`、`GetReviewCaseDetailUseCase`、`GetSubmissionDetailUseCase`、`GetRevisionHistoryUseCase`）；前端（先寫頁面規格）

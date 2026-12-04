@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-04-d107-dual-role-read-access",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:9c40d4cefc4138bdbb35170b19d0ae2e1cd3f81d8edfdcd75573ae028eafc426",
+  "reviewed_commit": "7443d77ff1b650ca734d7ebe7bc1a8b21f9a2925",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDwuTaF5BR+2Oays9SQdhz2FIuQTLTRzoPHtiQLHMGGC7yvL9I4RJen\nBpjpC7/RSHoef/rQhZsXUINx97ug6zsFAQAAAU0=\n-----END SSH SIGNATURE-----\n"
+}
