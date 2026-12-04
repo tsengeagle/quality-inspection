@@ -4362,3 +4362,29 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 ### Mapping
 
 - `.github/workflows/frontend-check.yml`
+## D-105 — PR 沒有動到前端時，`frontend-check` 跳過安裝 Playwright 與 E2E
+
+### Status
+
+`accepted`（2026-12-04，負責人同意題目清單第 14 題之 1 的建議）
+
+### Decision
+
+1. **判斷的範圍**：`pull_request` 觸發時，PR 帶來的修改裡沒有 `frontends/` 底下的檔案，也沒有 `.github/workflows/frontend-check.yml`，就跳過「install playwright chromium」與「e2e」兩個步驟。
+2. **其餘照跑**：`npm ci`、型別檢查、單元測試照跑；job 照樣回報結果，之後設為必要檢查也不會卡住。
+3. **一律全跑的情況**：`main` 的 push；判斷的指令失敗（比不出差異）時。
+4. **怎麼判斷**：`pull_request` 簽出的是合併提交，它的第一個 parent 是 base。`git diff --name-only HEAD^1 HEAD` 就是這個 PR 帶來的修改；簽出改為 `fetch-depth: 2`。不呼叫 GitHub API，不需要額外的權限。
+5. **不做的**：拿掉 `--with-deps`（題目清單第 14 題之 2）留待之後試跑。
+
+### Relationship / Evidence
+
+- **起因**：D-104 第 5 點；題目清單第 14 題。2026-12-04 的修法鏈（D-096～D-104）九個 PR 幾乎都只改文件與規格，每一個都安裝 Playwright 並跑 E2E，其中 #220 因安裝卡住被取消。
+- **前端的檢查不讀前端以外的檔案**：`package.json` 的指令、`playwright.config.ts`、`tsconfig*.json`、`karma.conf.js`、`angular.json`、`e2e/` 裡沒有指向 `frontends/quality-inspection-frontend/` 以外的路徑（2026-12-04 以關鍵字 `../..` 查的，沒有逐檔讀）。所以沒有動到前端的 PR，E2E 的結果與 `main` 相同。
+- **省下的時間**：安裝約 40 秒、E2E 約 17 秒（D-104 的實測），合計約 1 分鐘。起草題目清單時估的「1 分半」偏高。
+- **本機模擬**（同一段判斷套在 `main` 的合併提交上）：#222（只有文件）、#221（規格與文件）判為跳過；#223（改 workflow）判為全跑；#214、#210、#208（前端的建構）含 `frontends/`。
+- **沒有確認的**：跳過的那條路在 GitHub 上還沒有實際跑過。本裁決的修法 PR 改到 workflow，自己會全跑；要等下一個沒有動到前端的 PR 才看得到。
+
+### Mapping
+
+- `.github/workflows/frontend-check.yml`
+- `docs/harness/25-topic-backlog.md` 第 14 題

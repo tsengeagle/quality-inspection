@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-04-d105-frontend-check-skip-e2e",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:8e6c35f6e8be30c4d538cd0799235469cfd98b58e71905d2fca9b1dc99c5ec3b",
+  "reviewed_commit": "edfa95bcad9cf67cf98293989c12ad91534e1bbe",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAxXBDEeSkBPotvrpJ7QMrpL/jxqY+o3nPytK9Z/Zf31FiPcP1eyUMp\n23/DdRBZD2bnlpHpC5G1YdE9V41mgSALAQAAASU=\n-----END SSH SIGNATURE-----\n"
+}

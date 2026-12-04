@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-04-d105-frontend-check-skip-e2e",
+  "decision": "D-105",
+  "reason": "PR 沒有動到 frontends/ 或 frontend-check 的 workflow 時，跳過安裝 Playwright 與 E2E；型別檢查與單元測試照跑，main 的 push 全跑。前端的檢查不讀前端以外的檔案，跳過不改變結果",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    ".github/workflows/frontend-check.yml"
+  ]
+}
