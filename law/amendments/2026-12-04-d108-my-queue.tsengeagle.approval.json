@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-04-d108-my-queue",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:a8214b0af354c6e11e2f5bccec1280c1520f0b9c24d040ce20bb388052630537",
+  "reviewed_commit": "e206a861e40a65ddac61b6935ebf9d5db59ac059",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECydE059khAfpoGVm+/LEpsuF0p9IamtTvG1pdnNwOvKXT597x1ATTO\nEwhQHrjQ4TB6HcAdwkxU1GLtsPKCjKQKAQAAAVQ=\n-----END SSH SIGNATURE-----\n"
+}

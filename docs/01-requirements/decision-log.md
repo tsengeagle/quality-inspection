@@ -4497,3 +4497,44 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/known-test-failures.txt`
 - `docs/02-ddd/permission-matrix.md` §5、`docs/03-contracts/api-spec.md` §10.2
 - 後續：後端的建構 PR（`ReviewReadAccessPolicy`、`GetReviewCaseDetailUseCase`、`GetSubmissionDetailUseCase`、`GetRevisionHistoryUseCase`）；前端（先寫頁面規格）
+
+## D-108 — 案件列表的「我的佇列」只列本人的案件
+
+### Status
+
+`accepted`（2026-12-04，負責人對 `docs/harness/57-my-queue-draft.md` 的 Q-1、Q-2 直接裁決，Q-3～Q-8 全部照建議）
+
+### Decision
+
+點號 1～8 對應草稿的 Q-1～Q-8。
+
+1. **只列本人的案件（Q-1）**：案件列表頁的「我的佇列」只列出指派給登入者本人的案件。
+2. **同時是初審與複審醫師的人（Q-2）**：列出與本人有關的案件，也就是他當初審醫師的，加上他當複審醫師的。
+3. **後端的表示（Q-3）**：`ListReviewCases` 加一個輸入 `assignedToMe`（布林）。是 `true` 時只列出「目前的初審醫師是操作者，或目前的複審醫師是操作者」的案件；用的是登入者的身分，輸入不能指定別人。是 `false` 或沒有給時不篩選。與其他條件（院區、`status`、`batchId` 等）同時成立。規則是 RC-LST-06。
+4. **只看目前的指派（Q-4）**：曾經指派給他、現在已經改派的案件不列；他提交過但已經不是他的案件也不列。
+5. **不限角色（Q-5）**：管理者、稽核、`SYSTEM_ADMIN` 給 `true` 時照同一條規則，沒有指派就得到空的一頁。`SYSTEM_ADMIN` 的形狀仍然是白名單（RC-LST-03）。
+6. **「所有案件」不動（Q-6）**：醫師仍然看得到本院全部的案件（RC-LST-01）。
+7. **「我的佇列」預設的狀態（Q-7）**：同時是初審與複審醫師的人預設不帶狀態，兩邊的案件都列出；只有一個角色的醫師維持現在的預設（待初審、待複審）。這是前端的行為，寫在 UI-009 頁面規格。
+8. **每一列的按鈕不動（Q-8）**：「初審」「複審」照案件的狀態顯示。
+9. **既有的 `reviewerId`、`rereviewerId` 不動**：仍然可以填任何人的 id，兩個都給時要同時成立。
+10. **分批**：本裁決的修法 PR（規格、範例、文件）→ 後端的建構 PR（解凍範例）→ 前端（UI-009 頁面規格與列表頁）。
+11. **凍結十個範例**：下列範例在現在的程式上是紅的，凍結在 `known-test-failures.txt`，由建構 PR 解凍：`my_queue_lists_only_the_cases_assigned_to_the_reviewer`、`the_list_is_not_narrowed_without_assigned_to_me`、`my_queue_lists_the_case_of_its_rereviewer`、`my_queue_of_a_dual_role_doctor_lists_both_sides`、`my_queue_combines_with_the_status`、`my_queue_leaves_out_a_case_that_was_reassigned_away`、`my_queue_is_empty_for_roles_without_assignments.manager_h1`、`my_queue_is_empty_for_roles_without_assignments.auditor_h1`、`my_queue_is_empty_for_roles_without_assignments.admin`、`my_queue_over_http`。
+
+### Relationship / Evidence
+
+- **起因**：D-107 的前端盤點（題目清單 15）。列表頁的頁籤只決定預設的狀態，請求沒有帶醫師的 id，醫師看到的是本院該狀態的全部案件；按別人案件的「初審」「複審」會在案件詳情被拒絕。頁面規格 UI-009 §3.2、§3.3 寫的是「找到自己待處理的案件」。
+- **理由**：既有的 `reviewerId`、`rereviewerId` 兩個都給時要同時成立，雙角色的人得查兩次再合併，分頁的筆數與順序都會錯。由後端依登入者篩選只查一次，單一角色與雙角色用同一條規則。
+- **沒有洩漏的問題**：列出的是操作者本來就看得到的案件（RC-LST-01）的子集，欄位不變。
+- **範例**：新增 8 個（其中一個是三列的矩陣），準備步驟加一個「同一批次兩個案件」。HTTP 契約的形狀不變。
+- **現在的程式**（本機，JDK 17，只跑 `AcceptanceExamplesTest`）：513 個測試，失敗的 10 個就是第 11 點列的。走 use case 的範例是「`execute` 沒有 `assignedToMe` 這個參數」；走 HTTP 的那一個是後端不認得這個查詢參數，兩個案件都列出。
+- **預期值的確認**：本機先把建構做出來（use case、controller 加輸入，查詢加「初審醫師或複審醫師是這個人」的條件），跑 `./gradlew cleanTest test`：1668 個測試方法，0 個失敗，新增的範例全部通過，HTTP 契約的檢查通過。建構另開 PR。
+- **修法 PR 的狀態**（沒有建構，凍結之後）：`./gradlew cleanTest test` 執行 1666 個測試方法，失敗 10 個，與清單完全相同，建置成功；`spec_lint` 通過。
+- **沒有驗證、沒有立法的**：對執行中的系統與真實資料庫的行為；`assignedToMe` 給了不是布林的值時回什麼（照框架現在的行為，沒有規則也沒有範例）；`page`、`size` 的預設值與上限（D-100 第 8 點已經記下）。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`ListReviewCases` 的輸入、RC-LST-06）
+- `specs/review-case/examples.yaml`
+- `services/quality-inspection-service/known-test-failures.txt`
+- `docs/03-contracts/api-spec.md` §10.1
+- 後續：後端的建構 PR（`ListReviewCasesUseCase`、`ReviewCaseController`、`ReviewCaseQueryCriteria`、`ReviewCaseQueryAdapter`）；前端（`docs/05-ui` 的 UI-009、`case-list-page`、`CasesService.getCases`）

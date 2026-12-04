@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-04-d108-my-queue",
+  "decision": "D-108",
+  "reason": "D-108 的修法 PR：案件列表加輸入 assignedToMe，只列出目前的初審醫師或複審醫師是登入者本人的案件（RC-LST-06）；範例新增 8 個，現在的程式上是紅的 10 個（含矩陣的三列）凍結在已知失敗清單，由建構 PR 解凍；api-spec 跟著改",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}
