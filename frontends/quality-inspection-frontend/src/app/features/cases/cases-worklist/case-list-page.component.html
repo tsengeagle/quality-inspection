@@ -54,6 +54,9 @@
 <app-case-work-queue-table
   [cases]="cases"
   [metadataOnly]="projectionType === 'METADATA_ONLY'"
+  [actorUserId]="actorUserId"
+  [listedAsAwaitingActor]="isAwaitingQueue"
+  [canAssign]="canAssign"
   [showBusinessCommands]="showBusinessCommands">
 </app-case-work-queue-table>
 

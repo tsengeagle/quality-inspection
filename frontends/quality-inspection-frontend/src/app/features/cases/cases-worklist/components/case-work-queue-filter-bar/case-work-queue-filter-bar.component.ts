@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 
-import { CaseStatus } from '../../../models/case-status';
+import { CASE_STATUS_LABELS, CaseStatus } from '../../../models/case-status';
 
 /** C05 — CaseWorkQueueFilterBar (UI-009)
  *  Role-aware filter chips，emit filter change 到 container。 */
@@ -34,15 +34,9 @@ export class CaseWorkQueueFilterBarComponent {
    * INITIAL_REVIEW_COMPLETED、RETURNED 不在規格的清單裡，從「所有案件」頁籤看。
    */
   get availableStatuses(): Array<{ value: CaseStatus; label: string }> {
-    return [
-      { value: 'SELECTED_PENDING_ASSIGNMENT', label: '待分派' },
-      { value: 'PENDING_INITIAL_REVIEW', label: '待初審' },
-      { value: 'INITIAL_REVIEW_IN_PROGRESS', label: '初審中' },
-      { value: 'PENDING_REREVIEW', label: '待複審' },
-      { value: 'REREVIEW_IN_PROGRESS', label: '複審中' },
-      { value: 'CLOSED', label: '已結案' },
-      { value: 'CANCELLED', label: '已取消' }
-    ];
+    const shown: CaseStatus[] = ['SELECTED_PENDING_ASSIGNMENT', 'PENDING_INITIAL_REVIEW', 'INITIAL_REVIEW_IN_PROGRESS',
+      'PENDING_REREVIEW', 'REREVIEW_IN_PROGRESS', 'CLOSED', 'CANCELLED'];
+    return shown.map(value => ({ value, label: CASE_STATUS_LABELS[value] }));
   }
 
   onStatusClick(status: CaseStatus): void {

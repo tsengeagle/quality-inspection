@@ -38,6 +38,22 @@ describe('CasesService', () => {
     all.flush(empty);
   });
 
+  // D-109（RC-LST-07）
+  it('sends awaitingMyAction only when asked for the cases awaiting the actor', () => {
+    const empty = { success: true, data: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } };
+
+    service.getCases({ awaitingMyAction: true, page: 0, size: 20 }).subscribe();
+    const mine = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
+    expect(mine.request.params.get('awaitingMyAction')).toBe('true');
+    expect(mine.request.params.has('assignedToMe')).toBeFalse();
+    mine.flush(empty);
+
+    service.getCases({ page: 0, size: 20 }).subscribe();
+    const all = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
+    expect(all.request.params.has('awaitingMyAction')).toBeFalse();
+    all.flush(empty);
+  });
+
   it('maps review case list query truth from backend response', () => {
     let actual: unknown;
 

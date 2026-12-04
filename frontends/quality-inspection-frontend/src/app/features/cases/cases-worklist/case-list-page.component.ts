@@ -59,9 +59,22 @@ export class CaseListPageComponent implements OnInit {
     return this.actorRoles.includes('REVIEWER') || this.actorRoles.includes('REREVIEWER');
   }
 
-  /** 同時是初審與複審醫師（D-107）。 */
-  private get isDualRoleDoctor(): boolean {
-    return this.actorRoles.includes('REVIEWER') && this.actorRoles.includes('REREVIEWER');
+  /** 「指派」只給管理者（D-109 第 8 點）。 */
+  get canAssign(): boolean {
+    return this.actorRoles.includes('HOSPITAL_MANAGER');
+  }
+
+  /** 登入者的 id，表格用它判斷每一列是不是輪到他（D-109 第 7 點）。 */
+  get actorUserId(): string | null {
+    return this.actorContextService.getSnapshot().userId;
+  }
+
+  /**
+   * 「我的佇列」沒有按狀態時，列的是等登入者處理的案件（D-109 第 1、6 點）；
+   * 按了狀態之後，列的是他的案件裡那個狀態的。
+   */
+  get isAwaitingQueue(): boolean {
+    return this.uiState.tab === 'MY_QUEUE' && !this.uiState.status;
   }
 
   get showManagedProjectsTab(): boolean {
@@ -107,14 +120,8 @@ export class CaseListPageComponent implements OnInit {
   private _defaultStatus(tab: string): string | undefined {
     switch (tab) {
       case 'MY_QUEUE':
-        // D-108 第 7 點：雙角色的人沒有一個狀態能涵蓋兩邊，預設不帶狀態
-        if (this.isDualRoleDoctor) {
-          return undefined;
-        }
-        if (this.role === 'REREVIEWER') {
-          return 'PENDING_REREVIEW';
-        }
-        return 'PENDING_INITIAL_REVIEW';
+        // D-109 第 1 點（取代 D-108 第 7 點）：不帶狀態，列等登入者處理的案件
+        return undefined;
       case 'MY_MANAGED_PROJECTS':
         return 'SELECTED_PENDING_ASSIGNMENT';
       default:
@@ -142,8 +149,10 @@ export class CaseListPageComponent implements OnInit {
       role: this.role,
       status: this.uiState.status,
       batchId: this.uiState.batchId,
-      // D-108（RC-LST-06）：「我的佇列」只列本人的案件，由後端依登入者篩選
-      assignedToMe: this.uiState.tab === 'MY_QUEUE' ? true : undefined,
+      // D-109 第 6 點：「我的佇列」沒有按狀態時是等我處理的（RC-LST-07）；
+      // 按了狀態之後是我的案件裡那個狀態的（RC-LST-06）。都由後端依登入者篩選
+      awaitingMyAction: this.isAwaitingQueue ? true : undefined,
+      assignedToMe: this.uiState.tab === 'MY_QUEUE' && !this.isAwaitingQueue ? true : undefined,
       page: this.uiState.page,
       size: this.uiState.size
     };
@@ -159,16 +168,16 @@ export class CaseListPageComponent implements OnInit {
     const status = this._defaultStatus(tab);
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { tab, status },
+      queryParams: { tab, status: status ?? null },
       queryParamsHandling: 'merge'
     });
   }
 
-  /** filter 變更 → query params 持久化 */
+  /** filter 變更 → query params 持久化。再按一次同一個狀態就取消篩選。 */
   onFilterChange(status: string): void {
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { status, tab: this.uiState.tab },
+      queryParams: { status: status === this.uiState.status ? null : status, tab: this.uiState.tab },
       queryParamsHandling: 'merge'
     });
   }
