@@ -10,6 +10,7 @@ import com.tzuchi.his.quality.inspection.application.reviewcase.query.Assignment
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.AssignmentCandidateView;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseSummary;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseDetailView;
+import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseScoreSheetView;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.RevisionHistoryView;
 import com.tzuchi.his.quality.inspection.interfaces.rest.dto.*;
 import org.springframework.http.HttpStatus;
@@ -52,6 +53,7 @@ public class ReviewCaseController {
     private final ListReviewCasesUseCase listReviewCasesUseCase;
     private final GetReviewCaseDetailUseCase getReviewCaseDetailUseCase;
         private final GetCaseAssignmentContextUseCase getCaseAssignmentContextUseCase;
+    private final GetReviewCaseScoreSheetUseCase getReviewCaseScoreSheetUseCase;
         private final ListCaseAssignmentCandidatesUseCase listCaseAssignmentCandidatesUseCase;
     private final GetCaseLifecycleUseCase getCaseLifecycleUseCase;
 
@@ -77,6 +79,7 @@ public class ReviewCaseController {
                                  ListReviewCasesUseCase listReviewCasesUseCase,
                                  GetReviewCaseDetailUseCase getReviewCaseDetailUseCase,
                                  GetCaseAssignmentContextUseCase getCaseAssignmentContextUseCase,
+                                 GetReviewCaseScoreSheetUseCase getReviewCaseScoreSheetUseCase,
                                  ListCaseAssignmentCandidatesUseCase listCaseAssignmentCandidatesUseCase,
                                  GetCaseLifecycleUseCase getCaseLifecycleUseCase,
                                  FixInitialReviewUseCase fixInitialReviewUseCase) {
@@ -103,6 +106,7 @@ public class ReviewCaseController {
         this.listReviewCasesUseCase = listReviewCasesUseCase;
         this.getReviewCaseDetailUseCase = getReviewCaseDetailUseCase;
                 this.getCaseAssignmentContextUseCase = getCaseAssignmentContextUseCase;
+        this.getReviewCaseScoreSheetUseCase = getReviewCaseScoreSheetUseCase;
                 this.listCaseAssignmentCandidatesUseCase = listCaseAssignmentCandidatesUseCase;
         this.getCaseLifecycleUseCase = getCaseLifecycleUseCase;
     }
@@ -132,6 +136,14 @@ public class ReviewCaseController {
             @PathVariable String caseId) {
         ReviewCaseDetailView detail = getReviewCaseDetailUseCase.execute(actor, caseId);
         return ResponseEntity.ok(ApiResponse.ok(detail));
+    }
+
+    /** D-101：案件的評分表（章節與題目），審查醫師作答時的題目來源。 */
+    @GetMapping("/{caseId}/score-sheet")
+    public ResponseEntity<ApiResponse<ReviewCaseScoreSheetView>> getScoreSheet(
+            @CurrentActor ActorContext actor,
+            @PathVariable String caseId) {
+        return ResponseEntity.ok(ApiResponse.ok(getReviewCaseScoreSheetUseCase.execute(actor, caseId)));
     }
 
         @GetMapping("/{caseId}/assignment-context")
