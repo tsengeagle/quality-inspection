@@ -4178,7 +4178,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
   - 對照實驗：暫時停用新的比對規則再跑全部的測試，HTTP 契約的報告多出 2 個擋下的問題，就是那兩個回空列表的範例（`GET /review-cases`、`POST /reports/export`「同時符合不只一種形狀（full、metadata）」）；還原後消失。在加上這兩個範例之前，測試裡沒有任何空的列表經過 HTTP，停用規則時報告是乾淨的，也就是原本的測試測不到這件事。
   - `spec_lint.py` 通過。
 - **2026-12-04 建構時補的範例**：建構之後 `SYSTEM_ADMIN` 的匯出不再有 `maskedFields`。原本 `full` 形狀裡「`maskedFields` 不是空的」只由 `SYSTEM_ADMIN` 走 HTTP 的範例觀察到，建構一做，HTTP 契約的報告就擋下「`POST /reports/export`（full）：陣列 `$.data.rows[].maskedFields` 從未觀察到非空」。補一個走 HTTP 的範例 `exports_masked_scores_of_an_open_case_over_http`（管理者匯出還可能指派複審的案件，RC-RPT-08）。它斷言的是既有的行為，在建構之前的程式上也成立。本機把建構與這個範例一起跑：`./gradlew test` 失敗 0 個，HTTP 契約的報告問題 0，兩個 `metadata` 形狀各觀察到 2 次。
-- **沒有驗證的**：建構怎麼寫（第 14 點的四個類別）；前端；對執行中的系統的行為。
+- **2026-12-04 修法 PR 二**：建構（#232）已併入主線。`specs/review-case/http.yaml` 拿掉 `GET /review-cases` 與 `POST /reports/export` 的 `metadata` 形狀上的 `transition: D-100`，兩個形狀從此受涵蓋檢查。本機疊在建構上拿掉之後跑 `./gradlew test --rerun-tasks`：1600 個測試方法，失敗 0，不需要再加範例。`law/coverage.txt` 登記的四個類別（第 14 點）建構都用到了，沒有要刪的。前端已跟上（案件列表頁、匯出頁）。
+- **沒有驗證的**：對執行中的系統的行為；案件列表的表格元件隱藏兩欄沒有單元測試。
 - **與既有裁決的關係**：
   - 落實 D-036 的白名單；延伸它的頁面延伸（UI-017）。
   - **改動 D-055 第 6 點、D-087 第 8 點**對 `SYSTEM_ADMIN` 的作法（分數從「null 加 `maskedFields`」改成「欄位不輸出」）；其他角色不變。

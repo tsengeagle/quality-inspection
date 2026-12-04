@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-04-d100-http-drop-transition",
+  "decision": "D-100",
+  "reason": "D-100 的修法 PR 二：建構（#232）完成後，http.yaml 的 GET /review-cases 與 POST /reports/export 的 metadata 形狀拿掉 transition，從此受涵蓋檢查；Evidence 補上建構後的現況",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/http.yaml"
+  ]
+}
