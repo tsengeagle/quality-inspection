@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-11-26-d096-response-dto-and-list-shape",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:68c0fa83dd5db9d8fb8c1d2b8a40225e791efd8ddde016060741b0bba6fb367c",
+  "reviewed_commit": "3d0feadf0cba0053830c6ab294c78297a20dcfc5",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDOFjjZeaasuwPHpSXocbUMIhlz33CTxqjz2AtoMxO2Z9GKjPDj/WFa\nGU9Vhq74cucA3zzG0GHMt+zWjRaOmFkDAQAAAO4=\n-----END SSH SIGNATURE-----\n"
+}
