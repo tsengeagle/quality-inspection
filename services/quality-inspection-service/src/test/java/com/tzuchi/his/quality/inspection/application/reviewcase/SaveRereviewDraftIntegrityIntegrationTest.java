@@ -40,6 +40,7 @@ class SaveRereviewDraftIntegrityIntegrationTest {
     @Autowired private SaveRereviewDraftUseCase useCase;
     @Autowired private ReviewCaseJpaRepository cases;
     @Autowired private ReviewSubmissionJpaRepository submissions;
+    @Autowired private com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetRepository scores;
     @Autowired private AuditTrailJpaRepository audit;
     @Autowired private ObjectMapper mapper;
     @Autowired private ApplicationEvents events;
@@ -49,6 +50,18 @@ class SaveRereviewDraftIntegrityIntegrationTest {
         audit.deleteAll();
         submissions.deleteAll();
         cases.deleteAll();
+        // D-106：保存時依提交的評分表版本計分。FIXED 題目不檢查作答內容，作答就得 滿分 × 權重 = 7。
+        if (!scores.findById("ss-rrdraft").isPresent()) {
+            com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetDefinition sheet =
+                    com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetDefinition.createDraft("ss-rrdraft", "project");
+            com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetSection section =
+                    new com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetSection("section", "Section");
+            section.addItem(new com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreItem("Q1", "Q1", "Question",
+                    com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreType.FIXED, new BigDecimal("7"), BigDecimal.ONE));
+            sheet.addSection(section);
+            sheet.publishVersion();
+            scores.save(sheet);
+        }
         cases.save(caseEntity("c1", "H001"));
         cases.save(caseEntity("c2", "H001"));
         cases.save(caseEntity("c3", "H002"));
@@ -83,6 +96,8 @@ class SaveRereviewDraftIntegrityIntegrationTest {
         sub.setAnswerSet(Collections.singletonList(AnswerItem.ofRaw("Q1", "old")));
         sub.setTotalScore(new BigDecimal("12"));
         sub.setComment("old comment");
+        sub.setBasedOnScoreSheetVersionId(
+                com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetVersionId.of("ss-rrdraft", 1));
         sub.setCreatedAt(Instant.parse("2026-01-01T00:00:00Z"));
         sub.setUpdatedAt(sub.getCreatedAt());
         return sub;
@@ -145,7 +160,7 @@ class SaveRereviewDraftIntegrityIntegrationTest {
     }
 
     @Test
-    void currentOwnedDraft_savesAnswersAndCommentAndKeepsScore() throws Exception {
+    void currentOwnedDraft_savesAnswersAndCommentAndScoresTheDraft() throws Exception {
         Map<String, String> beforeCases = caseSnapshot();
         SaveDraftResult result = useCase.execute(actor(), "c1", "s1", CHANGED_ANSWERS, "changed comment");
         ReviewSubmissionEntity saved = submissions.findById("s1").orElseThrow();
@@ -153,8 +168,8 @@ class SaveRereviewDraftIntegrityIntegrationTest {
         assertEquals(SubmissionStatus.DRAFT, saved.getStatus());
         assertEquals(ReviewStage.REREVIEW, saved.getStage());
         assertEquals("changed", saved.getAnswerSet().get(0).getAnswerValue());
-        // D-069 第 7 點：分數不是草稿的輸入，維持原值
-        assertEquals(0, new BigDecimal("12").compareTo(saved.getTotalScore()));
+        // D-106：保存時由系統計分，原本的 12 換成算出來的 7
+        assertEquals(0, new BigDecimal("7").compareTo(saved.getTotalScore()));
         assertEquals("changed comment", saved.getComment());
         // D-037：草稿儲存是案件的業務更新，只推進案件的 updatedAt 與版本，其他案件欄位不變。
         assertEquals(withoutCaseTimeAndVersion(beforeCases), withoutCaseTimeAndVersion(caseSnapshot()));
