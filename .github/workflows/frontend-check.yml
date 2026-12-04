@@ -44,8 +44,13 @@ jobs:
         run: npm run test:unit:ci -- --browsers=ChromeHeadless
 
       # Playwright 版本由 lockfile 決定，安裝對應版本的 Chromium 與系統相依套件
+
+      # D-104：每次嘗試最多 180 秒，失敗或逾時重試一次，不讓卡住的安裝吃滿整個 job 的上限。
       - name: install playwright chromium
-        run: ./node_modules/.bin/playwright install --with-deps chromium
+        timeout-minutes: 7
+        run: |
+          timeout 180 ./node_modules/.bin/playwright install --with-deps chromium \
+            || timeout 180 ./node_modules/.bin/playwright install --with-deps chromium
 
       # demo／preflight／live 流程需要 QI_PLAYWRIGHT_FLOW 與真實後端，未設定時會自行 skip
       - name: e2e
