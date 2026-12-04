@@ -120,6 +120,19 @@ class PermanentBlindReviewReadApiTest {
     @ParameterizedTest
     @ValueSource(strings = {"before", "progress", "submitted", "closed", "historical"})
     void rereviewerCannotReadInitialContentAcrossAnyScopedPath(String phase) throws Exception {
+        assertRereviewerReadsBlind(phase, "rereviewer");
+    }
+
+    /** D-107：同時是初審與複審醫師的人，在他當複審醫師的案件只拿得到盲審的內容，也不留下讀取者紀錄。 */
+    @ParameterizedTest
+    @ValueSource(strings = {"before", "progress", "submitted", "closed", "historical"})
+    void dualRoleRereviewerCannotReadInitialContentAcrossAnyScopedPath_D107(String phase) throws Exception {
+        assertRereviewerReadsBlind(phase, "rereviewer", "reviewer");
+        assertEquals("REREVIEWER", read("/review-cases/c1", token("rr", "H001", "rereviewer", "reviewer")).path("actorRole").asText());
+        assertTrue(readerIds().isEmpty());
+    }
+
+    private void assertRereviewerReadsBlind(String phase, String... roles) throws Exception {
         ReviewCaseEntity rc = cases.findById("c1").orElseThrow();
         if (!phase.equals("before")) {
             rc.setStatus(phase.equals("closed") ? CaseStatus.CLOSED : CaseStatus.REREVIEW_IN_PROGRESS);
@@ -130,7 +143,7 @@ class PermanentBlindReviewReadApiTest {
         cases.save(rc);
         Map<String, String> before = snapshot(); long audits = audit.count();
         long domainEvents = events.stream(DomainEvent.class).count();
-        String auth = token("rr", "H001", "rereviewer");
+        String auth = token("rr", "H001", roles);
         for (String path : paths) {
             JsonNode data = read(path, auth);
             assertFalse(data.toString().contains("SECRET_INITIAL"), "Secret leaked via " + path);
@@ -195,6 +208,35 @@ class PermanentBlindReviewReadApiTest {
         assertTrue(readerIds().isEmpty());
     }
 
+    /** D-107：同時是初審與複審醫師的人，在他當初審醫師的案件照初審醫師讀，並留下讀取者紀錄。 */
+    @Test
+    void dualRoleInitialReviewerReadsFullAndIsRecorded_D107() throws Exception {
+        String auth = token("initial", "H001", "reviewer", "rereviewer");
+        for (String path : paths) mvc.perform(get(path).header("api-key", auth)).andExpect(status().isOk());
+        assertTrue(read("/review-submissions/i2", auth).toString().contains("SECRET_INITIAL_ANSWER"));
+        assertEquals("REVIEWER", read("/review-cases/c1", auth).path("actorRole").asText());
+        assertEquals(List.of("initial"), readerIds());
+    }
+
+    /** D-107 第 3 點：歷史不完整時與單一角色的初審醫師相同，拒絕且不留下任何寫入。 */
+    @Test
+    void dualRoleInitialReviewerWithIncompleteHistoryIsDenied_D107() throws Exception {
+        markHistoryIncomplete();
+        Map<String, String> before = snapshot();
+        String auth = token("initial", "H001", "reviewer", "rereviewer");
+        for (String path : paths) mvc.perform(get(path).header("api-key", auth)).andExpect(status().isForbidden());
+        assertEquals(before, snapshot());
+        assertTrue(readerIds().isEmpty());
+    }
+
+    /** D-107 第 2 點：與本案無關的雙角色使用者拒絕。 */
+    @Test
+    void dualRoleActorOutsideTheCaseIsDenied_D107() throws Exception {
+        String auth = token("stranger", "H001", "reviewer", "rereviewer");
+        for (String path : paths) mvc.perform(get(path).header("api-key", auth)).andExpect(status().isForbidden());
+        assertTrue(readerIds().isEmpty());
+    }
+
     private void markHistoryIncomplete() {
         // 只在測試用的內嵌資料庫模擬 V5 之前就存在的案件；正式程式沒有任何寫入這個欄位的路徑。
         jdbc.update("update review_case set rereviewer_history_complete = 0 where case_id = 'c1'");
@@ -207,8 +249,9 @@ class PermanentBlindReviewReadApiTest {
         return ids;
     }
 
+    /** D-107 第 1 點：REVIEWER 加 REREVIEWER 以外的多角色仍然一律拒絕。 */
     @ParameterizedTest
-    @ValueSource(strings = {"hospital_manager", "reviewer", "auditor", "system_admin"})
+    @ValueSource(strings = {"hospital_manager", "auditor", "system_admin"})
     void unresolvedMixedRoleRequestsCannotBypassBlindReview(String otherRole) throws Exception {
         String auth = token("rr", "H001", "rereviewer", otherRole);
         for (String path : paths) mvc.perform(get(path).header("api-key", auth)).andExpect(status().isForbidden());

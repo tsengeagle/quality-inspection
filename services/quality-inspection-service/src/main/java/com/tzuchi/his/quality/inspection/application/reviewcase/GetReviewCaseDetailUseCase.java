@@ -44,27 +44,21 @@ public class GetReviewCaseDetailUseCase {
         ReviewCaseDetailView raw = queryPort.findDetailById(caseId)
                 .orElseThrow(() -> new ResourceNotFoundException("CASE_NOT_FOUND", "ReviewCase not found: " + caseId));
 
-        accessPolicy.requireAccess(actor, raw);
-        if (actor.hasRole(DomainRole.SYSTEM_ADMIN)) return metadataMapper.project(raw);
-        if (actor.hasRole(DomainRole.REREVIEWER)) {
+        // D-107：投影照這次讀取採用的身分，不看操作者持有哪些角色
+        DomainRole role = accessPolicy.requireAccess(actor, raw);
+        if (role == DomainRole.SYSTEM_ADMIN) return metadataMapper.project(raw);
+        if (role == DomainRole.REREVIEWER) {
             raw = raw.withRestrictedContent(actor.getUserId(), false);
         }
 
-        String projectionType = actor.hasRole(DomainRole.SYSTEM_ADMIN) ? "METADATA_ONLY" : "FULL";
-
-        String actorRole;
-        if (actor.hasRole(DomainRole.SYSTEM_ADMIN))           actorRole = "SYSTEM_ADMIN";
-        else if (actor.hasRole(DomainRole.HOSPITAL_MANAGER))  actorRole = "HOSPITAL_MANAGER";
-        else if (actor.hasRole(DomainRole.REREVIEWER))        actorRole = "REREVIEWER";
-        else if (actor.hasRole(DomainRole.REVIEWER))          actorRole = "REVIEWER";
-        else if (actor.hasRole(DomainRole.AUDITOR))           actorRole = "AUDITOR";
-        else                                                   actorRole = "UNKNOWN";
+        String projectionType = "FULL";
+        String actorRole = role.name();
 
         boolean isOwner = actor.getUserId().equals(raw.getReviewerId())
                        || actor.getUserId().equals(raw.getRereviewerId());
 
-        InitialReviewBootstrapView initialReviewContext = actor.hasRole(DomainRole.SYSTEM_ADMIN) ? null : buildInitialReviewContext(actor, actorRole, raw);
-        RereviewBootstrapView rereviewContext = actor.hasRole(DomainRole.SYSTEM_ADMIN) ? null : buildRereviewContext(actor, actorRole, raw);
+        InitialReviewBootstrapView initialReviewContext = buildInitialReviewContext(actor, actorRole, raw);
+        RereviewBootstrapView rereviewContext = buildRereviewContext(actor, actorRole, raw);
 
         return raw.enrich(projectionType, actorRole, isOwner, initialReviewContext, rereviewContext);
     }
