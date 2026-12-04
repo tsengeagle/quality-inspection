@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-04-d101-case-score-sheet-http",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:d7093aeb1c480cce2b11c2e984819e2d6eb8f8029afcba125d8c7c150e283219",
+  "reviewed_commit": "550027eb340bb78fb4adab49dc94fb2ce3217f00",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECntIr/6MOCH9eCT7WgHFDzlxIc+CN5B8W3MpdkE8RZ7qxthZS8kVJB\nl2e0fGVIXYpU8HNa7WAX+A77p34YjDwPAQAAATI=\n-----END SSH SIGNATURE-----\n"
+}

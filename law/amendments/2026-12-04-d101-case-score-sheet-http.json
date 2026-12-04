@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-04-d101-case-score-sheet-http",
+  "decision": "D-101",
+  "reason": "D-101 第 12 點的修法 PR 二：建構完成後，http.yaml 的案件評分表端點拿掉 transition，加上 3 個走 HTTP 的範例；D-101 第 7 點之 5 補上建構時的更正（案件開始初審之前，評分表版本取自專案）",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/http.yaml",
+    "specs/review-case/examples.yaml"
+  ]
+}
