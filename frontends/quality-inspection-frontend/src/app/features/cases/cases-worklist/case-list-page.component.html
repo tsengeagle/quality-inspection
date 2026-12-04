@@ -15,7 +15,9 @@
 <!-- Role-based tab 切換 -->
 <div class="case-list-tabs">
   <button
+    *ngIf="showMyQueueTab"
     class="tab-btn"
+    data-testid="case-list-tab-my-queue"
     [class.active]="uiState.tab === 'MY_QUEUE'"
     (click)="onTabChange('MY_QUEUE')">
     我的佇列
