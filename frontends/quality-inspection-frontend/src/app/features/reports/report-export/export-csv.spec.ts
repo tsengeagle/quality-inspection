@@ -3,6 +3,7 @@ import { buildExportCsv, exportCsvFilename, EXPORT_COLUMNS } from './export-csv'
 
 function row(overrides: Partial<ExportRowView> = {}): ExportRowView {
   return {
+    shape: 'full',
     caseId: 'CASE-001',
     projectId: 'PRJ-001',
     hospitalId: 'H001',
@@ -38,6 +39,16 @@ describe('buildExportCsv', () => {
     expect(EXPORT_COLUMNS.map(c => c.field)).toEqual([
       'caseId', 'projectId', 'hospitalId', 'status', 'reviewerId', 'rereviewerId',
       'initialScore', 'finalScore', 'createdAt', 'closedAt'
+    ]);
+  });
+
+  // UI-017 §3.4、§5.2（D-100）：metadata 形狀沒有專案與兩個分數的欄，不是寫「已遮罩」
+  it('leaves out the project and score columns for metadata rows', () => {
+    const metadata = row({ shape: 'metadata', projectId: null, initialScore: null, finalScore: null });
+    expect(lines(buildExportCsv([metadata]))).toEqual([
+      '案件,院區,狀態,初審醫師,複審醫師,建立時間,結案時間',
+      'CASE-001,H001,CLOSED,reviewer-1,,2026-10-02T01:00:00Z,2026-10-05T01:30:00Z',
+      ''
     ]);
   });
 

@@ -27,14 +27,15 @@ interface PageResponse<T> {
 
 interface ReviewCaseSummaryDto {
   caseId: string;
-  projectId: string;
+  projectId?: string;
   batchId: string;
   hospitalId: string;
   status: string;
   reviewerId?: string | null;
   rereviewerId?: string | null;
-  medicalRecordType: string;
-  sourceCaseKey: string;
+  /** metadata 形狀（SYSTEM_ADMIN，D-100）沒有 projectId、medicalRecordType、sourceCaseKey、createdAt、assignedAt。 */
+  medicalRecordType?: string;
+  sourceCaseKey?: string;
   createdAt?: string | null;
   assignedAt?: string | null;
   dueAt?: string | null;
@@ -272,8 +273,9 @@ export interface CaseSummaryItem {
   projectionType: ProjectionType;
   batchId: string;
   hospitalId: string;
-  medicalRecordType: string;
-  sourceCaseKey: string;
+  /** metadata 形狀沒有這兩個欄位（D-100）。 */
+  medicalRecordType?: string;
+  sourceCaseKey?: string;
   reviewerId?: string | null;
   rereviewerId?: string | null;
   createdAt?: string | null;

@@ -16,15 +16,16 @@ interface ApiResponse<T> {
   data: T;
 }
 
+/** full 與 metadata 兩種形狀（specs/review-case/http.yaml）。metadata（SYSTEM_ADMIN，D-100）沒有 projectId、兩個分數、maskedFields。 */
 interface ExportRowDto {
   caseId: string;
-  projectId: string;
+  projectId?: string;
   hospitalId: string;
   status: string;
   reviewerId: string | null;
   rereviewerId: string | null;
-  initialScore: number | null;
-  finalScore: number | null;
+  initialScore?: number | null;
+  finalScore?: number | null;
   createdAt: string | null;
   closedAt: string | null;
   maskedFields?: string[] | null;
@@ -54,8 +55,11 @@ export interface ExportSummary {
 }
 
 export interface ExportRowView {
+  /** 回應的形狀（UI-017 §3.4）：資料列沒有 maskedFields 這個欄位就是 metadata。 */
+  shape: 'full' | 'metadata';
   caseId: string;
-  projectId: string;
+  /** metadata 形狀沒有專案，是 null。 */
+  projectId: string | null;
   hospitalId: string;
   status: string;
   reviewerId: string | null;
@@ -162,14 +166,15 @@ export class ReportExportService {
     return {
       reportType: dto.reportType,
       rows: (dto.rows ?? []).map(row => ({
+        shape: row.maskedFields === undefined ? 'metadata' as const : 'full' as const,
         caseId: row.caseId,
-        projectId: row.projectId,
+        projectId: row.projectId ?? null,
         hospitalId: row.hospitalId,
         status: row.status,
         reviewerId: row.reviewerId,
         rereviewerId: row.rereviewerId,
-        initialScore: row.initialScore,
-        finalScore: row.finalScore,
+        initialScore: row.initialScore ?? null,
+        finalScore: row.finalScore ?? null,
         createdAt: row.createdAt,
         closedAt: row.closedAt,
         maskedFields: row.maskedFields ?? []

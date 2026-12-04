@@ -19,9 +19,9 @@ import { CaseSummaryItem } from '../../../services/cases.service';
         <thead>
           <tr>
             <th>案件編號</th>
-            <th>來源案件</th>
+            <th *ngIf="!metadataOnly">來源案件</th>
             <th>狀態</th>
-            <th>病歷類型</th>
+            <th *ngIf="!metadataOnly">病歷類型</th>
             <th>截止日</th>
             <th>操作</th>
           </tr>
@@ -29,9 +29,9 @@ import { CaseSummaryItem } from '../../../services/cases.service';
         <tbody>
           <tr *ngFor="let c of cases">
             <td>{{ c.caseId }}</td>
-            <td>{{ c.sourceCaseKey }}</td>
+            <td *ngIf="!metadataOnly">{{ c.sourceCaseKey }}</td>
             <td>{{ c.status }}</td>
-            <td>{{ c.medicalRecordType }}</td>
+            <td *ngIf="!metadataOnly">{{ c.medicalRecordType }}</td>
             <td>{{ displayDate(c.dueAt) }}</td>
             <td>
               <app-case-row-action-set
@@ -57,6 +57,8 @@ export class CaseWorkQueueTableComponent {
   @Input() cases: CaseSummaryItem[] = [];
   /** metadata-only 時設為 false → business commands hidden */
   @Input() showBusinessCommands = true;
+  /** metadata 模式的回應沒有來源案件、病歷類型（D-100，UI-009 §4.4），表格不顯示這兩欄 */
+  @Input() metadataOnly = false;
 
   displayDate(value?: string | null): string {
     return formatTaipeiDateTime(value);

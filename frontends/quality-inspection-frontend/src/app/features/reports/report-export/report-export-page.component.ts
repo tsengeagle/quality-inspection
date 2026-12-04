@@ -15,7 +15,7 @@ import {
   REVIEW_COMPLETION,
   ReportExportService
 } from '../services/report-export.service';
-import { EXPORT_COLUMNS, ExportField, MASKED_LABEL, buildExportCsv, exportCsvFilename, isMasked } from './export-csv';
+import { ExportColumn, ExportField, exportColumnsFor, MASKED_LABEL, buildExportCsv, exportCsvFilename, isMasked } from './export-csv';
 import { isOrderedRange, previousFullMonth, toExportRange } from './export-date-range';
 
 /** UI-017 §3.4：預覽表格每頁筆數（API 預設）。 */
@@ -48,7 +48,10 @@ const TIME_FIELDS: readonly ExportField[] = ['createdAt', 'closedAt'];
 })
 export class ReportExportPageComponent implements OnInit, OnDestroy {
 
-  readonly columns = EXPORT_COLUMNS;
+  /** 依回應的形狀決定欄位（UI-017 §3.4，D-100）：metadata 形狀沒有專案與兩個分數的欄。 */
+  get columns(): readonly ExportColumn[] {
+    return exportColumnsFor(this.result?.rows ?? []);
+  }
   readonly reportTypes = [{ value: REVIEW_COMPLETION, label: '審查完成' }];
 
   form: ExportForm = { reportType: REVIEW_COMPLETION, startDate: '', endDate: '', hospitalId: '' };

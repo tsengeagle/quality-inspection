@@ -76,9 +76,13 @@ public class ExportReportUseCase {
         String scopedHospitalId = actor.readScopeHospitalId(hospitalId);
 
         Page<ExportCaseRecord> found = caseQuery.findCases(scopedHospitalId, from, to, pageNo, pageSize);
-        List<ExportRow> rows = maskScores(actor, found.getContent().stream()
+        List<ExportRow> fullRows = found.getContent().stream()
                 .map(ExportReportUseCase::toRow)
-                .collect(Collectors.toList()));
+                .collect(Collectors.toList());
+        // RC-RPT-07（D-100 第 7 點）：SYSTEM_ADMIN 的每一列只有白名單的欄位，分數與 maskedFields 都不輸出
+        List<? extends ExportRowView> rows = actor.hasRole(DomainRole.SYSTEM_ADMIN)
+                ? fullRows.stream().map(ExportMetadataRow::new).collect(Collectors.toList())
+                : maskScores(actor, fullRows);
 
         // RC-RPT-12：同一個院區範圍與時間區間的摘要
         DashboardSummary summary = dashboardSummary.summarize(scopedHospitalId, null, from, to);
@@ -95,13 +99,10 @@ public class ExportReportUseCase {
 
     /**
      * D-055 第 6 點：匯出不記錄讀取者，改為遮罩逐案分數。下列任一成立即遮罩：
-     * SYSTEM_ADMIN（metadata／aggregated only）；案件之後仍可能指派複審；匯出者是現任或歷史複審醫師；
-     * 該案歷史不完整（無法證明匯出者不是歷史複審醫師）。
+     * 案件之後仍可能指派複審；匯出者是現任或歷史複審醫師；該案歷史不完整（無法證明匯出者不是歷史複審醫師）。
+     * SYSTEM_ADMIN 不走這裡：它的列沒有分數欄位（D-100 第 7 點）。
      */
     private List<ExportRow> maskScores(ActorContext actor, List<ExportRow> rows) {
-        if (actor.hasRole(DomainRole.SYSTEM_ADMIN)) {
-            return rows.stream().map(ExportReportUseCase::masked).collect(Collectors.toList());
-        }
         // 只有「狀態已不可能再指派、且匯出者不是現任複審醫師」的案件需要查歷史；其他一律遮罩，不必查。
         List<String> candidates = rows.stream()
                 .filter(r -> !maskedWithoutHistory(actor, r))
