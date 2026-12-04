@@ -9,8 +9,9 @@ import { ProjectionNoticeBannerComponent } from '../components/projection-notice
 import { ReviewCommandBarComponent } from '../components/review-command-bar/review-command-bar.component';
 import { ReviewFormSummaryStripComponent } from '../components/review-form-summary-strip/review-form-summary-strip.component';
 import { ReviewVersionSummaryRegionComponent } from '../components/review-version-summary-region/review-version-summary-region.component';
+import { ScoreSheetAnswerFormComponent } from '../components/score-sheet-answer-form/score-sheet-answer-form.component';
 import { StatusOrBlockedBannerComponent } from '../components/status-or-blocked-banner/status-or-blocked-banner.component';
-import { CaseDetailViewModel, CasesService } from '../services/cases.service';
+import { CaseDetailViewModel, CaseScoreSheetItem, CaseScoreSheetViewModel, CasesService } from '../services/cases.service';
 import { InitialReviewPageComponent } from './initial-review-page.component';
 
 describe('InitialReviewPageComponent', () => {
@@ -22,6 +23,7 @@ describe('InitialReviewPageComponent', () => {
     casesService = jasmine.createSpyObj<CasesService>('CasesService', [
       'getCaseDetail',
       'getSubmissionDetail',
+      'getCaseScoreSheet',
       'startInitialReview',
       'saveInitialReviewDraft',
       'submitInitialReview',
@@ -38,7 +40,8 @@ describe('InitialReviewPageComponent', () => {
         ModeIndicatorStripComponent,
         ReviewFormSummaryStripComponent,
         ReviewCommandBarComponent,
-        ReviewVersionSummaryRegionComponent
+        ReviewVersionSummaryRegionComponent,
+        ScoreSheetAnswerFormComponent
       ],
       imports: [FormsModule],
       providers: [
@@ -57,7 +60,19 @@ describe('InitialReviewPageComponent', () => {
     fixture = TestBed.createComponent(InitialReviewPageComponent);
     component = fixture.componentInstance;
     casesService.getSubmissionDetail.and.returnValue(of(buildSubmissionDetail()));
+    casesService.getCaseScoreSheet.and.returnValue(of(buildScoreSheet()));
   });
+
+  function scoreItem(itemId: string, overrides: Partial<CaseScoreSheetItem> = {}): CaseScoreSheetItem {
+    return {
+      itemId, code: itemId.toLowerCase(), title: `題目 ${itemId}`, scoreType: 'RANGE', maxScore: 20, weight: 1,
+      requiredRule: 'OPTIONAL', conditionExpression: null, ...overrides
+    };
+  }
+
+  function buildScoreSheet(items: CaseScoreSheetItem[] = [scoreItem('ITEM-1'), scoreItem('ITEM-2'), scoreItem('ITEM-3')]): CaseScoreSheetViewModel {
+    return { caseId: 'CASE-012', scoreSheetVersionId: 'SS-001', sections: [{ sectionId: 'SEC-1', title: '第一章', items }] };
+  }
 
   function buildDetail(overrides: Partial<CaseDetailViewModel> = {}): CaseDetailViewModel {
     return {
@@ -101,7 +116,7 @@ describe('InitialReviewPageComponent', () => {
       revisionNo: 1,
       status: 'DRAFT',
       reviewerId: 'reviewer-1',
-      answers: [{ itemId: 'ITEM-1', answerValue: 'Y' }],
+      answers: [{ itemId: 'ITEM-1', answerValue: '10' }],
       comment: 'draft comment',
       maskedFields: [],
       ...overrides
@@ -204,7 +219,7 @@ describe('InitialReviewPageComponent', () => {
     casesService.getSubmissionDetail.and.returnValue(of(buildSubmissionDetail()));
     casesService.saveInitialReviewDraft.and.returnValue(of({ submissionId: 'SUB-DRAFT-001', status: 'DRAFT', stage: 'INITIAL', totalScore: 5 }));
 
-    setInputValue('[data-testid="initial-review-answer-input-0"]', 'N');
+    setInputValue('[data-testid="initial-review-item-ITEM-1-input"]', '5');
     setInputValue('[data-testid="initial-review-comment-input"]', 'page state draft comment');
 
     getButtonByText('保存草稿')?.click();
@@ -212,7 +227,7 @@ describe('InitialReviewPageComponent', () => {
 
     expect(casesService.getSubmissionDetail).toHaveBeenCalledWith('SUB-DRAFT-001');
     expect(casesService.saveInitialReviewDraft).toHaveBeenCalledWith('CASE-012', {
-      answers: [{ itemId: 'ITEM-1', answerValue: 'N' }],
+      answers: [{ itemId: 'ITEM-1', answerValue: '5' }],
       comment: 'page state draft comment'
     });
     expect(fixture.nativeElement.textContent).toContain('初審草稿已保存。');
@@ -237,7 +252,7 @@ describe('InitialReviewPageComponent', () => {
     casesService.getSubmissionDetail.and.returnValue(of(buildSubmissionDetail()));
     casesService.saveInitialReviewDraft.and.returnValue(of({ noChanges: true }));
 
-    setInputValue('[data-testid="initial-review-answer-input-0"]', 'N');
+    setInputValue('[data-testid="initial-review-item-ITEM-1-input"]', '5');
     setInputValue('[data-testid="initial-review-comment-input"]', 'page state draft comment');
 
     getButtonByText('保存草稿')?.click();
@@ -245,7 +260,7 @@ describe('InitialReviewPageComponent', () => {
 
     expect(casesService.getSubmissionDetail).toHaveBeenCalledWith('SUB-DRAFT-001');
     expect(casesService.saveInitialReviewDraft).toHaveBeenCalledWith('CASE-012', {
-      answers: [{ itemId: 'ITEM-1', answerValue: 'N' }],
+      answers: [{ itemId: 'ITEM-1', answerValue: '5' }],
       comment: 'page state draft comment'
     });
     expect(fixture.nativeElement.textContent).toContain('草稿已是最新，沒有需要保存的變更。');
@@ -278,14 +293,14 @@ describe('InitialReviewPageComponent', () => {
       totalScore: 90
     }));
 
-    setInputValue('[data-testid="initial-review-answer-input-0"]', 'N');
+    setInputValue('[data-testid="initial-review-item-ITEM-1-input"]', '5');
     setInputValue('[data-testid="initial-review-comment-input"]', 'submit from page state');
 
     getButtonByText('提交初審')?.click();
     fixture.detectChanges();
 
     expect(casesService.saveInitialReviewDraft).toHaveBeenCalledWith('CASE-012', {
-      answers: [{ itemId: 'ITEM-1', answerValue: 'N' }],
+      answers: [{ itemId: 'ITEM-1', answerValue: '5' }],
       comment: 'submit from page state'
     });
     expect(casesService.submitInitialReview).toHaveBeenCalledWith('CASE-012');
@@ -320,14 +335,14 @@ describe('InitialReviewPageComponent', () => {
       totalScore: 90
     }));
 
-    setInputValue('[data-testid="initial-review-answer-input-0"]', 'N');
+    setInputValue('[data-testid="initial-review-item-ITEM-1-input"]', '5');
     setInputValue('[data-testid="initial-review-comment-input"]', 'submit from page state');
 
     getButtonByText('提交初審')?.click();
     fixture.detectChanges();
 
     expect(casesService.saveInitialReviewDraft).toHaveBeenCalledWith('CASE-012', {
-      answers: [{ itemId: 'ITEM-1', answerValue: 'N' }],
+      answers: [{ itemId: 'ITEM-1', answerValue: '5' }],
       comment: 'submit from page state'
     });
     expect(casesService.submitInitialReview).toHaveBeenCalledWith('CASE-012');
@@ -362,7 +377,7 @@ describe('InitialReviewPageComponent', () => {
       submissionId: 'SUB-INITIAL-002',
       revisionNo: 2,
       status: 'SUBMITTED',
-      answers: [{ itemId: 'ITEM-2', answerValue: 'N' }],
+      answers: [{ itemId: 'ITEM-2', answerValue: '5' }],
       comment: 'revision base'
     })));
     render(buildDetail({
@@ -381,14 +396,14 @@ describe('InitialReviewPageComponent', () => {
     }));
     casesService.reviseInitialReview.and.returnValue(of({ submissionId: 'SUB-INITIAL-003', revisionNo: 3 }));
 
-    setInputValue('[data-testid="initial-review-answer-input-0"]', 'Y');
+    setInputValue('[data-testid="initial-review-item-ITEM-2-input"]', '10');
     setInputValue('[data-testid="initial-review-comment-input"]', 'revision from page state');
 
     getButtonByText('提交初審修正')?.click();
     fixture.detectChanges();
 
     expect(casesService.reviseInitialReview).toHaveBeenCalledWith('CASE-012', 'SUB-INITIAL-002', {
-      answers: [{ itemId: 'ITEM-2', answerValue: 'Y' }],
+      answers: [{ itemId: 'ITEM-2', answerValue: '10' }],
       comment: 'revision from page state'
     });
     expect(fixture.nativeElement.textContent).toContain('初審修正已提交。');
@@ -438,7 +453,7 @@ describe('InitialReviewPageComponent', () => {
   function revisionBaseSubmission() {
     return buildSubmissionDetail({
       submissionId: 'SUB-INITIAL-002', revisionNo: 2, status: 'SUBMITTED',
-      answers: [{ itemId: 'ITEM-2', answerValue: 'N' }], comment: 'revision base'
+      answers: [{ itemId: 'ITEM-2', answerValue: '5' }], comment: 'revision base'
     });
   }
 
@@ -484,11 +499,11 @@ describe('InitialReviewPageComponent', () => {
   it('disables the fix button while the form has unsubmitted changes', () => {
     casesService.getSubmissionDetail.and.returnValue(of(buildSubmissionDetail({
       submissionId: 'SUB-INITIAL-002', revisionNo: 2, status: 'SUBMITTED',
-      answers: [{ itemId: 'ITEM-2', answerValue: 'N' }]
+      answers: [{ itemId: 'ITEM-2', answerValue: '5' }]
     })));
     render(revisionDetail(['REVISE_INITIAL_REVIEW', 'FIX_INITIAL_REVIEW']));
 
-    setInputValue('[data-testid="initial-review-answer-input-0"]', 'Y');
+    setInputValue('[data-testid="initial-review-item-ITEM-2-input"]', '10');
 
     const button = getButtonByText('固定初審');
     expect(button?.disabled).toBeTrue();
@@ -581,7 +596,7 @@ describe('InitialReviewPageComponent', () => {
     casesService.fixInitialReview.and.returnValue(fix$);
     casesService.getCaseDetail.and.returnValue(reload$);
 
-    const answer = () => fixture.nativeElement.querySelector('[data-testid="initial-review-answer-input-0"]') as HTMLInputElement;
+    const answer = () => fixture.nativeElement.querySelector('[data-testid="initial-review-item-ITEM-2-input"]') as HTMLInputElement;
     const comment = () => fixture.nativeElement.querySelector('[data-testid="initial-review-comment-input"]') as HTMLTextAreaElement;
     expect(answer().disabled).toBeFalse();
 
@@ -628,7 +643,7 @@ describe('InitialReviewPageComponent', () => {
 
     newerSubmission$.next(buildSubmissionDetail({
       submissionId: 'SUB-INITIAL-003', revisionNo: 3, status: 'SUBMITTED',
-      answers: [{ itemId: 'ITEM-3', answerValue: 'Y' }], comment: 'newer'
+      answers: [{ itemId: 'ITEM-3', answerValue: '10' }], comment: 'newer'
     }));
     newerSubmission$.complete();
     fixture.detectChanges();
@@ -757,13 +772,13 @@ describe('InitialReviewPageComponent', () => {
 
     newer$.next(buildSubmissionDetail({
       submissionId: 'SUB-INITIAL-003', revisionNo: 3, status: 'SUBMITTED',
-      answers: [{ itemId: 'ITEM-3', answerValue: 'Y' }], comment: 'stale newer'
+      answers: [{ itemId: 'ITEM-3', answerValue: '10' }], comment: 'stale newer'
     }));
     newer$.complete();
     fixture.detectChanges();
     expect(component.formSourceSubmissionId).withContext('B 的較晚回應').toBe('SUB-INITIAL-002');
     expect(component.formComment).withContext('B 的較晚回應').toBe('revision base');
-    expect(component.formAnswers).withContext('B 的較晚回應').toEqual([{ itemId: 'ITEM-2', answerValue: 'N' }]);
+    expect(component.formAnswers).withContext('B 的較晚回應').toEqual([{ itemId: 'ITEM-2', answerValue: '5' }]);
   });
 
   it('ignores a late error from a superseded submission load (no feedback, no form reset)', () => {
@@ -795,7 +810,7 @@ describe('InitialReviewPageComponent', () => {
     }
     const newerSubmission = () => buildSubmissionDetail({
       submissionId: 'SUB-INITIAL-003', revisionNo: 3, status: 'SUBMITTED',
-      answers: [{ itemId: 'ITEM-3', answerValue: 'Y' }], comment: 'newer'
+      answers: [{ itemId: 'ITEM-3', answerValue: '10' }], comment: 'newer'
     });
     const first$ = new Subject<ReturnType<typeof newerSubmission>>();
     const second$ = new Subject<ReturnType<typeof newerSubmission>>();
@@ -819,5 +834,138 @@ describe('InitialReviewPageComponent', () => {
     expect(component.formLocked).toBeFalse();
     expect(getButtonByText('提交初審修正')?.disabled).toBeFalse();
     expect(component.formSourceSubmissionId).toBe('SUB-INITIAL-003');
+  });
+
+  // UI-PAGE §評分表作答區（D-101）：題目來自 GET /review-cases/{caseId}/score-sheet
+  describe('score sheet items (D-101)', () => {
+    function draftDetail(): CaseDetailViewModel {
+      return buildDetail({
+        status: 'INITIAL_REVIEW_IN_PROGRESS',
+        initialReviewContext: {
+          ...buildDetail().initialReviewContext!,
+          pageMode: 'EDIT_DRAFT',
+          hasDraft: true,
+          allowedActions: ['SAVE_INITIAL_REVIEW_DRAFT', 'SUBMIT_INITIAL_REVIEW'],
+          currentSubmission: { submissionId: 'SUB-D', version: 1, status: 'DRAFT' },
+          editableSubmission: { submissionId: 'SUB-D', version: 1, status: 'DRAFT' }
+        }
+      });
+    }
+
+    function testEl<T extends HTMLElement>(testId: string): T | null {
+      return fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);
+    }
+
+    it('loads the items of the case once and shows them read-only before the review is started', () => {
+      render(buildDetail());
+
+      expect(casesService.getCaseScoreSheet).toHaveBeenCalledOnceWith('CASE-012');
+      expect(testEl('initial-review-item-ITEM-1')?.textContent).toContain('題目 ITEM-1');
+      expect(testEl<HTMLInputElement>('initial-review-item-ITEM-1-input')?.disabled).toBeTrue();
+      expect(testEl('initial-review-answer-not-started')).not.toBeNull();
+      expect(getButtonByText('開始初審')?.disabled).toBeFalse();
+    });
+
+    it('shows unanswered items of the sheet next to the saved answers of the draft', () => {
+      casesService.getSubmissionDetail.and.returnValue(of(buildSubmissionDetail({ answers: [{ itemId: 'ITEM-2', answerValue: '7' }] })));
+      render(draftDetail());
+
+      expect(testEl<HTMLInputElement>('initial-review-item-ITEM-1-input')?.value).toBe('');
+      expect(testEl<HTMLInputElement>('initial-review-item-ITEM-2-input')?.value).toBe('7');
+      expect(testEl<HTMLInputElement>('initial-review-item-ITEM-1-input')?.disabled).toBeFalse();
+    });
+
+    it('sends only the answered items, and drops an item whose answer is cleared', () => {
+      casesService.getSubmissionDetail.and.returnValue(of(buildSubmissionDetail({ answers: [{ itemId: 'ITEM-2', answerValue: '7' }] })));
+      casesService.saveInitialReviewDraft.and.returnValue(of({ submissionId: 'SUB-D', status: 'DRAFT' }));
+      render(draftDetail());
+
+      setInputValue('[data-testid="initial-review-item-ITEM-3-input"]', '4');
+      setInputValue('[data-testid="initial-review-item-ITEM-2-input"]', '');
+      getButtonByText('保存草稿')?.click();
+
+      const payload = casesService.saveInitialReviewDraft.calls.mostRecent().args[1];
+      expect(payload.answers).toEqual([{ itemId: 'ITEM-3', answerValue: '4' }]);
+    });
+
+    it('blocks submit, but not saving the draft, while a required item is unanswered', () => {
+      casesService.getCaseScoreSheet.and.returnValue(of(buildScoreSheet([
+        scoreItem('ITEM-1', { requiredRule: 'ALWAYS_REQUIRED' }), scoreItem('ITEM-2')
+      ])));
+      casesService.getSubmissionDetail.and.returnValue(of(buildSubmissionDetail({ answers: [] })));
+      render(draftDetail());
+
+      expect(testEl('initial-review-missing-required')?.textContent).toContain('1');
+      expect(getButtonByText('提交初審')?.disabled).toBeTrue();
+      expect(getButtonByText('保存草稿')?.disabled).toBeFalse();
+
+      setInputValue('[data-testid="initial-review-item-ITEM-1-input"]', '10');
+
+      expect(testEl('initial-review-missing-required')).toBeNull();
+      expect(getButtonByText('提交初審')?.disabled).toBeFalse();
+    });
+
+    it('blocks both saving and submit while an answer is out of range', () => {
+      render(draftDetail());
+
+      setInputValue('[data-testid="initial-review-item-ITEM-1-input"]', '21');
+
+      expect(testEl('initial-review-item-ITEM-1-error')).not.toBeNull();
+      expect(getButtonByText('保存草稿')?.disabled).toBeTrue();
+      expect(getButtonByText('提交初審')?.disabled).toBeTrue();
+    });
+
+    it('says the items failed to load and blocks saving and submit', () => {
+      casesService.getCaseScoreSheet.and.returnValue(throwError(() => new Error('boom')));
+      render(draftDetail());
+
+      expect(testEl('initial-review-score-sheet-load-failed')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('app-score-sheet-answer-form')).toBeNull();
+      expect(getButtonByText('保存草稿')?.disabled).toBeTrue();
+      expect(getButtonByText('提交初審')?.disabled).toBeTrue();
+    });
+
+    it('still lets the review be started when the items failed to load', () => {
+      casesService.getCaseScoreSheet.and.returnValue(throwError(() => new Error('boom')));
+      render(buildDetail());
+
+      expect(getButtonByText('開始初審')?.disabled).toBeFalse();
+    });
+
+    it('shows the own submitted content read-only when the page is blocked', () => {
+      casesService.getSubmissionDetail.and.returnValue(of(buildSubmissionDetail({
+        submissionId: 'SUB-S', status: 'SUBMITTED', answers: [{ itemId: 'ITEM-1', answerValue: '12' }], comment: 'final'
+      })));
+      render(buildDetail({
+        status: 'CLOSED',
+        initialReviewContext: {
+          ...buildDetail().initialReviewContext!,
+          pageMode: 'READONLY_BLOCKED',
+          hasSubmittedBase: true,
+          readonly: true,
+          blocked: true,
+          blockedReason: 'CASE_ALREADY_CLOSED',
+          allowedActions: [],
+          currentSubmission: { submissionId: 'SUB-S', version: 1, status: 'SUBMITTED' }
+        }
+      }));
+
+      expect(casesService.getSubmissionDetail).toHaveBeenCalledOnceWith('SUB-S');
+      const input = testEl<HTMLInputElement>('initial-review-item-ITEM-1-input');
+      expect(input?.value).toBe('12');
+      expect(input?.disabled).toBeTrue();
+      expect(testEl('initial-review-missing-required')).toBeNull();
+    });
+
+    it('shows the items without answers when a blocked page has no own submission', () => {
+      render(buildDetail({
+        status: 'CLOSED',
+        initialReviewContext: { ...buildDetail().initialReviewContext!, pageMode: 'READONLY_BLOCKED', readonly: true, blocked: true, blockedReason: 'CASE_ALREADY_CLOSED', allowedActions: [] }
+      }));
+
+      expect(casesService.getSubmissionDetail).not.toHaveBeenCalled();
+      expect(testEl<HTMLInputElement>('initial-review-item-ITEM-1-input')?.value).toBe('');
+      expect(testEl<HTMLInputElement>('initial-review-item-ITEM-1-input')?.disabled).toBeTrue();
+    });
   });
 });

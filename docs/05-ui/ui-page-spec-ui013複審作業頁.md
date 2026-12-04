@@ -40,7 +40,7 @@
 - `ScoreSheetSnapshotRef`
 
 ### 對應主要 API
-- `GET /review-cases/{caseId}/score-sheet`（題目的來源，D-101；後端尚未建構）
+- `GET /review-cases/{caseId}/score-sheet`（題目的來源，D-101）
 - `POST /review-cases/{caseId}/start-rereview`
 - `POST /review-cases/{caseId}/rereview/draft`
 - `POST /review-cases/{caseId}/rereview/submit`
@@ -243,31 +243,68 @@ D-032 已撤銷此歷史模式；CLOSED 僅 readonly/blocked，不提供修正�
 
 ### 目的
 
-承載複審表單，是本頁主要作業區。
+承載複審表單，是本頁主要作業區。題目與初審頁是同一份評分表、同一個作答元件。
 
 ### 內容來源
 
-* 依 `basedOnScoreSheetSnapshot` 呈現
-* 不直接使用 mutable score sheet draft
-* 盡量與初審頁保持同一套題目結構，以降低學習成本
+* 章節與題目來自 `GET /review-cases/{caseId}/score-sheet`（D-101），進頁面時載入一次。這支查詢不含任何人的作答，也不算讀過初審（D-101 第 4 點）。
+* 作答來自本人的提交明細（`GET /review-submissions/{submissionId}`）：草稿模式是可編輯的草稿，revision 模式是上一版已提交的內容。
+* 不用評分表管理的章節查詢（醫師沒有權限），不做 snapshot（D-094）。
 
-### 區塊結構建議
+### 區塊結構
 
-* section cards / accordion
-* 每個 section 下列出 score items
-* 每個 item 顯示：
+* 依章節分段，章節顯示 `title`。
+* 每一題顯示：`title`、`code`、滿分（`maxScore`）、權重（`weight`）、必答提示、作答元件。
+* 評分表上的每一題都顯示，不論有沒有作答過。
 
-  * title
-  * input control
-  * maxScore
-  * required marker
-  * derivedScore
+### 題型與作答元件
 
-### UI 原則
+| `scoreType` | 作答元件 | 送出的 `answerValue` | 沒有作答 |
+| --- | --- | --- | --- |
+| `BOOLEAN` | 「是」「否」單選，另有「清除作答」 | `"true"`、`"false"` | 兩個都沒選 |
+| `RANGE` | 數字輸入，0 到滿分，最多兩位小數 | 輸入的數字（文字） | 空白 |
+| `FIXED` | 「給分」勾選 | 滿分的數字（文字） | 沒有勾選 |
 
-* 複審表單呈現上可與初審頁一致
-* 但必須在區塊層面清楚標明「複審填答」
-* revision 時預設帶入上一版複審答案
+* `FIXED` 是「有作答就得滿分」，後端不檢查作答的內容（D-085）。送滿分的數字是本頁的約定，既有的範例也這樣送；讀回來時只要有這一題的作答就顯示為勾選。
+* 畫面不認得的題型顯示「畫面還不支援」，不能作答。
+
+### 必答
+
+* `requiredRule = ALWAYS_REQUIRED` 的題目標「必答」。
+* `CONDITIONAL` 的題目標「條件必答」並顯示 `conditionExpression` 的文字。條件是不是成立由醫師判斷：後端只檢查 `ALWAYS_REQUIRED`，畫面不解讀條件。
+* `OPTIONAL` 不標示。
+
+### 送出的作答
+
+* 只送有作答的題目。清掉作答的題目從請求裡拿掉（不送空白或 null，後端會以 `VALIDATION_ERROR` 拒絕）。
+* 保存草稿、提交、提交修正用同一份作答。
+
+### 畫面先擋下的情況
+
+* `RANGE` 的作答不在 0 到滿分之間，或超過兩位小數：該題顯示錯誤，「保存草稿」與提交都停用。
+* 還有必答題沒有作答：顯示還差幾題，提交停用；「保存草稿」不受影響。
+* 題目載入失敗：顯示「題目載入失敗」，不顯示作答區，「保存草稿」與提交都停用。「開始複審」不受影響（它不需要題目）。
+
+這些與後端的檢查相同（`VALIDATION_ERROR`、`REQUIRED_ITEMS_NOT_ANSWERED`），畫面只是提早說；後端仍然是準。
+
+### 各模式
+
+| 模式 | 題目 | 作答 |
+| --- | --- | --- |
+| `NEW_REREVIEW` | 顯示，不能作答，提示「開始複審後才能作答」 | 沒有 |
+| `EDIT_DRAFT` | 顯示，可以作答 | 草稿的作答 |
+| `REVISION` | 顯示，可以作答 | 上一版已提交的作答 |
+| `READONLY_BLOCKED` | 顯示，不能作答 | 本人最近的草稿或已提交內容（作業情境的 `currentSubmission`）；沒有就空白 |
+
+### 還沒有做的
+
+* 每一題的得分（`derivedScore`）與即時的分數試算沒有顯示。草稿總分見 §5.6（D-106）。
+* 附件。
+
+### 盲審（D-033）
+
+* 作答區只放本人的複審作答。READONLY_BLOCKED 時讀的 currentSubmission 是本人的複審提交，不是初審的。
+* 題目定義不含初審的資訊（D-101 第 3 點）。
 
 ---
 

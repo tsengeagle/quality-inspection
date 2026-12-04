@@ -40,7 +40,7 @@
 - `ScoreSheetSnapshotRef`
 
 ### 對應主要 API
-- `GET /review-cases/{caseId}/score-sheet`（題目的來源，D-101；後端尚未建構）
+- `GET /review-cases/{caseId}/score-sheet`（題目的來源，D-101）
 - `POST /review-cases/{caseId}/initial-review/start`
 - `POST /review-cases/{caseId}/initial-review/draft`
 - `POST /review-cases/{caseId}/initial-review/submit`
@@ -235,48 +235,59 @@ page_modes:
 
 ### 內容來源
 
-* 依 `basedOnScoreSheetSnapshot` 呈現
-* 不應直接用 mutable score sheet draft 呈現
+* 章節與題目來自 `GET /review-cases/{caseId}/score-sheet`（D-101），進頁面時載入一次。這支查詢不含任何人的作答，也不算讀過初審（D-101 第 4 點）。
+* 作答來自本人的提交明細（`GET /review-submissions/{submissionId}`）：草稿模式是可編輯的草稿，revision 模式是上一版已提交的內容。
+* 不用評分表管理的章節查詢（醫師沒有權限），不做 snapshot（D-094）。
 
-### 區塊結構建議
+### 區塊結構
 
-* section accordion / section cards
-* 每個 section 下列出 score items
-* 每個 item 顯示：
+* 依章節分段，章節顯示 `title`。
+* 每一題顯示：`title`、`code`、滿分（`maxScore`）、權重（`weight`）、必答提示、作答元件。
+* 評分表上的每一題都顯示，不論有沒有作答過。
 
-  * title
-  * scoreType
-  * required hint
-  * input control
-  * 即時計分摘要 [若適用]
+### 題型與作答元件
 
-### 題型支援
+| `scoreType` | 作答元件 | 送出的 `answerValue` | 沒有作答 |
+| --- | --- | --- | --- |
+| `BOOLEAN` | 「是」「否」單選，另有「清除作答」 | `"true"`、`"false"` | 兩個都沒選 |
+| `RANGE` | 數字輸入，0 到滿分，最多兩位小數 | 輸入的數字（文字） | 空白 |
+| `FIXED` | 「給分」勾選 | 滿分的數字（文字） | 沒有勾選 |
 
-依目前設計，至少支援：
+* `FIXED` 是「有作答就得滿分」，後端不檢查作答的內容（D-085）。送滿分的數字是本頁的約定，既有的範例也這樣送；讀回來時只要有這一題的作答就顯示為勾選。
+* 畫面不認得的題型顯示「畫面還不支援」，不能作答。
 
-* boolean
-* fixed score
-* range / number
-* 後續可擴充 object / structured answer
+### 必答
 
-### 欄位建議
+* `requiredRule = ALWAYS_REQUIRED` 的題目標「必答」。
+* `CONDITIONAL` 的題目標「條件必答」並顯示 `conditionExpression` 的文字。條件是不是成立由醫師判斷：後端只檢查 `ALWAYS_REQUIRED`，畫面不解讀條件。
+* `OPTIONAL` 不標示。
 
-每題至少包含：
+### 送出的作答
 
-| 欄位              | 說明     |
-| --------------- | ------ |
-| itemId          | 隱藏識別   |
-| title           | 題目名稱   |
-| input control   | 作答輸入元件 |
-| required marker | 必填提示   |
-| maxScore        | 顯示上限   |
-| derivedScore    | 計分摘要   |
+* 只送有作答的題目。清掉作答的題目從請求裡拿掉（不送空白或 null，後端會以 `VALIDATION_ERROR` 拒絕）。
+* 保存草稿、提交、提交修正用同一份作答。
 
-### UI 原則
+### 畫面先擋下的情況
 
-* 題目與分數顯示需穩定
-* 不可因後續 score sheet 變更影響本頁內容
-* revision 時預設帶入前版答案，供使用者修正
+* `RANGE` 的作答不在 0 到滿分之間，或超過兩位小數：該題顯示錯誤，「保存草稿」與提交都停用。
+* 還有必答題沒有作答：顯示還差幾題，提交停用；「保存草稿」不受影響。
+* 題目載入失敗：顯示「題目載入失敗」，不顯示作答區，「保存草稿」與提交都停用。「開始初審」不受影響（它不需要題目）。
+
+這些與後端的檢查相同（`VALIDATION_ERROR`、`REQUIRED_ITEMS_NOT_ANSWERED`），畫面只是提早說；後端仍然是準。
+
+### 各模式
+
+| 模式 | 題目 | 作答 |
+| --- | --- | --- |
+| `NEW_INITIAL_REVIEW` | 顯示，不能作答，提示「開始初審後才能作答」 | 沒有 |
+| `EDIT_DRAFT` | 顯示，可以作答 | 草稿的作答 |
+| `REVISION` | 顯示，可以作答 | 上一版已提交的作答 |
+| `READONLY_BLOCKED` | 顯示，不能作答 | 本人最近的草稿或已提交內容（作業情境的 `currentSubmission`）；沒有就空白 |
+
+### 還沒有做的
+
+* 每一題的得分（`derivedScore`）與即時的分數試算沒有顯示。
+* 附件。
 
 ---
 
@@ -731,7 +742,7 @@ page_modes:
 6. 提交後 case status 是否依規則轉移
 7. 初審固定後才按品質線導向複審，未固定不得進入
 8. 非原 reviewer 不可 revision
-9. form 驗證是否與 score sheet snapshot 對齊
+9. 作答區是否照 §5.3：題目來自案件的評分表查詢、三種題型、必答與範圍的檢查、各模式能不能作答
 
 ---
 

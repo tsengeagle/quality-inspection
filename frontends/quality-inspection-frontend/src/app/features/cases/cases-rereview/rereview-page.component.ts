@@ -5,7 +5,17 @@ import { finalize, Observable, switchMap } from 'rxjs';
 
 import { SubmissionRef } from '../components/review-version-summary-region/review-version-summary-region.component';
 import {
+  ItemAnswerChange
+} from '../components/score-sheet-answer-form/score-sheet-answer-form.component';
+import {
+  AnswerState,
+  invalidItemIds,
+  missingRequiredItemIds,
+  withAnswer
+} from '../components/score-sheet-answer-form/score-sheet-answers';
+import {
   CaseDetailViewModel,
+  CaseScoreSheetSection,
   CasesService,
   CommandResultViewModel,
   RereviewBootstrapViewModel,
@@ -33,11 +43,6 @@ export interface RereviewContext {
   initialReviewerName: string;
 }
 
-interface RereviewAnswerState {
-  itemId: string;
-  answerValue: string;
-}
-
 @Component({
   selector: 'app-rereview-page',
   templateUrl: './rereview-page.component.html',
@@ -59,7 +64,11 @@ export class RereviewPageComponent implements OnInit {
   private submissionLoadSeq = 0;
   commandFeedbackMessage = '';
   commandFeedbackTone: 'info' | 'blocked' = 'info';
-  formAnswers: RereviewAnswerState[] = [];
+  formAnswers: AnswerState[] = [];
+  /** 評分表的章節與題目（GET /review-cases/{caseId}/score-sheet，D-101） */
+  scoreSheetSections: CaseScoreSheetSection[] = [];
+  scoreSheetLoaded = false;
+  scoreSheetLoadFailed = false;
   formComment = '';
   // D-106：草稿總分由後端在保存時計算，頁面只顯示
   draftTotalScore: number | null = null;
@@ -75,6 +84,7 @@ export class RereviewPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.caseId = this.route.snapshot.paramMap.get('caseId') ?? 'CASE-WAVE5';
+    this.loadScoreSheet();
     this.casesService.getCaseDetail(this.caseId).subscribe({
       next: detail => this.applyCaseDetail(detail),
       error: () => {
@@ -216,9 +226,9 @@ export class RereviewPageComponent implements OnInit {
       case 'NEW':
         return !this.hasAllowedAction('START_REREVIEW');
       case 'EDIT_DRAFT':
-        return !this.hasAllowedAction('SUBMIT_REREVIEW') || !this.resolveRereviewEditableSubmissionId();
+        return this.answersNotSubmittable || !this.hasAllowedAction('SUBMIT_REREVIEW') || !this.resolveRereviewEditableSubmissionId();
       case 'REVISION':
-        return !this.hasAllowedAction('REVISE_REREVIEW') || !this.resolveRereviewRevisionBaseSubmissionId();
+        return this.answersNotSubmittable || !this.hasAllowedAction('REVISE_REREVIEW') || !this.resolveRereviewRevisionBaseSubmissionId();
       default:
         return true;
     }
@@ -244,7 +254,7 @@ export class RereviewPageComponent implements OnInit {
       return true;
     }
 
-    return !this.hasAllowedAction('SAVE_REREVIEW_DRAFT') || !this.resolveRereviewEditableSubmissionId();
+    return this.answersNotSavable || !this.hasAllowedAction('SAVE_REREVIEW_DRAFT') || !this.resolveRereviewEditableSubmissionId();
   }
 
   onPrimaryAction(): void {
@@ -319,15 +329,47 @@ export class RereviewPageComponent implements OnInit {
     );
   }
 
-  onAnswerValueChange(index: number, value: string): void {
-    if (!this.formAnswers[index]) {
-      return;
-    }
+  /** 題目只跟案件有關，進頁面時載入一次；命令之後重新載入案件詳情時不必重拿。 */
+  private loadScoreSheet(): void {
+    this.casesService.getCaseScoreSheet(this.caseId).subscribe({
+      next: sheet => {
+        this.scoreSheetSections = sheet.sections;
+        this.scoreSheetLoaded = true;
+        this.scoreSheetLoadFailed = false;
+      },
+      error: () => {
+        this.scoreSheetSections = [];
+        this.scoreSheetLoaded = false;
+        this.scoreSheetLoadFailed = true;
+      }
+    });
+  }
 
-    this.formAnswers[index] = {
-      ...this.formAnswers[index],
-      answerValue: value
-    };
+  /** 還沒有開始（NEW）時沒有草稿可以存，題目只供閱讀。 */
+  get answersLocked(): boolean {
+    return this.formLocked || this.mode === 'NEW';
+  }
+
+  get missingRequiredCount(): number {
+    return missingRequiredItemIds(this.scoreSheetSections, this.formAnswers).length;
+  }
+
+  get hasInvalidAnswers(): boolean {
+    return invalidItemIds(this.scoreSheetSections, this.formAnswers).length > 0;
+  }
+
+  /** 題目沒有載入或作答不合法時不能保存：送出去後端也會擋，而且畫面上看不到要改哪一題。 */
+  private get answersNotSavable(): boolean {
+    return !this.scoreSheetLoaded || this.hasInvalidAnswers;
+  }
+
+  /** 提交還要必答題都作答（後端 REQUIRED_ITEMS_NOT_ANSWERED）。 */
+  private get answersNotSubmittable(): boolean {
+    return this.answersNotSavable || this.missingRequiredCount > 0;
+  }
+
+  onItemAnswerChange(change: ItemAnswerChange): void {
+    this.formAnswers = withAnswer(this.formAnswers, change.itemId, change.value);
     this.formStateDirty = true;
   }
 
@@ -478,6 +520,11 @@ export class RereviewPageComponent implements OnInit {
 
     if (this.mode === 'REVISION') {
       return this.resolveRereviewRevisionBaseSubmissionId();
+    }
+
+    // 唯讀時顯示自己已提交（或還在草稿）的內容（D-101 第 12 點）；沒有就留空
+    if (this.mode === 'READONLY_BLOCKED') {
+      return this.bootstrap?.currentSubmission?.submissionId;
     }
 
     return undefined;

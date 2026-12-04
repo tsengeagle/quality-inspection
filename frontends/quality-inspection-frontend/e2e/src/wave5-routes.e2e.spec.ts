@@ -150,6 +150,7 @@ async function mockInitialReviewCase(
   }
 ): Promise<void> {
   const caseId = options?.caseId ?? 'CASE-012';
+  await mockCaseScoreSheet(page, caseId);
   const allowedActions = options?.allowedActions ?? ['REVISE_INITIAL_REVIEW'];
   const commandStatus = options?.commandStatus ?? 200;
 
@@ -209,7 +210,7 @@ async function mockInitialReviewCase(
           status: 'SUBMITTED',
           reviewerId: 'reviewer-1',
           answers: [
-            { itemId: 'ITEM-1', answerValue: 'Y', derivedScore: 5 }
+            { itemId: 'ITEM-1', answerValue: '5', derivedScore: 5 }
           ],
           comment: 'revision base comment',
           totalScore: 5,
@@ -245,8 +246,36 @@ async function mockInitialReviewCase(
   });
 }
 
-async function mockRereviewCase(
-  page: Page,
+/** GET /review-cases/{caseId}/score-sheet（D-101）：作業頁的題目。形狀照 specs/review-case/http.yaml。 */
+async function mockCaseScoreSheet(page: Page, caseId: string): Promise<void> {
+  await page.route(`**/api/quality-inspection/review-cases/${caseId}/score-sheet`, async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        data: {
+          caseId,
+          scoreSheetVersionId: 'SS-001',
+          sections: [
+            {
+              sectionId: 'SEC-1',
+              title: '病歷品質',
+              items: [
+                {
+                  itemId: 'ITEM-1', code: 'record-complete', title: '病歷完整性', scoreType: 'RANGE',
+                  maxScore: 20, weight: 1, requiredRule: 'ALWAYS_REQUIRED', conditionExpression: null
+                }
+              ]
+            }
+          ]
+        }
+      })
+    });
+  });
+}
+
+async function mockRereviewCase(  page: Page,
   options?: {
     caseId?: string;
     allowedActions?: string[];
@@ -255,6 +284,7 @@ async function mockRereviewCase(
   }
 ): Promise<void> {
   const caseId = options?.caseId ?? 'CASE-013';
+  await mockCaseScoreSheet(page, caseId);
   const allowedActions = options?.allowedActions ?? ['REVISE_REREVIEW'];
   const commandStatus = options?.commandStatus ?? 500;
 
@@ -320,7 +350,7 @@ async function mockRereviewCase(
           status: 'SUBMITTED',
           reviewerId: 'rereviewer-1',
           answers: [
-            { itemId: 'ITEM-1', answerValue: 'N', derivedScore: 4 }
+            { itemId: 'ITEM-1', answerValue: '4', derivedScore: 4 }
           ],
           comment: 'revise base',
           totalScore: 84,
@@ -405,13 +435,15 @@ test.describe('Wave 5 command-flow limited wiring smoke', () => {
     await expect(page.locator('[data-testid="initial-review-append-only-baseline"]')).toBeVisible();
     await expect(page.getByRole('button', { name: '提交初審修正' })).toBeEnabled();
 
-    await page.getByTestId('initial-review-answer-input-0').fill('N');
+    await expect(page.getByTestId('initial-review-item-ITEM-1')).toContainText('病歷完整性');
+    await expect(page.getByTestId('initial-review-item-ITEM-1-input')).toHaveValue('5');
+    await page.getByTestId('initial-review-item-ITEM-1-input').fill('8');
     await page.getByTestId('initial-review-comment-input').fill('updated from page state');
 
     await page.getByRole('button', { name: '提交初審修正' }).click();
 
     expect(requestBody).toEqual({
-      answers: [{ itemId: 'ITEM-1', answerValue: 'N' }],
+      answers: [{ itemId: 'ITEM-1', answerValue: '8' }],
       comment: 'updated from page state'
     });
     await expect(page.getByText('初審修正已提交。')).toBeVisible();
@@ -444,13 +476,14 @@ test.describe('Wave 5 command-flow limited wiring smoke', () => {
     await expect(page.locator('body')).not.toContainText('最終分數');
     await expect(page.getByRole('button', { name: '提交複審修正' })).toBeEnabled();
 
-    await page.getByTestId('rereview-answer-input-0').fill('Y');
+    await expect(page.getByTestId('rereview-item-ITEM-1-input')).toHaveValue('4');
+    await page.getByTestId('rereview-item-ITEM-1-input').fill('9');
     await page.getByTestId('rereview-comment-input').fill('revision from page state');
 
     await page.getByRole('button', { name: '提交複審修正' }).click();
 
     expect(requestBody).toEqual({
-      answers: [{ itemId: 'ITEM-1', answerValue: 'Y' }],
+      answers: [{ itemId: 'ITEM-1', answerValue: '9' }],
       comment: 'revision from page state'
     });
     await expect(page.getByText('複審 command 執行失敗，limited wiring 僅提供最小錯誤提示。')).toBeVisible();
