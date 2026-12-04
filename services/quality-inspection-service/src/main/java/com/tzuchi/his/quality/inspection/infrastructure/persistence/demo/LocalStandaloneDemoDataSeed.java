@@ -12,6 +12,11 @@ import com.tzuchi.his.quality.inspection.domain.sampling.RuleSnapshot;
 import com.tzuchi.his.quality.inspection.domain.sampling.SamplingBatch;
 import com.tzuchi.his.quality.inspection.domain.sampling.SamplingBatchRepository;
 import com.tzuchi.his.quality.inspection.domain.sampling.SelectedCaseRef;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreItem;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetDefinition;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetRepository;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetSection;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetVersionId;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -32,26 +37,54 @@ public class LocalStandaloneDemoDataSeed implements ApplicationRunner {
 
     private static final String HOSPITAL_ID = "H001";
     private static final String PROJECT_ID = "PROJECT-001";
-    private static final String SCORE_SHEET_ID = "SS-PROJECT-001-V1";
+    private static final String SCORE_SHEET_ID = "SS-PROJECT-001";
+    /** 專案、批次、案件用的是版本 id（ScoreSheetVersionId 的寫法），要找得到下面種的那份評分表。 */
+    private static final String SCORE_SHEET_VERSION_ID = ScoreSheetVersionId.of(SCORE_SHEET_ID, 1);
     private static final String BATCH_ID = "BATCH-001";
 
     private final ReviewProjectRepository projectRepository;
     private final SamplingBatchRepository batchRepository;
     private final ReviewCaseRepository caseRepository;
+    private final ScoreSheetRepository scoreSheetRepository;
 
     public LocalStandaloneDemoDataSeed(ReviewProjectRepository projectRepository,
                                        SamplingBatchRepository batchRepository,
-                                       ReviewCaseRepository caseRepository) {
+                                       ReviewCaseRepository caseRepository,
+                                       ScoreSheetRepository scoreSheetRepository) {
         this.projectRepository = projectRepository;
         this.batchRepository = batchRepository;
         this.caseRepository = caseRepository;
+        this.scoreSheetRepository = scoreSheetRepository;
     }
 
     @Override
     public void run(ApplicationArguments args) {
+        seedScoreSheet();
         seedProject();
         seedBatch();
         seedCases();
+    }
+
+    /** 已發布的評分表，三種題型各一題；沒有它，案件的作業頁讀不到題目。 */
+    private void seedScoreSheet() {
+        if (scoreSheetRepository.findById(SCORE_SHEET_ID).isPresent()) {
+            return;
+        }
+
+        ScoreSheetDefinition scoreSheet = ScoreSheetDefinition.createDraft(SCORE_SHEET_ID, PROJECT_ID);
+        ScoreSheetSection completeness = new ScoreSheetSection("S1", "完整性");
+        completeness.addItem(ScoreItem.fromInput("I1", "record-complete", "病歷完整性",
+                "FIXED", new BigDecimal("40"), BigDecimal.ONE, "ALWAYS_REQUIRED", null));
+        completeness.addItem(ScoreItem.fromInput("I2", "diagnosis-quality", "診斷品質",
+                "RANGE", new BigDecimal("40"), BigDecimal.ONE, "ALWAYS_REQUIRED", null));
+        ScoreSheetSection timeliness = new ScoreSheetSection("S2", "時效");
+        timeliness.addItem(ScoreItem.fromInput("I3", "on-time", "時效內完成",
+                "BOOLEAN", new BigDecimal("20"), BigDecimal.ONE, "ALWAYS_REQUIRED", null));
+        scoreSheet.addSection(completeness);
+        scoreSheet.addSection(timeliness);
+        scoreSheet.publishVersion();
+
+        scoreSheetRepository.save(scoreSheet);
     }
 
     private void seedProject() {
@@ -64,7 +97,7 @@ public class LocalStandaloneDemoDataSeed implements ApplicationRunner {
                 HOSPITAL_ID,
                 "2026 Q2 門診品質抽選專案",
                 "Standalone demo project for sampling execution, batch tracking, and assignment flows.",
-                SCORE_SHEET_ID,
+                SCORE_SHEET_VERSION_ID,
                 EnumSet.of(MedicalRecordType.OUTPATIENT),
                 ProjectStatus.ACTIVE,
                 1,
@@ -87,7 +120,7 @@ public class LocalStandaloneDemoDataSeed implements ApplicationRunner {
                 BATCH_ID,
                 PROJECT_ID,
                 ExecutionMode.MANUAL,
-                new RuleSnapshot(PROJECT_ID + "-v1", 1, SCORE_SHEET_ID, "MANUAL", null),
+                new RuleSnapshot(PROJECT_ID + "-v1", 1, SCORE_SHEET_VERSION_ID, "MANUAL", null),
                 BatchStatus.COMPLETED,
                 Instant.parse("2026-04-18T01:00:00Z"),
                 Instant.parse("2026-04-18T01:05:00Z"),
