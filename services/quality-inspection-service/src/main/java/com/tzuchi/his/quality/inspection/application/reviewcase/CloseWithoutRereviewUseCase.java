@@ -43,6 +43,6 @@ public class CloseWithoutRereviewUseCase {
         eventPublisher.publish(new CaseClosedWithoutRereviewEvent(
                 this, idGenerator.newId(), now, actor.getUserId(), actor.getUserName(), reviewCase.getHospitalId(),
                 reviewCase.getCaseId(),
-                String.format("{\"finalScore\":%s}", reviewCase.getFinalScore())));
+                reviewCase.getFinalScore()));
     }
 }

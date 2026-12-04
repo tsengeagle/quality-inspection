@@ -17,7 +17,7 @@ public class RereviewStartedEvent extends DomainEvent {
                                 String submissionId,
                                 String rereviewerId) {
         super(source, eventId, occurredAt, actorUserId, actorUserName, hospitalId, "ReviewCase", caseId, "REREVIEW_STARTED",
-                String.format("{\"submissionId\":\"%s\"}", submissionId));
+              detailOf("submissionId", submissionId));
         this.submissionId = submissionId;
         this.rereviewerId = rereviewerId;
     }

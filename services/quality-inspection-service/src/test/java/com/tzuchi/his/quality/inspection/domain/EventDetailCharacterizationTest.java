@@ -1,5 +1,6 @@
 package com.tzuchi.his.quality.inspection.domain;
 
+import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditDetailJson;
 import com.tzuchi.his.quality.inspection.domain.common.DomainEvent;
 import com.tzuchi.his.quality.inspection.domain.project.event.ScoreSheetBoundToProjectEvent;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.event.CaseClosedWithoutRereviewEvent;
@@ -40,16 +41,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * D-098 第 4 點：事件 detail 的特徵測試。
  *
- * <p>對每一個有 detail 的事件（27 個）建實例，把<b>重構之前</b>寫進稽核表的字串釘成預期值。
- * D-098 的重構（detail 改成結構化、序列化移到稽核的寫入端）之後，這些字串必須逐字相同，只有兩種例外，
- * 都在該處以「D-098 例外」註明現在的值與重構之後的預期值：
+ * <p>對每一個有 detail 的事件（27 個）建實例，預期值是 D-098 重構<b>之前</b>寫進稽核表的字串
+ * （重構之前的版本在 PR #235）。重構（detail 改成結構化、序列化移到稽核的寫入端）之後逐字相同，
+ * 只有兩種例外，都在該處以「D-098 例外」註明重構之前的值：
  * <ol>
  *   <li>第 3 點之 1：原本會寫出不合法 JSON 的情況，改為合法的 JSON。</li>
  *   <li>第 3 點之 2：字串欄位是 null 時，原本輸出帶引號的 "null"，改為 JSON 的 null。</li>
  * </ol>
  *
- * <p>重構時只改 {@link #written(DomainEvent)}（改成經過稽核寫入端的序列化）、
- * {@link #closedWithoutRereview(BigDecimal)}（事件改收 finalScore），以及標了「D-098 例外」的預期值。
+ * <p>重構時只改了 {@link #written(DomainEvent)}（經過稽核寫入端的序列化）、
+ * {@link #closedWithoutRereview(BigDecimal)}（事件改收 finalScore），以及標了「D-098 例外」的 6 個預期值。
  */
 class EventDetailCharacterizationTest {
 
@@ -65,15 +66,14 @@ class EventDetailCharacterizationTest {
     private static final String NASTY = "他說\"不行\"\\\n第二行";
     private static final String NASTY_ESCAPED = "他說\\\"不行\\\"\\\\\\n第二行";
 
-    /** 寫進稽核表的 detail 字串。 */
+    /** 寫進稽核表的 detail 字串：事件的結構化資料經過稽核寫入端的序列化（D-098 第 1、5 點）。 */
     private static String written(DomainEvent event) {
-        return event.getDetail();
+        return AuditDetailJson.write(event.getDetail());
     }
 
     private static CaseClosedWithoutRereviewEvent closedWithoutRereview(BigDecimal finalScore) {
-        // 現在由 CloseWithoutRereviewUseCase 組好字串傳入（D-098 第 6 點：重構後由事件自己從 finalScore 建立）
-        return new CaseClosedWithoutRereviewEvent(SOURCE, "e", AT, "u1", "U1", "H001", "c1",
-                String.format("{\"finalScore\":%s}", finalScore));
+        // D-098 第 6 點：由事件自己從 finalScore 建立 detail（重構之前由 CloseWithoutRereviewUseCase 組好字串傳入）
+        return new CaseClosedWithoutRereviewEvent(SOURCE, "e", AT, "u1", "U1", "H001", "c1", finalScore);
     }
 
     // ---- project ----
@@ -83,8 +83,8 @@ class EventDetailCharacterizationTest {
         assertAll(
                 () -> assertEquals("{\"scoreSheetId\":\"ss1\"}",
                         written(new ScoreSheetBoundToProjectEvent(SOURCE, "e", AT, "u1", "U1", "p1", "H001", "ss1"))),
-                // D-098 例外（第 3 點之 2）：現在是 "null"，重構之後是 null
-                () -> assertEquals("{\"scoreSheetId\":\"null\"}",
+                // D-098 例外（第 3 點之 2）：重構之前是帶引號的 "null"，現在是 JSON 的 null
+                () -> assertEquals("{\"scoreSheetId\":null}",
                         written(new ScoreSheetBoundToProjectEvent(SOURCE, "e", AT, "u1", "U1", "p1", "H001", null))));
     }
 
@@ -95,8 +95,8 @@ class EventDetailCharacterizationTest {
         assertAll(
                 () -> assertEquals("{\"projectId\":\"p1\"}",
                         written(new ScoreSheetDraftCreatedEvent(SOURCE, "e", AT, "u1", "U1", "ss1", "p1", "H001"))),
-                // D-098 例外（第 3 點之 2）：現在是 "null"，重構之後是 null
-                () -> assertEquals("{\"projectId\":\"null\"}",
+                // D-098 例外（第 3 點之 2）：重構之前是帶引號的 "null"，現在是 JSON 的 null
+                () -> assertEquals("{\"projectId\":null}",
                         written(new ScoreSheetDraftCreatedEvent(SOURCE, "e", AT, "u1", "U1", "ss1", null, "H001"))));
     }
 
@@ -146,12 +146,11 @@ class EventDetailCharacterizationTest {
         assertAll(
                 () -> assertEquals("{\"failureReason\":\"來源逾時\"}",
                         written(new SamplingBatchFailedEvent(SOURCE, "e", AT, "u1", "U1", "H001", "b1", "來源逾時"))),
-                // D-098 例外（第 3 點之 1）：現在沒有跳脫，寫出不合法的 JSON；
-                // 重構之後是 {"failureReason":"他說\"不行\"\\\n第二行"}（NASTY_ESCAPED）
-                () -> assertEquals("{\"failureReason\":\"" + NASTY + "\"}",
+                // D-098 例外（第 3 點之 1）：重構之前沒有跳脫，寫出不合法的 JSON；現在是合法的 JSON
+                () -> assertEquals("{\"failureReason\":\"" + NASTY_ESCAPED + "\"}",
                         written(new SamplingBatchFailedEvent(SOURCE, "e", AT, "u1", "U1", "H001", "b1", NASTY))),
-                // D-098 例外（第 3 點之 2）：現在是 "null"，重構之後是 null
-                () -> assertEquals("{\"failureReason\":\"null\"}",
+                // D-098 例外（第 3 點之 2）：重構之前是帶引號的 "null"，現在是 JSON 的 null
+                () -> assertEquals("{\"failureReason\":null}",
                         written(new SamplingBatchFailedEvent(SOURCE, "e", AT, "u1", "U1", "H001", "b1", null))));
     }
 
@@ -162,8 +161,8 @@ class EventDetailCharacterizationTest {
         assertAll(
                 () -> assertEquals("{\"reviewerId\":\"r1\",\"dueAt\":\"2026-06-30T15:59:00Z\"}",
                         written(new ReviewCaseAssignedEvent(SOURCE, "e", AT, "u1", "U1", "H001", "c1", "r1", DUE))),
-                // D-098 例外（第 3 點之 2）：現在是 "null"，重構之後是 null
-                () -> assertEquals("{\"reviewerId\":\"r1\",\"dueAt\":\"null\"}",
+                // D-098 例外（第 3 點之 2）：重構之前是帶引號的 "null"，現在是 JSON 的 null
+                () -> assertEquals("{\"reviewerId\":\"r1\",\"dueAt\":null}",
                         written(new ReviewCaseAssignedEvent(SOURCE, "e", AT, "u1", "U1", "H001", "c1", "r1", null))));
     }
 
@@ -172,8 +171,8 @@ class EventDetailCharacterizationTest {
         assertAll(
                 () -> assertEquals("{\"reviewerId\":\"r1\",\"dueAt\":\"2026-06-30T15:59:00Z\"}",
                         written(new ReviewCaseReopenedEvent(SOURCE, "e", AT, "u1", "U1", "H001", "c1", "r1", DUE))),
-                // D-098 例外（第 3 點之 2）：現在是 "null"，重構之後是 null
-                () -> assertEquals("{\"reviewerId\":\"r1\",\"dueAt\":\"null\"}",
+                // D-098 例外（第 3 點之 2）：重構之前是帶引號的 "null"，現在是 JSON 的 null
+                () -> assertEquals("{\"reviewerId\":\"r1\",\"dueAt\":null}",
                         written(new ReviewCaseReopenedEvent(SOURCE, "e", AT, "u1", "U1", "H001", "c1", "r1", null))));
     }
 

@@ -1,5 +1,6 @@
 package com.tzuchi.his.quality.inspection.application.reviewcase;
 
+import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditDetailJson;
 import com.tzuchi.his.quality.inspection.application.common.ActorContext;
 import com.tzuchi.his.quality.inspection.application.common.DomainRole;
 import com.tzuchi.his.quality.inspection.application.common.RoleDeniedException;
@@ -323,7 +324,7 @@ class ReviseRereviewUseCaseTest {
         assertEquals(result.getNewSubmissionId(), revised.getNewSubmissionId());
         assertEquals("REREVIEW", revised.getStage());
         assertEquals(2, revised.getRevisionNo());
-        assertFalse(revised.getDetail().contains("Score"), "ReviewSubmissionRevised 不帶分數");
+        assertFalse(AuditDetailJson.write(revised.getDetail()).contains("Score"), "ReviewSubmissionRevised 不帶分數");
 
         RereviewRevisedEvent rr = (RereviewRevisedEvent) eventPublisher.events.get(1);
         assertEquals(CASE_ID, rr.getCaseId());
@@ -334,6 +335,6 @@ class ReviseRereviewUseCaseTest {
         // 稽核 detail 格式不變（D-083 第 5 點）
         assertEquals("{\"newSubmissionId\":\"" + result.getNewSubmissionId() + "\",\"oldSubmissionId\":\""
                 + OLD_SUBMISSION_ID + "\",\"rereviewScore\":" + rr.getRereviewScore()
-                + ",\"finalScore\":" + rr.getFinalScore() + "}", rr.getDetail());
+                + ",\"finalScore\":" + rr.getFinalScore() + "}", AuditDetailJson.write(rr.getDetail()));
     }
 }

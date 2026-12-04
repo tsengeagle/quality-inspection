@@ -8,6 +8,6 @@ public class SamplingBatchFailedEvent extends DomainEvent {
                                      String hospitalId, String batchId, String failureReason) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "SamplingBatch", batchId, "FAILED",
-              String.format("{\"failureReason\":\"%s\"}", failureReason));
+              detailOf("failureReason", failureReason));
     }
 }

@@ -37,6 +37,15 @@
 
 ---
 
+## 2a. 稽核紀錄的 `detail`（D-098）
+
+- 事件帶的是**結構化的資料**（`Map<String, Object>`），不是 JSON 字串。鍵的順序就是寫出的順序。
+- 哪些資料進稽核紀錄、鍵叫什麼，由事件決定（D-070、D-071）；怎麼變成字串，是稽核寫入端的事（`infrastructure/audit/AuditDetailJson`，用專屬的 `ObjectMapper`，不受 HTTP 輸出設定影響）。`domain` 不依賴 Jackson。
+- 值只能是字串、整數、`BigDecimal`、布林、`null`；不開放巢狀結構。時間以 ISO-8601 字串放入。
+- 值是 `null` 時寫出 JSON 的 `null`（不是字串 `"null"`）。分數照 `BigDecimal` 自己的寫法（`10.00` 仍是 `10.00`）。
+- 新增事件時用基底的 `detailOf("鍵", 值, …)` 建立，並在 `EventDetailCharacterizationTest` 加一筆寫出的字串。
+
+---
 ## 3. Domain Event 分類總覽
 
 本系統 domain event 分為五類：

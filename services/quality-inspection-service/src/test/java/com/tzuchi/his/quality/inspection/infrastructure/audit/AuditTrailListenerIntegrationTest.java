@@ -36,7 +36,7 @@ class AuditTrailListenerIntegrationTest {
     void publishDomainEvent_shouldPersistAuditTrailEntry() {
         TestAuditEvent event = new TestAuditEvent(
                 this, UUID.randomUUID().toString(), AT, "u-001", "Test User", "H001",
-                "ReviewProject", "p-001", "CREATED", "{\"name\":\"Test\"}");
+                "ReviewProject", "p-001", "CREATED", java.util.Collections.singletonMap("name", "Test"));
 
         eventPublisher.publishEvent(event);
 
@@ -114,7 +114,7 @@ class AuditTrailListenerIntegrationTest {
     static class TestAuditEvent extends DomainEvent {
         TestAuditEvent(Object source, String eventId, Instant occurredAt, String actorUserId, String actorUserName,
                        String hospitalId, String entityType, String entityId,
-                       String action, String detail) {
+                       String action, java.util.Map<String, Object> detail) {
             super(source, eventId, occurredAt, actorUserId, actorUserName, hospitalId,
                     entityType, entityId, action, detail);
         }

@@ -1,5 +1,6 @@
 package com.tzuchi.his.quality.inspection.application.sampling;
 
+import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditDetailJson;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.ParameterizedTest;
 import com.tzuchi.his.quality.inspection.application.common.AccessDeniedException;
@@ -228,17 +229,17 @@ class SamplingUseCaseTest {
         SamplingCandidatesPreparedEvent prepared = assertInstanceOf(SamplingCandidatesPreparedEvent.class, eventPublisher.events.get(1));
         assertEquals(batchId, prepared.getEntityId());
         assertEquals("CANDIDATES_PREPARED", prepared.getAction());
-        assertTrue(prepared.getDetail().contains("\"populationCount\":1"));
+        assertTrue(AuditDetailJson.write(prepared.getDetail()).contains("\"populationCount\":1"));
 
         ReviewCasesSelectedEvent selected = assertInstanceOf(ReviewCasesSelectedEvent.class, eventPublisher.events.get(2));
         assertEquals(batchId, selected.getEntityId());
         assertEquals("CASES_SELECTED", selected.getAction());
-        assertTrue(selected.getDetail().contains("\"selectedCount\":1"));
+        assertTrue(AuditDetailJson.write(selected.getDetail()).contains("\"selectedCount\":1"));
 
         SamplingBatchCompletedEvent completed = assertInstanceOf(SamplingBatchCompletedEvent.class, eventPublisher.events.get(3));
         assertEquals(batchId, completed.getEntityId());
         assertEquals("COMPLETED", completed.getAction());
-        assertTrue(completed.getDetail().contains("\"selectedCount\":1"));
+        assertTrue(AuditDetailJson.write(completed.getDetail()).contains("\"selectedCount\":1"));
     }
 
     @Test

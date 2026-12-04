@@ -26,7 +26,7 @@ public class RereviewCompletedEvent extends DomainEvent {
                                   BigDecimal rereviewScore,
                                   BigDecimal finalScore) {
         super(source, eventId, occurredAt, actorUserId, actorUserName, hospitalId, "ReviewCase", caseId, "REREVIEW_SUBMITTED",
-                String.format("{\"rereviewScore\":%s,\"finalScore\":%s}", rereviewScore, finalScore));
+              detailOf("rereviewScore", rereviewScore, "finalScore", finalScore));
         this.submissionId = submissionId;
         this.rereviewerId = rereviewerId;
         this.rereviewScore = rereviewScore;

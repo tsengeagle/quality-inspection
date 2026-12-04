@@ -1,5 +1,6 @@
 package com.tzuchi.his.quality.inspection.domain;
 
+import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditDetailJson;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.event.InitialReviewCompletedEvent;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.event.ReviewCaseAssignedEvent;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.event.InitialReviewStartedEvent;
@@ -34,7 +35,7 @@ class SliceEventPropertiesTest {
         assertAll(
                 () -> assertEquals("b1", e.getBatchId()),
                 () -> assertEquals("p1", e.getProjectId()),
-                () -> assertEquals("{\"projectId\":\"p1\",\"executionMode\":\"MANUAL\"}", e.getDetail()));
+                () -> assertEquals("{\"projectId\":\"p1\",\"executionMode\":\"MANUAL\"}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -45,7 +46,7 @@ class SliceEventPropertiesTest {
                 () -> assertEquals(3, e.getPopulationCount()),
                 () -> assertEquals(2, e.getEligibleCount()),
                 () -> assertEquals(1, e.getExcludedCount()),
-                () -> assertEquals("{\"populationCount\":3,\"eligibleCount\":2,\"excludedCount\":1}", e.getDetail()));
+                () -> assertEquals("{\"populationCount\":3,\"eligibleCount\":2,\"excludedCount\":1}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -54,7 +55,7 @@ class SliceEventPropertiesTest {
         assertAll(
                 () -> assertEquals("b1", e.getBatchId()),
                 () -> assertEquals(2, e.getSelectedCount()),
-                () -> assertEquals("{\"selectedCount\":2}", e.getDetail()));
+                () -> assertEquals("{\"selectedCount\":2}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -68,7 +69,7 @@ class SliceEventPropertiesTest {
                 () -> assertEquals(2, e.getEligibleCount()),
                 () -> assertEquals(1, e.getExcludedCount()),
                 () -> assertEquals("{\"projectId\":\"p1\",\"selectedCount\":2,\"populationCount\":3,"
-                        + "\"eligibleCount\":2,\"excludedCount\":1}", e.getDetail()));
+                        + "\"eligibleCount\":2,\"excludedCount\":1}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -78,7 +79,7 @@ class SliceEventPropertiesTest {
         assertAll(
                 () -> assertEquals("c1", e.getCaseId()),
                 () -> assertEquals("r1", e.getAssignedReviewerId()),
-                () -> assertEquals("{\"reviewerId\":\"r1\",\"dueAt\":\"2026-12-01T09:00:00Z\"}", e.getDetail()));
+                () -> assertEquals("{\"reviewerId\":\"r1\",\"dueAt\":\"2026-12-01T09:00:00Z\"}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -88,7 +89,7 @@ class SliceEventPropertiesTest {
                 () -> assertEquals("c1", e.getCaseId()),
                 () -> assertEquals("s1", e.getSubmissionId()),
                 () -> assertEquals("r1", e.getReviewerId()),
-                () -> assertEquals("{\"reviewerId\":\"r1\",\"submissionId\":\"s1\"}", e.getDetail()));
+                () -> assertEquals("{\"reviewerId\":\"r1\",\"submissionId\":\"s1\"}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -97,7 +98,7 @@ class SliceEventPropertiesTest {
         assertAll(
                 () -> assertEquals("s1", e.getSubmissionId()),
                 () -> assertEquals("c1", e.getCaseId()),
-                () -> assertEquals("{\"caseId\":\"c1\",\"totalScore\":85.50}", e.getDetail()));
+                () -> assertEquals("{\"caseId\":\"c1\",\"totalScore\":85.50}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -108,7 +109,7 @@ class SliceEventPropertiesTest {
                 () -> assertEquals("c1", e.getCaseId()),
                 () -> assertEquals("s1", e.getSubmissionId()),
                 () -> assertEquals(ReviewStage.REREVIEW, e.getStage()),
-                () -> assertEquals("{\"caseId\":\"c1\",\"totalScore\":85.50,\"reviewerId\":\"r1\"}", e.getDetail()));
+                () -> assertEquals("{\"caseId\":\"c1\",\"totalScore\":85.50,\"reviewerId\":\"r1\"}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -123,6 +124,6 @@ class SliceEventPropertiesTest {
                 () -> assertEquals(new BigDecimal("85.50"), e.getTotalScore()),
                 () -> assertEquals(null, e.getQualityThreshold()),
                 () -> assertEquals("{\"projectId\":\"p1\",\"submissionId\":\"s1\",\"reviewerId\":\"r1\","
-                        + "\"totalScore\":85.50,\"qualityThreshold\":null}", e.getDetail()));
+                        + "\"totalScore\":85.50,\"qualityThreshold\":null}", AuditDetailJson.write(e.getDetail())));
     }
 }

@@ -16,7 +16,7 @@ public class InitialReviewStartedEvent extends DomainEvent {
                                       String reviewerId, String submissionId) {
         super(source, eventId, occurredAt, actorUserId, actorUserName,
               hospitalId, "ReviewCase", caseId, "INITIAL_REVIEW_STARTED",
-              String.format("{\"reviewerId\":\"%s\",\"submissionId\":\"%s\"}", reviewerId, submissionId));
+              detailOf("reviewerId", reviewerId, "submissionId", submissionId));
         this.reviewerId = reviewerId;
         this.submissionId = submissionId;
     }

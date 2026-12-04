@@ -1,5 +1,6 @@
 package com.tzuchi.his.quality.inspection.application.reviewcase;
 
+import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditDetailJson;
 import com.tzuchi.his.quality.inspection.application.common.AccessDeniedException;
 import com.tzuchi.his.quality.inspection.application.common.ActorContext;
 import com.tzuchi.his.quality.inspection.application.common.DomainRole;
@@ -117,7 +118,7 @@ class FixInitialReviewUseCaseTest {
         assertEquals(1, events.events.size());
         InitialReviewFixedEvent fixed = (InitialReviewFixedEvent) events.events.get(0);
         assertEquals("INITIAL_REVIEW_FIXED", fixed.getAction());
-        assertEquals("{\"submissionId\":\"i1\"}", fixed.getDetail(), "the audit detail must not carry the score");
+        assertEquals("{\"submissionId\":\"i1\"}", AuditDetailJson.write(fixed.getDetail()), "the audit detail must not carry the score");
     }
 
     @Test
