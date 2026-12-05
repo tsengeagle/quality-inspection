@@ -327,10 +327,10 @@ expectations:
     result: SUCCESS
     output:
       "entries[stage=INITIAL]": { status: SUBMITTED, totalScore: "20", comment: "初審評語" }
-  own_draft:
+  # D-119：只有草稿、還沒有送出過的案件，歷程是空的。
+  no_entries:
     result: SUCCESS
-    output:
-      "entries[stage=INITIAL]": { status: DRAFT, revisionNo: 1, reviewerId: u-r1 }
+    output: { entries: [] }
   metadata_only:
     result: SUCCESS
     absent: ["entries[*].totalScore", "entries[*].comment"]
@@ -947,14 +947,13 @@ examples:
         as: manager_h1
         input: { batchId: "${b}" }
         expect: { result: SUCCESS, output: { "content[caseId=${c}]": { status: INITIAL_REVIEW_IN_PROGRESS } } }
-      - run: GetRevisionHistory
+      # D-119：草稿不在修訂歷程裡，用提交明細觀察。
+      - run: GetSubmissionDetail
         as: reviewer_h1
-        input: { caseId: "${c}" }
+        input: { submissionId: "${s1}" }
         expect:
           result: SUCCESS
-          output:
-            entries:
-              - { submissionId: "${s1}", stage: INITIAL, status: DRAFT, revisionNo: 1, reviewerId: u-r1 }
+          output: { submissionId: "${s1}", stage: INITIAL, status: DRAFT, revisionNo: 1, reviewerId: u-r1 }
 
   # 欄位依 D-067（Q-07）。
   - name: initial_review_started_carries_the_case
@@ -996,12 +995,12 @@ examples:
       emits:
         - { event: ReviewDraftSaved }
     observe:
-      - run: GetRevisionHistory
+      - run: GetSubmissionDetail
         as: reviewer_h1
-        input: { caseId: "${c}" }
+        input: { submissionId: "${s1}" }
         expect:
           result: SUCCESS
-          output: { "entries[stage=INITIAL]": { status: DRAFT, comment: "初審評語" } }
+          output: { stage: INITIAL, status: DRAFT, comment: "初審評語" }
 
   # 欄位依 D-067（Q-07）。草稿分數不列為必要欄位。
   - name: draft_saved_carries_the_submission
@@ -1243,33 +1242,30 @@ examples:
       save: { s1: submissionId }
     then: { result: SUCCESS }
     observe:
-      - run: GetRevisionHistory
+      - run: GetSubmissionDetail
         as: reviewer_h1
-        input: { caseId: "${c}" }
+        input: { submissionId: "${s1}" }
         expect:
           result: SUCCESS
-          output:
-            "entries[submissionId=${s1}]": { stage: INITIAL, status: DRAFT, revisionNo: 1, totalScore: "0" }
+          output: { stage: INITIAL, status: DRAFT, revisionNo: 1, totalScore: "0" }
 
   # D-106：複審草稿與初審相同，建立時是 0，保存時計分。
   - name: a_started_rereview_is_a_draft_scored_zero
     basis: [RS-INV-06]
     given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
-    when: { run: GetRevisionHistory, as: rereviewer_h1, input: { caseId: "${c}" } }
+    when: { run: GetSubmissionDetail, as: rereviewer_h1, input: { submissionId: "${s2}" } }
     then:
       result: SUCCESS
-      output:
-        "entries[submissionId=${s2}]": { stage: REREVIEW, status: DRAFT, revisionNo: 1, totalScore: "0" }
+      output: { stage: REREVIEW, status: DRAFT, revisionNo: 1, totalScore: "0" }
 
   # RANGE 題目（權重 1），複審作答 15：草稿的分數是 15。
   - name: a_saved_rereview_draft_is_scored
     basis: [RS-INV-06]
     given: [{ use: weighted_rereview_answered }]
-    when: { run: GetRevisionHistory, as: rereviewer_h1, input: { caseId: "${c}" } }
+    when: { run: GetSubmissionDetail, as: rereviewer_h1, input: { submissionId: "${s2}" } }
     then:
       result: SUCCESS
-      output:
-        "entries[submissionId=${s2}]": { stage: REREVIEW, status: DRAFT, totalScore: "15", comment: "複審評語" }
+      output: { stage: REREVIEW, status: DRAFT, totalScore: "15", comment: "複審評語" }
 
   - name: a_rereview_draft_cleared_of_answers_is_scored_zero
     basis: [RS-INV-06]
@@ -1280,13 +1276,12 @@ examples:
       input: { caseId: "${c}", submissionId: "${s2}", answers: [], comment: "複審評語" }
     then: { result: SUCCESS }
     observe:
-      - run: GetRevisionHistory
+      - run: GetSubmissionDetail
         as: rereviewer_h1
-        input: { caseId: "${c}" }
+        input: { submissionId: "${s2}" }
         expect:
           result: SUCCESS
-          output:
-            "entries[submissionId=${s2}]": { stage: REREVIEW, status: DRAFT, totalScore: "0" }
+          output: { stage: REREVIEW, status: DRAFT, totalScore: "0" }
 
   - name: starts_the_rereview
     basis: [RC-T-07, RC-STR-S1, RC-STR-S2]
@@ -1306,13 +1301,12 @@ examples:
         as: manager_h1
         input: { batchId: "${b}" }
         expect: { result: SUCCESS, output: { "content[caseId=${c}]": { status: REREVIEW_IN_PROGRESS } } }
-      - run: GetRevisionHistory
+      - run: GetSubmissionDetail
         as: manager_h1
-        input: { caseId: "${c}" }
+        input: { submissionId: "${s2}" }
         expect:
           result: SUCCESS
-          output:
-            "entries[stage=REREVIEW]": { submissionId: "${s2}", status: DRAFT, revisionNo: 1, reviewerId: u-rr1 }
+          output: { submissionId: "${s2}", stage: REREVIEW, status: DRAFT, revisionNo: 1, reviewerId: u-rr1 }
 
   - name: rereview_started_carries_the_case
     basis: [RC-STR-S3]
@@ -1356,12 +1350,12 @@ examples:
       input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "10" }], comment: "複審評語" }
     then: { result: SUCCESS }
     observe:
-      - run: GetRevisionHistory
+      - run: GetSubmissionDetail
         as: manager_h1
-        input: { caseId: "${c}" }
+        input: { submissionId: "${s2}" }
         expect:
           result: SUCCESS
-          output: { "entries[stage=REREVIEW]": { status: DRAFT, comment: "複審評語" } }
+          output: { stage: REREVIEW, status: DRAFT, comment: "複審評語" }
 
   # D-076 第 1 點：保存複審草稿也發 ReviewDraftSaved。
   - name: rereview_draft_saved_carries_the_submission
@@ -1601,13 +1595,13 @@ examples:
   # ---------- GetRevisionHistory：角色 × 狀態 ----------
 
   - name: revision_history_visibility
-    basis: [RC-VIS-01, RC-VIS-03, RC-RVH-01, RC-RVH-02, RC-RVH-04, RC-INV-02]
+    basis: [RC-VIS-01, RC-VIS-03, RC-RVH-01, RC-RVH-02, RC-RVH-04, RC-RVH-06, RC-INV-02]
     matrix:
       columns: [actor, state, expect]
       key: [actor, state]
       rows:
-        - [reviewer_h1,   INITIAL_REVIEW_IN_PROGRESS, own_draft]
-        - [admin,         INITIAL_REVIEW_IN_PROGRESS, metadata_only]
+        - [reviewer_h1,   INITIAL_REVIEW_IN_PROGRESS, no_entries]
+        - [admin,         INITIAL_REVIEW_IN_PROGRESS, no_entries]
         - [reviewer2_h1,  INITIAL_REVIEW_IN_PROGRESS, denied]
         - [manager_h1,    INITIAL_REVIEW_COMPLETED,   full_content]
         - [auditor_h1,    INITIAL_REVIEW_COMPLETED,   full_content]
@@ -1621,6 +1615,17 @@ examples:
       - use: "case_in_${state}"
     when: { run: GetRevisionHistory, as: "${actor}", input: { caseId: "${c}" } }
     then: { use_expect: "${expect}" }
+
+  # D-119：歷程只列送出過的版本。複審進行中：初審那一筆在，複審的草稿不在。
+  - name: revision_history_lists_only_submitted_versions
+    basis: [RC-RVH-06]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: GetRevisionHistory, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        entries:
+          - { submissionId: "${s1}", stage: INITIAL, status: SUBMITTED }
 
   - name: admin_history_is_a_whitelist
     basis: [RC-VIS-05]
@@ -1899,14 +1904,13 @@ examples:
       result: SUCCESS
       output: { submissionId: "${s1}" }
     observe:
-      - run: GetRevisionHistory
+      # D-119：草稿不在修訂歷程裡。「沒有另外建立草稿」由上面回傳同一個 submissionId 表示。
+      - run: GetSubmissionDetail
         as: reviewer_h1
-        input: { caseId: "${c}" }
+        input: { submissionId: "${s1}" }
         expect:
           result: SUCCESS
-          output:
-            entries:
-              - { submissionId: "${s1}", stage: INITIAL, status: DRAFT, revisionNo: 1, totalScore: "20", comment: "初審評語" }
+          output: { submissionId: "${s1}", stage: INITIAL, status: DRAFT, revisionNo: 1, totalScore: "20", comment: "初審評語" }
 
   - name: restarts_with_a_new_draft_after_reopen_and_reassign
     basis: [RC-STI-S5]
@@ -1934,14 +1938,18 @@ examples:
         comment: "改派後評語"
     then: { result: SUCCESS }
     observe:
-      - run: GetRevisionHistory
+      - run: GetSubmissionDetail
         as: manager_h1
-        input: { caseId: "${c}" }
+        input: { submissionId: "${s1}" }
         expect:
           result: SUCCESS
-          output:
-            "entries[submissionId=${s1}]": { reviewerId: u-r1, status: DRAFT, comment: "初審評語" }
-            "entries[submissionId=${s2}]": { reviewerId: u-r2, status: DRAFT, revisionNo: 1, comment: "改派後評語" }
+          output: { reviewerId: u-r1, status: DRAFT, comment: "初審評語" }
+      - run: GetSubmissionDetail
+        as: manager_h1
+        input: { submissionId: "${s2}" }
+        expect:
+          result: SUCCESS
+          output: { reviewerId: u-r2, status: DRAFT, revisionNo: 1, comment: "改派後評語" }
 
   # ---------- 修正（D-083） ----------
 
@@ -3629,16 +3637,18 @@ examples:
           currentSubmission: { submissionId: "${s2}", status: DRAFT, submittedAt: null }
           editableSubmission: { submissionId: "${s2}", status: DRAFT, submittedAt: null }
 
-  # D-114 第 3 點：修訂歷程列出自己的草稿，草稿沒有送出時間。
-  - name: rereviewer_reads_the_revision_history_with_a_draft_over_http
-    basis: [RC-VIS-02]
+  # D-119：修訂歷程不列草稿，對草稿的作者也一樣（原本 D-114 第 3 點的範例是「列出自己的草稿」）。
+  - name: revision_history_leaves_out_the_own_draft_over_http
+    basis: [RC-RVH-06, RC-VIS-02]
     given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
     when:
       http: { method: GET, path: "/review-cases/${c}/revision-history" }
       as: rereviewer_h1
     then:
       result: SUCCESS
-      output: { "submissions[submissionId=${s2}]": { status: DRAFT, submittedAt: null } }
+      output:
+        submissions:
+          - { submissionId: "${s1}", stage: INITIAL, status: SUBMITTED }
 
   - name: reads_an_own_draft_over_http
     basis: [RC-SBV-03]
