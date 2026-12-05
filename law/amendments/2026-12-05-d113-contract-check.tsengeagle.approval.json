@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d113-contract-check",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:ee9a9186fdc4d7c2ab4be7ff788385ceaa4e4c3ac8b3aa20f50fbd4924af4859",
+  "reviewed_commit": "6ca1d9d4d18d8ecf376a1310d4339a5c8de36554",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEByao4uFAfmdHv1Il46R1s25k1cZJdii9SPauKVvEZ53jv7QZ7OtvEu\nufaGlDBScGcC61K2Ek8Zd85qOJvmEmsFAQAAAXM=\n-----END SSH SIGNATURE-----\n"
+}
