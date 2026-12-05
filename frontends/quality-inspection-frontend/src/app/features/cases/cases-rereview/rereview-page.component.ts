@@ -38,6 +38,20 @@ export type RereviewMode =
   | 'REVISION'
   | 'READONLY_BLOCKED';
 
+/** 不可作業原因的訊息（D-118 第 7 點）。用契約的列舉當鍵：契約多一個值而這裡沒有補，編譯就失敗。 */
+const REREVIEW_BLOCKED_MESSAGES: Record<RereviewBlockedReason, string> = {
+  ROLE_DENIED: '您目前的身分不能執行複審作業。',
+  NOT_ASSIGNED_REREVIEWER: '您不是本案目前指派的複審醫師，不能執行複審作業。',
+  CASE_ALREADY_CANCELLED: '案件已取消，不能執行複審作業。',
+  CASE_ALREADY_CLOSED: '案件已結案，複審結果已固定。',
+  CASE_NOT_IN_REREVIEW_STAGE: '案件目前不在複審階段，不能執行複審作業。'
+};
+
+/** 後端沒有給原因，或執行時送了契約以外的值，用通用的訊息。 */
+function rereviewBlockedMessage(blockedReason: RereviewBlockedReason | null): string {
+  return (blockedReason && REREVIEW_BLOCKED_MESSAGES[blockedReason]) || '案件目前不可執行複審作業。';
+}
+
 export interface RereviewContext {
   caseId: string;
   caseTitle: string;
@@ -162,7 +176,7 @@ export class RereviewPageComponent implements OnInit {
       this.mode = 'READONLY_BLOCKED';
       this.modeLabel = 'READONLY_BLOCKED';
       this.bannerTone = 'blocked';
-      this.bannerMessage = '案件目前不可執行複審作業。';
+      this.bannerMessage = rereviewBlockedMessage(context.blockedReason);
       return;
     }
 
@@ -170,7 +184,7 @@ export class RereviewPageComponent implements OnInit {
       this.mode = 'READONLY_BLOCKED';
       this.modeLabel = 'READONLY_BLOCKED';
       this.bannerTone = 'blocked';
-      this.bannerMessage = '案件目前不可執行複審作業。';
+      this.bannerMessage = rereviewBlockedMessage(context.blockedReason);
       return;
     }
 

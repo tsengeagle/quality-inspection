@@ -9,6 +9,7 @@ import {
   AssignmentAction,
   AssignmentBlockedReason,
   AssignmentCandidateBlockedReason,
+  CaseDetailActorRole,
   InitialReviewAction,
   InitialReviewBlockedReason,
   RereviewAction,
@@ -310,7 +311,8 @@ export interface CaseDetailViewModel {
   caseId: string;
   status: string;
   projectionType: ProjectionType;
-  actorRole: string;
+  /** 這次讀取採用的身分（D-107、D-118 第 3 點）。 */
+  actorRole: CaseDetailActorRole;
   isOwner: boolean;
   batchId: string;
   hospitalId: string;
@@ -360,7 +362,8 @@ export type RevisionHistoryItem = SubmissionSummaryItem;
 export interface RevisionHistoryViewModel {
   caseId: string;
   status: string;
-  actorRole: string;
+  /** 這次讀取採用的身分；metadata 形狀（SYSTEM_ADMIN）沒有這一欄，是 null。 */
+  actorRole: CaseDetailActorRole | null;
   projectionType: ProjectionType;
   revisions: RevisionHistoryItem[];
 }
@@ -463,8 +466,8 @@ export class CasesService {
       map(({ detail, history }) => ({
         caseId: history.data.caseId,
         status: detail.status,
-        // metadata 形狀沒有 actorRole；歷程頁只用它決定預設的頁籤，空字串時顯示全部
-        actorRole: isCaseMetadata(detail) ? '' : detail.actorRole,
+        // metadata 形狀沒有 actorRole；歷程頁只用它決定預設的頁籤，null 時顯示全部
+        actorRole: isCaseMetadata(detail) ? null : detail.actorRole,
         projectionType: detail.projectionType,
         revisions: history.data.submissions.map(item => this.mapSubmission(item))
       }))

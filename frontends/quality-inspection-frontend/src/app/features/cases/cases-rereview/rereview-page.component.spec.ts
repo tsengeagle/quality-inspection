@@ -12,7 +12,11 @@ import { ReviewFormSummaryStripComponent } from '../components/review-form-summa
 import { ReviewVersionSummaryRegionComponent } from '../components/review-version-summary-region/review-version-summary-region.component';
 import { ScoreSheetAnswerFormComponent } from '../components/score-sheet-answer-form/score-sheet-answer-form.component';
 import { StatusOrBlockedBannerComponent } from '../components/status-or-blocked-banner/status-or-blocked-banner.component';
-import { RereviewAction } from '../../../contract/http-contract.generated';
+import {
+  REREVIEW_BLOCKED_REASON_VALUES,
+  RereviewAction,
+  RereviewBlockedReason
+} from '../../../contract/http-contract.generated';
 import { CaseDetailViewModel, CaseScoreSheetItem, CaseScoreSheetViewModel, CasesService } from '../services/cases.service';
 import { RereviewPageComponent } from './rereview-page.component';
 
@@ -993,6 +997,51 @@ describe('RereviewPageComponent', () => {
       expect(casesService.getSubmissionDetail).not.toHaveBeenCalled();
       expect(testEl<HTMLInputElement>('rereview-item-ITEM-1-input')?.value).toBe('');
       expect(testEl<HTMLInputElement>('rereview-item-ITEM-1-input')?.disabled).toBeTrue();
+    });
+  });
+
+  describe('不可作業的原因都有自己的訊息（D-118 第 7 點）', () => {
+    const GENERIC = '案件目前不可執行複審作業。';
+    const EXPECTED: Record<RereviewBlockedReason, string> = {
+      ROLE_DENIED: '身分不能執行複審',
+      NOT_ASSIGNED_REREVIEWER: '不是本案目前指派的複審醫師',
+      CASE_ALREADY_CANCELLED: '案件已取消',
+      CASE_ALREADY_CLOSED: '案件已結案',
+      CASE_NOT_IN_REREVIEW_STAGE: '不在複審階段'
+    };
+
+    function renderBlocked(blockedReason: RereviewBlockedReason | null): string {
+      render(buildDetail({
+        status: 'INITIAL_REVIEW_COMPLETED',
+        rereviewContext: {
+          ...buildDetail().rereviewContext!,
+          pageMode: 'READONLY_BLOCKED',
+          readonly: true,
+          blocked: true,
+          blockedReason,
+          allowedActions: []
+        }
+      }));
+      return component.bannerMessage;
+    }
+
+    REREVIEW_BLOCKED_REASON_VALUES.forEach(reason => {
+      it(`shows its own message for ${reason}`, () => {
+        const message = renderBlocked(reason);
+
+        expect(message).toContain(EXPECTED[reason]);
+        expect(message).not.toBe(GENERIC);
+        expect(fixture.nativeElement.textContent).toContain(EXPECTED[reason]);
+        expect(fixture.nativeElement.textContent).not.toContain(reason);
+      });
+    });
+
+    it('falls back to the generic message when the backend gives no reason', () => {
+      expect(renderBlocked(null)).toBe(GENERIC);
+    });
+
+    it('falls back to the generic message for a value outside the contract', () => {
+      expect(renderBlocked('SOMETHING_NEW' as never)).toBe(GENERIC);
     });
   });
 
