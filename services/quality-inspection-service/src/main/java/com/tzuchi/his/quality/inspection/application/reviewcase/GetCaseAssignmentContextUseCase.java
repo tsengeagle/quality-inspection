@@ -136,8 +136,9 @@ public class GetCaseAssignmentContextUseCase {
     }
 
     private Instant resolveEffectiveDueAt(AssignmentCaseSnapshotView snapshot) {
-        if ("PENDING_REREVIEW".equals(snapshot.getStatus())) {
-            return snapshot.getRereviewerDueAt();
+        // D-110 第 6 點（RC-ACX-06）：複審階段是複審期限，還沒有指派複審醫師時是 null
+        if ("PENDING_REREVIEW".equals(snapshot.getStatus()) || "REREVIEW_IN_PROGRESS".equals(snapshot.getStatus())) {
+            return snapshot.getRereviewerId() == null ? null : snapshot.getRereviewerDueAt();
         }
         return snapshot.getReviewerDueAt();
     }
