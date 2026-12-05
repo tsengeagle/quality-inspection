@@ -326,6 +326,7 @@ endpoints:
     path: /review-cases/{caseId}/revision-history
     success:
       status: 200
+      transition: D-119            # 草稿不再列出之後 submittedAt 不會是 null；收尾的修法 PR 改回 text 並拿掉這一行
       data:
         caseId: id
         submissions:
