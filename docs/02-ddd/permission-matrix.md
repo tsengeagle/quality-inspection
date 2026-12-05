@@ -125,6 +125,15 @@ metadata_whitelist_strategy:
 - 視角的標記（列表的 `projectionType`）不是案件的資料，不受白名單管。
 - `SYSTEM_ADMIN` 不能用白名單以外的欄位篩選案件列表（`medicalRecordType` 不採用，RC-LST-05）；`projectId` 是參照，可以用來篩選。
 
+補充（D-123）：
+
+- **白名單管的是案件的內容。** 下面三類不是案件的內容，`SYSTEM_ADMIN` 可以看，不受白名單限制：
+  1. **稽核紀錄**（生命週期、稽核軌跡）：每一筆的 `id`、`entityType`、`entityId`、`action`、`actorUserId`、`actorUserName`、`hospitalId`、`occurredAt`——誰、什麼時候、做了什麼動作。`detail` 不給（RC-LCY-01、RC-AUD-01）。
+  2. **統計數字**（儀表板、匯出的 `summary`）：七個件數與比率，沒有個別案件的欄位。
+  3. **抽選批次**：批次的筆數、版本、規則快照。抽中的案件清單不給（SB-DET-02）。
+- **專案與評分表是設定**，`SYSTEM_ADMIN` 看得到全部欄位（題目定義見 §5 的補充）。
+- **哪些查詢要守住，由角色決定，不另外列清單**：規格裡 `SYSTEM_ADMIN` 讀得到的每一支查詢，都必須有以只有 `SYSTEM_ADMIN` 角色的操作者執行、用 `only` 封閉的範例；沒有的話 `spec_lint` 擋下（`specs/README.md` 第九節「封閉的範例」）。現在是 17 支。
+
 ## 6) Action Permission Matrix（主幹 + 最小 sampling）
 
 Legend: `Y` 可執行、`C` 條件式、`N` 不可

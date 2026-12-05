@@ -261,8 +261,9 @@ PROFILE_SCHEMA = _map({
 PROFILE_REQUIRED = ("actor_fields", "usecase_actor_fields", "error_categories", "guard_order")
 # profile_version 2（D-065 第 5 點）：多兩項，一樣必填。spec_version 2 的規格需要它。
 # v2.1（D-074 第 5 點）：role_claims 選填，http 步驟需要它：範例的角色 → 請求的 api-key 裡的角色名稱
+# D-123：closed_output_roles 選填。列在這裡的角色讀得到的查詢，必須有封閉的範例
 PROFILE_SCHEMA_V2 = _map(dict(PROFILE_SCHEMA[1], clock_start="str", local_time_zone="str",
-                              role_claims=("named", "str")))
+                              role_claims=("named", "str"), closed_output_roles=_list("str")))
 PROFILE_REQUIRED_V2 = PROFILE_REQUIRED + ("clock_start", "local_time_zone")
 
 
@@ -498,6 +499,8 @@ class Aggregate:
         self.fixtures = {}
         self.ports = {}          # 埠 -> 操作名稱的集合
         self.transitions = set() # 轉移的 id（v2 要有範例涵蓋）
+        # D-123：只有一個角色的操作者成功執行的 use case：(Aggregate, 名稱, 角色, 範例, 斷言)
+        self.single_role_runs = []
 
     def error(self, where, message):
         self.errors.append("%s：%s" % (where, message))
@@ -1051,6 +1054,26 @@ class Aggregate:
             self.error(where, "code %s 不在 %s 的 error_codes，也不在 http-common.yaml 的 transport_codes"
                        % (code, self.dirname))
 
+    def note_single_role_run(self, name, step, target, assertion, actors, expectations):
+        """D-123：記下「只有一個角色的操作者成功執行某支 use case」的斷言，供封閉範例的檢查使用。
+
+        這裡不報問題；斷言寫錯的情形 check_assertion 已經報過。
+        """
+        if target is None or not isinstance(step, dict) or not isinstance(assertion, dict):
+            return
+        actor = actors.get(step.get("as")) if isinstance(step.get("as"), str) else None
+        roles = actor.get("roles") if isinstance(actor, dict) else None
+        if not isinstance(roles, list) or len(roles) != 1 or not isinstance(roles[0], str):
+            return
+        merged = dict(assertion)
+        if "use_expect" in merged:
+            base = expectations.get(merged.pop("use_expect"))
+            if not isinstance(base, dict):
+                return
+            merged = dict(base, **merged)
+        if merged.get("result") == "SUCCESS":
+            self.single_role_runs.append((target[0], target[1], roles[0], name, merged))
+
     def expand_matrix(self, example):
         """D-065 第 6 點：把有 matrix 的範例展開成每一列一個範例。回傳 [(名稱, 範例)]。"""
         name = example.get("name", "?")
@@ -1168,7 +1191,9 @@ class Aggregate:
             for step in self.as_list(where + " given", example.get("given")):
                 self.check_step_v2(where + " given", step, needs, actors, expectations)
             for step in self.as_list(where + " observe", example.get("observe")):
-                self.check_step_v2(where + " observe", step, needs, actors, expectations)
+                observed = self.check_step_v2(where + " observe", step, needs, actors, expectations)
+                if isinstance(step, dict):
+                    self.note_single_role_run(name, step, observed, step.get("expect"), actors, expectations)
             when = example.get("when")
             target = None
             is_http = isinstance(when, dict) and "http" in when
@@ -1189,6 +1214,8 @@ class Aggregate:
                 self.error(where, "沒有 then")
             if then is None:
                 continue
+            if not is_http:
+                self.note_single_role_run(name, when, target, then, actors, expectations)
             # D-065 第 12 點：情境相同時，result 或 code 不同才是「不可能同時通過」
             situation = canonical([self.expand_steps(example.get("given")), when, clock])
             verdict = (then.get("result"), then.get("code"))
@@ -1271,6 +1298,83 @@ CONFLICT_EXTENSIONS = (".md", ".yaml", ".yml", ".json", ".txt", ".java", ".ts", 
 CONFLICT_SIDES = (b"<" * 7 + b" ", b">" * 7 + b" ")
 CONFLICT_MIDDLE = b"=" * 7
 CONFLICT_SKIPPED_DIRS = ("node_modules",)
+
+
+# D-123：型別詞彙裡不是物件的型別。其餘的名稱一律當成物件——
+# 不看它有沒有寫在 output_types，沒有宣告的型別不會因此逃過檢查。
+SCALAR_TYPE = re.compile(r"^(id|text|int|bool|boolean|datetime|date|decimal(\(\d+\))?|enum\s+\S+|ref\s+\S+)$")
+BRACKETED = re.compile(r"\[[^\]]*\]")
+
+
+def structured_output_fields(usecase):
+    """D-123：輸出的第一層裡，型別是物件或物件清單的欄位。回傳 [(欄位, 是不是清單)]。
+
+    型別不是純量（SCALAR_TYPE）就算物件；list<T>、set<T> 看 T。
+    """
+    def known(type_name):
+        return not SCALAR_TYPE.match(type_name)
+
+    output = usecase.get("output") if isinstance(usecase.get("output"), dict) else {}
+    found = []
+    for field in output.get("fields") if isinstance(output.get("fields"), list) else []:
+        if not isinstance(field, dict) or not isinstance(field.get("name"), str) or not isinstance(field.get("type"), str):
+            continue
+        many = re.match(r"^(?:list|set)<(.+)>$", field["type"].strip())
+        inner = many.group(1).strip() if many else field["type"].strip()
+        if known(inner):
+            found.append((field["name"], bool(many)))
+    return found
+
+
+def closed_output_problems(usecase, assertion):
+    """D-123：一個斷言要算「封閉」還缺什麼。沒有缺就回傳空清單。"""
+    only = assertion.get("only")
+    if not isinstance(only, dict) or not only:
+        return ["沒有 only"]
+    problems = []
+    if "." not in only:
+        problems.append("only 沒有封閉最外層（路徑 .）")
+    # 中括號裡的條件可以有點號（a[k=1.5]），算層數時先拿掉
+    first_level = lambda path: (isinstance(path, str) and "." not in BRACKETED.sub("", path)
+                                and re.match(r"^[A-Za-z_]\w*", path))
+    closed = {first_level(p).group(0) for p in only if p != "." and first_level(p)}
+    absent = {first_level(p).group(0) for p in assertion.get("absent") or [] if first_level(p)}
+    for field, many in structured_output_fields(usecase):
+        if field not in closed and field not in absent:
+            problems.append("欄位 %s 是物件%s，要在 only 封閉（路徑 %s），或列在 absent"
+                            % (field, "的清單" if many else "", field + "[*]" if many else field))
+    return problems
+
+
+def check_closed_outputs(aggregates, roles):
+    """D-123：設定檔 closed_output_roles 列出的角色讀得到的查詢，必須有封閉的範例。
+
+    範圍是擋下的 v2 目錄；範例可以寫在任何一個擋下的目錄。
+    """
+    strict = [agg for agg in aggregates if not agg.lenient]
+    runs = [run for agg in strict for run in agg.single_role_runs]
+    for agg in strict:
+        if agg.version != 2:
+            continue
+        for name, usecase in sorted(agg.usecases.items()):
+            actor = usecase.get("actor") if isinstance(usecase.get("actor"), dict) else {}
+            allowed = actor.get("roles") if isinstance(actor.get("roles"), list) else []
+            if usecase.get("kind") != "query":
+                continue
+            for role in [r for r in roles if r in allowed]:
+                where = "usecases.yaml %s" % name
+                mine = [(example, assertion) for owner, target, by, example, assertion in runs
+                        if owner is agg and target == name and by == role]
+                if not mine:
+                    agg.error(where, "%s 讀得到這支查詢，卻沒有以只有 %s 角色的操作者成功執行的範例；"
+                                     "要有一個，並用 only 封閉輸出" % (role, role))
+                    continue
+                graded = [(closed_output_problems(usecase, assertion), example) for example, assertion in mine]
+                if any(not problems for problems, _ in graded):
+                    continue
+                problems, example = min(graded, key=lambda item: (item[0] == ["沒有 only"], len(item[0]), item[1]))
+                agg.error(where, "%s 讀得到這支查詢，卻沒有封閉的範例。最接近的是 %s：%s"
+                                 % (role, example, "；".join(problems)))
 
 
 def conflict_scan_files(repo):
@@ -1389,6 +1493,10 @@ def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design
     covered_all = {r for agg in aggregates for r in agg.covered}
     # D-103：不寫範例的理由要寫在 not_covered 的 rules。跨目錄的引用算數；擋下的規則只算擋下的紀錄
     exempt_strict = {r for agg in aggregates if not agg.lenient for r in agg.exempt}
+    # D-123：設定檔列出的角色讀得到的查詢，必須有封閉的範例
+    closed_roles = [r for r in ctx.profile.get("closed_output_roles") or [] if isinstance(r, str)]
+    if closed_roles:
+        check_closed_outputs(aggregates, closed_roles)
     report, failed = [], False
     strict_count = 0
     for agg in aggregates:

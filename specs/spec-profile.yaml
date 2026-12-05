@@ -36,3 +36,8 @@ role_claims:
   REREVIEWER: rereviewer
   AUDITOR: auditor
   SYSTEM_ADMIN: system_admin
+
+# 封閉的範例（D-123）：列在這裡的角色讀得到的每一支查詢，必須至少有一個範例是
+# 以「只有這個角色」的操作者成功執行，並用 only 封閉輸出的最外層與第一層的物件欄位。
+# 本專案是 SYSTEM_ADMIN：它只能看白名單裡的欄位（permission-matrix.md §5.1）
+closed_output_roles: [SYSTEM_ADMIN]

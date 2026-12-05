@@ -1245,6 +1245,130 @@ class SpecLintV2Test(unittest.TestCase):
                     "      - port: CandidateSource.queryCandidates\n")
         self.assert_blocked("port 必須設定 returns")
 
+    # --- D-123：設定檔列出的角色讀得到的查詢，必須有封閉的範例 ---
+
+    CLOSED = PROFILE_V2 + "closed_output_roles: [SYSTEM_ADMIN]\n"
+    HISTORY = "usecases.yaml GetRevisionHistory：SYSTEM_ADMIN 讀得到這支查詢"
+    EXAMPLES = "specs/review-case/examples.yaml"
+
+    def close_the_list(self):
+        """樣本的案件列表沒有 SYSTEM_ADMIN 的範例；補一個封閉的，讓其餘案例只看修訂歷程。"""
+        self.change(self.EXAMPLES, "  - name: admin_history_is_a_whitelist\n",
+                    "  - name: admin_list_is_closed\n"
+                    "    basis: [RC-VIS-05]\n"
+                    "    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]\n"
+                    "    when: { run: ListReviewCases, as: admin, input: { batchId: \"${b}\" } }\n"
+                    "    then:\n"
+                    "      result: SUCCESS\n"
+                    "      only:\n"
+                    "        \".\": [content]\n"
+                    "        \"content[*]\": [caseId]\n"
+                    "\n"
+                    "  - name: admin_history_is_a_whitelist\n")
+
+    def test_closed_output_is_not_checked_without_the_profile_key(self):
+        self.change(self.EXAMPLES, '        ".": [caseId, entries]\n', "")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_query_readable_by_a_closed_role_needs_an_example_by_that_role(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.assert_blocked("usecases.yaml ListReviewCases：SYSTEM_ADMIN 讀得到這支查詢，"
+                            "卻沒有以只有 SYSTEM_ADMIN 角色的操作者成功執行的範例")
+
+    def test_closed_examples_pass(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_closed_example_needs_only(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.EXAMPLES, '      only:                                                   # Q-12\n'
+                                   '        ".": [caseId, entries]\n'
+                                   '        "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]\n',
+                    '      absent: ["entries[*].totalScore"]\n')
+        self.assert_blocked(self.HISTORY + "，卻沒有封閉的範例。最接近的是")
+        self.assertIn("沒有 only", self.lint()[1])
+
+    def test_closed_example_must_close_the_outermost_level(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.EXAMPLES, '        ".": [caseId, entries]\n', "")
+        self.assert_blocked(self.HISTORY + "，卻沒有封閉的範例。最接近的是 admin_history_is_a_whitelist："
+                            "only 沒有封閉最外層（路徑 .）")
+
+    def test_closed_example_must_close_or_exclude_each_object_field(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        original = self.read(self.EXAMPLES)
+        self.change(self.EXAMPLES, '        "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]\n', "")
+        self.assert_blocked("欄位 entries 是物件的清單，要在 only 封閉（路徑 entries[*]），或列在 absent")
+        # 列在 absent 也算：這個角色拿不到整個欄位
+        self.write(self.EXAMPLES, original)
+        self.change(self.EXAMPLES, '        "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]\n',
+                    "      absent: [entries]\n")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_deeper_path_does_not_close_the_first_level(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.EXAMPLES, '        "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]\n',
+                    '        "entries[*].inner": [x]\n')
+        self.assert_blocked("欄位 entries 是物件的清單")
+
+    def test_object_type_counts_even_when_it_is_not_declared(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change("specs/review-case/usecases.yaml", "list<RevisionEntry>", "list<NotDeclaredAnywhere>")
+        self.change(self.EXAMPLES, '        "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]\n', "")
+        self.assert_blocked("欄位 entries 是物件的清單")
+
+    def test_dot_inside_a_selector_is_not_a_deeper_level(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.EXAMPLES, '        "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]\n',
+                    '        "entries[submittedAt=2026-11-19T09:00:00.5Z]": [submissionId, stage, revisionNo, status, submittedAt]\n')
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_actor_with_a_second_role_does_not_count(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.EXAMPLES, "roles: [SYSTEM_ADMIN], ", "roles: [SYSTEM_ADMIN, HOSPITAL_MANAGER], ")
+        self.assert_blocked(self.HISTORY + "，卻沒有以只有 SYSTEM_ADMIN 角色的操作者成功執行的範例")
+
+    def test_closed_example_may_be_an_observation(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.EXAMPLES,
+                    '    when: { run: GetRevisionHistory, as: admin, input: { caseId: "${c}" } }\n'
+                    '    then:\n'
+                    '      result: SUCCESS\n'
+                    '      only:                                                   # Q-12\n'
+                    '        ".": [caseId, entries]\n'
+                    '        "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]\n',
+                    '    when: { run: GetRevisionHistory, as: manager_h1, input: { caseId: "${c}" } }\n'
+                    '    then: { result: SUCCESS }\n'
+                    '    observe:\n'
+                    '      - run: GetRevisionHistory\n'
+                    '        as: admin\n'
+                    '        input: { caseId: "${c}" }\n'
+                    '        expect:\n'
+                    '          result: SUCCESS\n'
+                    '          only:\n'
+                    '            ".": [caseId, entries]\n'
+                    '            "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]\n')
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_closed_output_roles_must_be_a_list_of_text(self):
+        self.write("specs/spec-profile.yaml", PROFILE_V2 + "closed_output_roles: SYSTEM_ADMIN\n")
+        with self.assertRaises(lint_module.NotEvaluated):
+            self.lint()
+
     # --- 第 12 點：情境相同的範例 ---
 
     def test_same_situation_with_different_assertions_is_listed_not_blocked(self):

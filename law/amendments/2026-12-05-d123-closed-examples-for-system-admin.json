@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d123-closed-examples-for-system-admin",
+  "decision": "D-123",
+  "reason": "D-123：SYSTEM_ADMIN 讀得到的每一支查詢必須有用 only 封閉的範例。spec_lint 加檢查（由 spec-profile.yaml 的 closed_output_roles 打開）與自我測試；17 支查詢的範例補齊（11 支補強、4 支新增，2 支原本就符合）；permission-matrix 寫明白名單管的是案件的內容",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "harness-core/"
+  ]
+}

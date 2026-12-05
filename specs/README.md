@@ -134,6 +134,7 @@ specs/
 | 只列出（`spec_version: 2`，D-065） | `given`、`when` 相同、`result` 與 `code` 也相同，但其餘斷言不同的兩個範例；斷言了 `proposed` 事件的範例 |
 | 擋下（`spec_version: 2`，D-103） | 沒有任何範例涵蓋、也沒有列在任何一份 `not_covered` 的 `rules` 的規則。跨目錄的紀錄算數；只在 `item` 的文字裡提到規則 id 不算 |
 | 只列出（`spec_version: 2`，D-103） | 沒有範例、列在 `not_covered` 的 `rules` 的規則 |
+| 擋下（`spec_version: 2`，D-123） | 設定檔 `closed_output_roles` 列出的角色讀得到的查詢，沒有封閉的範例（第九節「封閉的範例」） |
 | 只列出 | `spec_version: 1` 的目錄與草稿裡沒有任何範例涵蓋的規則；`basis` 含 `proposed` 規則的範例 |
 
 「沒有範例的規則」原定在第 4 期完成後改為擋下，D-103 改為擋下 `spec_version: 2` 的目錄。擋下之後，一條規則要嘛有範例，要嘛在 `not_covered` 的 `rules` 留下不寫範例的理由。檢查程式不判斷理由寫得對不對、有沒有過期，也看不出範例只涵蓋了規則的一部分；這些靠人審。
@@ -288,7 +289,25 @@ use case：
 | `clock_start` | 帶時區的 ISO 8601 時間 | 只有 `profile_version: 2`，必填。沒有寫 `clock` 的範例從這個時間開始 |
 | `local_time_zone` | `UTC` 或「地區/城市」 | 只有 `profile_version: 2`，必填。範例時鐘的時區（D-075 第 7 點：只有這個用途，不再用來解讀不帶時區的時間）。本專案是 `Asia/Taipei` |
 
+| `closed_output_roles` | 字串清單，選填 | 只有 `profile_version: 2`。列在這裡的角色讀得到的每一支查詢，必須有封閉的範例（D-123，見下）。沒有寫就不檢查 |
+
 `actor_fields`、`usecase_actor_fields`、`error_categories` 不可以是空的。設定檔也是封閉結構，不認得的欄位判為內容不合法。
+
+### 封閉的範例（D-123）
+
+有些角色只能看一部分欄位（本專案是 `SYSTEM_ADMIN`，白名單在 `docs/02-ddd/permission-matrix.md` §5.1）。「哪些查詢要守住」不另外列清單，由角色決定：`usecases.yaml` 裡 `kind: query`、`actor.roles` 有這個角色的每一支 use case，都必須至少有一個範例符合下面四項。範圍是擋下的 `spec_version: 2` 目錄；範例可以寫在任何一個擋下的目錄。
+
+1. 執行者**只有**這一個角色（同時有別的角色的操作者不算）。
+2. 結果是 `SUCCESS`。可以是 `when` 配 `then`，也可以是 `observe` 的 `expect`。
+3. `only` 有路徑 `.`：輸出的最外層是封閉的。
+4. 輸出的第一層裡，型別是物件或物件清單的每一個欄位（型別不是第五節的 `id`、`text`、`int`、`boolean`、`datetime`、`decimal(n)`、`enum`、`ref` 就算物件，不管有沒有寫在 `output_types`），要嘛在 `only` 有第一層的路徑（物件寫 `x`，清單寫 `x[*]` 或 `x[k=v]`），要嘛列在 `absent`（這個角色拿不到整個欄位）。
+
+這條檢查的限制：
+
+- **只檢查到第一層。** 物件裡面還有物件時（例如章節裡的題目），要不要封閉由寫範例的人決定，檢查不會要求。
+- **`only` 只管不是 null 的屬性**，而且只守範例執行的那個情境。某個欄位在別的情境才有值時，要那個情境也有封閉的範例才守得到。
+- **`only` 是上限**：清單可以列出這次沒有出現、但這個角色可以看的欄位。清單寫得太寬，檢查看不出來。
+- 沒有豁免的寫法：每一支都要有。
 
 ## 十、格式 v2.0（D-065）
 
