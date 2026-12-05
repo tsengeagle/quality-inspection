@@ -386,7 +386,7 @@ export type GetRevisionHistoryData = {
     revisionNo: number;
     totalScore: number | null;
     comment: string | null;
-    submittedAt: string | null;
+    submittedAt: string;
     supersededBySubmissionId: string | null;
   }[];
 };
