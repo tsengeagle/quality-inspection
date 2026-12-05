@@ -5,6 +5,7 @@ import { RoleGuard } from './guards/role.guard';
 import { ScopeGuard } from './guards/scope.guard';
 import { ProjectionGuard } from './guards/projection.guard';
 import { DemoEntryPageComponent } from './demo/demo-entry-page.component';
+import { ForbiddenPageComponent } from './shell/forbidden-page.component';
 
 export const appRoutes: Routes = [
   // Feature routes will be added here as lazy-loaded modules.
@@ -32,6 +33,7 @@ export const appRoutes: Routes = [
     loadChildren: () =>
       import('./features/reports/reports.module').then(m => m.ReportsModule)
   },
+  { path: 'forbidden', component: ForbiddenPageComponent },
   { path: '**', redirectTo: 'demo' }
 ];
 

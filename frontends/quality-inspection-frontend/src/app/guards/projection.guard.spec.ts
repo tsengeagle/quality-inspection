@@ -1,5 +1,5 @@
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
-import { ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, DefaultUrlSerializer, Router } from '@angular/router';
 
 import { ActorContext } from '@core/actor-context/actor-context.model';
 import { ActorContextService } from '@core/actor-context/actor-context.service';
@@ -30,6 +30,9 @@ class ActorContextServiceStub {
   }
 }
 
+const FORBIDDEN = new DefaultUrlSerializer().parse('/forbidden');
+const routerStub = { createUrlTree: () => FORBIDDEN } as unknown as Router;
+
 describe('ProjectionGuard', () => {
   it('allows metadata-only protected routes for SYSTEM_ADMIN', async () => {
     const actorContextService = new ActorContextServiceStub();
@@ -42,7 +45,8 @@ describe('ProjectionGuard', () => {
     });
     const guard = new ProjectionGuard(
       actorContextService as unknown as ActorContextService,
-      new AccessControlService(actorContextService as unknown as ActorContextService)
+      new AccessControlService(actorContextService as unknown as ActorContextService),
+      routerStub
     );
     const route = new ActivatedRouteSnapshot();
     route.data = { metadataOnlyRoleRequired: true };
@@ -61,23 +65,25 @@ describe('ProjectionGuard', () => {
     });
     const guard = new ProjectionGuard(
       actorContextService as unknown as ActorContextService,
-      new AccessControlService(actorContextService as unknown as ActorContextService)
+      new AccessControlService(actorContextService as unknown as ActorContextService),
+      routerStub
     );
     const route = new ActivatedRouteSnapshot();
     route.data = { metadataOnlyRoleRequired: true };
 
-    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(false);
+    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(FORBIDDEN);
   });
 
   it('denies metadata-only protected routes when actor context has not resolved yet', async () => {
     const actorContextService = new ActorContextServiceStub();
     const guard = new ProjectionGuard(
       actorContextService as unknown as ActorContextService,
-      new AccessControlService(actorContextService as unknown as ActorContextService)
+      new AccessControlService(actorContextService as unknown as ActorContextService),
+      routerStub
     );
     const route = new ActivatedRouteSnapshot();
     route.data = { metadataOnlyRoleRequired: true };
 
-    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(false);
+    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(FORBIDDEN);
   });
 });
