@@ -1,10 +1,11 @@
 {
   "id": "2026-12-05-d127-directory-coverage",
   "decision": "D-127",
-  "reason": "D-127：涵蓋清單裡以整個目錄登記的已立法範圍維持原樣，新增檔案不另外登記（實驗 V01b，負責人選擇接受現狀）。只在 law/coverage.txt 加一段說明，清單的內容與判決程式都不改",
+  "reason": "D-127：涵蓋清單裡以整個目錄登記的已立法範圍維持原樣，新增檔案不另外登記（實驗 V01b，負責人選擇接受現狀）。law/coverage.txt 與 harness-core/README.md 各加一段說明，清單的內容與判決程式都不改",
   "drafted_by": "claude-code",
   "paths": [
     "docs/01-requirements/decision-log.md",
-    "law/coverage.txt"
+    "law/coverage.txt",
+    "harness-core/README.md"
   ]
 }
