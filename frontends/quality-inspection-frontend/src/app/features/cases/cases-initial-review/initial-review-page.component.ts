@@ -2,6 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { finalize, Observable, switchMap } from 'rxjs';
 
+import {
+  CaseLoadError,
+  caseLoadErrorLabel,
+  classifyCaseLoadError,
+  workPageLoadErrorMessage
+} from '../models/case-load-error';
 import { SubmissionRef } from '../components/review-version-summary-region/review-version-summary-region.component';
 import {
   ItemAnswerChange
@@ -46,6 +52,8 @@ export class InitialReviewPageComponent implements OnInit {
   mode: InitialReviewMode = 'NEW';
   modeLabel = 'NEW';
   bannerMessage = '';
+  /** 進頁面時案件詳情載入失敗的種類；有值時不顯示表單與操作列（Forbidden 等頁面狀態） */
+  loadError: CaseLoadError | null = null;
   commandPending = false;
   /** 命令成功或失敗後重新載入頁面，載入完成前視同命令仍在進行 */
   reloadPending = false;
@@ -76,11 +84,13 @@ export class InitialReviewPageComponent implements OnInit {
     this.loadScoreSheet();
     this.casesService.getCaseDetail(this.caseId).subscribe({
       next: detail => this.applyCaseDetail(detail),
-      error: () => {
+      error: (error: unknown) => {
+        // 載入失敗不是案件的狀態：頁首不顯示任何案件狀態，也不顯示表單
+        this.loadError = classifyCaseLoadError(error);
         this.applyContext({
           ...this.createDefaultContext(this.caseId),
-          status: 'CANCELLED',
-          stageLabel: '載入失敗',
+          status: '',
+          stageLabel: caseLoadErrorLabel(this.loadError),
           blockedReason: 'CASE_DETAIL_LOAD_FAILED'
         });
       }
@@ -112,6 +122,13 @@ export class InitialReviewPageComponent implements OnInit {
   }
 
   resolveMode(context: InitialReviewContext, bootstrap?: InitialReviewBootstrapViewModel): void {
+    if (this.loadError) {
+      this.mode = 'READONLY_BLOCKED';
+      this.modeLabel = 'READONLY_BLOCKED';
+      this.bannerMessage = workPageLoadErrorMessage(this.loadError);
+      return;
+    }
+
     const backendMode = bootstrap?.pageMode;
 
     if ((!backendMode && context.blockedReason) || ['CLOSED', 'CANCELLED'].includes(context.status)) {
@@ -252,10 +269,19 @@ export class InitialReviewPageComponent implements OnInit {
         return;
       }
 
+      // 提交的是後端的草稿。畫面與草稿相同（已載入、沒有改過）時不用再保存一次：
+      // 那一次保存只會得到 409 NO_CHANGES（D-038）。草稿沒有載入成功時仍然先保存，維持原本的行為。
+      const draftIsCurrent = this.formStateLoaded
+        && !this.formStateDirty
+        && this.formSourceSubmissionId === editableSubmissionId;
+      const submit$ = this.casesService.submitInitialReview(this.caseId);
+
       this.executeCommand(
-        this.casesService.saveInitialReviewDraft(this.caseId, this.buildInitialPayloadFromState()).pipe(
-          switchMap(() => this.casesService.submitInitialReview(this.caseId))
-        ),
+        draftIsCurrent
+          ? submit$
+          : this.casesService.saveInitialReviewDraft(this.caseId, this.buildInitialPayloadFromState()).pipe(
+              switchMap(() => submit$)
+            ),
         // D-054 第 3 點：提交後一律停在 INITIAL_REVIEW_COMPLETED，固定時才判斷是否進複審
         () => '初審已提交，尚未固定。確認結果無誤後，請按「固定初審」。'
       );

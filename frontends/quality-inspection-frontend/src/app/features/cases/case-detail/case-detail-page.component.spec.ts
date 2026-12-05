@@ -1,18 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { CaseSummaryHeaderComponent } from '../components/case-summary-header/case-summary-header.component';
 import { ModeIndicatorStripComponent } from '../components/mode-indicator-strip/mode-indicator-strip.component';
 import { ProjectionNoticeBannerComponent } from '../components/projection-notice-banner/projection-notice-banner.component';
 import { StatusOrBlockedBannerComponent } from '../components/status-or-blocked-banner/status-or-blocked-banner.component';
-import { CaseDetailViewModel, CaseMetadataViewModel, CasesService } from '../services/cases.service';
+import {
+  CaseDetailViewModel,
+  CaseMetadataViewModel,
+  CaseScoreSheetViewModel,
+  CasesService,
+  SubmissionDetailViewModel,
+  SubmissionSummaryItem
+} from '../services/cases.service';
 import { casesRoutes } from '../cases-routing.module';
 import { CaseDetailPageComponent } from './case-detail-page.component';
 import { CaseControlCenterNavComponent } from './components/case-control-center-nav/case-control-center-nav.component';
 import { InitialSummaryRegionComponent } from './components/initial-summary-region/initial-summary-region.component';
 import { LifecycleProgressRegionComponent } from './components/lifecycle-progress-region/lifecycle-progress-region.component';
+import { SubmissionAnswersRegionComponent } from './components/submission-answers-region/submission-answers-region.component';
+import { ScoreSheetAnswerFormComponent } from '../components/score-sheet-answer-form/score-sheet-answer-form.component';
 import { RereviewSummaryRegionComponent } from './components/rereview-summary-region/rereview-summary-region.component';
 
 function buildDetail(overrides: Partial<CaseDetailViewModel> = {}): CaseDetailViewModel {
@@ -70,7 +79,10 @@ describe('CaseDetailPageComponent', () => {
   };
 
   beforeEach(async () => {
-    casesService = jasmine.createSpyObj<CasesService>('CasesService', ['getCaseDetailOrMetadata']);
+    casesService = jasmine.createSpyObj<CasesService>('CasesService', [
+      'getCaseDetailOrMetadata', 'getCaseScoreSheet', 'getSubmissionDetail'
+    ]);
+    casesService.getCaseScoreSheet.and.returnValue(of({ caseId: 'CASE-010', scoreSheetVersionId: 'SS-001', sections: [] }));
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -82,7 +94,9 @@ describe('CaseDetailPageComponent', () => {
         CaseControlCenterNavComponent,
         InitialSummaryRegionComponent,
         RereviewSummaryRegionComponent,
-        LifecycleProgressRegionComponent
+        LifecycleProgressRegionComponent,
+        SubmissionAnswersRegionComponent,
+        ScoreSheetAnswerFormComponent
       ],
       providers: [
         { provide: ActivatedRoute, useValue: activatedRouteStub },
@@ -289,5 +303,209 @@ describe('CaseDetailPageComponent', () => {
     ]);
     expect(fixture.nativeElement.textContent).not.toContain('案件指派');
     expect(fixture.nativeElement.textContent).not.toContain('前往複審修正');
+  });
+
+  describe('案件載入失敗時的畫面（UI-010 §9.2、§9.3；實測的 Y-04）', () => {
+    function renderLoadError(status: number): void {
+      casesService.getCaseDetailOrMetadata.and.returnValue(throwError(() => ({ status })));
+      fixture.detectChanges();
+    }
+
+    function element(): HTMLElement {
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    it('says the actor has no permission on 403 and shows no summary regions', () => {
+      renderLoadError(403);
+
+      expect(element().textContent).toContain('無權限查看此案件');
+      expect(element().querySelector('.case-detail-content')).toBeNull();
+      expect(element().textContent).not.toContain('已結案/取消');
+      expect(element().textContent).not.toContain('終止狀態');
+      expect(element().querySelector('[data-testid="case-detail-back-to-list"]')).not.toBeNull();
+    });
+
+    it('says the case does not exist on 404 and offers the way back to the list', () => {
+      renderLoadError(404);
+
+      expect(element().textContent).toContain('案件不存在');
+      expect(element().querySelector('.case-detail-content')).toBeNull();
+      expect(element().querySelector('[data-testid="case-detail-back-to-list"]')).not.toBeNull();
+    });
+
+    it('says loading failed on any other error', () => {
+      renderLoadError(500);
+
+      expect(element().textContent).toContain('案件載入失敗');
+      expect(element().textContent).not.toContain('無權限');
+      expect(element().querySelector('.case-detail-content')).toBeNull();
+    });
+
+    it('goes back to the case list', () => {
+      renderLoadError(404);
+
+      (element().querySelector('[data-testid="case-detail-back-to-list"]') as HTMLButtonElement).click();
+
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/cases']);
+    });
+  });
+
+  describe('作答內容區（UI-010 §4.5.1；實測的 X-03、Y-03）', () => {
+    const scoreSheet: CaseScoreSheetViewModel = {
+      caseId: 'CASE-010',
+      scoreSheetVersionId: 'SS-001',
+      sections: [{
+        sectionId: 'SEC-1',
+        title: '第一章',
+        items: [
+          { itemId: 'ITEM-1', code: 'q1', title: '病歷完整', scoreType: 'RANGE', maxScore: 30, weight: 1, requiredRule: 'ALWAYS_REQUIRED', conditionExpression: null },
+          { itemId: 'ITEM-2', code: 'q2', title: '簽章', scoreType: 'BOOLEAN', maxScore: 10, weight: 1, requiredRule: 'OPTIONAL', conditionExpression: null }
+        ]
+      }]
+    };
+
+    function summary(overrides: Partial<SubmissionSummaryItem>): SubmissionSummaryItem {
+      return {
+        submissionId: 'SUB-I-1', stage: 'INITIAL', reviewerId: 'reviewer-1', status: 'SUBMITTED', revisionNo: 1,
+        supersededBySubmissionId: null, isCurrentEffective: true, ...overrides
+      };
+    }
+
+    function submission(overrides: Partial<SubmissionDetailViewModel>): SubmissionDetailViewModel {
+      return {
+        submissionId: 'SUB-I-1', caseId: 'CASE-010', stage: 'INITIAL', revisionNo: 1, status: 'SUBMITTED',
+        reviewerId: 'reviewer-1', answers: [{ itemId: 'ITEM-1', answerValue: '24' }, { itemId: 'ITEM-2', answerValue: 'true' }],
+        comment: '初審的評語', totalScore: 34, submittedAt: '2026-12-01T02:00:00Z', maskedFields: [], ...overrides
+      };
+    }
+
+    const bothStages = [
+      summary({ submissionId: 'SUB-I-1', stage: 'INITIAL' }),
+      summary({ submissionId: 'SUB-R-1', stage: 'REREVIEW', reviewerId: 'rereviewer-1' })
+    ];
+
+    function stubSubmissions(): void {
+      casesService.getCaseScoreSheet.and.returnValue(of(scoreSheet));
+      casesService.getSubmissionDetail.and.callFake((id: string) => id === 'SUB-R-1'
+        ? of(submission({ submissionId: 'SUB-R-1', stage: 'REREVIEW', reviewerId: 'rereviewer-1',
+            answers: [{ itemId: 'ITEM-1', answerValue: '18' }], comment: null, totalScore: 18 }))
+        : of(submission({ submissionId: id })));
+    }
+
+    function el<T extends HTMLElement>(testId: string): T | null {
+      return (fixture.nativeElement as HTMLElement).querySelector<T>(`[data-testid="${testId}"]`);
+    }
+
+    function renderFull(detail: CaseDetailViewModel | CaseMetadataViewModel): void {
+      render(detail);
+      fixture.detectChanges();
+    }
+
+    for (const role of ['HOSPITAL_MANAGER', 'AUDITOR']) {
+      it(`shows the effective initial and rereview answers item by item to ${role}`, () => {
+        stubSubmissions();
+        renderFull(buildDetail({ actorRole: role, status: 'REREVIEW_IN_PROGRESS', submissions: bothStages }));
+
+        expect(casesService.getCaseScoreSheet).toHaveBeenCalledOnceWith('CASE-010');
+        expect(casesService.getSubmissionDetail.calls.allArgs()).toEqual([['SUB-I-1'], ['SUB-R-1']]);
+
+        expect(el('case-detail-initial-answers-revision')?.textContent).toContain('第 1 版');
+        expect(el('case-detail-initial-answers-reviewer')?.textContent).toContain('reviewer-1');
+        expect(el('case-detail-initial-answers-submitted-at')?.textContent).toContain('2026-12-01 10:00');
+        expect(el('case-detail-initial-answers-total-score')?.textContent).toContain('34');
+        expect(el('case-detail-initial-answers-comment')?.textContent).toContain('初審的評語');
+        expect(el('case-detail-initial-answers')?.textContent).toContain('病歷完整');
+        expect(el<HTMLInputElement>('case-detail-initial-answers-item-ITEM-1-input')?.value).toBe('24');
+        expect(el<HTMLInputElement>('case-detail-initial-answers-item-ITEM-1-input')?.disabled).toBeTrue();
+        expect(el<HTMLInputElement>('case-detail-initial-answers-item-ITEM-2-true')?.checked).toBeTrue();
+
+        expect(el('case-detail-rereview-answers-reviewer')?.textContent).toContain('rereviewer-1');
+        expect(el('case-detail-rereview-answers-total-score')?.textContent).toContain('18');
+        expect(el('case-detail-rereview-answers-comment')?.textContent).toContain('—');
+        expect(el<HTMLInputElement>('case-detail-rereview-answers-item-ITEM-1-input')?.value).toBe('18');
+        // 沒有作答的題目留空
+        expect(el<HTMLInputElement>('case-detail-rereview-answers-item-ITEM-2-true')?.checked).toBeFalse();
+        expect(el<HTMLInputElement>('case-detail-rereview-answers-item-ITEM-2-false')?.checked).toBeFalse();
+      });
+    }
+
+    it('still shows the answers after the case is closed', () => {
+      stubSubmissions();
+      renderFull(buildDetail({ actorRole: 'AUDITOR', status: 'CLOSED', submissions: bothStages }));
+
+      expect(component.mode).toBe('READONLY_TERMINAL');
+      expect(el<HTMLInputElement>('case-detail-initial-answers-item-ITEM-1-input')?.value).toBe('24');
+    });
+
+    it('reads only the effective version: no draft, no superseded revision', () => {
+      stubSubmissions();
+      renderFull(buildDetail({
+        actorRole: 'HOSPITAL_MANAGER',
+        status: 'REREVIEW_IN_PROGRESS',
+        submissions: [
+          summary({ submissionId: 'SUB-I-1', revisionNo: 1, supersededBySubmissionId: 'SUB-I-2', isCurrentEffective: false }),
+          summary({ submissionId: 'SUB-I-2', revisionNo: 2 }),
+          summary({ submissionId: 'SUB-R-D', stage: 'REREVIEW', status: 'DRAFT', isCurrentEffective: false })
+        ]
+      }));
+
+      expect(casesService.getSubmissionDetail.calls.allArgs()).toEqual([['SUB-I-2']]);
+      expect(el('case-detail-rereview-answers-none')?.textContent).toContain('尚未提交');
+    });
+
+    it('reads nothing when neither stage has an effective version', () => {
+      renderFull(buildDetail({ actorRole: 'HOSPITAL_MANAGER', submissions: [] }));
+
+      expect(casesService.getSubmissionDetail).not.toHaveBeenCalled();
+      expect(casesService.getCaseScoreSheet).not.toHaveBeenCalled();
+      expect(el('case-detail-initial-answers-none')).not.toBeNull();
+      expect(el('case-detail-rereview-answers-none')).not.toBeNull();
+    });
+
+    for (const role of ['REVIEWER', 'REREVIEWER']) {
+      it(`does not show or read the answers for ${role}`, () => {
+        stubSubmissions();
+        renderFull(buildDetail({ actorRole: role, isOwner: true, status: 'REREVIEW_IN_PROGRESS', submissions: bothStages }));
+
+        expect(casesService.getSubmissionDetail).not.toHaveBeenCalled();
+        expect(casesService.getCaseScoreSheet).not.toHaveBeenCalled();
+        expect(fixture.nativeElement.querySelector('app-submission-answers-region')).toBeNull();
+      });
+    }
+
+    it('does not show or read the answers in the metadata view (SYSTEM_ADMIN)', () => {
+      stubSubmissions();
+      renderFull({
+        projectionType: 'METADATA_ONLY', caseId: 'CASE-010', status: 'CLOSED', projectName: 'P', hospitalId: 'H001',
+        reviewerId: 'reviewer-1', rereviewerId: null, updatedAt: '2026-11-19T09:00:00Z'
+      });
+
+      expect(casesService.getSubmissionDetail).not.toHaveBeenCalled();
+      expect(casesService.getCaseScoreSheet).not.toHaveBeenCalled();
+      expect(fixture.nativeElement.querySelector('app-submission-answers-region')).toBeNull();
+    });
+
+    it('says one version failed to load without affecting the other', () => {
+      stubSubmissions();
+      casesService.getSubmissionDetail.and.callFake((id: string) => id === 'SUB-I-1'
+        ? throwError(() => ({ status: 403 }))
+        : of(submission({ submissionId: 'SUB-R-1', stage: 'REREVIEW', totalScore: 18 })));
+      renderFull(buildDetail({ actorRole: 'HOSPITAL_MANAGER', status: 'REREVIEW_IN_PROGRESS', submissions: bothStages }));
+
+      expect(el('case-detail-initial-answers-failed')?.textContent).toContain('作答內容載入失敗');
+      expect(el('case-detail-initial-answers-total-score')).toBeNull();
+      expect(el('case-detail-rereview-answers-total-score')?.textContent).toContain('18');
+    });
+
+    it('keeps the score and comment when the items fail to load', () => {
+      stubSubmissions();
+      casesService.getCaseScoreSheet.and.returnValue(throwError(() => ({ status: 500 })));
+      renderFull(buildDetail({ actorRole: 'HOSPITAL_MANAGER', status: 'PENDING_REREVIEW', submissions: [bothStages[0]] }));
+
+      expect(el('case-detail-initial-answers-score-sheet-failed')?.textContent).toContain('題目載入失敗');
+      expect(el('case-detail-initial-answers-total-score')?.textContent).toContain('34');
+      expect(el('case-detail-initial-answers-comment')?.textContent).toContain('初審的評語');
+      expect(fixture.nativeElement.querySelector('app-score-sheet-answer-form')).toBeNull();
+    });
   });
 });

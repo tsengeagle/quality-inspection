@@ -17,10 +17,15 @@
 </app-status-or-blocked-banner>
 
 <!-- C03 ModeIndicatorStrip -->
-<app-mode-indicator-strip [modeLabel]="modeLabel"></app-mode-indicator-strip>
+<app-mode-indicator-strip *ngIf="!loadError" [modeLabel]="modeLabel"></app-mode-indicator-strip>
+
+<!-- 載入失敗（UI-010 §9.2、§9.3）：只留返回列表的入口 -->
+<div *ngIf="loadError" class="case-detail-load-error">
+  <button type="button" data-testid="case-detail-back-to-list" (click)="backToCaseList()">返回案件列表</button>
+</div>
 
 <!-- Page content: CaseControlCenter -->
-<div class="case-detail-content">
+<div *ngIf="!loadError" class="case-detail-content">
 
   <!-- C08 CaseControlCenterNav -->
   <app-case-control-center-nav
@@ -54,11 +59,31 @@
     [summary]="initialSummary">
   </app-initial-summary-region>
 
+  <!-- 初審作答內容（UI-010 §4.5.1）：管理者與稽核 -->
+  <app-submission-answers-region
+    *ngIf="showSubmissionAnswers"
+    title="初審作答內容"
+    testIdPrefix="case-detail-initial-answers"
+    [state]="initialAnswers"
+    [sections]="answerSections"
+    [scoreSheetState]="answerScoreSheetState">
+  </app-submission-answers-region>
+
   <!-- C10 RereviewSummaryRegion -->
   <app-rereview-summary-region
     *ngIf="showRereviewSummary"
     [summary]="rereviewSummary">
   </app-rereview-summary-region>
+
+  <!-- 複審作答內容（UI-010 §4.5.1）：管理者與稽核 -->
+  <app-submission-answers-region
+    *ngIf="showSubmissionAnswers"
+    title="複審作答內容"
+    testIdPrefix="case-detail-rereview-answers"
+    [state]="rereviewAnswers"
+    [sections]="answerSections"
+    [scoreSheetState]="answerScoreSheetState">
+  </app-submission-answers-region>
 
   <!-- C11 LifecycleProgressRegion -->
   <app-lifecycle-progress-region

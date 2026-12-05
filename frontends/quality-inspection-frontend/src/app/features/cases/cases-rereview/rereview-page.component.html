@@ -26,7 +26,7 @@
 	[basedOnVersion]="context.basedOnVersion">
 </app-review-version-summary-region>
 
-<section class="rereview-shell">
+<section class="rereview-shell" *ngIf="!loadError">
 	<h1 class="rereview-title">複審作業頁</h1>
 
 	<section class="initial-summary-reference" data-testid="rereview-initial-summary-reference">

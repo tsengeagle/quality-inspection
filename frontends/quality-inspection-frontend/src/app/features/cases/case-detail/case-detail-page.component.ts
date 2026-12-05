@@ -1,10 +1,21 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CasesService, CaseDetailViewModel, CaseMetadataViewModel, isCaseMetadata } from '../services/cases.service';
+import {
+  CasesService,
+  CaseDetailViewModel,
+  CaseMetadataViewModel,
+  CaseScoreSheetSection,
+  isCaseMetadata
+} from '../services/cases.service';
+import {
+  ScoreSheetLoadState,
+  SubmissionAnswersState
+} from './components/submission-answers-region/submission-answers-region.component';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { CanonicalActorRole } from '@core/actor-context/actor-context.model';
 import { formatTaipeiDateTime } from '@shared/time/taipei-time';
+import { CaseLoadError, caseLoadErrorLabel, classifyCaseLoadError } from '../models/case-load-error';
 
 /** C-03 CaseDetailPage mode 列舉 */
 export type CaseDetailMode =
@@ -31,6 +42,15 @@ export class CaseDetailPageComponent implements OnInit {
   caseMetadata: CaseMetadataViewModel | null = null;
 
   readonly displayTime = formatTaipeiDateTime;
+
+  /** 載入失敗的種類（UI-010 §9.2、§9.3）；有值時不顯示任何摘要區 */
+  loadError: CaseLoadError | null = null;
+
+  /** 作答內容區（UI-010 §4.5.1）：初審、複審各自目前有效的那一版 */
+  initialAnswers: SubmissionAnswersState = { status: 'NONE' };
+  rereviewAnswers: SubmissionAnswersState = { status: 'NONE' };
+  answerSections: CaseScoreSheetSection[] = [];
+  answerScoreSheetState: ScoreSheetLoadState = 'LOADING';
 
   /** 4-mode resolution 結果 */
   mode: CaseDetailMode = 'READONLY_TERMINAL';
@@ -69,7 +89,7 @@ export class CaseDetailPageComponent implements OnInit {
   }
 
   get stageLabel(): string {
-    return this.caseStatus;
+    return this.loadError ? caseLoadErrorLabel(this.loadError) : this.caseStatus;
   }
 
   get initialSummary(): string | undefined {
@@ -121,6 +141,15 @@ export class CaseDetailPageComponent implements OnInit {
     return true;
   }
 
+  /**
+   * 作答內容區只給管理者與稽核（UI-010 §4.5.1），以後端回的 actorRole 判斷。
+   * 醫師在作業頁看自己的內容；複審醫師不能看初審的內容（D-033）；metadata 形狀沒有 caseDetail。
+   */
+  get showSubmissionAnswers(): boolean {
+    const role = this.canonicalActorRole;
+    return !!this.caseDetail && (role === 'HOSPITAL_MANAGER' || role === 'AUDITOR');
+  }
+
   get showLifecycleProgress(): boolean {
     return true;
   }
@@ -134,17 +163,89 @@ export class CaseDetailPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.caseId = this.route.snapshot.paramMap.get('caseId') ?? '';
-    this.casesService.getCaseDetailOrMetadata(this.caseId).subscribe(detail => {
-      if (isCaseMetadata(detail)) {
-        this.caseDetail = null;
-        this.caseMetadata = detail;
-        this.mode = 'METADATA_CONTROL_CENTER';
-        this._applyMode();
-        return;
+    this.casesService.getCaseDetailOrMetadata(this.caseId).subscribe({
+      next: detail => {
+        this.loadError = null;
+        if (isCaseMetadata(detail)) {
+          this.caseDetail = null;
+          this.caseMetadata = detail;
+          this.mode = 'METADATA_CONTROL_CENTER';
+          this._applyMode();
+          return;
+        }
+        this.caseMetadata = null;
+        this.caseDetail = detail;
+        this._resolveMode();
+        this._loadSubmissionAnswers(detail);
+      },
+      error: (error: unknown) => this._applyLoadError(classifyCaseLoadError(error))
+    });
+  }
+
+  /** 載入失敗：只顯示提示與返回列表的按鈕，不顯示摘要、生命週期與導頁入口。 */
+  private _applyLoadError(loadError: CaseLoadError): void {
+    this.loadError = loadError;
+    this.caseDetail = null;
+    this.caseMetadata = null;
+    this.modeLabel = '';
+    this.showProjectionNotice = false;
+    this.showBanner = true;
+    this.bannerTone = 'blocked';
+    switch (loadError) {
+      case 'FORBIDDEN':
+        this.bannerMessage = '無權限查看此案件。';
+        break;
+      case 'NOT_FOUND':
+        this.bannerMessage = '案件不存在。';
+        break;
+      default:
+        this.bannerMessage = '案件載入失敗，請重新整理頁面。';
+    }
+  }
+
+  backToCaseList(): void {
+    this.router.navigate(['/cases']);
+  }
+
+  /** 讀兩個階段目前有效的提交與題目；沒有任何有效的提交時什麼都不讀。 */
+  private _loadSubmissionAnswers(detail: CaseDetailViewModel): void {
+    if (!this.showSubmissionAnswers) {
+      return;
+    }
+
+    const effectiveId = (stage: 'INITIAL' | 'REREVIEW'): string | undefined =>
+      detail.submissions.find(item => item.stage === stage && item.isCurrentEffective)?.submissionId;
+    const initialId = effectiveId('INITIAL');
+    const rereviewId = effectiveId('REREVIEW');
+
+    if (!initialId && !rereviewId) {
+      return;
+    }
+
+    this.casesService.getCaseScoreSheet(detail.caseId).subscribe({
+      next: sheet => {
+        this.answerSections = sheet.sections;
+        this.answerScoreSheetState = 'LOADED';
+      },
+      error: () => {
+        this.answerSections = [];
+        this.answerScoreSheetState = 'FAILED';
       }
-      this.caseMetadata = null;
-      this.caseDetail = detail;
-      this._resolveMode();
+    });
+
+    this._loadSubmission(initialId, state => this.initialAnswers = state);
+    this._loadSubmission(rereviewId, state => this.rereviewAnswers = state);
+  }
+
+  private _loadSubmission(submissionId: string | undefined, apply: (state: SubmissionAnswersState) => void): void {
+    if (!submissionId) {
+      return;
+    }
+
+    apply({ status: 'LOADING' });
+    this.casesService.getSubmissionDetail(submissionId).subscribe({
+      next: detail => apply({ status: 'LOADED', detail }),
+      error: () => apply({ status: 'FAILED' })
     });
   }
 

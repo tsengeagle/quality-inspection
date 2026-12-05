@@ -279,4 +279,44 @@ describe('CaseListPageComponent', () => {
       }
     });
   });
+
+  describe('「我管理的專案」只給管理者（UI-009 §4.2.1 第 6 點，負責人 2026-12-05；實測的 Y-08）', () => {
+    const tabSelector = '[data-testid="case-list-tab-managed-projects"]';
+
+    it('shows the tab to the hospital manager only', () => {
+      for (const [role, shown] of [
+        ['HOSPITAL_MANAGER', true], ['SYSTEM_ADMIN', false], ['AUDITOR', false],
+        ['REVIEWER', false], ['REREVIEWER', false]
+      ] as Array<[string, boolean]>) {
+        actorContextService.setRole(role);
+        fixture = TestBed.createComponent(CaseListPageComponent);
+        activatedRoute.setQueryParams({});
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.showManagedProjectsTab).withContext(role).toBe(shown);
+        expect(!!fixture.nativeElement.querySelector(tabSelector)).withContext(role).toBe(shown);
+      }
+    });
+
+    it('falls back to the default tab when the url asks for the tab but the actor cannot see it', () => {
+      actorContextService.setRole('SYSTEM_ADMIN');
+      fixture = TestBed.createComponent(CaseListPageComponent);
+      activatedRoute.setQueryParams({ tab: 'MY_MANAGED_PROJECTS' });
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.uiState.tab).toBe('ALL_CASES');
+      expect(fixture.componentInstance.uiState.status).toBeUndefined();
+      expect(casesService.getCases.calls.mostRecent().args[0].status).toBeUndefined();
+    });
+
+    it('keeps the tab from the url for the hospital manager', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      fixture = TestBed.createComponent(CaseListPageComponent);
+      activatedRoute.setQueryParams({ tab: 'MY_MANAGED_PROJECTS' });
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.uiState.tab).toBe('MY_MANAGED_PROJECTS');
+      expect(fixture.componentInstance.uiState.status).toBe('SELECTED_PENDING_ASSIGNMENT');
+    });
+  });
 });

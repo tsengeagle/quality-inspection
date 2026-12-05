@@ -3,6 +3,12 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { finalize, Observable, switchMap } from 'rxjs';
 
+import {
+  CaseLoadError,
+  caseLoadErrorLabel,
+  classifyCaseLoadError,
+  workPageLoadErrorMessage
+} from '../models/case-load-error';
 import { SubmissionRef } from '../components/review-version-summary-region/review-version-summary-region.component';
 import {
   ItemAnswerChange
@@ -55,6 +61,8 @@ export class RereviewPageComponent implements OnInit {
   modeLabel = 'NEW';
   bannerTone: 'blocked' = 'blocked';
   bannerMessage = '';
+  /** 進頁面時案件詳情載入失敗的種類；有值時不顯示表單與操作列（Forbidden 等頁面狀態） */
+  loadError: CaseLoadError | null = null;
   commandPending = false;
   /** 命令成功或失敗後重新載入頁面，載入完成前視同命令仍在進行 */
   reloadPending = false;
@@ -87,11 +95,13 @@ export class RereviewPageComponent implements OnInit {
     this.loadScoreSheet();
     this.casesService.getCaseDetail(this.caseId).subscribe({
       next: detail => this.applyCaseDetail(detail),
-      error: () => {
+      error: (error: unknown) => {
+        // 載入失敗不是案件的狀態：頁首不顯示任何案件狀態，也不顯示表單
+        this.loadError = classifyCaseLoadError(error);
         this.applyContext({
           ...this.createDefaultContext(this.caseId),
-          status: 'CANCELLED',
-          stageLabel: '載入失敗',
+          status: '',
+          stageLabel: caseLoadErrorLabel(this.loadError),
           blockedReason: 'CASE_DETAIL_LOAD_FAILED'
         });
       }
@@ -125,6 +135,13 @@ export class RereviewPageComponent implements OnInit {
   }
 
   resolveMode(context: RereviewContext, bootstrap?: RereviewBootstrapViewModel): void {
+    if (this.loadError) {
+      this.mode = 'READONLY_BLOCKED';
+      this.modeLabel = 'READONLY_BLOCKED';
+      this.bannerMessage = workPageLoadErrorMessage(this.loadError);
+      return;
+    }
+
     const backendMode = bootstrap?.pageMode;
 
     // D-032：CLOSED 之後沒有例外修正，一律唯讀；CLOSED 代表複審結果已固定（D-053 第 3、8 點）
