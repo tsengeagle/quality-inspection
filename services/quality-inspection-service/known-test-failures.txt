@@ -6,10 +6,3 @@
 # 本清單只能縮短。測試變綠後，在同一個修改裡把它從清單移除。
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
-
-# ---- D-119：修訂歷程不列草稿。規格先立法，程式由建構 PR 配合（D-119 第 7 點）----
-# 現在的程式：歷程列出所有提交，包含草稿
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/revision_history_leaves_out_the_own_draft_over_http
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/revision_history_lists_only_submitted_versions
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/revision_history_visibility.admin.INITIAL_REVIEW_IN_PROGRESS
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/revision_history_visibility.reviewer_h1.INITIAL_REVIEW_IN_PROGRESS
