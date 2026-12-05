@@ -4681,3 +4681,34 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/03-contracts/api-spec.md` §10.2；`docs/05-ui/` 的 UI-010、UI-012、UI-013
 - 草稿 `docs/harness/60-case-detail-due-date-draft.md`（在 #257）
 - 後續：後端的建構 PR（`ReviewCaseQueryAdapter.toDetailView`）、前端的建構 PR
+
+---
+
+## D-112 — `frontend-check` 安裝 Playwright 時不裝系統套件（拿掉 `--with-deps`）
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/61-frontend-check-without-deps-draft.md` 的 V-1～V-5 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 V-n）。取代 D-104 第 2 點；D-104 其餘各點不變。
+
+1. **拿掉 `--with-deps`（V-1 選 A）**：安裝的指令改成 `playwright install chromium`，不再用 apt 裝系統套件。
+2. **試跑就是本修法 PR 自己的 CI（V-2 選 A）**：PR 改了 workflow，它的 `frontend-check` 用的就是改過的指令。通過第 3 點才請負責人簽章；不通過就關掉 PR，本裁決不生效。
+3. **試跑要看的（V-3）**：E2E 的通過數與修改之前相同（22 通過、3 略過）；記下安裝步驟的時間；連跑兩次都通過。
+4. **接受字型的風險（V-4 選 A）**：少了字型時中文可能變成方框或版面不同，而現在的 E2E 只讀 DOM 的文字、屬性與請求，看不出來，也不受影響。之後要加畫面比對（`toHaveScreenshot`）或在 CI 產生給人看的截圖，要先把字型裝回來。這一點寫在 workflow 的註解。
+5. **上限與重試不變（V-5）**：每次嘗試最多 180 秒、失敗或逾時重試一次、整個步驟 7 分鐘（D-104 第 1 點）。
+
+### Relationship / Evidence
+
+- **起因**：D-104 第 5 點留下的題目（題目清單第 14 題之 2）。D-104 的實測（#223）：安裝步驟 36～40 秒，幾乎都在 apt 裝系統套件（主要是字型），瀏覽器的下載只占幾秒。
+- **查到的事實**（草稿 61 第二節）：執行環境固定 `ubuntu-24.04`，映像本身裝了 Chrome 與它需要的函式庫（單元測試的 ChromeHeadless 就是用它）；E2E 沒有畫面比對，唯一的截圖要設 `QI_E2E_SCREENSHOT_DIR` 才存，CI 沒有設。
+- **試跑的結果**（本修法 PR #261 的 `frontend-check`）：第一次（提交 `cabbd30`，run `47464594761`）安裝步驟 7 秒（修改之前 36～40 秒），E2E 22 通過、3 略過，與修改之前相同。第二次是加上這一段文字的提交所觸發的那一次，結果寫在 PR 的說明（條文不能記自己這個提交的結果）。
+- **沒有驗證的**：本機不能代表 CI（開發用的容器已經裝好瀏覽器與相依套件）；runner 的映像之後換版時函式庫會不會少；`check (windows)`、`law-selftest (windows)` 不安裝 Playwright，沒有逐行確認，只看了 `frontend-check.yml`。
+- **與既有裁決的關係**：取代 D-104 第 2 點；不改 D-105（沒有動到前端時跳過安裝與 E2E）。
+
+### Mapping
+
+- `.github/workflows/frontend-check.yml`
+- 草稿 `docs/harness/61-frontend-check-without-deps-draft.md`

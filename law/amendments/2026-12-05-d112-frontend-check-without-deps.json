@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-05-d112-frontend-check-without-deps",
+  "decision": "D-112",
+  "reason": "D-112 的修法 PR：frontend-check 安裝 Playwright 時拿掉 --with-deps（不用 apt 裝系統套件），上限與重試不變；workflow 的註解寫明之後加畫面比對或在 CI 產生截圖時要把字型裝回來。本 PR 自己的 CI 就是試跑",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    ".github/workflows/"
+  ]
+}
