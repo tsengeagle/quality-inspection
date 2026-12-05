@@ -5283,3 +5283,49 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/http.yaml`、`specs/sampling-batch/http.yaml`、`specs/README.md` 第七節
 - `frontends/quality-inspection-frontend/tools/contract/contract-types.js`、`contract-types.test.js`、`README.md`
 - 草稿 `docs/harness/74-http-datetime-type-draft.md`；實驗紀錄 `docs/review/gate-experiments-2026-12-05.md`
+
+---
+
+## D-125 — 建置的測試閘門要有自己的測試
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/review/gate-experiments-2026-12-05.md` 第六節的建議裁決同意；做法的細節在 `docs/harness/75-test-gate-selftest-draft.md`）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 G-n）。
+
+1. **判定的邏輯搬到 `buildSrc` 的 `gate.TestGate`**：拿測試結果、已知失敗清單、HTTP 契約的報告，回傳問題的清單。不讀檔、不依賴 Gradle。訊息不變。
+2. **判定要有測試**（`TestGateTest`）：每一種問題各有案例，另有對照組。
+3. **`build.gradle` 只留接線**：蒐集結果、讀檔、呼叫判定、把問題變成建置失敗。
+4. **接線的自我測試**：樣本 `GateSelfTestSample` 在環境變數 `GATE_SELFTEST=fail` 時失敗；`backend-check` 在 `check` 之前帶著這個變數只跑它，建置必須失敗，而且輸出要有這個樣本的名字。
+5. **CI 核對判定的測試確實有執行**（測試結果檔存在）。
+6. **一張修法 PR，沒有建構 PR**。
+
+建議原本寫兩個做法擇一（搬到有測試的地方，或 CI 加一步）。兩個都做：只做前者，接線改壞看不出來；只做後者，只驗得到一種問題。
+
+### Relationship / Evidence
+
+- **起因**：實驗 G01（2026-11-27 發現，2026-12-05 重跑相同；`12-escaped-defects.md`「2026-12-05（二）」）。`test` 設了 `ignoreFailures = true`，後端每一道檢查都要經過這一段才會變成建置失敗，而它沒有測試。
+- **驗證**（本機，JDK 17）：
+
+  | 項目 | 結果 |
+  |---|---|
+  | `./gradlew cleanTest check` | 2067 個測試，0 失敗；`enforced-problems: 0`；已知失敗 0 筆 |
+  | `buildSrc` 的測試 | 19 個通過 |
+  | 自我測試（閘門正常） | 建置失敗，輸出有樣本的名字 |
+  | G01 重做：判定裡「不在清單上的失敗」不算問題 | 擋下，`buildSrc:test` 失敗 3 個 |
+  | 接線有問題也不讓建置失敗／不記錄失敗／不呼叫判定 | 三種都被自我測試發現（建置沒有失敗） |
+
+- **守不到的**：自我測試只在 CI 的 Linux job，本機與 Windows 沒有；接線只驗了「不在清單上的失敗」一條路；`verifyTestsExecuted` 仍然沒有測試；workflow 的步驟被刪掉沒有東西發現（workflow 是律法，要簽章）；前端的建置腳本不在這一題。
+- **與既有裁決的關係**：已知失敗清單與測試閘門（`03-harness-plan.md` 第三節 P2 記著「閘門沒有樣本，只有手動弄壞的驗證」）——本裁決補上。D-061（HTTP 契約的報告由同一段判定）不變。
+- **漏網紀錄**：G01 的回應由本裁決完成。
+
+### Mapping
+
+- `services/quality-inspection-service/buildSrc/`（`build.gradle`、`gate/TestGate.java`、`gate/TestGateTest.java`）
+- `services/quality-inspection-service/build.gradle`
+- `services/quality-inspection-service/src/test/java/.../acceptance/gate/GateSelfTestSample.java`
+- `.github/workflows/backend-check.yml`
+- 草稿 `docs/harness/75-test-gate-selftest-draft.md`

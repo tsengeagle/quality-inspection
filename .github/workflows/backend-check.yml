@@ -26,8 +26,30 @@ jobs:
 
       - uses: gradle/actions/wrapper-validation@v4
 
+      # 閘門的自我測試（D-125）：放一個不在清單上的失敗，建置必須失敗，而且原因是那個失敗。
+      # 判定的邏輯有 buildSrc 的測試；這一步看的是 build.gradle 有沒有把結果交給判定、有沒有讓建置失敗。
+      # 放在 check 之前：它用篩選條件只跑一個樣本，測試報告會被後面的完整執行蓋掉。
+      - name: gate self-test
+        run: |
+          if GATE_SELFTEST=fail ./gradlew cleanTest test --tests '*GateSelfTestSample' > gate-selftest.log 2>&1; then
+            cat gate-selftest.log
+            echo "::error::閘門的自我測試：有一個不在清單上的失敗，建置卻通過了"
+            exit 1
+          fi
+          if ! grep -q 'GateSelfTestSample#failsWhenAsked' gate-selftest.log; then
+            cat gate-selftest.log
+            echo "::error::閘門的自我測試：建置失敗了，但不是因為那個失敗的測試"
+            exit 1
+          fi
+          echo "閘門的自我測試通過：不在清單上的失敗讓建置失敗"
+
       # 與開發者、AI 在本機跑的是同一個指令
       - run: ./gradlew check
+
+      # 判定的測試（buildSrc 的 TestGateTest）確實有執行。Gradle 7 每次建置都會跑 buildSrc 的測試；
+      # 升級之後如果不再自動執行，這一步會擋下。
+      - name: gate tests ran
+        run: test -s buildSrc/build/test-results/test/TEST-gate.TestGateTest.xml
 
       - if: always()
         uses: actions/upload-artifact@v4

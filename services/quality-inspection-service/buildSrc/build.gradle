@@ -1,0 +1,27 @@
+// 建置的測試閘門（D-125）：判定的邏輯放在這裡，才有自己的測試。
+// Gradle 7 每次建置都會先建置 buildSrc 並執行它的測試；CI 另外明確跑一次（backend-check 的「閘門的測試」）。
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.8.2'
+}
+
+test {
+    useJUnitPlatform()
+}
