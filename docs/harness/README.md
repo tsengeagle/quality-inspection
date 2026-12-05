@@ -87,6 +87,8 @@
 | `59-case-list-due-date-draft.md` | 案件列表的截止日顯示目前階段的期限（負責人 2026-12-05 全部照建議裁決；條文是 D-110）。起因是實測的 Y-07 |
 | `60-case-detail-due-date-draft.md` | 案件詳情的截止日（負責人 2026-12-05 全部照建議裁決 U-1～U-7；修法 PR 還沒有開）。起因是 D-110 第 7 點：詳情的 `dueAt` 一律是初審期限，前端沒有任何畫面顯示它 |
 | `61-frontend-check-without-deps-draft.md` | `frontend-check` 安裝 Playwright 時拿掉 `--with-deps`（負責人 2026-12-05 全部照建議裁決 V-1～V-5；修法 PR 還沒有開）。題目清單第 14 題之 2；D-104 第 2 點寫明指令不變，要改得有新的裁決 |
+| `62-rereview-context-submitted-at-draft.md` | 案件詳情的複審脈絡，草稿的 `submittedAt` 契約寫成必有、後端送 null（待裁決，W-1～W-5）。D-099 批 3 發現；錯的是契約，後端不用改 |
+| `63-contract-text-fields-as-enums-draft.md` | 契約裡是 `text`、實際只有固定幾個值的欄位要不要立列舉（待裁決，X-1～X-7）。D-099 批 3 發現；`enum X` 只能指到同目錄的 `model.yaml` 是其中四個欄位寫成 `text` 的原因 |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
 

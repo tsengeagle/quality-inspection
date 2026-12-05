@@ -11,7 +11,7 @@
 > - **D-099 批 3 已做**（分支 `claude/sharp-volta-hndq5p`，建構，**還沒有開 PR**）：四個 service 的回應型別改用 `src/app/contract/http-contract.generated.ts`；假回應經過 `contract-fixture.ts`（單元測試三個檔、E2E 四個檔；只剩一個故意不合契約的假回應沒有經過）。`npm run typecheck`、單元測試 342 個、E2E 22 passed / 3 skipped、產生器測試 28 個都過；產生的型別檔與現行契約一致。發現的契約問題與改掉的假回應列在 `docs/harness/25-topic-backlog.md` 第 1 項。
 > - **D-111 的前端已做**（同一個分支，另一個提交）：頁首的「截止日」一格（`case-summary-header` 的 `dueAtText`）；UI-010 顯示詳情的 `dueAt`，metadata 形狀不顯示；UI-012、UI-013 只在自己的階段顯示，其他狀態是「—」（`models/case-due-date.ts`）。單元測試 350 個、E2E 22 passed / 3 skipped。
 > - **實測**：`live-run.js` 補 7 項 D-111 的斷言，對 `main`（`9b11745`）的後端加上這個分支的前端跑過，**113 項 0 項不符**（H2，沒有對 Oracle 驗證）。批 3 改型別之後的前端也在這一次裡跑過。
-> - **接下來**：D-112 修法 PR（`frontend-check` 拿掉 `--with-deps`，草稿 61 已裁決）；D-099 批 4（修法 PR）；批 3 發現的契約問題要不要立題。
+> - **接下來**：D-112 修法 PR（`frontend-check` 拿掉 `--with-deps`，草稿 61 已裁決）；D-099 批 4（修法 PR）；批 3 發現的契約問題已寫成草稿 62（複審脈絡的 `submittedAt`，W-1～W-5）與草稿 63（`text` 欄位立列舉，X-1～X-7），**都待裁決**。
 >
 > **2026-12-05 收工時的現況**（`main` = `b863ed0`，#255）：#252（前端 Y-03、Y-04、Y-06、Y-08 後半、X-06）、#253（D-110 修法）、#254（D-110 後端）、#255（實測工具與文件）都已合併。**沒有開著的 PR，已知失敗清單是空的，沒有等負責人簽章的修法。**分支 `claude/sharp-volta-hndq5p` 已從 `main` 重開。
 >
