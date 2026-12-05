@@ -51,6 +51,9 @@ public class GetReviewCaseDetailUseCase {
             raw = raw.withRestrictedContent(actor.getUserId(), false);
         }
 
+        // D-122（RC-DTV-06）：別人的草稿那一列留著，分數不給
+        raw = raw.withoutScoresOfOthersDrafts(actor.getUserId());
+
         String projectionType = "FULL";
         String actorRole = role.name();
 

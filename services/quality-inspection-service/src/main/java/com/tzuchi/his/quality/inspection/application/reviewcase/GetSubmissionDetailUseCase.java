@@ -9,6 +9,7 @@ import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCase
 import com.tzuchi.his.quality.inspection.application.common.AccessDeniedException;
 import com.tzuchi.his.quality.inspection.domain.common.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import com.tzuchi.his.quality.inspection.application.reviewcase.query.ReviewCaseDetailView;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -39,8 +40,17 @@ public class GetSubmissionDetailUseCase {
         SubmissionDetailView view = queryPort.findDetailById(submissionId)
                 .orElseThrow(() -> new ResourceNotFoundException("SUBMISSION_NOT_FOUND", "ReviewSubmission not found: " + submissionId));
 
-        DomainRole role = accessPolicy.requireAccess(actor, caseQueryPort.findDetailById(view.getCaseId())
-                .orElseThrow(() -> new ResourceNotFoundException("CASE_NOT_FOUND", "ReviewCase not found: " + view.getCaseId())));
+        ReviewCaseDetailView caseView = caseQueryPort.findDetailById(view.getCaseId())
+                .orElseThrow(() -> new ResourceNotFoundException("CASE_NOT_FOUND", "ReviewCase not found: " + view.getCaseId()));
+        // D-122（RC-SBD-04）：還沒有送出的草稿只有作者本人讀得到。SYSTEM_ADMIN 只拿到白名單欄位，裡面沒有內容。
+        // 要在 requireAccess 之前擋：它會替管理者、稽核、初審醫師寫入讀取者紀錄，被擋下的讀取不能留下紀錄。
+        // 院區的檢查（RC-G-03）仍然在前面。
+        actor.requireReadScope(caseView.getHospitalId());
+        if ("DRAFT".equals(view.getStatus()) && !actor.hasRole(DomainRole.SYSTEM_ADMIN)
+                && !actor.getUserId().equals(view.getReviewerId())) {
+            throw new AccessDeniedException("Cannot read another user's draft submission");
+        }
+        DomainRole role = accessPolicy.requireAccess(actor, caseView);
         if (role == DomainRole.REREVIEWER && "REREVIEW".equals(view.getStage())
                 && !actor.getUserId().equals(view.getReviewerId())) {
             throw new AccessDeniedException("Cannot read another rereviewer's submission content");
