@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-05-d121-batch-contract-closing",
+  "decision": "D-121",
+  "reason": "D-121 收尾：建構 PR #282 已補上進行中批次的測試，抽選批次列表、明細、匯出三個端點拿掉 transition: D-121，涵蓋（含 finishedAt 的 null 與 SamplingBatchStatus 的每個值）恢復評估",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/"
+  ]
+}
