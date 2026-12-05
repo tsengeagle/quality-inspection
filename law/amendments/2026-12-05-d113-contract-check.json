@@ -1,0 +1,14 @@
+{
+  "id": "2026-12-05-d113-contract-check",
+  "decision": "D-113",
+  "reason": "D-099 批 4（D-113）：契約檢查 tools/contract/check.js 與測試（落後清單逐段比對、假回應的涵蓋）；建立空的 contract-lag.txt；contract-coverage-gaps.txt 的路徑登記進清冊（baseline），檔案現在不建立；package.json 新增 contract:check 並併進 test:contract、verify:frontend；frontend-check 加一步 contract check",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "law/manifest.txt",
+    "frontends/quality-inspection-frontend/tools/contract/",
+    "frontends/quality-inspection-frontend/package.json",
+    "frontends/quality-inspection-frontend/contract-lag.txt",
+    ".github/workflows/"
+  ]
+}
