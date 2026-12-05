@@ -19,6 +19,7 @@
 | 契約 | TypeScript |
 |---|---|
 | `id`、`text` | `string` |
+| `datetime`（D-124） | `string`。值是帶時區的 ISO 8601 時間；格式由後端的契約比對器檢查，前端的型別看不出來 |
 | `int`、`decimal` | `number` |
 | `boolean` | `boolean` |
 | `enum 名稱` | 列舉的型別（名稱要在同目錄的 `model.yaml`） |

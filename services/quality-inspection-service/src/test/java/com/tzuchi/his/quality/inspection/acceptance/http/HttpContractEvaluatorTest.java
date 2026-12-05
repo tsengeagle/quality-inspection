@@ -1,6 +1,8 @@
 package com.tzuchi.his.quality.inspection.acceptance.http;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 import java.util.Map;
@@ -831,5 +833,71 @@ class HttpContractEvaluatorTest {
         HttpContract with = HttpContract.load(dir.resolve("http-common.yaml"), dir, dir);
         assertEquals(List.of(), with.loadProblems());
         assertEquals(List.of(), publishedNeverObserved(with).problems());
+    }
+
+    // ---- D-124：時間的型別 ----
+
+    private static final String HTTP_WITH_TIMES = HTTP.replace(
+            "    success: { status: 200, data: { thingId: id } }",
+            "    success: { status: 200, data: { thingId: id, madeAt: datetime, doneAt: 'datetime?', note: text } }");
+
+    private static String thingAt(String madeAt, String doneAt, String note) {
+        return ok("{\"thingId\":\"T1\",\"madeAt\":" + madeAt + ",\"doneAt\":" + doneAt + ",\"note\":" + note + "}");
+    }
+
+    private static HttpContractEvaluator observedThing(String madeAt, String doneAt, String note) {
+        HttpContract c = contract(HTTP_WITH_TIMES, USECASES);
+        assertEquals(List.of(), c.loadProblems());
+        HttpContractEvaluator e = new HttpContractEvaluator(c);
+        e.observe(new HttpObservation("GET", "/things/T1", 200, thingAt(madeAt, doneAt, note)));
+        return e;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2026-11-19T11:00:00Z", "2026-11-19T19:00:00+08:00", "2026-11-19T11:00:00.123456Z",
+            "2026-11-19T11:00Z", "2026-11-19T06:00:00-05:00"})
+    void d124_datetimeAcceptsIso8601WithZone(String value) {
+        HttpContractEvaluator e = observedThing("\"" + value + "\"", "\"" + value + "\"", "\"n\"");
+        assertEquals(List.of(), e.observationProblems());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"2026-11-19T11:00:00\"", "\"2026-11-19T11:00\"", "\"2026-11-19\"", "\"2026-11-19 11:00:00Z\"",
+            "\"2026-13-45T11:00:00Z\"", "\"2026-11-19T25:00:00Z\"", "\"2026-11-19T11:00:00+0800\"", "\"yesterday\"", "\"\"",
+            "1795086000", "1795086000.5", "true", "[2026,11,19,11,0]"})
+    void d124_datetimeRejectsEverythingElse(String json) {
+        HttpContractEvaluator e = observedThing(json, "null", "\"n\"");
+        assertTrue(e.observationProblems().stream().anyMatch(p -> p.contains("$.data.madeAt：預期帶時區的時間")), e.observationProblems().toString());
+    }
+
+    @Test
+    void d124_datetimeFollowsTheSameNullRulesAsOtherScalars() {
+        HttpContractEvaluator e = observedThing("null", "null", "\"n\"");
+        assertTrue(e.observationProblems().stream().anyMatch(p -> p.contains("$.data.madeAt：不可為 null")), e.observationProblems().toString());
+        assertTrue(e.observationProblems().stream().noneMatch(p -> p.contains("doneAt")), e.observationProblems().toString());
+        // 可為 null 的時間與別的欄位一樣：null 與非 null 都要觀察到
+        assertTrue(e.coverageProblems().stream().anyMatch(p -> p.contains("doneAt")), e.coverageProblems().toString());
+        e.observe(new HttpObservation("GET", "/things/T1", 200,
+                thingAt("\"2026-11-19T11:00:00Z\"", "\"2026-11-19T12:00:00Z\"", "\"n\"")));
+        assertTrue(e.coverageProblems().stream().noneMatch(p -> p.contains("doneAt")), e.coverageProblems().toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2026-11-19T11:00:00Z", "2026-11-19T11:00:00", "2026-11-19T11:00", "2026-11-19T19:00:00+08:00"})
+    void d124_textOrIdThatLooksLikeATimeMustBeDeclaredDatetime(String value) {
+        HttpContractEvaluator e = observedThing("\"2026-11-19T11:00:00Z\"", "null", "\"" + value + "\"");
+        assertTrue(e.observationProblems().stream().anyMatch(p -> p.contains("$.data.note：看起來是時間")
+                && p.contains("datetime")), e.observationProblems().toString());
+        HttpContractEvaluator id = new HttpContractEvaluator(contract(HTTP_WITH_TIMES, USECASES));
+        id.observe(new HttpObservation("GET", "/things/" + value, 200,
+                thingAt("\"2026-11-19T11:00:00Z\"", "null", "\"n\"").replace("\"T1\"", "\"" + value + "\"")));
+        assertTrue(id.observationProblems().stream().anyMatch(p -> p.contains("$.data.thingId：看起來是時間")), id.observationProblems().toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"於 2026-11-19T11:00:00 完成", "2026-11-19", "11:00:00", "T1"})
+    void d124_textThatOnlyMentionsATimeIsStillText(String value) {
+        HttpContractEvaluator e = observedThing("\"2026-11-19T11:00:00Z\"", "null", "\"" + value + "\"");
+        assertEquals(List.of(), e.observationProblems());
     }
 }

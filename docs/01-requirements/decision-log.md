@@ -5238,3 +5238,48 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/examples.yaml`、`specs/review-project/examples.yaml`、`specs/sampling-batch/examples.yaml`、`specs/score-sheet/examples.yaml`
 - `docs/02-ddd/permission-matrix.md` §5.1
 - 草稿 `docs/harness/73-system-admin-closed-examples-draft.md`
+
+---
+
+## D-124 — HTTP 契約的時間型別 `datetime`
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/review/gate-experiments-2026-12-05.md` 第六節的建議裁決同意，指定從這一項開始；做法的細節在 `docs/harness/74-http-datetime-type-draft.md`）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 T-n）。
+
+1. **HTTP 契約新增純量型別 `datetime`**：值是字串，寫法是帶時區的 ISO 8601（`Z` 或 `±hh:mm`；秒與小數秒可以省略），而且是存在的日期與時刻。寫法與規格檢查對範例的要求（D-065 第 5 點）相同。只檢查寫法，不比對時間點。
+2. **`datetime?` 與鍵結尾的 `?`** 與別的純量相同，涵蓋要求不變。
+3. **回應裡的時間一律寫 `datetime`**：寫成 `text` 或 `id` 的欄位，觀察到的值開頭像時間（`yyyy-mm-ddThh:mm`）就算違反。
+4. **現有契約的時間欄位全部改成 `datetime`**：`review-case` 34 處、`sampling-batch` 8 處。
+5. **前端的型別產生器**：`datetime` 對應 `string`。
+6. **一張修法 PR，沒有建構 PR**：後端現在的輸出都帶時區；前端產生的型別檔沒有變。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 5 題的植入測試（2026-12-05）。十個植入的錯裡，「時間不帶時區」沒有被任何閘門擋下：範例只看 use case 層的時間點；HTTP 契約沒有時間的型別，時間欄位寫的是 `text`。
+- **第 4 點的清單怎麼來的**：先只上第 1～3 點、契約不改，跑完整的建置。被擋下 193 個問題，全部是第 3 點，分布在 36 個位置，沒有不是時間的欄位被誤判；這 36 個位置對應契約裡的 42 處。
+- **驗證**（本機，JDK 17）：
+
+  | 項目 | 結果 |
+  |---|---|
+  | 契約改完之後 `./gradlew cleanTest test` | 2066 個測試，0 失敗；`enforced-problems: 0`；已知失敗 0 筆 |
+  | 重新植入「修訂歷程的 `submittedAt` 不帶時區」 | 建置未通過，11 個問題，都是「預期帶時區的時間」 |
+  | `HttpContractEvaluatorTest` | 93 個通過（新增 5 組、27 個案例） |
+  | 前端 `npm run test:contract` | 65 個通過（先加的測試在實作前失敗） |
+  | 前端 `npm run contract:check` | 通過，落後 0 項 |
+
+- **守不到的**：請求端（契約只描述回應，收進來的時間由範例守）；只有年月日的日期（現在的回應沒有，出現時要另立型別）；時間點對不對（由範例守）；前端的假回應（`datetime` 在 TypeScript 是 `string`）；包在字串裡的 JSON（稽核的 `detail`，由範例守）。
+- **與既有裁決的關係**：D-072（憲法草案第一條：時間是帶時區的時間點）——本裁決讓它在 HTTP 回應這一層有閘門。D-065 第 5 點（範例裡的時間要帶時區）——寫法相同。D-061、D-088（HTTP 契約與它的寫法）多一種純量。D-099（前端的型別由契約產生）多一種對應。
+- **漏網紀錄**：這是植入測試找到的閘門缺口，不是實際發生的缺陷，不編 E 的號碼；負責人 2026-12-05 指示連同 G01、J14、V01b 記在 `12-escaped-defects.md`「2026-12-05（二）」，沿用實驗的編號（B07）。
+- **同一次裁決還沒有做的**：實驗紀錄第六節的 G01（建置的測試閘門沒有自己的測試）、J14 與 J12（範例被列出但不執行）、V01b（以整個目錄登記的範圍），負責人同意建議，各自另立裁決。
+
+### Mapping
+
+- `services/quality-inspection-service/src/test/java/.../acceptance/http/JsonShape.java`、`HttpContractEvaluatorTest.java`
+- `specs/review-case/http.yaml`、`specs/sampling-batch/http.yaml`、`specs/README.md` 第七節
+- `frontends/quality-inspection-frontend/tools/contract/contract-types.js`、`contract-types.test.js`、`README.md`
+- 草稿 `docs/harness/74-http-datetime-type-draft.md`；實驗紀錄 `docs/review/gate-experiments-2026-12-05.md`

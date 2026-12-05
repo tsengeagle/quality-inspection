@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-05-d124-http-datetime-type",
+  "decision": "D-124",
+  "reason": "D-124：HTTP 契約新增純量型別 datetime（帶時區的 ISO 8601）。比對器加上這個型別，並把寫成 text、id 卻觀察到時間的欄位算違反；review-case、sampling-batch 的契約 42 處時間欄位從 text 改成 datetime；前端的型別產生器把 datetime 對應到 string。後端與前端的程式都不用改",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/",
+    "frontends/quality-inspection-frontend/tools/contract/"
+  ]
+}

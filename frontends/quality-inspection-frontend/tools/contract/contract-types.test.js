@@ -39,6 +39,10 @@ test('純量：id、text 是 string，int、decimal 是 number，boolean 是 boo
 
 test('結尾的 ? 是可以為 null，不是選填', () => {
   assert.equal(type('text?'), 'string | null');
+  // D-124：時間在 JSON 裡是字串
+  assert.equal(type('datetime'), 'string');
+  assert.equal(type('datetime?'), 'string | null');
+  assert.equal(type({ 'doneAt?': 'datetime' }), '{\n  doneAt: string | null;\n}');
   assert.equal(type({ score: 'decimal?' }), '{\n  score: number | null;\n}');
 });
 

@@ -156,7 +156,8 @@ specs/
 2. **形狀的寫法。**
    - 對應表是封閉物件：列出的欄位都要有，沒列出的欄位不可以出現。
    - 只有一個元素的清單是陣列。
-   - 純量型別：`id`、`text`、`int`、`decimal`、`boolean`、`enum <名稱>`（名稱在同目錄 `model.yaml` 的 `enums`）、`enum <目錄>.<名稱>`（別的目錄的列舉，例如 `enum review-submission.ReviewStage`；那個目錄不必有 `http.yaml`。D-115）。結尾加 `?` 表示可以是 null，要加引號。
+   - 純量型別：`id`、`text`、`int`、`decimal`、`boolean`、`datetime`、`enum <名稱>`（名稱在同目錄 `model.yaml` 的 `enums`）、`enum <目錄>.<名稱>`（別的目錄的列舉，例如 `enum review-submission.ReviewStage`；那個目錄不必有 `http.yaml`。D-115）。結尾加 `?` 表示可以是 null，要加引號。
+   - `datetime`（D-124）：值是字串，寫法是帶時區的 ISO 8601（`2026-11-19T09:00:00Z`、`2026-11-19T17:00:00+08:00`；秒與小數秒可以省略），而且是存在的日期與時刻。回應裡的時間一律寫這個型別：寫成 `text` 或 `id` 的欄位，觀察到的值開頭像時間（`yyyy-mm-ddThh:mm`）就算違反。只檢查寫法，不比對時間點；值對不對由範例守。
    - 字面值 `'null'`、`'true'`、`'false'` 要加引號。
    - `$data` 只能用在共用層的外殼，代表端點的 data 形狀。
    - 對應表的鍵結尾加 `?`（例如 `currentReviewer?: { userId: id }`）：這個欄位的值可以是 null，值可以是對應表、清單或純量；欄位名稱不含 `?`。不能與純量的 `?`、字面值、`$data` 一起用（D-088 第 5 點）。
