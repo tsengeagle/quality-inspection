@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-05-d116-conflict-markers",
+  "decision": "D-116",
+  "reason": "D-116：規格檢查（spec_lint.py）多一項，git 追蹤的文字檔裡留著合併衝突的標記時未通過；加 15 個測試。不改規格的格式與既有的檢查",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "harness-core/"
+  ]
+}

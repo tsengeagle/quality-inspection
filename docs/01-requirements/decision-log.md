@@ -4853,3 +4853,38 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `frontends/quality-inspection-frontend/tools/contract/`（`contract-types.js`、測試、`README.md`）
 - `frontends/quality-inspection-frontend/contract-lag.txt`
 - 草稿 `docs/harness/63-contract-text-fields-as-enums-draft.md`
+
+## D-116 — 合併衝突的標記不得留在文字檔裡，由規格檢查擋下
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/65-doc-conflict-markers-and-stale-status-draft.md` 的 A-1～A-8 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 A-n）。本裁決的修法 PR 只做第 1～5 點；第 6、7 點是文件 PR。
+
+1. **擋（A-1 選 A）**：文字檔裡留著合併衝突的標記時，檢查未通過。
+2. **放在規格檢查（A-2 選 A）**：做在 `harness-core/spec_lint.py`，跟著既有的必要檢查 `spec-check` 跑，不新增程式與 workflow。範圍是整個專案，不只 `specs/`。
+3. **掃哪些檔案（A-3 選 A）**：git 追蹤的檔案裡，副檔名是 `.md`、`.yaml`、`.yml`、`.json`、`.txt`、`.java`、`.ts`、`.html`、`.scss`、`.gradle`、`.py` 的（不分大小寫）。不是 git 的工作目錄時（例如檢查程式自己的測試）掃整個目錄，跳過名稱以 `.` 開頭的資料夾與 `node_modules`；報告會寫明用的是哪一種。
+4. **什麼算標記（A-4）**：一行的開頭是七個 `<` 加一個空白，或七個 `>` 加一個空白。整行剛好是七個 `=` 的，只有同一個檔案也有前兩者之一時才算。照位元組比對，檔案不是 UTF-8 也照掃；行尾是 CRLF 也認得。
+5. **沒有例外清單（A-5）**：只認行首。說明標記的文件把標記寫在行內（反引號、表格裡）不會被判到；檢查程式與它的測試自己用乘法組出標記。
+6. **現況只留一個地方寫（A-6 選 A）**：`docs/harness/03-harness-plan.md`、`05-current-state.md` 的現況段落改成指向最新的交接文件與題目清單，只留不會過期的內容。不訂更新的時間點，不加「多久沒改」的檢查。
+7. **改之前先列給負責人看（A-7）**：文件 PR 動手之前，先列出兩份文件哪些段落是現況、哪些是定義，負責人看過再刪。
+8. **分批（A-8）**：修法 PR（第 1～5 點：檢查程式、測試、本裁決、修法紀錄）與文件 PR（第 6、7 點）分開，互不相依。
+
+### Relationship / Evidence
+
+- **起因**：帶著衝突標記的文件曾被推上 PR（#201 的 `14f1e93`），沒有任何檢查會擋；程式檔有標記時編譯或測試會失敗，Markdown 與 YAML 的註解不會。題目清單待辦第 6 題（草稿 48 的 L-3）。
+- **先寫測試**：`harness-core/tests/test_spec_lint.py` 加 `ConflictMarkerTest` 15 個測試。實作之前 9 個失敗（要擋的案例都沒有被擋；另外 6 個是「不該判到」的案例，本來就通過）；實作之後 `test_spec_lint` 144 個全過。
+- **涵蓋的案例**：三種標記與行號、十一種副檔名、其他副檔名不掃、行內與縮排的不算、要剛好七個而且後面有空白、單獨的七個等號不算、七個等號要整行、CRLF、不是 UTF-8 的檔案、git 工作目錄只掃追蹤的檔案、追蹤中但磁碟上沒有的檔案跳過、不是 git 時跳過隱藏的資料夾與 `node_modules`、規格本身沒有問題時標記也會擋、報告寫出掃了幾個檔案。
+- **對現在的專案試跑**（草稿第四節說沒有試跑的那一項）：`python3 harness-core/spec_lint.py --design-docs docs/02-ddd --testing-docs docs/04-testing --report-only spec-draft` 掃了 1287 個追蹤的檔案，問題 0 個，結果通過，沒有誤判。
+- **確認真的在擋**：暫時在 `docs/harness/README.md` 的最後加一行標記（沒有提交），結果是未通過，報告列出 `docs/harness/README.md:122`；還原之後通過。
+- **本機的限制**：`harness-core/tests` 全部 246 個裡有 34 個錯誤，都是本機沒有 `ssh-keygen`（簽章相關的測試），與這次修改無關，修改前的 `main` 也是這 34 個；這些測試由 CI 的 `law-selftest` 跑。
+- **沒有驗證的**：Windows 上的行為（路徑、git 的輸出）；非常大的檔案（整個檔案讀進記憶體）；沒有副檔名或不在清單裡的文字檔（例如 `Dockerfile`、`.sh`、`.xml`、`.properties`、`.js`）不在範圍內，是照草稿的清單，沒有另外評估要不要加。
+- **與既有裁決的關係**：D-061（規格檢查）多一項與規格格式無關的檢查；`harness-core/VERSION` 是 `law_check.py` 的版本，這次沒有動。
+
+### Mapping
+
+- `harness-core/spec_lint.py`、`harness-core/tests/test_spec_lint.py`、`harness-core/README.md`
+- 草稿 `docs/harness/65-doc-conflict-markers-and-stale-status-draft.md`
