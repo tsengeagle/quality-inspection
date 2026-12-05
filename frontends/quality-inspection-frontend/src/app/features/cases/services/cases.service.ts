@@ -6,6 +6,8 @@ import { environment } from '@env/environment';
 
 import {
   ApiSuccess,
+  AssignRereviewerData,
+  AssignReviewCaseData,
   CloseRereviewData,
   FixInitialReviewData,
   GetCaseAssignmentContextData,
@@ -17,11 +19,14 @@ import {
   GetSubmissionDetailData,
   ListCaseAssignmentCandidatesData,
   ListReviewCasesData,
+  ReassignRereviewerData,
+  ReassignReviewCaseData,
   ReviseInitialReviewData,
   ReviseRereviewData,
   SaveInitialReviewDraftData,
   SaveRereviewDraftData,
   StartInitialReviewData,
+  StartRereviewData,
   SubmitInitialReviewData,
   SubmitRereviewData
 } from '../../../contract/http-contract.generated';
@@ -550,7 +555,7 @@ export class CasesService {
   }
 
   startRereview(caseId: string): Observable<CommandResultViewModel> {
-    return this.http.post<ApiResponse<unknown>>(`${this.baseUrl}/${caseId}/start-rereview`, {}).pipe(
+    return this.http.post<ApiResponse<StartRereviewData>>(`${this.baseUrl}/${caseId}/start-rereview`, {}).pipe(
       map(() => ({ caseId }))
     );
   }
@@ -597,25 +602,25 @@ export class CasesService {
   }
 
   assignReviewer(caseId: string, payload: AssignReviewerPayload): Observable<CommandResultViewModel> {
-    return this.http.post<ApiResponse<unknown>>(`${this.baseUrl}/${caseId}/assign-reviewer`, payload).pipe(
+    return this.http.post<ApiResponse<AssignReviewCaseData>>(`${this.baseUrl}/${caseId}/assign-reviewer`, payload).pipe(
       map(() => ({ caseId }))
     );
   }
 
   reassignReviewer(caseId: string, payload: AssignReviewerPayload): Observable<CommandResultViewModel> {
-    return this.http.post<ApiResponse<unknown>>(`${this.baseUrl}/${caseId}/reassign-reviewer`, payload).pipe(
+    return this.http.post<ApiResponse<ReassignReviewCaseData>>(`${this.baseUrl}/${caseId}/reassign-reviewer`, payload).pipe(
       map(() => ({ caseId }))
     );
   }
 
   assignRereviewer(caseId: string, payload: AssignRereviewerPayload): Observable<CommandResultViewModel> {
-    return this.http.post<ApiResponse<unknown>>(`${this.baseUrl}/${caseId}/assign-rereviewer`, payload).pipe(
+    return this.http.post<ApiResponse<AssignRereviewerData>>(`${this.baseUrl}/${caseId}/assign-rereviewer`, payload).pipe(
       map(() => ({ caseId }))
     );
   }
 
   reassignRereviewer(caseId: string, payload: AssignRereviewerPayload): Observable<CommandResultViewModel> {
-    return this.http.post<ApiResponse<unknown>>(`${this.baseUrl}/${caseId}/reassign-rereviewer`, payload).pipe(
+    return this.http.post<ApiResponse<ReassignRereviewerData>>(`${this.baseUrl}/${caseId}/reassign-rereviewer`, payload).pipe(
       map(() => ({ caseId }))
     );
   }
