@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d125-test-gate-selftest",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:1e1495a33377526a25d8b080812548080676ed36ed41e0fdfc5efa4785d6885c",
+  "reviewed_commit": "3cd534438da34ded51968e73e41f9db5a0bc6cd6",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEA1QFb4dBy3eRdejyvikl/xFpBNIu8C0N2keV7dsmlwN3ez2Ua9lWke\nO0A3mkZCDJTr39vtdgFfuxNrT3ozOlICAQAAAbw=\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-05-d125-test-gate-selftest",
+  "decision": "D-125",
+  "reason": "D-125：建置的測試閘門要有自己的測試。判定的邏輯從 build.gradle 搬到 buildSrc 的 gate.TestGate 並加上 19 個測試，訊息不變；build.gradle 只留接線；新增樣本 GateSelfTestSample，backend-check 在 check 之前用它確認有不在清單上的失敗時建置會失敗，並核對判定的測試有執行",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "services/quality-inspection-service/build.gradle",
+    "services/quality-inspection-service/buildSrc/",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/",
+    ".github/workflows/"
+  ]
+}
