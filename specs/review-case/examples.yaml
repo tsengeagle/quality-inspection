@@ -724,6 +724,71 @@ examples:
       as: reviewer_h1
     then: { result: SUCCESS, output: { content: [] } }
 
+  # ---------- ListReviewCases：截止日是目前階段的期限（D-110） ----------
+  # 準備步驟給的期限：初審 2026-11-26，複審 2026-12-03。
+
+  - name: list_due_date_is_the_initial_deadline_in_initial_review
+    basis: [RC-LST-08]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: INITIAL_REVIEW_IN_PROGRESS, dueAt: "2026-11-26T23:59:59Z" } }
+
+  # 實測的 Y-07：複審醫師在自己的佇列看到的要是複審的期限。
+  - name: list_due_date_is_the_rereview_deadline_once_a_rereviewer_is_assigned
+    basis: [RC-LST-08]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: ListReviewCases, as: rereviewer_h1, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: PENDING_REREVIEW, rereviewerId: u-rr1, dueAt: "2026-12-03T23:59:59Z" } }
+
+  - name: list_due_date_is_the_rereview_deadline_in_rereview
+    basis: [RC-LST-08]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: REREVIEW_IN_PROGRESS, dueAt: "2026-12-03T23:59:59Z" } }
+
+  # 待複審、還沒有指派複審醫師：等的是管理者，沒有任何人的期限在跑（D-110 第 3 點）。
+  - name: list_due_date_is_empty_while_rereview_waits_for_a_rereviewer
+    basis: [RC-LST-08]
+    given: [{ use: case_in_PENDING_REREVIEW }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: PENDING_REREVIEW } }
+      absent: ["content[caseId=${c}].dueAt", "content[caseId=${c}].rereviewerId"]
+
+  # 其他狀態維持初審期限（D-110 第 4 點）。已結案的案件指派過複審醫師，仍然是初審期限。
+  - name: list_due_date_stays_the_initial_deadline_outside_the_rereview_stage
+    basis: [RC-LST-08]
+    matrix:
+      columns: [state]
+      key: [state]
+      rows:
+        - [PENDING_INITIAL_REVIEW]
+        - [INITIAL_REVIEW_COMPLETED]
+        - [RETURNED]
+        - [CLOSED]
+        - [CANCELLED]
+    given: [{ use: "case_in_${state}" }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: "${state}", dueAt: "2026-11-26T23:59:59Z" } }
+
+  # SYSTEM_ADMIN 的 metadata 形狀是同一個值（D-110 第 5 點）。
+  - name: admin_list_due_date_is_the_rereview_deadline_in_rereview
+    basis: [RC-LST-08, RC-LST-03]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: admin, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: REREVIEW_IN_PROGRESS, dueAt: "2026-12-03T23:59:59Z", projectionType: METADATA_ONLY } }
+
   # ---------- ListReviewCases：SYSTEM_ADMIN（D-100） ----------
 
   # 白名單（D-036、權限矩陣 §5.1）：只刪減，不補 projectName、updatedAt。
@@ -2868,6 +2933,23 @@ examples:
     then:
       result: SUCCESS
       output: { pageMode: MIXED_ASSIGNMENT, allowedActions: [REASSIGN_REREVIEWER], "currentRereviewer.userId": u-rr1, effectiveDueAt: "2026-12-03T23:59:59Z" }
+
+  # D-110 第 6 點：複審中也是複審期限（原本只有待複審是）。
+  - name: assignment_context_effective_due_date_is_the_rereview_deadline_in_rereview
+    basis: [RC-ACX-04, RC-ACX-06]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: GetCaseAssignmentContext, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { status: REREVIEW_IN_PROGRESS, pageMode: READONLY_BLOCKED, "currentRereviewer.userId": u-rr1, effectiveDueAt: "2026-12-03T23:59:59Z" }
+
+  - name: assignment_context_effective_due_date_is_the_initial_deadline_in_initial_review
+    basis: [RC-ACX-04, RC-ACX-06]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: GetCaseAssignmentContext, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { status: INITIAL_REVIEW_IN_PROGRESS, pageMode: READONLY_BLOCKED, effectiveDueAt: "2026-11-26T23:59:59Z" }
 
   # D-084 第 5 點：退回的案件要先重開，分派頁唯讀。
   - name: assignment_context_of_a_returned_case_is_blocked

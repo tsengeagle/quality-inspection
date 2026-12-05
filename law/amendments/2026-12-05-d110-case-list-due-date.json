@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d110-case-list-due-date",
+  "decision": "D-110",
+  "reason": "D-110 的修法 PR：案件列表每一筆的 dueAt 是目前階段的期限（RC-LST-08），分派頁的 effectiveDueAt 對齊（修改 RC-ACX-06）；範例新增 8 個，現在的程式上是紅的 5 個凍結在已知失敗清單，由建構 PR 解凍；api-spec 跟著改",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}

@@ -4596,3 +4596,47 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/known-test-failures.txt`
 - `docs/03-contracts/api-spec.md` §10.1
 - 後續：後端的建構 PR（`ListReviewCasesUseCase`、`ReviewCaseController`、`ReviewCaseQueryCriteria`、`ReviewCaseQueryAdapter`）；前端（`docs/05-ui` 的 UI-009、`case-list-page`、`case-row-action-set`、`case-work-queue-table`、`CasesService.getCases`）
+
+---
+
+## D-110 — 案件列表的截止日是目前階段的期限
+
+### Status
+
+`accepted`（2026-12-05，負責人對實測的 Y-07 指示「比照」，再對 `docs/harness/59-case-list-due-date-draft.md` 的 T-1～T-8 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 T-n）。規則是 `RC-LST-08`，並修改 `RC-ACX-06`。
+
+1. **欄位不變，改的是值（T-1 選 A）**：案件列表（`ListReviewCases`，`GET /review-cases`）每一筆的 `dueAt` 是**目前階段的期限**。不新增欄位，HTTP 契約的形狀不變，前端不用改。
+2. **階段照 D-095 分（T-2）**：
+   - 複審階段（`PENDING_REREVIEW`、`REREVIEW_IN_PROGRESS`）是複審期限。
+   - 其他狀態是初審期限。
+3. **待複審、還沒有指派複審醫師時是 `null`（T-3 選 A）**：這時等的是管理者指派，沒有任何人的期限在跑；D-095 也不算逾期。畫面上這一格是空的。
+4. **其他狀態維持現在的值（T-4 選 A）**：待分派（本來就是 `null`）、待初審、初審中、初審完成、已退回、已結案、已取消都是初審期限。已結案的案件即使指派過複審醫師，也是初審期限。
+5. **`SYSTEM_ADMIN` 的列表一起改（T-5）**：metadata 形狀（`CaseSummaryMetadata`，RC-LST-03）的 `dueAt` 是同一個值。
+6. **分派頁的 `effectiveDueAt` 對齊（T-6 選 A）**：原本只有 `PENDING_REREVIEW` 是複審期限，`REREVIEW_IN_PROGRESS` 是初審期限，與 D-095 的階段不一致。改成與第 2、3 點相同（修改 `RC-ACX-06`）。複審中不能改派（RC-ACX-04），這個值只用來顯示。
+7. **案件詳情的 `dueAt` 這次不動（T-7 選 A）**：先查清楚它在畫面上怎麼用，另立一題。
+8. **範例（T-8）**：新增 8 個（其中一個是矩陣，五列）。列表：初審中、待複審已指派（由複審醫師讀，實測的情形）、複審中、待複審未指派、其他五種狀態的矩陣、`SYSTEM_ADMIN`。分派頁：複審中、初審中。
+9. **凍結 五 個範例**：下列範例在現在的程式上是紅的，凍結在 `known-test-failures.txt`，由建構 PR 解凍：`list_due_date_is_the_rereview_deadline_once_a_rereviewer_is_assigned`、`list_due_date_is_the_rereview_deadline_in_rereview`、`list_due_date_is_empty_while_rereview_waits_for_a_rereviewer`、`admin_list_due_date_is_the_rereview_deadline_in_rereview`、`assignment_context_effective_due_date_is_the_rereview_deadline_in_rereview`。
+10. **分批**：本裁決的修法 PR（規則、範例、`known-test-failures.txt`、`api-spec.md`、UI-009 與 UI-011 的頁面規格、題目清單）→ 後端的建構 PR（列表的查詢、分派頁的 use case，解凍範例；依 D-097 要等本裁決併入主線）。前端沒有要改的。
+
+### Relationship / Evidence
+
+- **起因**：2026-12-04 對執行中的後端實測的 Y-07（上次的 X-08，`docs/review/e2e-live-backend-run-2026-12-04.md`）：案件在複審中，列表顯示 2026-12-31（初審期限），指派複審時給的是 2027-01-15。複審醫師在自己的佇列看到的是與他無關、可能早就過了的日期。
+- **原本沒有律法**：`ListReviewCases` 的規則（RC-LST-01～07）都與期限無關；D-095 第 6 點只說列表不顯示逾期。這不是程式違反律法，是律法沒有說。
+- **為什麼不新增欄位**：列表沒有人需要「不論階段的初審期限」；初審與複審的期限各自在分派頁看得到（`reviewerDueAt`、`rereviewerDueAt`）。
+- **沒有洩漏的問題**：複審期限是指派複審時由管理者給的，不含初審的作答、分數、評語（D-033）；`SYSTEM_ADMIN` 的白名單本來就有 `dueAt`（RC-LST-03）。
+- **範例與現在的程式**（本機，JDK 17，`./gradlew test`）：只加範例、不動程式時，1977 個測試方法裡失敗的 5 個就是第 9 點列的，其餘 3 個新範例（初審中、其他五種狀態的矩陣、分派頁的初審中）在現在的程式上是綠的，記的是沒有變的部分。列表的四個失敗是「回的是初審期限 2026-11-26」，分派頁的那一個也是。凍結之後 `./gradlew cleanTest test` 失敗的 5 個與已知失敗清單完全相同，建置通過；`spec_lint` 通過。
+- **預期值的確認**：本機先把建構做出來（列表的投影依狀態取期限、分派頁的 `effectiveDueAt` 加上複審中，兩處都在沒有複審醫師時回 `null`），跑 `./gradlew cleanTest test`：1977 個測試方法，0 個失敗，既有的範例沒有一個因此變紅。建構另開 PR，沒有放進本修法 PR。
+- **沒有驗證、沒有立法的**：對執行中的系統與真實資料庫（Oracle）的行為；UI-009 列的「到期日區間」篩選（後端沒有這個輸入，本裁決不處理，將來要做時得先決定它比對的是哪一個期限）；匯出有沒有期限的欄位（沒有查）；案件詳情的 `dueAt`（第 7 點）。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`ListReviewCases` 的 RC-LST-08；分派頁查詢的 RC-ACX-06）
+- `specs/review-case/examples.yaml`
+- `services/quality-inspection-service/known-test-failures.txt`
+- `docs/03-contracts/api-spec.md` §10.1、§10.3；`docs/05-ui/` 的 UI-009、UI-011
+- `docs/harness/25-topic-backlog.md`、`docs/harness/README.md`、草稿 59
+- 後續：後端的建構 PR（`ReviewCaseQueryAdapter` 的列表投影、`GetCaseAssignmentContextUseCase`）

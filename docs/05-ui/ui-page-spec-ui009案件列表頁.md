@@ -338,7 +338,7 @@ tab_filters:
 | 初審醫師   | reviewer          | manager / auditor / sysadmin / rereviewer |
 | 複審醫師   | rereviewer        | manager / auditor / sysadmin              |
 | 狀態     | caseStatus        | 全角色                                       |
-| 截止日    | dueAt             | 全角色                                       |
+| 截止日    | dueAt（目前階段的期限，D-110：待複審、複審中是複審期限，還沒有指派複審醫師時空白；其他狀態是初審期限） | 全角色                                       |
 | 最終分數摘要 | finalScore        | 非 sysadmin，且依資料可見性策略                      |
 | 更新時間   | updatedAt         | 全角色                                       |
 | 操作     | action buttons    | 依角色與狀態                                    |
