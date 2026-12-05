@@ -1006,6 +1006,15 @@ Accept: application/json
 
 回應是有分頁的列表（§3.7）。
 
+每一筆的 `dueAt` 是**目前階段的期限**（D-110、RC-LST-08），兩種形狀都一樣：
+
+| 案件的狀態 | `dueAt` |
+|---|---|
+| 待複審、複審中 | 複審期限；還沒有指派複審醫師時是 `null` |
+| 其他狀態 | 初審期限；還沒有指派初審醫師時是 `null` |
+
+階段的分法與儀表板的逾期相同（D-095）。
+
 #### `SYSTEM_ADMIN`（D-100）
 
 * 每一筆只有 `caseId`、`batchId`、`hospitalId`、`status`、`reviewerId`、`rereviewerId`、`dueAt` 與 `projectionType`（`METADATA_ONLY`）。沒有 `projectId`、`medicalRecordType`、`sourceCaseKey`、`createdAt`、`assignedAt`。
@@ -1162,6 +1171,8 @@ Accept: application/json
   }
 }
 ```
+
+`effectiveDueAt` 是目前階段的期限（D-110、RC-ACX-06），與列表的 `dueAt` 相同：待複審、複審中是複審期限（還沒有指派複審醫師時是 `null`，如上例），其他狀態是初審期限。
 
 ### `GET /review-cases/{caseId}/assignment-candidates?role=REVIEWER|REREVIEWER&keyword=...`
 

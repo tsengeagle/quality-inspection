@@ -545,6 +545,7 @@ page_modes:
 * 本版正式 contract 只收斂「assign / reassign command 必須提供 dueAt」
 * 是否不可早於目前時間、是否需額外 upper bound、是否允許沿用舊 dueAt，皆屬後續 policy clarification
 * assignment context 可同時提供 `reviewerDueAt`、`rereviewerDueAt`、`effectiveDueAt` 供頁面摘要呈現
+* `effectiveDueAt` 是目前階段的期限（D-110）：待複審、複審中是複審期限（還沒有指派複審醫師時是空的），其他狀態是初審期限
 
 ---
 

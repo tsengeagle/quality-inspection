@@ -286,6 +286,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-109 }]
+      - id: RC-LST-08
+        when: 任何角色（含 SYSTEM_ADMIN 的 CaseSummaryMetadata）
+        text: 每一筆的 dueAt 是目前階段的期限。待複審（PENDING_REREVIEW）、複審中（REREVIEW_IN_PROGRESS）是複審期限，還沒有指派複審醫師時是 null；其他狀態是初審期限（還沒有指派初審醫師時是 null）。階段的分法與逾期相同（RC-DSH-09）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-110 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md }]
@@ -1483,10 +1489,10 @@ usecases:
         source: [{ decision: D-084 }]
       - id: RC-ACX-06
         when: 任何狀態
-        text: currentReviewer、currentRereviewer 是目前的醫師（userId、displayName、displayLabel、assignedAt），沒有指派時是 null；人員目錄找不到時 displayName、displayLabel 用 userId。effectiveDueAt 在 PENDING_REREVIEW 是複審期限，其他狀態是初審期限
+        text: currentReviewer、currentRereviewer 是目前的醫師（userId、displayName、displayLabel、assignedAt），沒有指派時是 null；人員目錄找不到時 displayName、displayLabel 用 userId。effectiveDueAt 在 PENDING_REREVIEW、REREVIEW_IN_PROGRESS 是複審期限（還沒有指派複審醫師時是 null），其他狀態是初審期限（D-110，與 RC-LST-08 相同）
         outcome: { result: SUCCESS }
         status: decided
-        source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.3" }, { decision: D-084 }]
+        source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.3" }, { decision: D-084 }, { decision: D-110 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.3" }]
