@@ -4,7 +4,7 @@
 
 ## 進行中
 
-1. **前端與 HTTP 契約之間的閘門**（D-099）：批 0（裁決、前端閘門的設定列進清冊，#213）與批 1（E2E 的型別檢查，#214）已完成。批 2（產生器與測試，`frontends/quality-inspection-frontend/tools/contract/`）已合併（#256）。批 3（前端的四個 service 改用產生的型別、有型別的假回應輔助函式 `src/app/contract/contract-fixture.ts`、既有的假回應改寫）已做（2026-12-05，建構）。剩下批 4 落後清單與涵蓋（修法 PR）。D-100 第 16 點：前端已經跟上 D-100 的兩個端點（#232），批 4 建立落後清單時不用登記它們。
+1. **前端與 HTTP 契約之間的閘門**（D-099）：批 0（裁決、前端閘門的設定列進清冊，#213）與批 1（E2E 的型別檢查，#214）已完成。批 2（產生器與測試，`frontends/quality-inspection-frontend/tools/contract/`）已合併（#256）。批 3（前端的四個 service 改用產生的型別、有型別的假回應輔助函式 `src/app/contract/contract-fixture.ts`、既有的假回應改寫）已做（2026-12-05，建構）。剩下批 4 落後清單與涵蓋（修法 PR）；「怎麼做」寫成草稿 `64-contract-lag-and-coverage-draft.md`（Z-1～Z-10，待裁決）。D-100 第 16 點：前端已經跟上 D-100 的兩個端點（#232），批 4 建立落後清單時不用登記它們。
    - **批 3 發現、還沒有處理的契約問題**（要改 `specs/review-case/http.yaml`，是修法題目；負責人 2026-12-05 指示立題，草稿是 `62-rereview-context-submitted-at-draft.md` 與 `63-contract-text-fields-as-enums-draft.md`，**負責人 2026-12-05 都全部照建議裁決**；兩個修法 PR 都還沒有開，草稿 63 建議排在批 4 之後）：
      1. `GetReviewCaseDetail` 的 `rereviewContext.currentSubmission.submittedAt` 與 `editableSubmission.submittedAt` 寫成必有的文字，但後端在複審草稿時送 null（`GetReviewCaseDetailUseCase.buildRereviewContext`；初審那一邊的契約是對的）。假回應暫時用 `contract-samples.ts` 的 `REREVIEW_DRAFT_SUBMITTED_AT` 繞過，契約修好之後刪掉。
      2. 契約裡是 `text`、前端卻當成固定幾個值在用的欄位：`projectionType`、`actorRole`、`stage`、送出版本的 `status`、`pageMode`、`allowedActions`、候選人的 `role`、抽樣的 `tone`。前端用 `assumed()` 收窄（`cases.service.ts`），值寫錯編譯不會發現。要不要在 `model.yaml` 立列舉，由負責人決定。
