@@ -3595,6 +3595,51 @@ examples:
       as: manager_h1
     then: { result: SUCCESS, output: { projectionType: FULL, status: CANCELLED } }
 
+  # D-114：有草稿時讀案件詳情，脈絡裡的 currentSubmission、editableSubmission 指到草稿，草稿沒有送出時間。
+  # 要經過 HTTP，回應的契約比對才看得到（寫成 run 的範例比對不到）。
+  - name: initial_reviewer_reads_the_case_detail_with_a_draft_over_http
+    basis: [RC-DTC-01]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when:
+      http: { method: GET, path: "/review-cases/${c}" }
+      as: reviewer_h1
+    then:
+      result: SUCCESS
+      output:
+        status: INITIAL_REVIEW_IN_PROGRESS
+        initialReviewContext:
+          pageMode: EDIT_DRAFT
+          hasDraft: true
+          currentSubmission: { submissionId: "${s1}", status: DRAFT, submittedAt: null }
+          editableSubmission: { submissionId: "${s1}", status: DRAFT, submittedAt: null }
+
+  - name: rereviewer_reads_the_case_detail_with_a_draft_over_http
+    basis: [RC-DTC-02]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when:
+      http: { method: GET, path: "/review-cases/${c}" }
+      as: rereviewer_h1
+    then:
+      result: SUCCESS
+      output:
+        status: REREVIEW_IN_PROGRESS
+        rereviewContext:
+          pageMode: EDIT_DRAFT
+          hasDraft: true
+          currentSubmission: { submissionId: "${s2}", status: DRAFT, submittedAt: null }
+          editableSubmission: { submissionId: "${s2}", status: DRAFT, submittedAt: null }
+
+  # D-114 第 3 點：修訂歷程列出自己的草稿，草稿沒有送出時間。
+  - name: rereviewer_reads_the_revision_history_with_a_draft_over_http
+    basis: [RC-VIS-02]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when:
+      http: { method: GET, path: "/review-cases/${c}/revision-history" }
+      as: rereviewer_h1
+    then:
+      result: SUCCESS
+      output: { "submissions[submissionId=${s2}]": { status: DRAFT, submittedAt: null } }
+
   - name: reads_an_own_draft_over_http
     basis: [RC-SBV-03]
     given: [{ use: answered_case }]

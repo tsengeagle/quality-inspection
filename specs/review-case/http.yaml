@@ -126,8 +126,101 @@ endpoints:
                 submissionId: id
                 revisionNo: int
                 status: text
-                submittedAt: text
+                submittedAt: 'text?'
               editableSubmission?:
+                submissionId: id
+                revisionNo: int
+                status: text
+                submittedAt: 'null'
+              basedOnVersion?:
+                submissionId: id
+                revisionNo: int
+                status: text
+                submittedAt: text
+              initialSubmissionId: 'id?'
+              initialSubmissionRevisionNo: 'int?'
+              initialReviewerId: 'id?'
+              initialReviewerName: 'null'
+              initialTotalScore: 'decimal?'
+              initialSubmittedAt: 'text?'
+              finalScore: 'decimal?'
+            owner: boolean
+        # D-094 第 9 點：SYSTEM_ADMIN 的 metadata 是七欄（latestRevisionSummary 已移除）
+        # 過渡中（D-114 第 5 點）：既有測試 PermanentBlindReviewReadApiTest 的假資料替複審草稿填了送出時間，
+        # 正式的程式做不出這種回應。與 full 只差在 rereviewContext.editableSubmission 必有、submittedAt 是文字。
+        # 建構 PR 修掉假資料之後，收尾的修法 PR 刪掉這一種形狀。
+        - name: full-rereview-draft-with-time
+          transition: D-114
+          data:
+            caseId: id
+            projectId: id
+            batchId: id
+            hospitalId: id
+            status: enum CaseStatus
+            reviewerId: 'id?'
+            rereviewerId: 'id?'
+            medicalRecordType: 'text?'
+            sourceCaseKey: 'text?'
+            initialReviewScore: 'decimal?'
+            finalScore: 'decimal?'
+            createdAt: 'text?'
+            assignedAt: 'text?'
+            dueAt: 'text?'
+            closedAt: 'text?'
+            cancelledAt: 'text?'
+            latestInitialSubmissionId: 'id?'
+            scoreSheetVersionRef: 'text?'
+            submissions:
+              - submissionId: id
+                stage: text
+                reviewerId: id
+                revisionNo: int
+                status: text
+                totalScore: 'decimal?'
+                submittedAt: 'text?'
+            latestRereviewSubmissionId: 'id?'
+            projectionType: text
+            actorRole: text
+            initialReviewContext:
+              pageMode: text
+              hasDraft: boolean
+              hasSubmittedBase: boolean
+              readonly: boolean
+              blocked: boolean
+              blockedReason: 'text?'
+              scoreSheetVersionId: 'id?'
+              allowedActions: [ text ]
+              currentSubmission?:
+                submissionId: id
+                revisionNo: int
+                status: text
+                submittedAt: 'text?'
+              editableSubmission?:
+                submissionId: id
+                revisionNo: int
+                status: text
+                submittedAt: 'null'
+              basedOnVersion?:
+                submissionId: id
+                revisionNo: int
+                status: text
+                submittedAt: text
+            rereviewContext:
+              pageMode: text
+              hasDraft: boolean
+              hasSubmittedBase: boolean
+              closedRevisionException: boolean
+              readonly: boolean
+              blocked: boolean
+              blockedReason: 'text?'
+              scoreSheetVersionId: 'id?'
+              allowedActions: [ text ]
+              currentSubmission?:
+                submissionId: id
+                revisionNo: int
+                status: text
+                submittedAt: 'text?'
+              editableSubmission:
                 submissionId: id
                 revisionNo: int
                 status: text
@@ -336,7 +429,7 @@ endpoints:
             revisionNo: int
             totalScore: 'decimal?'
             comment: 'text?'
-            submittedAt: text
+            submittedAt: 'text?'
             supersededBySubmissionId: 'id?'
 
   - usecase: CloseWithoutRereview
