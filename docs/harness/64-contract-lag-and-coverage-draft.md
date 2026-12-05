@@ -17,7 +17,7 @@
 | 契約的端點 | 53 個 |
 | 前端呼叫的端點 | 28 個（讀 `*.service.ts` 的 `http.get/post` 數的）；其中 4 個有多種形狀，合計 33 種形狀 |
 | 有型別的假回應 | 批 3 之後，測試裡的假回應都寫成 `contractResponse('方法 路徑', …)` 或 `contractVariantResponse('方法 路徑', '形狀', …)`，端點與形狀是字串字面值 |
-| 還沒有假回應的形狀（4 個） | `GET /review-cases` 的 `metadata`；`POST /review-projects/{projectId}/sampling/preview`；`POST /review-projects/{projectId}/sampling/execute`；`POST /sampling-batches/{batchId}/retry` |
+| 還沒有假回應的形狀 | 寫這份草稿時有 4 個（`GET /review-cases` 的 `metadata`；抽樣的 `preview`、`execute`、`retry`），**同一天已在 #260 補上**（`cases.service.spec.ts` 加一個測試；新增 `sampling.service.spec.ts`）。所以現在是 0 個 |
 | 批 3 之後 service 怎麼用型別 | 四個 service 都引用產生的 `<Usecase>Data` 型別；沒有引用產生型別就呼叫後端的地方，目前沒有（讀程式確認，沒有工具守著） |
 
 上面的數字是用 `grep` 數的，不是之後那支檢查程式的輸出。
@@ -32,10 +32,10 @@
 | Z-4 | 「前端呼叫的端點」從哪裡來 | A：從程式推得：`src/app` 裡非測試的檔案引用了哪些產生的 `<Usecase>Data` 型別。B：另外維護一份清單。C：契約的全部 53 個端點都要涵蓋 | **A**。不用另外維護；B 的清單沒有東西保證它完整；C 會要求前端為還沒做的頁面寫假回應。A 的洞：service 不引用產生的型別就呼叫後端時會漏掉（見 Z-5） |
 | Z-5 | 要不要擋「service 的回應型別不是產生的」 | A：這一輪不擋，寫進「擋不到的」。B：加檢查：`*.service.ts` 的 `http.get<…>` 型別參數必須來自 `contract/` | **A**。B 要解析 TypeScript，值得做但另立一題；批 3 之後現況是乾淨的 |
 | Z-6 | 「有假回應」怎麼認定 | 掃 `src/**/*.spec.ts` 與 `e2e/src/**/*.ts`，找 `contractResponse`、`contractVariantResponse`、`contractData`、`contractVariant` 的呼叫，前兩個參數是字串字面值才算。有多種形狀的端點，沒有指定形狀的呼叫不算涵蓋任何一種 | 照左列。限制：只認字面值；把端點名稱放在變數裡的呼叫不算，檢查會把它列成「看不懂的呼叫」並擋下，逼它改寫 |
-| Z-7 | 涵蓋「先列出、清空之後擋下」怎麼落地 | A：照 D-099 的字面，先做成只列出，之後再開一個修法 PR 改成擋下。B：一開始就擋下，另設一份**涵蓋缺口清單** `contract-coverage-gaps.txt`（`baseline`，規則與落後清單相同：實際的缺口必須與清單完全相同，只刪除行免修法），初始內容是第二節那 4 行；建構 PR 補假回應時刪掉 | **B**。效果與 D-099 第 6 點相同，但少一個修法 PR，而且「缺口不能悄悄變多」從第一天就有東西守著。代價：`law/manifest.txt` 多登記一個路徑 |
+| Z-7 | 涵蓋「先列出、清空之後擋下」怎麼落地 | A：照 D-099 的字面，先做成只列出，之後再開一個修法 PR 改成擋下。B：一開始就擋下，另設一份**涵蓋缺口清單** `contract-coverage-gaps.txt`（`baseline`，規則與落後清單相同：實際的缺口必須與清單完全相同，只刪除行免修法）；缺口已經補完，初始內容是空的 | **B**。效果與 D-099 第 6 點相同，但少一個修法 PR，而且「缺口不能悄悄變多」從第一天就有東西守著。缺口清單現在是空的，留著它是給之後「契約多了一種形狀、前端暫時還沒有假回應」用的（與落後清單同一個道理）。代價：`law/manifest.txt` 多登記一個路徑 |
 | Z-8 | 錯誤回應（4xx）的假回應要不要算 | A：不算，只看成功的形狀。B：一起算 | **A**。契約的錯誤回應是共用的外殼；錯誤代碼的列舉是另一個題目 |
 | Z-9 | 與草稿 62、63 的順序 | 批 4 先做。草稿 62、63 的修法 PR 改 `http.yaml` 時，依 D-099 第 4 點在同一個 PR 把受影響的端點加進落後清單，前端的建構 PR 刪掉 | 照左列（草稿 63 第四節同一個建議） |
-| Z-10 | 分批 | 一個修法 PR：`check.js` 與測試、兩份清單（落後清單是空的、缺口清單 4 行）、`package.json`、`frontend-check.yml`、`law/manifest.txt`（登記缺口清單）、修法紀錄。之後一個前端的建構 PR 補 4 個假回應、刪掉 4 行 | 照左列 |
+| Z-10 | 分批 | 一個修法 PR：`check.js` 與測試、兩份清單（都是空的）、`package.json`、`frontend-check.yml`、`law/manifest.txt`（登記缺口清單）、修法紀錄。不需要建構 PR | 照左列 |
 
 ## 四、做完之後擋得到與擋不到的
 

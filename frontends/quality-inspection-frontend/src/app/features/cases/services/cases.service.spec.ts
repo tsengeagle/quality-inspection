@@ -115,6 +115,28 @@ describe('CasesService', () => {
     });
   });
 
+  // D-100（RC-LST-05）：SYSTEM_ADMIN 的列表每一列只有八欄
+  it('maps the metadata list shape and leaves the four missing fields undefined', () => {
+    let actual: { items: unknown[]; projectionType?: string } | undefined;
+    service.getCases({ page: 0, size: 20 }).subscribe(result => (actual = result));
+
+    httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`)
+      .flush(contractVariantResponse('GET /review-cases', 'metadata', {
+        content: [{
+          caseId: 'CASE-030', batchId: 'BATCH-001', hospitalId: 'H001', status: 'PENDING_REREVIEW',
+          reviewerId: 'reviewer-1', rereviewerId: null, dueAt: null, projectionType: 'METADATA_ONLY'
+        }],
+        page: 0, size: 20, totalElements: 1, totalPages: 1
+      }));
+
+    expect(actual?.projectionType).toBe('METADATA_ONLY');
+    expect(actual?.items).toEqual([{
+      caseId: 'CASE-030', status: 'PENDING_REREVIEW', projectionType: 'METADATA_ONLY', batchId: 'BATCH-001', hospitalId: 'H001',
+      medicalRecordType: undefined, sourceCaseKey: undefined, reviewerId: 'reviewer-1', rereviewerId: null,
+      createdAt: undefined, assignedAt: undefined, dueAt: null
+    }]);
+  });
+
   // D-036、D-094 第 9 點：SYSTEM_ADMIN 的案件詳情只有七欄（specs/review-case/http.yaml 的 metadata 形狀）
   const metadataDetailResponse = contractVariantResponse('GET /review-cases/{caseId}', 'metadata', {
       caseId: 'CASE-020',
