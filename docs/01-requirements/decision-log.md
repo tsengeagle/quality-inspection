@@ -5536,3 +5536,33 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/usecases.yaml`（`ExportReport` 的 RC-RPT-14）
 - `specs/review-case/examples.yaml`（`export_in_rereview_ignores_the_rereview_draft`、`export_of_a_case_cancelled_during_rereview_ignores_the_rereview_draft`）
 - 草稿 `docs/harness/79-export-without-draft-scores-draft.md`
+
+---
+
+## D-131 — 保存草稿不改動案件裡其他的提交
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/80-reassigned-draft-unchanged-draft.md` 的 Q-1～Q-4 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 Q-n）。
+
+1. **新增 RC-DRF-S3**（`SaveInitialReviewDraft`）：只改動這次保存的那一份草稿；案件裡其他提交（包括被改派走的醫師留下的草稿）的答案與評語不變。
+2. **一個範例** `old_draft_is_unchanged_when_reassigned_back`：u-r1 作答 → 退回、重開、改派給 u-r2 → u-r2 開始並保存 → 退回、重開、改派回 u-r1；u-r1 讀自己的舊草稿，評語仍是「初審評語」、分數 20。原本斷言減弱的 `restarts_with_a_new_draft_after_reopen_and_reassign` 不動。
+3. **改派回原醫師時拿到空白的新草稿，不改**：RC-STI-S4、S5（D-081）以案件目前的初審提交判斷，照寫的在做；D-122 第 8 點也說被改派之後草稿沒有意義。要讓原醫師接回原本的作答，是另一題。
+4. **一張修法 PR，沒有建構 PR**：程式不用改，範例現在就會通過。
+
+### Relationship / Evidence
+
+- **起因**：D-122 留下的事項（題目清單「還沒有立題」第 2 項）。D-122 之後沒有人讀得到被改派走的醫師的草稿，原本守著「內容沒有被改動」的範例斷言被拿掉。
+- **查到的事實**（2026-12-06，暫時的範例實測）：改派回原醫師之後，他用 `GetSubmissionDetail` 讀得到自己的舊草稿，內容沒有被改動；他重新開始初審拿到的是第三份新的提交。沒有找到缺陷，不記漏網。細節見草稿 80。
+- **守不到的**：只走初審，複審改派之後的舊草稿沒有查；只守「別的醫師作答時不改動」，管理者的操作沒有走到。
+- **與既有裁決的關係**：D-122 第 1、8 點不變（舊草稿只有作者讀得到；作者被改派走時沒有人讀得到）；D-081（RC-STI-S4、S5）不變。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`SaveInitialReviewDraft` 的 RC-DRF-S3）
+- `specs/review-case/examples.yaml`（`old_draft_is_unchanged_when_reassigned_back`）
+- 草稿 `docs/harness/80-reassigned-draft-unchanged-draft.md`

@@ -396,6 +396,7 @@ usecases:
       state:
         - { id: RC-DRF-S1, text: 草稿的答案與評語等於輸入, status: decided, source: [{ doc: docs/02-ddd/state-machine.md, section: "§4.2" }] }
         - { id: RC-DRF-S2, text: ReviewDraftSaved 帶有 submissionId 與 caseId, status: decided, source: [{ decision: D-067 }, { doc: docs/02-ddd/domain-events.md, section: "§7.1" }] }
+        - { id: RC-DRF-S3, text: 只改動這次保存的那一份草稿；案件裡其他提交（包括被改派走的醫師留下的草稿）的答案與評語不變, status: decided, source: [{ decision: D-131 }, { decision: D-122 }] }
       emits:
         - { event: ReviewDraftSaved, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§7.1" }] }
 

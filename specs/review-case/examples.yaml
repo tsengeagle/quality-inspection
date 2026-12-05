@@ -4235,6 +4235,25 @@ examples:
     when: { run: ExportReport, as: manager_h1, input: { reportType: REVIEW_COMPLETION, from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" } }
     then: { result: SUCCESS, output: { rows: [{ caseId: "${c}", status: CANCELLED, initialScore: "20", finalScore: null, maskedFields: [] }] } }
 
+  # D-131：改派給 u-r2、他作答之後，再改派回 u-r1。u-r1 讀得到自己的舊草稿，內容沒有被 u-r2 的作答改動。
+  # u-r1 重新開始初審會拿到新的提交（RC-STI-S5），舊草稿只能這樣讀到。
+  - name: old_draft_is_unchanged_when_reassigned_back
+    basis: [RC-DRF-S3]
+    given:
+      - use: answered_case
+      - { run: ReturnInitialReview, as: manager_h1, input: { caseId: "${c}", reason: "需補充病歷資料" } }
+      - { run: ReopenInitialReview, as: manager_h1, input: { caseId: "${c}" } }
+      - { run: ReassignReviewCase, as: manager_h1, input: { caseId: "${c}", reviewerId: u-r2, dueAt: "2026-11-28T23:59:59Z" } }
+      - { run: StartInitialReview, as: reviewer2_h1, input: { caseId: "${c}" } }
+      - { run: SaveInitialReviewDraft, as: reviewer2_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "10" }], comment: "改派後評語" } }
+      - { run: ReturnInitialReview, as: manager_h1, input: { caseId: "${c}", reason: "再退一次" } }
+      - { run: ReopenInitialReview, as: manager_h1, input: { caseId: "${c}" } }
+      - { run: ReassignReviewCase, as: manager_h1, input: { caseId: "${c}", reviewerId: u-r1, dueAt: "2026-11-29T23:59:59Z" } }
+    when: { run: GetSubmissionDetail, as: reviewer_h1, input: { submissionId: "${s1}" } }
+    then:
+      result: SUCCESS
+      output: { submissionId: "${s1}", reviewerId: u-r1, status: DRAFT, totalScore: "20", comment: "初審評語" }
+
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
   - rules: [RC-RVI-06, RC-RVR-07]

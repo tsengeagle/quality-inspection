@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d131-reassigned-draft-unchanged",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:a05c728388b3d6e79f75de58a3cb2979af23664f00610ba99c645820420b7f4c",
+  "reviewed_commit": "025e02b11dbf33c417470bcc919f94df1f3117f5",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEC7iLXNKswQNHi61LEWrbJvCQ9tmsqjuErc203AoKNNG3aBw/auM+Ak\nfNgEEKerqAmtEX5g3RivWR2itUicV6gJAQAAAdQ=\n-----END SSH SIGNATURE-----\n"
+}
