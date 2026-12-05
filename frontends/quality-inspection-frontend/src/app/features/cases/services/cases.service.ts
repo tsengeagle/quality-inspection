@@ -61,15 +61,6 @@ type SaveDraftResponseDto = SaveInitialReviewDraftData | SaveRereviewDraftData;
 type RevisionResultResponseDto = ReviseInitialReviewData | ReviseRereviewData;
 type RevisionHistorySubmissionDto = RevisionHistoryResponseDto['submissions'][number];
 
-/**
- * 契約把這個欄位寫成 text，值的範圍沒有立法；畫面用的是比較窄的型別。
- * 這裡維持原本的行為（不檢查，照後端回的值往下傳），只是把這個假設集中在一個看得到的地方。
- * 要讓編譯器檢查，得先修法把契約改成列舉。
- */
-function assumed<T extends string>(value: string): T {
-  return value as T;
-}
-
 /** 案件列表查詢條件 */
 export interface CasesQueryCriteria {
   role?: string;
@@ -411,7 +402,7 @@ export class CasesService {
         size: response.data.size,
         totalElements: response.data.totalElements,
         totalPages: response.data.totalPages,
-        projectionType: response.data.content.length > 0 ? assumed<ProjectionType>(response.data.content[0].projectionType) : undefined
+        projectionType: response.data.content.length > 0 ? response.data.content[0].projectionType : undefined
       }))
     );
   }
@@ -660,7 +651,7 @@ export class CasesService {
     return {
       caseId: item.caseId,
       status: item.status,
-      projectionType: assumed<ProjectionType>(item.projectionType),
+      projectionType: item.projectionType,
       batchId: item.batchId,
       hospitalId: item.hospitalId,
       // metadata 形狀（SYSTEM_ADMIN，D-100）沒有下面四欄
@@ -678,7 +669,7 @@ export class CasesService {
     return {
       caseId: item.caseId,
       status: item.status,
-      projectionType: assumed<ProjectionType>(item.projectionType),
+      projectionType: item.projectionType,
       actorRole: item.actorRole,
       isOwner: item.owner,
       batchId: item.batchId,
@@ -714,7 +705,7 @@ export class CasesService {
     const supersededBySubmissionId = 'supersededBySubmissionId' in item ? item.supersededBySubmissionId : undefined;
     return {
       submissionId: item.submissionId,
-      stage: assumed<'INITIAL' | 'REREVIEW'>(item.stage),
+      stage: item.stage,
       reviewerId: item.reviewerId,
       status: item.status,
       revisionNo: item.revisionNo,
@@ -730,7 +721,7 @@ export class CasesService {
     return {
       submissionId: item.submissionId,
       caseId: item.caseId,
-      stage: assumed<'INITIAL' | 'REREVIEW'>(item.stage),
+      stage: item.stage,
       revisionNo: item.revisionNo,
       status: item.status,
       reviewerId: item.reviewerId,
@@ -784,7 +775,7 @@ export class CasesService {
 
   private mapInitialReviewContext(item: InitialReviewBootstrapDto): InitialReviewBootstrapViewModel {
     return {
-      pageMode: assumed(item.pageMode),
+      pageMode: item.pageMode,
       hasDraft: item.hasDraft,
       hasSubmittedBase: item.hasSubmittedBase,
       readonly: item.readonly,
@@ -800,7 +791,7 @@ export class CasesService {
 
   private mapRereviewContext(item: RereviewBootstrapDto): RereviewBootstrapViewModel {
     return {
-      pageMode: assumed(item.pageMode),
+      pageMode: item.pageMode,
       hasDraft: item.hasDraft,
       hasSubmittedBase: item.hasSubmittedBase,
       readonly: item.readonly,
@@ -842,7 +833,7 @@ export class CasesService {
       sourceCaseKey: item.sourceCaseKey,
       medicalRecordType: item.medicalRecordType,
       status: item.status,
-      pageMode: assumed(item.pageMode),
+      pageMode: item.pageMode,
       blocked: item.blocked,
       blockedReason: item.blockedReason,
       allowedActions: item.allowedActions,
@@ -872,7 +863,7 @@ export class CasesService {
       userId: item.userId,
       displayName: item.displayName,
       displayLabel: item.displayLabel,
-      role: assumed(item.role),
+      role: item.role,
       active: item.active,
       selectable: item.selectable,
       blockedReason: item.blockedReason

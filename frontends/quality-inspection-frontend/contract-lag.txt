@@ -6,24 +6,3 @@
 #   envelope、header     回應的外殼、檔頭
 # 項目後面可以接造成落後的裁決（例如 D-100），不影響比對。# 開頭是註解。
 # 修法 PR 改契約時加上受影響的項目；建構 PR 重新產生型別檔、修好前端之後刪掉。
-GET /review-cases full D-115
-GET /review-cases metadata D-115
-GET /review-cases/{caseId} full D-115
-GET /review-cases/{caseId}/assignment-candidates D-115
-GET /review-cases/{caseId}/assignment-context D-115
-GET /review-cases/{caseId}/revision-history D-115
-GET /review-cases/{caseId}/score-sheet D-115
-GET /review-submissions/{submissionId} full D-115
-GET /review-submissions/{submissionId} masked D-115
-GET /review-submissions/{submissionId} whitelist D-115
-POST /review-cases/{caseId}/initial-review/draft D-115
-POST /review-cases/{caseId}/initial-review/submissions/{submissionId}/revise D-115
-POST /review-cases/{caseId}/initial-review/submit D-115
-POST /review-cases/{caseId}/rereview/draft D-115
-POST /review-cases/{caseId}/rereview/submissions/{submissionId}/revise D-115
-POST /review-cases/{caseId}/rereview/submit D-115
-enum AssignmentCandidateRole D-115
-enum AssignmentPageMode D-115
-enum InitialReviewPageMode D-115
-enum ProjectionType D-115
-enum RereviewPageMode D-115

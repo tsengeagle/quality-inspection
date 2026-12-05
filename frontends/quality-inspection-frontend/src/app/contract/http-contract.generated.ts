@@ -3,11 +3,20 @@
 // 來源：specs/http-common.yaml、specs/*/http.yaml、specs/*/model.yaml 的 enums。
 // 欄位都是必有的（契約的對應表是封閉物件）；可以是 null 的寫成 `T | null`，不是選填。
 
+export const ASSIGNMENT_CANDIDATE_ROLE_VALUES = ["REVIEWER", "REREVIEWER"] as const;
+export type AssignmentCandidateRole = typeof ASSIGNMENT_CANDIDATE_ROLE_VALUES[number];
+
+export const ASSIGNMENT_PAGE_MODE_VALUES = ["ASSIGN_INITIAL", "REASSIGN_INITIAL", "MIXED_ASSIGNMENT", "READONLY_BLOCKED"] as const;
+export type AssignmentPageMode = typeof ASSIGNMENT_PAGE_MODE_VALUES[number];
+
 export const CASE_STATUS_VALUES = ["SELECTED_PENDING_ASSIGNMENT", "PENDING_INITIAL_REVIEW", "INITIAL_REVIEW_IN_PROGRESS", "INITIAL_REVIEW_COMPLETED", "PENDING_REREVIEW", "REREVIEW_IN_PROGRESS", "RETURNED", "CLOSED", "CANCELLED"] as const;
 export type CaseStatus = typeof CASE_STATUS_VALUES[number];
 
 export const EXECUTION_MODE_VALUES = ["MANUAL", "SCHEDULED", "RETRY"] as const;
 export type ExecutionMode = typeof EXECUTION_MODE_VALUES[number];
+
+export const INITIAL_REVIEW_PAGE_MODE_VALUES = ["NEW_INITIAL_REVIEW", "EDIT_DRAFT", "REVISION", "READONLY_BLOCKED"] as const;
+export type InitialReviewPageMode = typeof INITIAL_REVIEW_PAGE_MODE_VALUES[number];
 
 export const MEDICAL_RECORD_TYPE_VALUES = ["OUTPATIENT", "INPATIENT", "EMERGENCY"] as const;
 export type MedicalRecordType = typeof MEDICAL_RECORD_TYPE_VALUES[number];
@@ -15,8 +24,14 @@ export type MedicalRecordType = typeof MEDICAL_RECORD_TYPE_VALUES[number];
 export const PROJECT_STATUS_VALUES = ["DRAFT", "ACTIVE", "DEACTIVATED"] as const;
 export type ProjectStatus = typeof PROJECT_STATUS_VALUES[number];
 
+export const PROJECTION_TYPE_VALUES = ["FULL", "METADATA_ONLY"] as const;
+export type ProjectionType = typeof PROJECTION_TYPE_VALUES[number];
+
 export const REQUIRED_RULE_VALUES = ["ALWAYS_REQUIRED", "OPTIONAL", "CONDITIONAL"] as const;
 export type RequiredRule = typeof REQUIRED_RULE_VALUES[number];
+
+export const REREVIEW_PAGE_MODE_VALUES = ["NEW_REREVIEW", "EDIT_DRAFT", "REVISION", "READONLY_BLOCKED"] as const;
+export type RereviewPageMode = typeof REREVIEW_PAGE_MODE_VALUES[number];
 
 export const REVIEW_STAGE_VALUES = ["INITIAL", "REREVIEW"] as const;
 export type ReviewStage = typeof REVIEW_STAGE_VALUES[number];
@@ -65,7 +80,7 @@ export type ListReviewCasesFullData = {
     createdAt: string | null;
     assignedAt: string | null;
     dueAt: string | null;
-    projectionType: string;
+    projectionType: ProjectionType;
   }[];
   page: number;
   size: number;
@@ -83,7 +98,7 @@ export type ListReviewCasesMetadataData = {
     reviewerId: string | null;
     rereviewerId: string | null;
     dueAt: string | null;
-    projectionType: string;
+    projectionType: ProjectionType;
   }[];
   page: number;
   size: number;
@@ -116,18 +131,18 @@ export type GetReviewCaseDetailFullData = {
   scoreSheetVersionRef: string | null;
   submissions: {
     submissionId: string;
-    stage: string;
+    stage: ReviewStage;
     reviewerId: string;
     revisionNo: number;
-    status: string;
+    status: SubmissionStatus;
     totalScore: number | null;
     submittedAt: string | null;
   }[];
   latestRereviewSubmissionId: string | null;
-  projectionType: string;
+  projectionType: ProjectionType;
   actorRole: string;
   initialReviewContext: {
-    pageMode: string;
+    pageMode: InitialReviewPageMode;
     hasDraft: boolean;
     hasSubmittedBase: boolean;
     readonly: boolean;
@@ -138,24 +153,24 @@ export type GetReviewCaseDetailFullData = {
     currentSubmission: {
       submissionId: string;
       revisionNo: number;
-      status: string;
+      status: SubmissionStatus;
       submittedAt: string | null;
     } | null;
     editableSubmission: {
       submissionId: string;
       revisionNo: number;
-      status: string;
+      status: SubmissionStatus;
       submittedAt: null;
     } | null;
     basedOnVersion: {
       submissionId: string;
       revisionNo: number;
-      status: string;
+      status: SubmissionStatus;
       submittedAt: string;
     } | null;
   };
   rereviewContext: {
-    pageMode: string;
+    pageMode: RereviewPageMode;
     hasDraft: boolean;
     hasSubmittedBase: boolean;
     closedRevisionException: boolean;
@@ -167,19 +182,19 @@ export type GetReviewCaseDetailFullData = {
     currentSubmission: {
       submissionId: string;
       revisionNo: number;
-      status: string;
+      status: SubmissionStatus;
       submittedAt: string | null;
     } | null;
     editableSubmission: {
       submissionId: string;
       revisionNo: number;
-      status: string;
+      status: SubmissionStatus;
       submittedAt: null;
     } | null;
     basedOnVersion: {
       submissionId: string;
       revisionNo: number;
-      status: string;
+      status: SubmissionStatus;
       submittedAt: string;
     } | null;
     initialSubmissionId: string | null;
@@ -218,10 +233,10 @@ export type GetReviewCaseScoreSheetData = {
       itemId: string;
       code: string;
       title: string;
-      scoreType: string;
+      scoreType: ScoreType;
       maxScore: number;
       weight: number;
-      requiredRule: string;
+      requiredRule: RequiredRule;
       conditionExpression: string | null;
     }[];
   }[];
@@ -237,7 +252,7 @@ export type GetCaseAssignmentContextData = {
   sourceCaseKey: string;
   medicalRecordType: string;
   status: CaseStatus;
-  pageMode: string;
+  pageMode: AssignmentPageMode;
   blocked: boolean;
   blockedReason: string | null;
   allowedActions: string[];
@@ -263,7 +278,7 @@ export type ListCaseAssignmentCandidatesData = {
   userId: string;
   displayName: string;
   displayLabel: string;
-  role: string;
+  role: AssignmentCandidateRole;
   active: boolean;
   selectable: boolean;
   blockedReason: string | null;
@@ -305,15 +320,15 @@ export type StartInitialReviewData = {
 /** POST /review-cases/{caseId}/initial-review/draft（SaveInitialReviewDraft） */
 export type SaveInitialReviewDraftData = {
   submissionId: string;
-  status: string;
-  stage: string;
+  status: SubmissionStatus;
+  stage: ReviewStage;
   totalScore: number;
 };
 
 /** POST /review-cases/{caseId}/initial-review/submit（SubmitInitialReview） */
 export type SubmitInitialReviewData = {
   submissionId: string;
-  status: string;
+  status: SubmissionStatus;
   caseId: string;
   caseStatus: CaseStatus;
   totalScore: number;
@@ -325,8 +340,8 @@ export type ReviseInitialReviewData = {
   oldSubmissionId: string;
   revisionNo: number;
   totalScore: number;
-  status: string;
-  stage: string;
+  status: SubmissionStatus;
+  stage: ReviewStage;
   caseId: string;
 };
 
@@ -335,9 +350,9 @@ export type GetRevisionHistoryData = {
   caseId: string;
   submissions: {
     submissionId: string;
-    stage: string;
+    stage: ReviewStage;
     reviewerId: string;
-    status: string;
+    status: SubmissionStatus;
     revisionNo: number;
     totalScore: number | null;
     comment: string | null;
@@ -364,15 +379,15 @@ export type StartRereviewData = null;
 /** POST /review-cases/{caseId}/rereview/draft（SaveRereviewDraft） */
 export type SaveRereviewDraftData = {
   submissionId: string;
-  status: string;
-  stage: string;
+  status: SubmissionStatus;
+  stage: ReviewStage;
   totalScore: number;
 };
 
 /** POST /review-cases/{caseId}/rereview/submit（SubmitRereview） */
 export type SubmitRereviewData = {
   submissionId: string;
-  status: string;
+  status: SubmissionStatus;
   caseId: string;
   caseStatus: CaseStatus;
 };
@@ -398,8 +413,8 @@ export type ReviseRereviewData = {
   oldSubmissionId: string;
   revisionNo: number;
   totalScore: number;
-  status: string;
-  stage: string;
+  status: SubmissionStatus;
+  stage: ReviewStage;
   caseId: string;
 };
 
@@ -407,9 +422,9 @@ export type ReviseRereviewData = {
 export type GetSubmissionDetailFullData = {
   submissionId: string;
   caseId: string;
-  stage: string;
+  stage: ReviewStage;
   revisionNo: number;
-  status: string;
+  status: SubmissionStatus;
   reviewerId: string;
   answers: {
     itemId: string;
@@ -428,9 +443,9 @@ export type GetSubmissionDetailFullData = {
 export type GetSubmissionDetailMaskedData = {
   submissionId: string;
   caseId: string;
-  stage: string;
+  stage: ReviewStage;
   revisionNo: number;
-  status: string;
+  status: SubmissionStatus;
   reviewerId: string;
   answers: null;
   comment: null;
@@ -445,9 +460,9 @@ export type GetSubmissionDetailMaskedData = {
 export type GetSubmissionDetailWhitelistData = {
   submissionId: string;
   caseId: string;
-  stage: string;
+  stage: ReviewStage;
   revisionNo: number;
-  status: string;
+  status: SubmissionStatus;
   reviewerId: string;
   submittedAt: string;
   maskedFields: string[];
