@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d123-closed-examples-for-system-admin",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:6896baefe7f84aec60c6bea8daa16bb2c9579b177d165e4527d8c1283dff4b73",
+  "reviewed_commit": "74b1d92a59afbdece5a16b80838bf015521103fd",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDCMcg1bdgZz5AO9TVW68stfZapCr/fMAVgzkWqpMqJhv3qHqyOxsOq\n9wOk4cZFEq57jvsULDJEYYTY1ldEVckAAQAAAbM=\n-----END SSH SIGNATURE-----\n"
+}
