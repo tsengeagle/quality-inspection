@@ -1,13 +1,13 @@
 import { test, expect, Page } from '@playwright/test';
+import { contractResponse, contractVariantResponse } from '../../src/app/contract/contract-fixture';
+import { fullCaseDetailSample } from '../../src/app/contract/contract-samples';
 
 async function mockWave3CasesApi(page: Page): Promise<void> {
   await page.route('**/api/quality-inspection/review-cases?*', async route => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractVariantResponse('GET /review-cases', 'full', {
           content: [
             {
               caseId: 'CASE-009',
@@ -29,8 +29,7 @@ async function mockWave3CasesApi(page: Page): Promise<void> {
           size: 20,
           totalElements: 1,
           totalPages: 1
-        }
-      })
+        }))
     });
   });
 
@@ -38,9 +37,7 @@ async function mockWave3CasesApi(page: Page): Promise<void> {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractVariantResponse('GET /review-cases/{caseId}', 'full', fullCaseDetailSample({
           caseId: 'CASE-010',
           projectId: 'PROJECT-001',
           batchId: 'BATCH-001',
@@ -57,6 +54,7 @@ async function mockWave3CasesApi(page: Page): Promise<void> {
               reviewerId: 'reviewer-1',
               status: 'SUBMITTED',
               revisionNo: 1,
+              totalScore: 80,
               submittedAt: '2026-04-01T00:00:00Z'
             },
             {
@@ -65,6 +63,7 @@ async function mockWave3CasesApi(page: Page): Promise<void> {
               reviewerId: 'rereviewer-1',
               status: 'SUBMITTED',
               revisionNo: 2,
+              totalScore: 85,
               submittedAt: '2026-04-02T00:00:00Z'
             }
           ],
@@ -72,8 +71,7 @@ async function mockWave3CasesApi(page: Page): Promise<void> {
           projectionType: 'FULL',
           actorRole: 'HOSPITAL_MANAGER',
           owner: false
-        }
-      })
+        })))
     });
   });
 
@@ -81,9 +79,7 @@ async function mockWave3CasesApi(page: Page): Promise<void> {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractVariantResponse('GET /review-cases/{caseId}', 'full', fullCaseDetailSample({
           caseId: 'CASE-014',
           projectId: 'PROJECT-001',
           batchId: 'BATCH-001',
@@ -98,43 +94,44 @@ async function mockWave3CasesApi(page: Page): Promise<void> {
           projectionType: 'FULL',
           actorRole: 'REREVIEWER',
           owner: true
-        }
-      })
+        })))
     });
   });
 
+  const history = contractResponse('GET /review-cases/{caseId}/revision-history', {
+    caseId: 'CASE-014',
+    submissions: [
+      {
+        submissionId: 'SUB-014-1',
+        stage: 'INITIAL',
+        reviewerId: 'reviewer-1',
+        status: 'SUPERSEDED',
+        revisionNo: 1,
+        totalScore: 80,
+        comment: null,
+        submittedAt: '2026-04-01T00:00:00Z',
+        supersededBySubmissionId: 'SUB-014-2'
+      },
+      {
+        submissionId: 'SUB-014-2',
+        stage: 'REREVIEW',
+        reviewerId: 'rereviewer-1',
+        status: 'SUBMITTED',
+        revisionNo: 2,
+        totalScore: 85,
+        comment: null,
+        submittedAt: '2026-04-02T00:00:00Z',
+        supersededBySubmissionId: null
+      }
+    ]
+  });
   await page.route('**/api/quality-inspection/review-cases/CASE-014/revision-history', async route => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
-          caseId: 'CASE-014',
-          // 舊版後端曾帶此欄位；D-032 撤銷 CLOSED 複審 revision 例外，畫面不得再顯示入口
-          hasExceptionEntry: true,
-          submissions: [
-            {
-              submissionId: 'SUB-014-1',
-              stage: 'INITIAL',
-              reviewerId: 'reviewer-1',
-              status: 'SUPERSEDED',
-              revisionNo: 1,
-              submittedAt: '2026-04-01T00:00:00Z',
-              supersededBySubmissionId: 'SUB-014-2'
-            },
-            {
-              submissionId: 'SUB-014-2',
-              stage: 'REREVIEW',
-              reviewerId: 'rereviewer-1',
-              status: 'SUBMITTED',
-              revisionNo: 2,
-              submittedAt: '2026-04-02T00:00:00Z',
-              supersededBySubmissionId: null
-            }
-          ]
-        }
-      })
+      // 舊版後端曾帶 hasExceptionEntry（契約沒有這個欄位，所以另外加上）；
+      // D-032 撤銷 CLOSED 複審 revision 例外，畫面不得再顯示入口
+      body: JSON.stringify({ ...history, data: { ...history.data, hasExceptionEntry: true } })
     });
   });
 }
@@ -144,18 +141,20 @@ async function mockSamplingApi(page: Page): Promise<void> {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractResponse('GET /sampling-batches', {
           content: [
             {
               batchId: 'BATCH-FAILED-001',
               projectId: 'PROJECT-001',
+              projectName: '2026 年第二季品質審查',
               executionMode: 'MANUAL',
               status: 'FAILED',
               populationCount: 120,
               eligibleCount: 80,
+              excludedCount: 40,
               selectedCount: 0,
+              projectVersionId: 'PV-001',
+              projectVersionNumber: 1,
               retryOfBatchId: null,
               startedAt: '2026-04-01T00:00:00Z',
               finishedAt: '2026-04-01T00:10:00Z'
@@ -165,8 +164,7 @@ async function mockSamplingApi(page: Page): Promise<void> {
           size: 20,
           totalElements: 1,
           totalPages: 1
-        }
-      })
+        }))
     });
   });
 
@@ -174,12 +172,14 @@ async function mockSamplingApi(page: Page): Promise<void> {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractResponse('GET /review-projects/{projectId}/sampling/execute-context', {
           projectId: 'PROJECT-001',
           projectName: '2026 年第二季品質審查',
           hospitalId: 'H001',
+          projectStatus: 'ACTIVE',
+          versionNo: 1,
+          scoreSheetId: 'ss-test',
+          qualityThreshold: '未設定',
           ruleSummary: '專案版本：v1\n病歷類型：OUTPATIENT\n評分表：ss-test\n品質門檻：未設定',
           previewReady: false,
           executing: false,
@@ -188,8 +188,7 @@ async function mockSamplingApi(page: Page): Promise<void> {
           blockedReason: null,
           previewStats: null,
           postExecuteSummary: null
-        }
-      })
+        }))
     });
   });
 }
@@ -272,9 +271,7 @@ test.describe('frontend smoke baseline', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          data: {
+        body: JSON.stringify(contractVariantResponse('GET /review-cases/{caseId}', 'metadata', {
             caseId: 'CASE-020',
             caseStatus: 'REREVIEW_IN_PROGRESS',
             projectName: '品質審查專案',
@@ -282,17 +279,14 @@ test.describe('frontend smoke baseline', () => {
             reviewerId: 'reviewer-1',
             rereviewerId: null,
             updatedAt: '2026-11-19T09:00:00Z'
-          }
-        })
+          }))
       });
     });
     await page.route('**/api/quality-inspection/review-cases/CASE-020/revision-history', async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          data: {
+        body: JSON.stringify(contractResponse('GET /review-cases/{caseId}/revision-history', {
             caseId: 'CASE-020',
             submissions: [
               {
@@ -307,8 +301,7 @@ test.describe('frontend smoke baseline', () => {
                 supersededBySubmissionId: null
               }
             ]
-          }
-        })
+          }))
       });
     });
 
@@ -353,7 +346,7 @@ test.describe('frontend smoke baseline', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ success: true, data: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } })
+        body: JSON.stringify(contractResponse('GET /review-cases', { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }))
       });
     });
 

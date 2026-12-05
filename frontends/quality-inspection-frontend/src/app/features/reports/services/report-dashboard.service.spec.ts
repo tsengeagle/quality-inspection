@@ -2,6 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 
 import { environment } from '@env/environment';
+import { contractResponse } from '../../../contract/contract-fixture';
 import { DashboardSummary, ReportDashboardService } from './report-dashboard.service';
 
 const URL = `${environment.apiBasePath}/reports/dashboard-summary`;
@@ -36,7 +37,7 @@ describe('ReportDashboardService', () => {
     expect(req.request.params.get('to')).toBe('2026-10-31T16:00:00.000Z');
     expect(req.request.params.get('projectId')).toBe('PRJ-001');
     expect(req.request.params.get('hospitalId')).toBe('H002');
-    req.flush({ success: true, data: SUMMARY });
+    req.flush(contractResponse('GET /reports/dashboard-summary', SUMMARY));
 
     expect(result).toEqual(SUMMARY);
   });
@@ -45,7 +46,7 @@ describe('ReportDashboardService', () => {
     service.fetchSummary({ projectId: '  ', hospitalId: '' }).subscribe();
     const req = http.expectOne(r => r.url === URL);
     expect(req.request.params.keys()).toEqual([]);
-    req.flush({ success: true, data: SUMMARY });
+    req.flush(contractResponse('GET /reports/dashboard-summary', SUMMARY));
   });
 
   it('trims projectId and hospitalId', () => {
@@ -53,6 +54,6 @@ describe('ReportDashboardService', () => {
     const req = http.expectOne(r => r.url === URL);
     expect(req.request.params.get('projectId')).toBe('PRJ-001');
     expect(req.request.params.get('hospitalId')).toBe('H002');
-    req.flush({ success: true, data: SUMMARY });
+    req.flush(contractResponse('GET /reports/dashboard-summary', SUMMARY));
   });
 });

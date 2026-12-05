@@ -4,7 +4,12 @@
 
 ## 進行中
 
-1. **前端與 HTTP 契約之間的閘門**（D-099）：批 0（裁決、前端閘門的設定列進清冊，#213）與批 1（E2E 的型別檢查，#214）已完成。批 2（產生器與測試，`frontends/quality-inspection-frontend/tools/contract/`）的修法 PR 已準備（2026-12-05）。剩下批 3 前端改用產生的型別、假回應改寫 → 批 4 落後清單與涵蓋。D-100 第 16 點：前端已經跟上 D-100 的兩個端點（#232），批 4 建立落後清單時不用登記它們。
+1. **前端與 HTTP 契約之間的閘門**（D-099）：批 0（裁決、前端閘門的設定列進清冊，#213）與批 1（E2E 的型別檢查，#214）已完成。批 2（產生器與測試，`frontends/quality-inspection-frontend/tools/contract/`）已合併（#256）。批 3（前端的四個 service 改用產生的型別、有型別的假回應輔助函式 `src/app/contract/contract-fixture.ts`、既有的假回應改寫）已做（2026-12-05，建構）。剩下批 4 落後清單與涵蓋（修法 PR）。D-100 第 16 點：前端已經跟上 D-100 的兩個端點（#232），批 4 建立落後清單時不用登記它們。
+   - **批 3 發現、還沒有處理的契約問題**（要改 `specs/review-case/http.yaml`，是修法題目，還沒有草稿）：
+     1. `GetReviewCaseDetail` 的 `rereviewContext.currentSubmission.submittedAt` 與 `editableSubmission.submittedAt` 寫成必有的文字，但後端在複審草稿時送 null（`GetReviewCaseDetailUseCase.buildRereviewContext`；初審那一邊的契約是對的）。假回應暫時用 `contract-samples.ts` 的 `REREVIEW_DRAFT_SUBMITTED_AT` 繞過，契約修好之後刪掉。
+     2. 契約裡是 `text`、前端卻當成固定幾個值在用的欄位：`projectionType`、`actorRole`、`stage`、送出版本的 `status`、`pageMode`、`allowedActions`、候選人的 `role`、抽樣的 `tone`。前端用 `assumed()` 收窄（`cases.service.ts`），值寫錯編譯不會發現。要不要在 `model.yaml` 立列舉，由負責人決定。
+   - **批 3 改掉的假回應（原本與契約不符，測試一直是綠的）**：案件詳情的 `submissions[]` 帶了契約沒有的 `supersededBySubmissionId`、少了 `totalScore`；送出版本詳情的 `maskedFields` 給 `[]`（契約的 full 形狀是 null）、少了 `createdAt`、`attachmentRefsJson`；分派指令成功時回 `{ caseId }`（契約是 null）；分派脈絡少了 `projectName`、`sourceCaseKey`；抽樣批次列表少了四個欄位、執行脈絡少了四個欄位；初審脈絡的 `editableSubmission` 給了已送出的版本（後端只在有草稿時給）；`initialReviewerName` 給了名字（後端一律 null）；匯出的一頁混了 full 與 metadata 兩種資料列（契約是整頁一種形狀）。
+   - **批 3 順帶修掉的前端缺陷**：送出版本詳情是 masked 或 whitelist 形狀時（`answers` 是 null 或沒有這個欄位），`mapSubmissionDetail` 會在 `answers.map` 丟例外；現在當成沒有作答明細。
 2. **對執行中的後端實測**（D-101、D-107、D-108 的收尾）：**已完成**（2026-12-04，`docs/review/e2e-live-backend-run-2026-12-04.md`）。題目區、雙角色的讀取、「我的佇列」在真實的後端上都正確，上次實測的 X-01、X-02 結案。留下 9 項發現（Y-01～Y-09）：Y-01（雙角色醫師的佇列留著已經做完的案件）、Y-02（佇列的按鈕不看身分）已立題（待辦 16）；Y-05（種子案件的評分表不存在，回 500）已修（#248）。2026-12-05：Y-04（沒有權限時顯示成「已取消」）、Y-06（提交初審多送一次保存草稿）、Y-08 後半（「我管理的專案」只給管理者，負責人當天決定）已在前端修正，分派頁（X-06）一併處理；Y-03（管理者與稽核在案件詳情頁看逐題的作答，UI-010 §4.5.1）也已做；Y-09 核對後是設計如此；Y-07（列表的截止日比照目前階段）負責人已定方向，要先起草、裁決、修法（各項的依據寫在實測紀錄開頭的第二次補記）。實測的腳本已補上斷言（`docs/review/tools-2026-12-04/live-run.js`）。
 
 ## 待辦（依序）

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { contractResponse } from '../../src/app/contract/contract-fixture';
 
 // UI-015 Dashboard 頁：docs/05-ui/ui-page-spec-ui015儀表板頁.md
 // 瀏覽器以 UTC 時區執行：§4 的日期是台北日期（與 UI-017 §4 相同），結果不依瀏覽器的時區（D-077 第 4 點）。
@@ -23,7 +24,7 @@ test.describe('UI-015 dashboard', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ success: true, data: SUMMARY })
+        body: JSON.stringify(contractResponse('GET /reports/dashboard-summary', SUMMARY))
       });
     });
 
@@ -52,7 +53,7 @@ test.describe('UI-015 dashboard', () => {
     await page.route(SUMMARY_URL, route => route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ success: true, data: SUMMARY })
+      body: JSON.stringify(contractResponse('GET /reports/dashboard-summary', SUMMARY))
     }));
 
     await page.goto('/reports/dashboard');

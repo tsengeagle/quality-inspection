@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { EMPTY, Observable, expand, map, reduce, tap } from 'rxjs';
 
 import { environment } from '@env/environment';
+import { ApiSuccess, ExportReportData } from '../../../contract/http-contract.generated';
 
 /** UI-017 §5.1：下載時每頁筆數（API 上限）。 */
 export const EXPORT_DOWNLOAD_PAGE_SIZE = 1000;
@@ -10,36 +11,11 @@ export const EXPORT_DOWNLOAD_PAGE_SIZE = 1000;
 /** 目前 API 只支援的報表類型（api-spec 15.2）。 */
 export const REVIEW_COMPLETION = 'REVIEW_COMPLETION';
 
-// ── BE response shapes (private) ──────────────────────────────────────────
-interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-}
-
-/** full 與 metadata 兩種形狀（specs/review-case/http.yaml）。metadata（SYSTEM_ADMIN，D-100）沒有 projectId、兩個分數、maskedFields。 */
-interface ExportRowDto {
-  caseId: string;
-  projectId?: string;
-  hospitalId: string;
-  status: string;
-  reviewerId: string | null;
-  rereviewerId: string | null;
-  initialScore?: number | null;
-  finalScore?: number | null;
-  createdAt: string | null;
-  closedAt: string | null;
-  maskedFields?: string[] | null;
-}
-
-interface ExportResultDto {
-  reportType: string;
-  rows: ExportRowDto[];
-  summary: ExportSummary;
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-}
+// ── 回應的型別由 HTTP 契約產生（D-099）：src/app/contract/http-contract.generated.ts ──
+type ApiResponse<T> = ApiSuccess<T>;
+/** full 與 metadata 兩種形狀。metadata（SYSTEM_ADMIN，D-100）沒有 projectId、兩個分數、maskedFields。 */
+type ExportResultDto = ExportReportData;
+type ExportRowDto = ExportResultDto['rows'][number];
 
 // ── Public view models ─────────────────────────────────────────────────────
 
@@ -166,18 +142,19 @@ export class ReportExportService {
     return {
       reportType: dto.reportType,
       rows: (dto.rows ?? []).map(row => ({
-        shape: row.maskedFields === undefined ? 'metadata' as const : 'full' as const,
+        // 兩種形狀的差別是 metadata 沒有 projectId、兩個分數、maskedFields（契約的 full 形狀裡 maskedFields 一定有）
+        shape: 'maskedFields' in row ? 'full' as const : 'metadata' as const,
         caseId: row.caseId,
-        projectId: row.projectId ?? null,
+        projectId: 'projectId' in row ? row.projectId : null,
         hospitalId: row.hospitalId,
         status: row.status,
         reviewerId: row.reviewerId,
         rereviewerId: row.rereviewerId,
-        initialScore: row.initialScore ?? null,
-        finalScore: row.finalScore ?? null,
+        initialScore: 'initialScore' in row ? row.initialScore : null,
+        finalScore: 'finalScore' in row ? row.finalScore : null,
         createdAt: row.createdAt,
         closedAt: row.closedAt,
-        maskedFields: row.maskedFields ?? []
+        maskedFields: 'maskedFields' in row ? row.maskedFields : []
       })),
       summary: dto.summary,
       page: dto.page,

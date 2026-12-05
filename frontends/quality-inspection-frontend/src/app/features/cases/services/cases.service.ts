@@ -4,12 +4,33 @@ import { Observable, catchError, forkJoin, map, of, throwError } from 'rxjs';
 
 import { environment } from '@env/environment';
 
+import {
+  ApiSuccess,
+  CloseRereviewData,
+  FixInitialReviewData,
+  GetCaseAssignmentContextData,
+  GetReviewCaseDetailData,
+  GetReviewCaseDetailFullData,
+  GetReviewCaseDetailMetadataData,
+  GetReviewCaseScoreSheetData,
+  GetRevisionHistoryData,
+  GetSubmissionDetailData,
+  ListCaseAssignmentCandidatesData,
+  ListReviewCasesData,
+  ReviseInitialReviewData,
+  ReviseRereviewData,
+  SaveInitialReviewDraftData,
+  SaveRereviewDraftData,
+  StartInitialReviewData,
+  SubmitInitialReviewData,
+  SubmitRereviewData
+} from '../../../contract/http-contract.generated';
+
 type ProjectionType = 'FULL' | 'METADATA_ONLY';
 
-interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-}
+// 回應的型別由 HTTP 契約產生（D-099 第 1、3 點）：src/app/contract/http-contract.generated.ts。
+// 下面只是替契約的型別取本檔用的名稱；欄位要改，改的是 specs/*/http.yaml，不是這裡。
+type ApiResponse<T> = ApiSuccess<T>;
 
 interface ApiErrorResponse {
   success: false;
@@ -17,242 +38,31 @@ interface ApiErrorResponse {
   errorCode?: string;
 }
 
-interface PageResponse<T> {
-  content: T[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-}
-
-interface ReviewCaseSummaryDto {
-  caseId: string;
-  projectId?: string;
-  batchId: string;
-  hospitalId: string;
-  status: string;
-  reviewerId?: string | null;
-  rereviewerId?: string | null;
-  /** metadata 形狀（SYSTEM_ADMIN，D-100）沒有 projectId、medicalRecordType、sourceCaseKey、createdAt、assignedAt。 */
-  medicalRecordType?: string;
-  sourceCaseKey?: string;
-  createdAt?: string | null;
-  assignedAt?: string | null;
-  dueAt?: string | null;
-  projectionType?: ProjectionType | null;
-}
-
-interface SubmissionSummaryDto {
-  submissionId: string;
-  stage: 'INITIAL' | 'REREVIEW';
-  reviewerId: string;
-  status: string;
-  revisionNo: number;
-  totalScore?: number | null;
-  comment?: string | null;
-  submittedAt?: string | null;
-  supersededBySubmissionId?: string | null;
-}
-
-interface ReviewSubmissionRefDto {
-  submissionId: string;
-  revisionNo: number;
-  status: string;
-  submittedAt?: string | null;
-}
-
-interface AssignmentAssigneeSummaryDto {
-  userId: string;
-  displayName: string;
-  displayLabel: string;
-  assignedAt?: string | null;
-}
-
-interface AssignmentBootstrapDto {
-  caseId: string;
-  projectId: string;
-  projectName: string;
-  batchId: string;
-  hospitalId: string;
-  sourceCaseKey: string;
-  medicalRecordType: string;
-  status: string;
-  pageMode: 'ASSIGN_INITIAL' | 'REASSIGN_INITIAL' | 'MIXED_ASSIGNMENT' | 'READONLY_BLOCKED';
-  blocked: boolean;
-  blockedReason?: string | null;
-  allowedActions: string[];
-  currentReviewer?: AssignmentAssigneeSummaryDto | null;
-  currentRereviewer?: AssignmentAssigneeSummaryDto | null;
-  reviewerDueAt?: string | null;
-  rereviewerDueAt?: string | null;
-  effectiveDueAt?: string | null;
-}
-
-interface AssignmentCandidateDto {
-  userId: string;
-  displayName: string;
-  displayLabel: string;
-  role: 'REVIEWER' | 'REREVIEWER';
-  active: boolean;
-  selectable: boolean;
-  blockedReason?: string | null;
-}
-
-interface InitialReviewBootstrapDto {
-  pageMode: 'NEW_INITIAL_REVIEW' | 'EDIT_DRAFT' | 'REVISION' | 'READONLY_BLOCKED';
-  hasDraft: boolean;
-  hasSubmittedBase: boolean;
-  readonly: boolean;
-  blocked: boolean;
-  blockedReason?: string | null;
-  scoreSheetVersionId?: string | null;
-  allowedActions: string[];
-  currentSubmission?: ReviewSubmissionRefDto | null;
-  editableSubmission?: ReviewSubmissionRefDto | null;
-  basedOnVersion?: ReviewSubmissionRefDto | null;
-}
-
-interface RereviewBootstrapDto {
-  pageMode:
-    | 'NEW_REREVIEW'
-    | 'EDIT_DRAFT'
-    | 'REVISION'
-    | 'READONLY_BLOCKED';
-  hasDraft: boolean;
-  hasSubmittedBase: boolean;
-  readonly: boolean;
-  blocked: boolean;
-  blockedReason?: string | null;
-  scoreSheetVersionId?: string | null;
-  allowedActions: string[];
-  currentSubmission?: ReviewSubmissionRefDto | null;
-  editableSubmission?: ReviewSubmissionRefDto | null;
-  basedOnVersion?: ReviewSubmissionRefDto | null;
-  initialSubmissionId?: string | null;
-  initialSubmissionRevisionNo?: number | null;
-  initialReviewerId?: string | null;
-  initialReviewerName?: string | null;
-  initialSubmittedAt?: string | null;
-}
-
-interface ReviewCaseDetailDto {
-  caseId: string;
-  projectId: string;
-  batchId: string;
-  hospitalId: string;
-  status: string;
-  reviewerId?: string | null;
-  rereviewerId?: string | null;
-  medicalRecordType: string;
-  sourceCaseKey: string;
-  initialReviewScore?: number | null;
-  finalScore?: number | null;
-  createdAt?: string | null;
-  assignedAt?: string | null;
-  dueAt?: string | null;
-  closedAt?: string | null;
-  cancelledAt?: string | null;
-  submissions: SubmissionSummaryDto[];
-  latestRereviewSubmissionId?: string | null;
-  projectionType: ProjectionType;
-  actorRole: string;
-  /** 後端的 getter 是 isOwner()，JSON 的鍵是 owner（specs/review-case/http.yaml 的 full 形狀）。 */
-  owner: boolean;
-  initialReviewContext?: InitialReviewBootstrapDto | null;
-  rereviewContext?: RereviewBootstrapDto | null;
-}
+/** full 與 metadata 兩種形狀的列（metadata 是 SYSTEM_ADMIN，D-100）。 */
+type ReviewCaseSummaryDto = ListReviewCasesData['content'][number];
+type ReviewCaseDetailDto = GetReviewCaseDetailFullData;
+/** SYSTEM_ADMIN 的案件詳情（D-036、D-094 第 9 點）：只有白名單的七欄；狀態叫 caseStatus，沒有 status。 */
+type ReviewCaseMetadataDto = GetReviewCaseDetailMetadataData;
+type SubmissionSummaryDto = ReviewCaseDetailDto['submissions'][number];
+type InitialReviewBootstrapDto = NonNullable<ReviewCaseDetailDto['initialReviewContext']>;
+type RereviewBootstrapDto = NonNullable<ReviewCaseDetailDto['rereviewContext']>;
+type ReviewSubmissionRefDto = NonNullable<InitialReviewBootstrapDto['currentSubmission']>;
+type AssignmentBootstrapDto = GetCaseAssignmentContextData;
+type AssignmentAssigneeSummaryDto = NonNullable<AssignmentBootstrapDto['currentReviewer']>;
+type AssignmentCandidateDto = ListCaseAssignmentCandidatesData[number];
+type RevisionHistoryResponseDto = GetRevisionHistoryData;
+type SubmissionDetailDto = GetSubmissionDetailData;
+type SaveDraftResponseDto = SaveInitialReviewDraftData | SaveRereviewDraftData;
+type RevisionResultResponseDto = ReviseInitialReviewData | ReviseRereviewData;
+type RevisionHistorySubmissionDto = RevisionHistoryResponseDto['submissions'][number];
 
 /**
- * SYSTEM_ADMIN 的案件詳情（D-036、D-094 第 9 點）：只有白名單的七欄，
- * 即 specs/review-case/http.yaml 的 metadata 形狀。狀態叫 caseStatus，沒有 status。
+ * 契約把這個欄位寫成 text，值的範圍沒有立法；畫面用的是比較窄的型別。
+ * 這裡維持原本的行為（不檢查，照後端回的值往下傳），只是把這個假設集中在一個看得到的地方。
+ * 要讓編譯器檢查，得先修法把契約改成列舉。
  */
-interface ReviewCaseMetadataDto {
-  caseId: string;
-  caseStatus: string;
-  projectName: string;
-  hospitalId: string;
-  reviewerId?: string | null;
-  rereviewerId?: string | null;
-  updatedAt?: string | null;
-}
-
-interface RevisionHistoryResponseDto {
-  caseId: string;
-  submissions: SubmissionSummaryDto[];
-}
-
-interface SubmissionDetailAnswerDto {
-  itemId: string;
-  answerValue: string;
-  derivedScore?: number | null;
-}
-
-interface SubmissionDetailDto {
-  submissionId: string;
-  caseId: string;
-  stage: 'INITIAL' | 'REREVIEW';
-  revisionNo: number;
-  status: string;
-  reviewerId: string;
-  answers: SubmissionDetailAnswerDto[];
-  comment?: string | null;
-  attachmentRefsJson?: string | null;
-  totalScore?: number | null;
-  createdAt?: string | null;
-  submittedAt?: string | null;
-  maskedFields?: string[] | null;
-}
-
-interface StartInitialReviewResponseDto {
-  submissionId: string;
-}
-
-interface SaveDraftResponseDto {
-  submissionId: string;
-  status: string;
-  stage: string;
-  totalScore?: number | null;
-}
-
-interface SubmitInitialReviewResponseDto {
-  submissionId: string;
-  status: string;
-  caseId: string;
-  caseStatus: string;
-  totalScore?: number | null;
-}
-
-/** 不含 finalScore：回應複審醫師時不得回傳可反推初審分數的資訊（D-033、D-053）。 */
-interface SubmitRereviewResponseDto {
-  submissionId: string;
-  status: string;
-  caseId: string;
-  caseStatus: string;
-}
-
-/** 複審結案的回應（D-053 第 2 點）。 */
-/** D-054 第 4 點：固定初審的回應；不含品質線 */
-interface FixInitialReviewResponseDto {
-  caseId: string;
-  caseStatus: string;
-  submissionId: string;
-  fixedAt: string;
-}
-
-interface CloseRereviewResponseDto {
-  caseId: string;
-  caseStatus: string;
-  submissionId: string;
-}
-
-interface RevisionResultResponseDto {
-  newSubmissionId: string;
-  oldSubmissionId: string;
-  revisionNo: number;
-  totalScore?: number | null;
-  status: string;
-  stage: string;
-  caseId: string;
+function assumed<T extends string>(value: string): T {
+  return value as T;
 }
 
 /** 案件列表查詢條件 */
@@ -503,8 +313,9 @@ export interface CaseDetailViewModel {
   hospitalId: string;
   reviewerId?: string | null;
   rereviewerId?: string | null;
-  medicalRecordType: string;
-  sourceCaseKey: string;
+  /** 契約的 full 形狀裡這兩欄可以是 null。 */
+  medicalRecordType: string | null;
+  sourceCaseKey: string | null;
   initialReviewScore?: number | null;
   finalScore?: number | null;
   createdAt?: string | null;
@@ -588,14 +399,14 @@ export class CasesService {
       params = params.set('awaitingMyAction', 'true');
     }
 
-    return this.http.get<ApiResponse<PageResponse<ReviewCaseSummaryDto>>>(this.baseUrl, { params }).pipe(
+    return this.http.get<ApiResponse<ListReviewCasesData>>(this.baseUrl, { params }).pipe(
       map(response => ({
         items: response.data.content.map(item => this.mapCaseSummary(item)),
         page: response.data.page,
         size: response.data.size,
         totalElements: response.data.totalElements,
         totalPages: response.data.totalPages,
-        projectionType: response.data.content[0]?.projectionType ?? undefined
+        projectionType: response.data.content.length > 0 ? assumed<ProjectionType>(response.data.content[0].projectionType) : undefined
       }))
     );
   }
@@ -659,7 +470,7 @@ export class CasesService {
 
   /** GET /review-cases/{caseId}/score-sheet（D-101）。不寫入讀取者紀錄，不含任何人的作答。 */
   getCaseScoreSheet(caseId: string): Observable<CaseScoreSheetViewModel> {
-    return this.http.get<ApiResponse<CaseScoreSheetViewModel>>(`${this.baseUrl}/${caseId}/score-sheet`).pipe(
+    return this.http.get<ApiResponse<GetReviewCaseScoreSheetData>>(`${this.baseUrl}/${caseId}/score-sheet`).pipe(
       map(response => ({
         caseId: response.data.caseId,
         scoreSheetVersionId: response.data.scoreSheetVersionId,
@@ -688,7 +499,7 @@ export class CasesService {
   }
 
   startInitialReview(caseId: string): Observable<CommandResultViewModel> {
-    return this.http.post<ApiResponse<StartInitialReviewResponseDto>>(`${this.baseUrl}/${caseId}/initial-review/start`, {}).pipe(
+    return this.http.post<ApiResponse<StartInitialReviewData>>(`${this.baseUrl}/${caseId}/initial-review/start`, {}).pipe(
       map(response => ({
         submissionId: response.data.submissionId
       }))
@@ -703,7 +514,7 @@ export class CasesService {
   }
 
   submitInitialReview(caseId: string): Observable<CommandResultViewModel> {
-    return this.http.post<ApiResponse<SubmitInitialReviewResponseDto>>(`${this.baseUrl}/${caseId}/initial-review/submit`, {}).pipe(
+    return this.http.post<ApiResponse<SubmitInitialReviewData>>(`${this.baseUrl}/${caseId}/initial-review/submit`, {}).pipe(
       map(response => ({
         submissionId: response.data.submissionId,
         caseId: response.data.caseId,
@@ -716,7 +527,7 @@ export class CasesService {
 
   /** D-054 第 1 點：固定目前有效的初審結果，不需要請求內容 */
   fixInitialReview(caseId: string, submissionId: string): Observable<CommandResultViewModel> {
-    return this.http.post<ApiResponse<FixInitialReviewResponseDto>>(
+    return this.http.post<ApiResponse<FixInitialReviewData>>(
       `${this.baseUrl}/${caseId}/initial-review/submissions/${submissionId}/fix`,
       {}
     ).pipe(
@@ -752,7 +563,7 @@ export class CasesService {
   }
 
   submitRereview(caseId: string, payload: RereviewSubmitPayload): Observable<CommandResultViewModel> {
-    return this.http.post<ApiResponse<SubmitRereviewResponseDto>>(`${this.baseUrl}/${caseId}/rereview/submit`, payload).pipe(
+    return this.http.post<ApiResponse<SubmitRereviewData>>(`${this.baseUrl}/${caseId}/rereview/submit`, payload).pipe(
       map(response => ({
         submissionId: response.data.submissionId,
         caseId: response.data.caseId,
@@ -764,7 +575,7 @@ export class CasesService {
 
   /** 複審的獨立結案（D-034、D-053）。submissionId 是要結案的有效複審結果；不需要請求內容。 */
   closeRereview(caseId: string, submissionId: string): Observable<CommandResultViewModel> {
-    return this.http.post<ApiResponse<CloseRereviewResponseDto>>(
+    return this.http.post<ApiResponse<CloseRereviewData>>(
       `${this.baseUrl}/${caseId}/rereview/submissions/${submissionId}/close`,
       {}
     ).pipe(
@@ -810,7 +621,7 @@ export class CasesService {
   }
 
   private fetchCaseDetail(caseId: string): Observable<CaseDetailViewModel | CaseMetadataViewModel> {
-    return this.http.get<ApiResponse<ReviewCaseDetailDto | ReviewCaseMetadataDto>>(`${this.baseUrl}/${caseId}`).pipe(
+    return this.http.get<ApiResponse<GetReviewCaseDetailData>>(`${this.baseUrl}/${caseId}`).pipe(
       map(response => this.mapCaseDetailResponse(response.data))
     );
   }
@@ -844,15 +655,16 @@ export class CasesService {
     return {
       caseId: item.caseId,
       status: item.status,
-      projectionType: item.projectionType ?? 'FULL',
+      projectionType: assumed<ProjectionType>(item.projectionType),
       batchId: item.batchId,
       hospitalId: item.hospitalId,
-      medicalRecordType: item.medicalRecordType,
-      sourceCaseKey: item.sourceCaseKey,
+      // metadata 形狀（SYSTEM_ADMIN，D-100）沒有下面四欄
+      medicalRecordType: 'medicalRecordType' in item ? item.medicalRecordType : undefined,
+      sourceCaseKey: 'sourceCaseKey' in item ? item.sourceCaseKey : undefined,
       reviewerId: item.reviewerId,
       rereviewerId: item.rereviewerId,
-      createdAt: item.createdAt,
-      assignedAt: item.assignedAt,
+      createdAt: 'createdAt' in item ? item.createdAt : undefined,
+      assignedAt: 'assignedAt' in item ? item.assignedAt : undefined,
       dueAt: item.dueAt
     };
   }
@@ -861,7 +673,7 @@ export class CasesService {
     return {
       caseId: item.caseId,
       status: item.status,
-      projectionType: item.projectionType,
+      projectionType: assumed<ProjectionType>(item.projectionType),
       actorRole: item.actorRole,
       isOwner: item.owner,
       batchId: item.batchId,
@@ -888,18 +700,24 @@ export class CasesService {
     };
   }
 
-  private mapSubmission(item: SubmissionSummaryDto): SubmissionSummaryItem {
+  /**
+   * 案件詳情的 submissions 沒有 comment 與 supersededBySubmissionId（契約的 full 形狀）；修正歷史的才有。
+   * 被取代的版本狀態是 SUPERSEDED，所以詳情那一邊只看狀態也判斷得出目前有效的版本。
+   */
+  private mapSubmission(item: SubmissionSummaryDto | RevisionHistorySubmissionDto): SubmissionSummaryItem {
+    const comment = 'comment' in item ? item.comment : undefined;
+    const supersededBySubmissionId = 'supersededBySubmissionId' in item ? item.supersededBySubmissionId : undefined;
     return {
       submissionId: item.submissionId,
-      stage: item.stage,
+      stage: assumed<'INITIAL' | 'REREVIEW'>(item.stage),
       reviewerId: item.reviewerId,
       status: item.status,
       revisionNo: item.revisionNo,
       totalScore: item.totalScore,
-      comment: item.comment,
+      comment,
       submittedAt: item.submittedAt,
-      supersededBySubmissionId: item.supersededBySubmissionId,
-      isCurrentEffective: item.status === 'SUBMITTED' && !item.supersededBySubmissionId
+      supersededBySubmissionId,
+      isCurrentEffective: item.status === 'SUBMITTED' && !supersededBySubmissionId
     };
   }
 
@@ -907,19 +725,20 @@ export class CasesService {
     return {
       submissionId: item.submissionId,
       caseId: item.caseId,
-      stage: item.stage,
+      stage: assumed<'INITIAL' | 'REREVIEW'>(item.stage),
       revisionNo: item.revisionNo,
       status: item.status,
       reviewerId: item.reviewerId,
-      answers: item.answers.map(answer => ({
+      // 三種形狀（RC-SBV-01～03）：遮罩的形狀 answers 是 null；SYSTEM_ADMIN 的白名單形狀沒有 answers、comment、分數、createdAt。
+      answers: ('answers' in item ? item.answers ?? [] : []).map(answer => ({
         itemId: answer.itemId,
         answerValue: answer.answerValue,
         derivedScore: answer.derivedScore
       })),
-      comment: item.comment,
-      attachmentRefsJson: item.attachmentRefsJson,
-      totalScore: item.totalScore,
-      createdAt: item.createdAt,
+      comment: 'comment' in item ? item.comment : undefined,
+      attachmentRefsJson: 'attachmentRefsJson' in item ? item.attachmentRefsJson : undefined,
+      totalScore: 'totalScore' in item ? item.totalScore : undefined,
+      createdAt: 'createdAt' in item ? item.createdAt : undefined,
       submittedAt: item.submittedAt,
       maskedFields: item.maskedFields ?? []
     };
@@ -960,7 +779,7 @@ export class CasesService {
 
   private mapInitialReviewContext(item: InitialReviewBootstrapDto): InitialReviewBootstrapViewModel {
     return {
-      pageMode: item.pageMode,
+      pageMode: assumed(item.pageMode),
       hasDraft: item.hasDraft,
       hasSubmittedBase: item.hasSubmittedBase,
       readonly: item.readonly,
@@ -976,7 +795,7 @@ export class CasesService {
 
   private mapRereviewContext(item: RereviewBootstrapDto): RereviewBootstrapViewModel {
     return {
-      pageMode: item.pageMode,
+      pageMode: assumed(item.pageMode),
       hasDraft: item.hasDraft,
       hasSubmittedBase: item.hasSubmittedBase,
       readonly: item.readonly,
@@ -1018,7 +837,7 @@ export class CasesService {
       sourceCaseKey: item.sourceCaseKey,
       medicalRecordType: item.medicalRecordType,
       status: item.status,
-      pageMode: item.pageMode,
+      pageMode: assumed(item.pageMode),
       blocked: item.blocked,
       blockedReason: item.blockedReason,
       allowedActions: item.allowedActions,
@@ -1048,7 +867,7 @@ export class CasesService {
       userId: item.userId,
       displayName: item.displayName,
       displayLabel: item.displayLabel,
-      role: item.role,
+      role: assumed(item.role),
       active: item.active,
       selectable: item.selectable,
       blockedReason: item.blockedReason

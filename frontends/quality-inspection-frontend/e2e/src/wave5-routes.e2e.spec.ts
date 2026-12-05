@@ -1,4 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
+import { contractResponse, contractVariantResponse } from '../../src/app/contract/contract-fixture';
+import { fullCaseDetailSample, initialReviewContextSample, rereviewContextSample } from '../../src/app/contract/contract-samples';
+import { CaseStatus, GetCaseAssignmentContextData } from '../../src/app/contract/http-contract.generated';
 
 async function mockAssignmentCase(
   page: Page,
@@ -14,25 +17,25 @@ async function mockAssignmentCase(
 ): Promise<void> {
   const caseId = options?.caseId ?? 'CASE-011';
   const commandStatus = options?.commandStatus ?? 200;
-  let status = options?.mode === 'MIXED_ASSIGNMENT' ? 'PENDING_REREVIEW' : 'SELECTED_PENDING_ASSIGNMENT';
+  let status: CaseStatus = options?.mode === 'MIXED_ASSIGNMENT' ? 'PENDING_REREVIEW' : 'SELECTED_PENDING_ASSIGNMENT';
   let mode = options?.mode ?? 'ASSIGN_INITIAL';
   let blocked = options?.blocked ?? false;
   let blockedReason = options?.blockedReason ?? null;
   let allowedActions = options?.allowedActions ?? (mode === 'MIXED_ASSIGNMENT' ? ['ASSIGN_REREVIEWER'] : ['ASSIGN_REVIEWER']);
-  let currentReviewer: Record<string, unknown> | null = null;
-  let currentRereviewer: Record<string, unknown> | null = null;
+  let currentReviewer: GetCaseAssignmentContextData['currentReviewer'] = null;
+  const currentRereviewer: GetCaseAssignmentContextData['currentRereviewer'] = null;
 
   await page.route(`**/api/quality-inspection/review-cases/${caseId}/assignment-context`, async route => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractResponse('GET /review-cases/{caseId}/assignment-context', {
           caseId,
           projectId: 'PROJECT-001',
+          projectName: '2026 年第二季品質審查',
           batchId: 'BATCH-001',
           hospitalId: 'H001',
+          sourceCaseKey: 'SK-011',
           medicalRecordType: 'OUTPATIENT',
           status,
           pageMode: mode,
@@ -44,8 +47,7 @@ async function mockAssignmentCase(
           reviewerDueAt: '2026-04-20T12:00:00+08:00',
           rereviewerDueAt: mode === 'MIXED_ASSIGNMENT' ? '2026-04-26T12:00:00+08:00' : null,
           effectiveDueAt: mode === 'MIXED_ASSIGNMENT' ? '2026-04-26T12:00:00+08:00' : '2026-04-20T12:00:00+08:00'
-        }
-      })
+        }))
     });
   });
 
@@ -53,9 +55,7 @@ async function mockAssignmentCase(
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: [
+      body: JSON.stringify(contractResponse('GET /review-cases/{caseId}/assignment-candidates', [
           {
             userId: 'reviewer-1',
             displayName: 'Dr. Reviewer One',
@@ -74,8 +74,7 @@ async function mockAssignmentCase(
             selectable: false,
             blockedReason: 'CANDIDATE_INACTIVE'
           }
-        ]
-      })
+        ]))
     });
   });
 
@@ -83,9 +82,7 @@ async function mockAssignmentCase(
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: [
+      body: JSON.stringify(contractResponse('GET /review-cases/{caseId}/assignment-candidates', [
           {
             userId: 'rereviewer-1',
             displayName: 'Dr. ReReviewer One',
@@ -104,8 +101,7 @@ async function mockAssignmentCase(
             selectable: false,
             blockedReason: 'REREVIEWER_SAME_AS_REVIEWER'
           }
-        ]
-      })
+        ]))
     });
   });
 
@@ -126,12 +122,7 @@ async function mockAssignmentCase(
       status: commandStatus,
       contentType: 'application/json',
       body: JSON.stringify(commandStatus === 200
-        ? {
-            success: true,
-            data: {
-              caseId
-            }
-          }
+        ? contractResponse('POST /review-cases/{caseId}/assign-reviewer', null)
         : {
             success: false,
             message: 'assignment failed'
@@ -158,9 +149,7 @@ async function mockInitialReviewCase(
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractVariantResponse('GET /review-cases/{caseId}', 'full', fullCaseDetailSample({
           caseId,
           projectId: 'PROJECT-001',
           batchId: 'BATCH-001',
@@ -175,7 +164,7 @@ async function mockInitialReviewCase(
           projectionType: 'FULL',
           actorRole: 'REVIEWER',
           owner: true,
-          initialReviewContext: {
+          initialReviewContext: initialReviewContextSample({
             pageMode: 'REVISION',
             hasDraft: false,
             hasSubmittedBase: true,
@@ -190,9 +179,8 @@ async function mockInitialReviewCase(
               status: 'SUBMITTED',
               submittedAt: '2026-04-15T09:00:00+08:00'
             }
-          }
-        }
-      })
+          })
+        })))
     });
   });
 
@@ -200,9 +188,7 @@ async function mockInitialReviewCase(
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractVariantResponse('GET /review-submissions/{submissionId}', 'full', {
           submissionId: 'SUB-INITIAL-002',
           caseId,
           stage: 'INITIAL',
@@ -213,10 +199,12 @@ async function mockInitialReviewCase(
             { itemId: 'ITEM-1', answerValue: '5', derivedScore: 5 }
           ],
           comment: 'revision base comment',
+          attachmentRefsJson: null,
           totalScore: 5,
-          maskedFields: []
-        }
-      })
+          createdAt: '2026-04-15T08:00:00+08:00',
+          submittedAt: '2026-04-15T09:00:00+08:00',
+          maskedFields: null
+        }))
     });
   });
 
@@ -226,9 +214,7 @@ async function mockInitialReviewCase(
       status: commandStatus,
       contentType: 'application/json',
       body: JSON.stringify(commandStatus === 200
-        ? {
-            success: true,
-            data: {
+        ? contractResponse('POST /review-cases/{caseId}/initial-review/submissions/{submissionId}/revise', {
               newSubmissionId: 'SUB-INITIAL-003',
               oldSubmissionId: 'SUB-INITIAL-002',
               revisionNo: 3,
@@ -236,8 +222,7 @@ async function mockInitialReviewCase(
               status: 'SUBMITTED',
               stage: 'INITIAL',
               caseId
-            }
-          }
+            })
         : {
             success: false,
             message: 'revise failed'
@@ -252,9 +237,7 @@ async function mockCaseScoreSheet(page: Page, caseId: string): Promise<void> {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractResponse('GET /review-cases/{caseId}/score-sheet', {
           caseId,
           scoreSheetVersionId: 'SS-001',
           sections: [
@@ -269,8 +252,7 @@ async function mockCaseScoreSheet(page: Page, caseId: string): Promise<void> {
               ]
             }
           ]
-        }
-      })
+        }))
     });
   });
 }
@@ -292,9 +274,7 @@ async function mockRereviewCase(  page: Page,
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractVariantResponse('GET /review-cases/{caseId}', 'full', fullCaseDetailSample({
           caseId,
           projectId: 'PROJECT-001',
           batchId: 'BATCH-001',
@@ -309,7 +289,7 @@ async function mockRereviewCase(  page: Page,
           projectionType: 'FULL',
           actorRole: 'REREVIEWER',
           owner: true,
-          rereviewContext: {
+          rereviewContext: rereviewContextSample({
             pageMode: 'REVISION',
             hasDraft: false,
             hasSubmittedBase: true,
@@ -330,9 +310,8 @@ async function mockRereviewCase(  page: Page,
             // D-033：後端若誤送這些值，頁面也不得顯示
             initialTotalScore: 79,
             finalScore: 84
-          }
-        }
-      })
+          })
+        })))
     });
   });
 
@@ -340,9 +319,7 @@ async function mockRereviewCase(  page: Page,
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractVariantResponse('GET /review-submissions/{submissionId}', 'full', {
           submissionId: 'SUB-REREVIEW-002',
           caseId,
           stage: 'REREVIEW',
@@ -353,10 +330,12 @@ async function mockRereviewCase(  page: Page,
             { itemId: 'ITEM-1', answerValue: '4', derivedScore: 4 }
           ],
           comment: 'revise base',
+          attachmentRefsJson: null,
           totalScore: 84,
-          maskedFields: []
-        }
-      })
+          createdAt: '2026-04-15T10:00:00+08:00',
+          submittedAt: '2026-04-15T11:00:00+08:00',
+          maskedFields: null
+        }))
     });
   });
 
@@ -366,9 +345,7 @@ async function mockRereviewCase(  page: Page,
       status: commandStatus,
       contentType: 'application/json',
       body: JSON.stringify(commandStatus === 200
-        ? {
-            success: true,
-            data: {
+        ? contractResponse('POST /review-cases/{caseId}/rereview/submissions/{submissionId}/revise', {
               newSubmissionId: 'SUB-REREVIEW-003',
               oldSubmissionId: 'SUB-REREVIEW-002',
               revisionNo: 3,
@@ -376,8 +353,7 @@ async function mockRereviewCase(  page: Page,
               status: 'SUBMITTED',
               stage: 'REREVIEW',
               caseId
-            }
-          }
+            })
         : {
             success: false,
             message: 'revise failed'
@@ -393,9 +369,7 @@ async function mockManagerCaseDetail(page: Page, caseId: string): Promise<void> 
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractVariantResponse('GET /review-cases/{caseId}', 'full', fullCaseDetailSample({
           caseId,
           projectId: 'PROJECT-001',
           batchId: 'BATCH-001',
@@ -408,29 +382,26 @@ async function mockManagerCaseDetail(page: Page, caseId: string): Promise<void> 
           submissions: [
             {
               submissionId: 'SUB-INITIAL-001', stage: 'INITIAL', reviewerId: 'reviewer-1', status: 'SUBMITTED',
-              revisionNo: 1, totalScore: 16, submittedAt: '2026-12-01T02:00:00Z', supersededBySubmissionId: null
+              revisionNo: 1, totalScore: 16, submittedAt: '2026-12-01T02:00:00Z'
             }
           ],
           latestRereviewSubmissionId: null,
           projectionType: 'FULL',
           actorRole: 'HOSPITAL_MANAGER',
           owner: false
-        }
-      })
+        })))
     });
   });
   await page.route('**/api/quality-inspection/review-submissions/SUB-INITIAL-001', async route => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
+      body: JSON.stringify(contractVariantResponse('GET /review-submissions/{submissionId}', 'full', {
           submissionId: 'SUB-INITIAL-001', caseId, stage: 'INITIAL', revisionNo: 1, status: 'SUBMITTED',
           reviewerId: 'reviewer-1', answers: [{ itemId: 'ITEM-1', answerValue: '16', derivedScore: 16 }],
-          comment: '病歷記載完整，簽章齊全。', totalScore: 16, submittedAt: '2026-12-01T02:00:00Z', maskedFields: []
-        }
-      })
+          comment: '病歷記載完整，簽章齊全。', attachmentRefsJson: null, totalScore: 16,
+          createdAt: '2026-12-01T01:00:00Z', submittedAt: '2026-12-01T02:00:00Z', maskedFields: null
+        }))
     });
   });
 }
