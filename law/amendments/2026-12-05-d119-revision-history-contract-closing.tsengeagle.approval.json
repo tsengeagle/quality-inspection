@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d119-revision-history-contract-closing",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:66627a2b86dcf6b07777b136048f9d10ec316a5c7209b200404a5402513c2c64",
+  "reviewed_commit": "8d54a398632bd1f98739d0e40f6b9f55bfa1c714",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEA4wsr2pJvaTURlnHSLxO0A35nbGvFqFrQ4oHnPRbOp12B+eoj2afPB\nvWUXcIJskcFlJyrI+ngIpEB9Seh89fYBAQAAAZc=\n-----END SSH SIGNATURE-----\n"
+}
