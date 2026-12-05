@@ -12,12 +12,36 @@ import {
   CasesService,
   CommandResultViewModel
 } from '../services/cases.service';
+import {
+  AssignmentAction,
+  AssignmentBlockedReason,
+  AssignmentCandidateBlockedReason
+} from '../../../contract/http-contract.generated';
 
 export type CaseAssignmentMode =
   | 'ASSIGN_INITIAL'
   | 'REASSIGN_INITIAL'
   | 'MIXED_ASSIGNMENT'
   | 'READONLY_BLOCKED';
+
+/**
+ * 不可分派原因的訊息（D-118 第 7 點）。用契約的列舉當鍵：契約多一個值而這裡沒有補，編譯就失敗。
+ */
+const ASSIGNMENT_BLOCKED_MESSAGES: Record<AssignmentBlockedReason, string> = {
+  CASE_ALREADY_CLOSED: '此案件已結案，不能進行分派或改派。',
+  CASE_ALREADY_CANCELLED: '此案件已取消，不能進行分派或改派。',
+  CASE_NOT_ASSIGNABLE_IN_CURRENT_STATUS: '此案件目前狀態不允許分派或改派。',
+  REVIEWER_ASSIGNMENT_MISSING: '此案件狀態為待初審，但查無初審醫師的指派資料，暫時不能改派。'
+};
+
+/** 候選人不可選的原因的訊息（D-118 第 7 點），同樣用契約的列舉當鍵。 */
+const CANDIDATE_BLOCKED_MESSAGES: Record<AssignmentCandidateBlockedReason, string> = {
+  CANDIDATE_INACTIVE: '此候選人目前未啟用，不能指派。',
+  INITIAL_ASSIGNMENT_NOT_ALLOWED: '此案件目前不能指派或改派初審醫師。',
+  REREVIEW_ASSIGNMENT_NOT_ALLOWED: '此案件目前不能指派或改派複審醫師。',
+  REREVIEWER_SAME_AS_REVIEWER: '複審醫師不可與目前初審醫師相同。',
+  REREVIEWER_HAS_READ_INITIAL: '此人已讀過本案的初審內容，不能擔任複審醫師。'
+};
 
 export interface CaseAssignmentContext {
   caseId: string;
@@ -26,8 +50,9 @@ export interface CaseAssignmentContext {
   status: string;
   stageLabel: string;
   sourceCaseKey?: string;
-  allowedActions: string[];
-  blockedReason: string | null;
+  allowedActions: AssignmentAction[];
+  /** 後端說的不可分派原因。載入失敗不放在這裡，看 loadError（D-118 第 6 點）。 */
+  blockedReason: AssignmentBlockedReason | null;
   blocked: boolean;
   reviewerName?: string;
   rereviewerName?: string;
@@ -403,8 +428,7 @@ export class CaseAssignmentPageComponent implements OnInit {
             ...this.createDefaultContext(this.caseId),
             status: '',
             stageLabel: caseLoadErrorLabel(this.loadError),
-            blocked: true,
-            blockedReason: 'ASSIGNMENT_CONTEXT_LOAD_FAILED'
+            blocked: true
           });
         }
       });
@@ -525,39 +549,24 @@ export class CaseAssignmentPageComponent implements OnInit {
       case 'NOT_FOUND':
         return '案件不存在。';
       default:
-        return this.resolveBlockedBannerMessage('ASSIGNMENT_CONTEXT_LOAD_FAILED');
-    }
-  }
-
-  private resolveBlockedBannerMessage(blockedReason: string | null): string {
-    switch (blockedReason) {
-      case 'CASE_ALREADY_CLOSED':
-        return '此案件已結案，不能進行分派或改派。';
-      case 'CASE_ALREADY_CANCELLED':
-        return '此案件已取消，不能進行分派或改派。';
-      case 'CASE_NOT_ASSIGNABLE_IN_CURRENT_STATUS':
-        return '此案件目前狀態不允許分派或改派。';
-      case 'ASSIGNMENT_CONTEXT_LOAD_FAILED':
         return '案件分派資料載入失敗，請稍後重試或返回案件詳情。';
-      default:
-        return '此案件目前不可進行分派或改派。';
     }
   }
 
-  formatCandidateBlockedReason(blockedReason: string | null | undefined): string {
-    switch (blockedReason) {
-      case 'CANDIDATE_INACTIVE':
-        return '此候選人目前未啟用，不能指派。';
-      case 'REREVIEWER_SAME_AS_REVIEWER':
-        return '複審醫師不可與目前初審醫師相同。';
-      case 'HOSPITAL_SCOPE_MISMATCH':
-        return '此候選人不在目前院區或授權範圍內。';
-      default:
-        return blockedReason ?? '';
-    }
+  private resolveBlockedBannerMessage(blockedReason: AssignmentBlockedReason | null): string {
+    // 後端標了不可分派卻沒有給原因（例如只靠案件狀態判斷），或執行時送了契約以外的值，用通用的訊息
+    return (blockedReason && ASSIGNMENT_BLOCKED_MESSAGES[blockedReason]) || '此案件目前不可進行分派或改派。';
   }
 
-  private hasAllowedAction(action: string): boolean {
+  formatCandidateBlockedReason(blockedReason: AssignmentCandidateBlockedReason | null | undefined): string {
+    if (!blockedReason) {
+      return '';
+    }
+    // 執行時送了契約以外的值：給一句話，不把英文代碼顯示在畫面上
+    return CANDIDATE_BLOCKED_MESSAGES[blockedReason] ?? '此候選人目前不能指派。';
+  }
+
+  private hasAllowedAction(action: AssignmentAction): boolean {
     return this.assignmentContext?.allowedActions.includes(action) ?? false;
   }
 

@@ -11,6 +11,7 @@ import { ReviewFormSummaryStripComponent } from '../components/review-form-summa
 import { ReviewVersionSummaryRegionComponent } from '../components/review-version-summary-region/review-version-summary-region.component';
 import { ScoreSheetAnswerFormComponent } from '../components/score-sheet-answer-form/score-sheet-answer-form.component';
 import { StatusOrBlockedBannerComponent } from '../components/status-or-blocked-banner/status-or-blocked-banner.component';
+import { InitialReviewAction } from '../../../contract/http-contract.generated';
 import { CaseDetailViewModel, CaseScoreSheetItem, CaseScoreSheetViewModel, CasesService } from '../services/cases.service';
 import { InitialReviewPageComponent } from './initial-review-page.component';
 
@@ -441,7 +442,7 @@ describe('InitialReviewPageComponent', () => {
   });
   // ---- D-054 第 9 點：初審頁的「固定初審」按鈕 ----
 
-  function revisionDetail(allowedActions: string[], status = 'INITIAL_REVIEW_COMPLETED'): CaseDetailViewModel {
+  function revisionDetail(allowedActions: InitialReviewAction[], status = 'INITIAL_REVIEW_COMPLETED'): CaseDetailViewModel {
     // 表單顯示的提交必須與固定目標（basedOnVersion）一致，按鈕才會啟用
     casesService.getSubmissionDetail.and.returnValue(of(revisionBaseSubmission()));
     return buildDetail({
@@ -1014,6 +1015,14 @@ describe('InitialReviewPageComponent', () => {
       expect(text).not.toContain('CANCELLED');
       expect(text).not.toContain('無權限');
       expect(fixture.nativeElement.querySelector('.initial-review-shell')).toBeNull();
+    });
+
+    it('does not put a made-up value into the backend blockedReason (D-118 第 6 點)', () => {
+      renderLoadError(500);
+
+      expect(component.context.blockedReason).toBeNull();
+      expect(component.loadError).toBe('FAILED');
+      expect(component.mode).toBe('READONLY_BLOCKED');
     });
   });
 

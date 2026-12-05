@@ -1,7 +1,14 @@
 import { expect, Page, test } from '@playwright/test';
 import { contractResponse, contractVariantResponse } from '../../src/app/contract/contract-fixture';
 import { fullCaseDetailSample, initialReviewContextSample, rereviewContextSample } from '../../src/app/contract/contract-samples';
-import { CaseStatus, GetCaseAssignmentContextData } from '../../src/app/contract/http-contract.generated';
+import {
+  AssignmentAction,
+  AssignmentBlockedReason,
+  CaseStatus,
+  GetCaseAssignmentContextData,
+  InitialReviewAction,
+  RereviewAction
+} from '../../src/app/contract/http-contract.generated';
 
 async function mockAssignmentCase(
   page: Page,
@@ -9,8 +16,8 @@ async function mockAssignmentCase(
     caseId?: string;
     mode?: 'ASSIGN_INITIAL' | 'REASSIGN_INITIAL' | 'MIXED_ASSIGNMENT' | 'READONLY_BLOCKED';
     blocked?: boolean;
-    blockedReason?: string | null;
-    allowedActions?: string[];
+    blockedReason?: AssignmentBlockedReason | null;
+    allowedActions?: AssignmentAction[];
     commandStatus?: number;
     onCommandRequest?: (body: unknown) => void;
   }
@@ -21,7 +28,7 @@ async function mockAssignmentCase(
   let mode = options?.mode ?? 'ASSIGN_INITIAL';
   let blocked = options?.blocked ?? false;
   let blockedReason = options?.blockedReason ?? null;
-  let allowedActions = options?.allowedActions ?? (mode === 'MIXED_ASSIGNMENT' ? ['ASSIGN_REREVIEWER'] : ['ASSIGN_REVIEWER']);
+  let allowedActions: AssignmentAction[] = options?.allowedActions ?? (mode === 'MIXED_ASSIGNMENT' ? ['ASSIGN_REREVIEWER'] : ['ASSIGN_REVIEWER']);
   let currentReviewer: GetCaseAssignmentContextData['currentReviewer'] = null;
   const currentRereviewer: GetCaseAssignmentContextData['currentRereviewer'] = null;
 
@@ -135,14 +142,14 @@ async function mockInitialReviewCase(
   page: Page,
   options?: {
     caseId?: string;
-    allowedActions?: string[];
+    allowedActions?: InitialReviewAction[];
     commandStatus?: number;
     onReviseRequest?: (body: unknown) => void;
   }
 ): Promise<void> {
   const caseId = options?.caseId ?? 'CASE-012';
   await mockCaseScoreSheet(page, caseId);
-  const allowedActions = options?.allowedActions ?? ['REVISE_INITIAL_REVIEW'];
+  const allowedActions: InitialReviewAction[] = options?.allowedActions ?? ['REVISE_INITIAL_REVIEW'];
   const commandStatus = options?.commandStatus ?? 200;
 
   await page.route(`**/api/quality-inspection/review-cases/${caseId}`, async route => {
@@ -260,14 +267,14 @@ async function mockCaseScoreSheet(page: Page, caseId: string): Promise<void> {
 async function mockRereviewCase(  page: Page,
   options?: {
     caseId?: string;
-    allowedActions?: string[];
+    allowedActions?: RereviewAction[];
     commandStatus?: number;
     onReviseRequest?: (body: unknown) => void;
   }
 ): Promise<void> {
   const caseId = options?.caseId ?? 'CASE-013';
   await mockCaseScoreSheet(page, caseId);
-  const allowedActions = options?.allowedActions ?? ['REVISE_REREVIEW'];
+  const allowedActions: RereviewAction[] = options?.allowedActions ?? ['REVISE_REREVIEW'];
   const commandStatus = options?.commandStatus ?? 500;
 
   await page.route(`**/api/quality-inspection/review-cases/${caseId}`, async route => {

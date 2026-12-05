@@ -14,10 +14,7 @@ export type SamplingExecuteMode =
   | 'EXECUTE_FAILED'
   | 'READONLY_BLOCKED';
 
-export type BlockedReason =
-  | 'PROJECT_NOT_ACTIVE'
-  | 'PROJECT_VERSION_NOT_PUBLISHED'
-  | null;
+export type BlockedReason = SamplingExecuteBlockedReason;
 
 @Component({
   selector: 'app-sampling-execute-page',
@@ -144,7 +141,7 @@ export class SamplingExecutePageComponent implements OnInit {
   resolveMode(context: SamplingExecuteContext): void {
     if (context.blockedReason) {
       this.mode = 'READONLY_BLOCKED';
-      this.blockedReason = context.blockedReason as BlockedReason;
+      this.blockedReason = context.blockedReason;
     } else if (context.executing) {
       this.mode = 'EXECUTING';
       this.blockedReason = null;

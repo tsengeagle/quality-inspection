@@ -27,6 +27,7 @@ import {
   InitialReviewDraftPayload,
   SubmissionDetailViewModel
 } from '../services/cases.service';
+import { InitialReviewAction, InitialReviewBlockedReason } from '../../../contract/http-contract.generated';
 import { dueAtTextInStage, INITIAL_STAGE_STATUSES } from '../models/case-due-date';
 
 export type InitialReviewMode = 'NEW' | 'EDIT_DRAFT' | 'REVISION' | 'READONLY_BLOCKED';
@@ -38,7 +39,8 @@ export interface InitialReviewContext {
   stageLabel: string;
   /** 截止日的顯示文字（D-111 第 5 點）；null 時不顯示（還沒載入、載入失敗）。 */
   dueAtText: string | null;
-  blockedReason: string | null;
+  /** 後端說的不可作業原因。載入失敗不放在這裡，看 loadError（D-118 第 6 點）。 */
+  blockedReason: InitialReviewBlockedReason | null;
   hasDraft: boolean;
   hasSubmittedBase: boolean;
   basedOnVersion?: SubmissionRef;
@@ -93,8 +95,7 @@ export class InitialReviewPageComponent implements OnInit {
         this.applyContext({
           ...this.createDefaultContext(this.caseId),
           status: '',
-          stageLabel: caseLoadErrorLabel(this.loadError),
-          blockedReason: 'CASE_DETAIL_LOAD_FAILED'
+          stageLabel: caseLoadErrorLabel(this.loadError)
         });
       }
     });
@@ -529,7 +530,7 @@ export class InitialReviewPageComponent implements OnInit {
     return this.bootstrap?.basedOnVersion?.submissionId;
   }
 
-  private hasAllowedAction(action: string): boolean {
+  private hasAllowedAction(action: InitialReviewAction): boolean {
     return this.bootstrap?.allowedActions.includes(action) ?? false;
   }
 

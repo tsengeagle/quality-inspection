@@ -13,6 +13,11 @@ import {
   AssignmentContextViewModel,
   CasesService
 } from '../services/cases.service';
+import {
+  ASSIGNMENT_BLOCKED_REASON_VALUES,
+  ASSIGNMENT_CANDIDATE_BLOCKED_REASON_VALUES,
+  AssignmentBlockedReason
+} from '../../../contract/http-contract.generated';
 import { CaseAssignmentPageComponent } from './case-assignment-page.component';
 
 describe('CaseAssignmentPageComponent', () => {
@@ -250,6 +255,86 @@ describe('CaseAssignmentPageComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/cases', 'CASE-011']);
   });
 
+  describe('不可分派的原因都有中文訊息（D-118 第 7 點）', () => {
+    const GENERIC = '此案件目前不可進行分派或改派。';
+
+    function renderBlocked(blockedReason: AssignmentBlockedReason): string {
+      casesService.getAssignmentContext.and.returnValue(of(buildAssignmentContext({
+        status: 'PENDING_INITIAL_REVIEW',
+        pageMode: 'READONLY_BLOCKED',
+        blocked: true,
+        blockedReason,
+        allowedActions: []
+      })));
+      fixture.detectChanges();
+      return component.bannerMessage;
+    }
+
+    it('says the reviewer assignment is missing for REVIEWER_ASSIGNMENT_MISSING', () => {
+      expect(renderBlocked('REVIEWER_ASSIGNMENT_MISSING')).toContain('查無初審醫師的指派資料');
+      expect(fixture.nativeElement.textContent).toContain('查無初審醫師的指派資料');
+    });
+
+    ASSIGNMENT_BLOCKED_REASON_VALUES.forEach(reason => {
+      it(`has its own banner message for ${reason}`, () => {
+        const message = renderBlocked(reason);
+
+        expect(message).not.toBe(GENERIC);
+        expect(message).not.toMatch(/[A-Z]{3,}/);
+      });
+    });
+
+    ASSIGNMENT_CANDIDATE_BLOCKED_REASON_VALUES.forEach(reason => {
+      it(`has a candidate message for ${reason} instead of the raw code`, () => {
+        const message = component.formatCandidateBlockedReason(reason);
+
+        expect(message.length).toBeGreaterThan(0);
+        expect(message).not.toMatch(/[A-Z]{3,}/);
+      });
+    });
+
+    it('gives every candidate reason a different message', () => {
+      const messages = ASSIGNMENT_CANDIDATE_BLOCKED_REASON_VALUES.map(r => component.formatCandidateBlockedReason(r));
+
+      expect(new Set(messages).size).toBe(ASSIGNMENT_CANDIDATE_BLOCKED_REASON_VALUES.length);
+    });
+
+    it('renders the message of a candidate who has read the initial review', () => {
+      casesService.getAssignmentContext.and.returnValue(of(buildAssignmentContext({
+        status: 'PENDING_REREVIEW',
+        pageMode: 'MIXED_ASSIGNMENT',
+        allowedActions: ['ASSIGN_REREVIEWER']
+      })));
+      casesService.getAssignmentCandidates.and.callFake((_: string, role: 'REVIEWER' | 'REREVIEWER') => of(
+        role === 'REVIEWER' ? buildReviewerCandidates() : [{
+          userId: 'reader-1',
+          displayName: 'Dr. Reader',
+          displayLabel: 'reader-1 | Dr. Reader',
+          role: 'REREVIEWER' as const,
+          active: true,
+          selectable: false,
+          blockedReason: 'REREVIEWER_HAS_READ_INITIAL' as const
+        }]
+      ));
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain('已讀過本案的初審內容');
+      expect(fixture.nativeElement.textContent).not.toContain('REREVIEWER_HAS_READ_INITIAL');
+    });
+
+    it('does not show a raw code when the backend sends a value outside the contract', () => {
+      const message = component.formatCandidateBlockedReason('SOMETHING_NEW' as never);
+
+      expect(message).toBe('此候選人目前不能指派。');
+    });
+
+    it('shows nothing for a candidate without a blocked reason', () => {
+      expect(component.formatCandidateBlockedReason(null)).toBe('');
+      expect(component.formatCandidateBlockedReason(undefined)).toBe('');
+    });
+  });
+
   describe('分派資料載入失敗時的畫面（UI-011；實測的 X-06）', () => {
     function renderLoadError(status: number): void {
       casesService.getAssignmentContext.and.returnValue(throwError(() => ({ status })));
@@ -291,6 +376,13 @@ describe('CaseAssignmentPageComponent', () => {
       expect(text()).toContain('案件分派資料載入失敗');
       expect(text()).not.toContain('無權限');
       expectOnlyNoticeAndWayBack();
+    });
+
+    it('does not put a made-up value into the backend blockedReason (D-118 第 6 點)', () => {
+      renderLoadError(500);
+
+      expect(component.context.blockedReason).toBeNull();
+      expect(component.loadError).toBe('FAILED');
     });
   });
 });

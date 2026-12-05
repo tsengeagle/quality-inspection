@@ -29,6 +29,7 @@ import {
   RereviewSubmitPayload,
   SubmissionDetailViewModel
 } from '../services/cases.service';
+import { RereviewAction, RereviewBlockedReason } from '../../../contract/http-contract.generated';
 import { dueAtTextInStage, REREVIEW_STAGE_STATUSES } from '../models/case-due-date';
 
 export type RereviewMode =
@@ -44,7 +45,8 @@ export interface RereviewContext {
   stageLabel: string;
   /** 截止日的顯示文字（D-111 第 5 點）；null 時不顯示（還沒載入、載入失敗）。 */
   dueAtText: string | null;
-  blockedReason: string | null;
+  /** 後端說的不可作業原因。載入失敗不放在這裡，看 loadError（D-118 第 6 點）。 */
+  blockedReason: RereviewBlockedReason | null;
   hasDraft: boolean;
   hasSubmittedBase: boolean;
   basedOnVersion?: SubmissionRef;
@@ -104,8 +106,7 @@ export class RereviewPageComponent implements OnInit {
         this.applyContext({
           ...this.createDefaultContext(this.caseId),
           status: '',
-          stageLabel: caseLoadErrorLabel(this.loadError),
-          blockedReason: 'CASE_DETAIL_LOAD_FAILED'
+          stageLabel: caseLoadErrorLabel(this.loadError)
         });
       }
     });
@@ -560,7 +561,7 @@ export class RereviewPageComponent implements OnInit {
     return this.bootstrap?.basedOnVersion?.submissionId;
   }
 
-  private hasAllowedAction(action: string): boolean {
+  private hasAllowedAction(action: RereviewAction): boolean {
     return this.bootstrap?.allowedActions.includes(action) ?? false;
   }
 

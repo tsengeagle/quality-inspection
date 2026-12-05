@@ -289,4 +289,267 @@ class ReviewCaseQueryApiTest {
                         .header("api-key", hmToken))
                 .andExpect(status().isBadRequest());
     }
+
+    // --- D-118：契約列舉的每個值都要有 HTTP 測試觀察到（E-12）---
+
+    private ReviewCaseEntity newCase(String caseId, CaseStatus status, String reviewerId, String rereviewerId) {
+        ReviewCaseEntity e = new ReviewCaseEntity();
+        e.setCaseId(caseId);
+        e.setBatchId("b1");
+        e.setProjectId("p1");
+        e.setHospitalId("H001");
+        e.setSourceCaseKey("SK-001");
+        e.setMedicalRecordType("OUTPATIENT");
+        e.setStatus(status);
+        // 指派一定帶指派時間（契約：currentReviewer.assignedAt 不可為 null）
+        if (reviewerId != null) {
+            e.setReviewerId(reviewerId);
+            e.setReviewerAssignedAt(Instant.parse("2026-04-01T08:00:00Z"));
+        }
+        if (rereviewerId != null) {
+            e.setRereviewerId(rereviewerId);
+            e.setRereviewerAssignedAt(Instant.parse("2026-04-03T08:00:00Z"));
+        }
+        return e;
+    }
+
+    @Test
+    void getCaseDetail_assignedReviewerWithoutSubmission_canStartInitialReview_D118() throws Exception {
+        caseRepo.save(newCase("c1", CaseStatus.PENDING_INITIAL_REVIEW, "reviewer-1", null));
+
+        mockMvc.perform(get("/review-cases/c1").header("api-key", reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.initialReviewContext.pageMode").value("NEW_INITIAL_REVIEW"))
+                .andExpect(jsonPath("$.data.initialReviewContext.blockedReason").isEmpty())
+                .andExpect(jsonPath("$.data.initialReviewContext.allowedActions.length()").value(1))
+                .andExpect(jsonPath("$.data.initialReviewContext.allowedActions[0]").value("START_INITIAL_REVIEW"));
+    }
+
+    @Test
+    void getCaseDetail_completedUnfixedInitialReview_canReviseAndFix_D054_D118() throws Exception {
+        ReviewCaseEntity e = newCase("c1", CaseStatus.INITIAL_REVIEW_COMPLETED, "reviewer-1", null);
+        e.setLatestInitialSubmissionId("sub-init-1");
+        caseRepo.save(e);
+        seedSubmission("sub-init-1", "c1", ReviewStage.INITIAL, "reviewer-1",
+                SubmissionStatus.SUBMITTED, 1, BigDecimal.valueOf(82), Instant.parse("2026-04-01T09:00:00Z"));
+
+        mockMvc.perform(get("/review-cases/c1").header("api-key", reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.initialReviewContext.pageMode").value("REVISION"))
+                .andExpect(jsonPath("$.data.initialReviewContext.allowedActions.length()").value(2))
+                .andExpect(jsonPath("$.data.initialReviewContext.allowedActions[0]").value("REVISE_INITIAL_REVIEW"))
+                .andExpect(jsonPath("$.data.initialReviewContext.allowedActions[1]").value("FIX_INITIAL_REVIEW"));
+    }
+
+    @Test
+    void getCaseDetail_formerReviewerAfterReassignment_isBlockedAsNotAssigned_D118() throws Exception {
+        // reviewer-1 提交過初審，之後案件改派給 reviewer-2：仍可讀（提交者），但不是指派醫師
+        caseRepo.save(newCase("c1", CaseStatus.PENDING_INITIAL_REVIEW, "reviewer-2", null));
+        seedSubmission("sub-init-old", "c1", ReviewStage.INITIAL, "reviewer-1",
+                SubmissionStatus.SUBMITTED, 1, BigDecimal.valueOf(70), Instant.parse("2026-04-01T09:00:00Z"));
+
+        mockMvc.perform(get("/review-cases/c1").header("api-key", reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.initialReviewContext.pageMode").value("READONLY_BLOCKED"))
+                .andExpect(jsonPath("$.data.initialReviewContext.blockedReason").value("NOT_ASSIGNED_REVIEWER"))
+                .andExpect(jsonPath("$.data.initialReviewContext.allowedActions").isEmpty());
+    }
+
+    @Test
+    void getCaseDetail_closedCase_isBlockedForAssignedReviewer_D118() throws Exception {
+        caseRepo.save(newCase("c1", CaseStatus.CLOSED, "reviewer-1", null));
+
+        mockMvc.perform(get("/review-cases/c1").header("api-key", reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.initialReviewContext.pageMode").value("READONLY_BLOCKED"))
+                .andExpect(jsonPath("$.data.initialReviewContext.blockedReason").value("CASE_ALREADY_CLOSED"));
+    }
+
+    @Test
+    void getCaseDetail_cancelledCase_isBlockedForAssignedReviewer_D118() throws Exception {
+        caseRepo.save(newCase("c1", CaseStatus.CANCELLED, "reviewer-1", null));
+
+        mockMvc.perform(get("/review-cases/c1").header("api-key", reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.initialReviewContext.pageMode").value("READONLY_BLOCKED"))
+                .andExpect(jsonPath("$.data.initialReviewContext.blockedReason").value("CASE_ALREADY_CANCELLED"));
+    }
+
+    @Test
+    void getCaseDetail_fixedInitialReview_isBlockedForAssignedReviewer_D054_D118() throws Exception {
+        ReviewCaseEntity e = newCase("c1", CaseStatus.PENDING_REREVIEW, "reviewer-1", null);
+        e.setLatestInitialSubmissionId("sub-init-1");
+        e.setInitialFixedAt(Instant.parse("2026-04-02T09:00:00Z"));
+        e.setInitialFixedBy("reviewer-1");
+        e.setInitialFixedSubmissionId("sub-init-1");
+        caseRepo.save(e);
+        seedSubmission("sub-init-1", "c1", ReviewStage.INITIAL, "reviewer-1",
+                SubmissionStatus.SUBMITTED, 1, BigDecimal.valueOf(82), Instant.parse("2026-04-01T09:00:00Z"));
+
+        mockMvc.perform(get("/review-cases/c1").header("api-key", reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.initialReviewContext.pageMode").value("READONLY_BLOCKED"))
+                .andExpect(jsonPath("$.data.initialReviewContext.blockedReason").value("INITIAL_REVIEW_FIXED"))
+                .andExpect(jsonPath("$.data.initialReviewContext.allowedActions").isEmpty());
+    }
+
+    @Test
+    void getCaseDetail_returnedCaseWithoutSubmission_isNotInInitialReviewStage_D118() throws Exception {
+        caseRepo.save(newCase("c1", CaseStatus.RETURNED, "reviewer-1", null));
+
+        mockMvc.perform(get("/review-cases/c1").header("api-key", reviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.initialReviewContext.pageMode").value("READONLY_BLOCKED"))
+                .andExpect(jsonPath("$.data.initialReviewContext.blockedReason").value("CASE_NOT_IN_INITIAL_REVIEW_STAGE"));
+    }
+
+    @Test
+    void getCaseDetail_cancelledCase_isBlockedForAssignedRereviewer_D118() throws Exception {
+        caseRepo.save(newCase("c1", CaseStatus.CANCELLED, "reviewer-1", "rereviewer-1"));
+
+        mockMvc.perform(get("/review-cases/c1").header("api-key", rereviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rereviewContext.pageMode").value("READONLY_BLOCKED"))
+                .andExpect(jsonPath("$.data.rereviewContext.blockedReason").value("CASE_ALREADY_CANCELLED"));
+    }
+
+    @Test
+    void getCaseDetail_returnedCaseWithoutRereviewSubmission_isNotInRereviewStage_D118() throws Exception {
+        caseRepo.save(newCase("c1", CaseStatus.RETURNED, "reviewer-1", "rereviewer-1"));
+
+        mockMvc.perform(get("/review-cases/c1").header("api-key", rereviewerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.rereviewContext.pageMode").value("READONLY_BLOCKED"))
+                .andExpect(jsonPath("$.data.rereviewContext.blockedReason").value("CASE_NOT_IN_REREVIEW_STAGE"));
+    }
+
+    @Test
+    void getAssignmentContext_unassignedCase_allowsAssignReviewer_D118() throws Exception {
+        seedCase("c-assign", CaseStatus.SELECTED_PENDING_ASSIGNMENT);
+
+        mockMvc.perform(get("/review-cases/c-assign/assignment-context").header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.blocked").value(false))
+                .andExpect(jsonPath("$.data.allowedActions.length()").value(1))
+                .andExpect(jsonPath("$.data.allowedActions[0]").value("ASSIGN_REVIEWER"));
+    }
+
+    @Test
+    void getAssignmentContext_pendingInitialReviewWithReviewer_allowsReassignReviewer_D118() throws Exception {
+        caseRepo.save(newCase("c-assign", CaseStatus.PENDING_INITIAL_REVIEW, "reviewer-1", null));
+
+        mockMvc.perform(get("/review-cases/c-assign/assignment-context").header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.blocked").value(false))
+                .andExpect(jsonPath("$.data.allowedActions.length()").value(1))
+                .andExpect(jsonPath("$.data.allowedActions[0]").value("REASSIGN_REVIEWER"));
+    }
+
+    @Test
+    void getAssignmentContext_cancelledCase_returnsBlockedContext_D118() throws Exception {
+        seedCase("c-blocked", CaseStatus.CANCELLED);
+
+        mockMvc.perform(get("/review-cases/c-blocked/assignment-context").header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.blocked").value(true))
+                .andExpect(jsonPath("$.data.blockedReason").value("CASE_ALREADY_CANCELLED"))
+                .andExpect(jsonPath("$.data.allowedActions").isEmpty());
+    }
+
+    @Test
+    void getAssignmentContext_initialReviewInProgress_isNotAssignable_D084_D118() throws Exception {
+        caseRepo.save(newCase("c-blocked", CaseStatus.INITIAL_REVIEW_IN_PROGRESS, "reviewer-1", null));
+
+        mockMvc.perform(get("/review-cases/c-blocked/assignment-context").header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.blocked").value(true))
+                .andExpect(jsonPath("$.data.blockedReason").value("CASE_NOT_ASSIGNABLE_IN_CURRENT_STATUS"))
+                .andExpect(jsonPath("$.data.allowedActions").isEmpty());
+    }
+
+    @Test
+    void getAssignmentContext_pendingInitialReviewWithoutReviewer_reportsMissingAssignment_D118() throws Exception {
+        seedCase("c-blocked", CaseStatus.PENDING_INITIAL_REVIEW);
+
+        mockMvc.perform(get("/review-cases/c-blocked/assignment-context").header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.blocked").value(true))
+                .andExpect(jsonPath("$.data.blockedReason").value("REVIEWER_ASSIGNMENT_MISSING"))
+                .andExpect(jsonPath("$.data.allowedActions").isEmpty());
+    }
+
+    @Test
+    void listAssignmentCandidates_inactiveStaff_isBlocked_D118() throws Exception {
+        staffDirectoryRepo.save(new HisStaffDirectoryEntity(
+                "reviewer-9", "Dr. Retired Nine", "H001", AssignmentCandidateRole.REVIEWER, false));
+        seedCase("c-candidate", CaseStatus.SELECTED_PENDING_ASSIGNMENT);
+
+        mockMvc.perform(get("/review-cases/c-candidate/assignment-candidates")
+                        .param("role", "REVIEWER")
+                        .param("keyword", "Dr. Retired Nine")
+                        .header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].userId").value("reviewer-9"))
+                .andExpect(jsonPath("$.data[0].selectable").value(false))
+                .andExpect(jsonPath("$.data[0].blockedReason").value("CANDIDATE_INACTIVE"));
+    }
+
+    @Test
+    void listAssignmentCandidates_reviewerOnClosedCase_initialAssignmentNotAllowed_D118() throws Exception {
+        seedCase("c-candidate", CaseStatus.CLOSED);
+
+        mockMvc.perform(get("/review-cases/c-candidate/assignment-candidates")
+                        .param("role", "REVIEWER")
+                        .param("keyword", "Dr. Reviewer Two")
+                        .header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].userId").value("reviewer-2"))
+                .andExpect(jsonPath("$.data[0].selectable").value(false))
+                .andExpect(jsonPath("$.data[0].blockedReason").value("INITIAL_ASSIGNMENT_NOT_ALLOWED"));
+    }
+
+    @Test
+    void listAssignmentCandidates_rereviewerBeforeRereviewStage_rereviewAssignmentNotAllowed_D118() throws Exception {
+        seedCase("c-candidate", CaseStatus.SELECTED_PENDING_ASSIGNMENT);
+
+        mockMvc.perform(get("/review-cases/c-candidate/assignment-candidates")
+                        .param("role", "REREVIEWER")
+                        .param("keyword", "Dr. ReReviewer One")
+                        .header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].userId").value("rereviewer-1"))
+                .andExpect(jsonPath("$.data[0].selectable").value(false))
+                .andExpect(jsonPath("$.data[0].blockedReason").value("REREVIEW_ASSIGNMENT_NOT_ALLOWED"));
+    }
+
+    @Test
+    void listAssignmentCandidates_rereviewerWhoReadInitialReview_isBlocked_D055_D084_D118() throws Exception {
+        // reviewer-1 提交過初審，之後案件改派給 reviewer-2；reviewer-1 也在複審候選名單內
+        caseRepo.save(newCase("c-rereview", CaseStatus.PENDING_REREVIEW, "reviewer-2", null));
+        seedSubmission("sub-init-old", "c-rereview", ReviewStage.INITIAL, "reviewer-1",
+                SubmissionStatus.SUBMITTED, 1, BigDecimal.valueOf(70), Instant.parse("2026-04-01T09:00:00Z"));
+
+        // 讀取前：可選
+        mockMvc.perform(get("/review-cases/c-rereview/assignment-candidates")
+                        .param("role", "REREVIEWER")
+                        .param("keyword", "Dr. Reviewer One")
+                        .header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].userId").value("reviewer-1"))
+                .andExpect(jsonPath("$.data[0].selectable").value(true));
+
+        // reviewer-1 以初審身分讀取案件，留下讀取紀錄
+        mockMvc.perform(get("/review-cases/c-rereview").header("api-key", reviewerToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/review-cases/c-rereview/assignment-candidates")
+                        .param("role", "REREVIEWER")
+                        .param("keyword", "Dr. Reviewer One")
+                        .header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].userId").value("reviewer-1"))
+                .andExpect(jsonPath("$.data[0].selectable").value(false))
+                .andExpect(jsonPath("$.data[0].blockedReason").value("REREVIEWER_HAS_READ_INITIAL"));
+    }
 }

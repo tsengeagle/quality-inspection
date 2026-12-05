@@ -12,6 +12,7 @@ import { ReviewFormSummaryStripComponent } from '../components/review-form-summa
 import { ReviewVersionSummaryRegionComponent } from '../components/review-version-summary-region/review-version-summary-region.component';
 import { ScoreSheetAnswerFormComponent } from '../components/score-sheet-answer-form/score-sheet-answer-form.component';
 import { StatusOrBlockedBannerComponent } from '../components/status-or-blocked-banner/status-or-blocked-banner.component';
+import { RereviewAction } from '../../../contract/http-contract.generated';
 import { CaseDetailViewModel, CaseScoreSheetItem, CaseScoreSheetViewModel, CasesService } from '../services/cases.service';
 import { RereviewPageComponent } from './rereview-page.component';
 
@@ -379,7 +380,7 @@ describe('RereviewPageComponent', () => {
     expect(fixture.nativeElement.querySelector('app-review-version-summary-region')).not.toBeNull();
   });
 
-  function revisionContext(allowedActions: string[]) {
+  function revisionContext(allowedActions: RereviewAction[]) {
     // 表單顯示的提交必須與結案目標（basedOnVersion）一致，結案按鈕才會啟用
     casesService.getSubmissionDetail.and.returnValue(of(revisionBaseSubmission()));
     return {
@@ -509,7 +510,7 @@ describe('RereviewPageComponent', () => {
 
   // ---- 與 PR #56 相同的保護：結案目標必須是畫面上已載入的版本；命令與重新載入期間鎖定表單 ----
 
-  function revisionDetail(allowedActions: string[]): CaseDetailViewModel {
+  function revisionDetail(allowedActions: RereviewAction[]): CaseDetailViewModel {
     return buildDetail({ status: 'REREVIEW_IN_PROGRESS', rereviewContext: revisionContext(allowedActions) });
   }
 
@@ -1030,6 +1031,14 @@ describe('RereviewPageComponent', () => {
       expect(text).not.toContain('CANCELLED');
       expect(text).not.toContain('無權限');
       expect(fixture.nativeElement.querySelector('.rereview-shell')).toBeNull();
+    });
+
+    it('does not put a made-up value into the backend blockedReason (D-118 第 6 點)', () => {
+      renderLoadError(500);
+
+      expect(component.context.blockedReason).toBeNull();
+      expect(component.loadError).toBe('FAILED');
+      expect(component.mode).toBe('READONLY_BLOCKED');
     });
   });
 });

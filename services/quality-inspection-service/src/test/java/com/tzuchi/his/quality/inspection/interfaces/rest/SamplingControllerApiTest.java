@@ -79,6 +79,22 @@ class SamplingControllerApiTest {
     }
 
     @Test
+    void getExecuteContext_deactivatedProject_shouldReportProjectNotActive_D118() throws Exception {
+        String projectId = createAndActivateProject("Execute Context Deactivated Test");
+        com.tzuchi.his.quality.inspection.domain.project.ReviewProject project =
+                projectRepository.findById(projectId)
+                        .orElseThrow(() -> new AssertionError("Project not found: " + projectId));
+        project.deactivate();
+        projectRepository.save(project);
+
+        mockMvc.perform(get("/review-projects/" + projectId + "/sampling/execute-context")
+                        .header("api-key", TestTokenFactory.hospitalManagerToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.projectStatus").value("DEACTIVATED"))
+                .andExpect(jsonPath("$.data.blockedReason").value("PROJECT_NOT_ACTIVE"));
+    }
+
+    @Test
     void getExecuteContext_failedBatch_shouldReturnFailureSummary() throws Exception {
         String projectId = createAndActivateProject("Execute Context Failed Test");
 
