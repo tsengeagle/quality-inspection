@@ -23,7 +23,7 @@ function constantName(enumName) {
   return enumName.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase() + '_VALUES';
 }
 
-/** 一個純量的型別。enums 是這個契約可以用的列舉名稱；dataType 有值時允許 $data（只有共用層的外殼）。 */
+/** 一個純量的型別。enums 是這個契約可以用的列舉：同目錄的寫名稱，任何目錄的寫「目錄.名稱」；dataType 有值時允許 $data（只有共用層的外殼）。 */
 function scalarType(value, where, enums, dataType) {
   if (typeof value !== 'string') {
     fail(where, `形狀的值要是字串、對應表或清單，得到 ${JSON.stringify(value)}（字面值 null、true、false 要加引號）`);
@@ -38,9 +38,14 @@ function scalarType(value, where, enums, dataType) {
   let type;
   if (Object.prototype.hasOwnProperty.call(SCALARS, base)) {
     type = SCALARS[base];
-  } else if (/^enum [A-Za-z][A-Za-z0-9]*$/.test(base)) {
-    const name = base.slice(5);
-    if (!enums.has(name)) fail(where, `列舉 ${name} 不在同目錄的 model.yaml`);
+  } else if (/^enum (?:[a-z][a-z0-9-]*\.)?[A-Za-z][A-Za-z0-9]*$/.test(base)) {
+    // `enum 名稱` 是同目錄的列舉；`enum 目錄.名稱` 是別的目錄的（D-115）。型別一律用列舉的名稱。
+    const ref = base.slice(5);
+    const dot = ref.indexOf('.');
+    const name = dot < 0 ? ref : ref.slice(dot + 1);
+    if (!enums.has(ref)) {
+      fail(where, dot < 0 ? `列舉 ${name} 不在同目錄的 model.yaml` : `列舉 ${ref}：specs/${ref.slice(0, dot)}/model.yaml 沒有列舉 ${name}`);
+    }
     type = name;
   } else {
     fail(where, `不認得的型別 ${JSON.stringify(value)}`);
@@ -201,6 +206,9 @@ function generate(specs) {
   const table = [];
   for (const aggregate of specs.aggregates) {
     const enums = new Set(aggregate.enums.map(entry => entry.name));
+    for (const other of specs.aggregates) {
+      for (const entry of other.enums) enums.add(`${other.dir}.${entry.name}`);
+    }
     aggregate.endpoints.forEach((endpoint, index) => {
       const file = `specs/${aggregate.dir}/http.yaml`;
       if (!endpoint || typeof endpoint !== 'object') fail(`${file} endpoints[${index}]`, '端點要是對應表');

@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d115-contract-enums",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:605e9231639e39c4fef80a90259a7c9c25644529526b8265f190a62a2fad20f5",
+  "reviewed_commit": "e73dd1f1cf89453a2b55fc91e486d2fa12a5e414",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECNe8FVsN9I9K6kYDRjTrhZsO3Xsmik7x+0H0xGowzZlmU/78xAPw9a\nZzr9+cptsGe3ZfFLZXX/Sc9lkuOHe1ULAQAAAYE=\n-----END SSH SIGNATURE-----\n"
+}

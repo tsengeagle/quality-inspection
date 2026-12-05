@@ -39,6 +39,32 @@ enums:
       - CANCELLED
     status: decided
     source: [{ doc: docs/02-ddd/state-machine.md, section: "§3.1" }]
+  # 下面五個是 HTTP 回應裡只有固定幾個值的欄位（D-115）。值照現在的程式立：不是從權威文件推得的。
+  - name: ProjectionType
+    values: [FULL, METADATA_ONLY]
+    status: decided
+    source: [{ decision: D-115 }]
+    note: 案件列表每一列與案件詳情的 projectionType
+  - name: InitialReviewPageMode
+    values: [NEW_INITIAL_REVIEW, EDIT_DRAFT, REVISION, READONLY_BLOCKED]
+    status: decided
+    source: [{ decision: D-115 }]
+    note: 案件詳情 initialReviewContext.pageMode（RC-DTC-01）
+  - name: RereviewPageMode
+    values: [NEW_REREVIEW, EDIT_DRAFT, REVISION, READONLY_BLOCKED]
+    status: decided
+    source: [{ decision: D-115 }]
+    note: 案件詳情 rereviewContext.pageMode（RC-DTC-02）
+  - name: AssignmentPageMode
+    values: [ASSIGN_INITIAL, REASSIGN_INITIAL, MIXED_ASSIGNMENT, READONLY_BLOCKED]
+    status: decided
+    source: [{ decision: D-115 }]
+    note: 分派脈絡（GetCaseAssignmentContext）的 pageMode
+  - name: AssignmentCandidateRole
+    values: [REVIEWER, REREVIEWER]
+    status: decided
+    source: [{ decision: D-115 }]
+    note: 分派候選人（ListCaseAssignmentCandidates）的 role
 
 attributes:
   - { name: hospitalId, type: id,              required: true,  mutable: false }

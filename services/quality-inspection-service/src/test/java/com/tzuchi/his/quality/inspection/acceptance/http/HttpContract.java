@@ -123,7 +123,7 @@ public final class HttpContract {
     private final Map<String, Integer> statusByCategory = new HashMap<>();
     private final Map<String, Integer> transportCodes = new TreeMap<>();
     private final Map<String, Map<String, String>> codeCategories = new HashMap<>();   // aggregate -> code -> category
-    private final Map<String, Map<String, Set<String>>> enums = new HashMap<>();       // aggregate -> enum -> values
+    private final Map<String, Map<String, Set<String>>> enums = new HashMap<>();       // aggregate -> 列舉的寫法（名稱，或 目錄.名稱）-> values
     private String basePath = "";
     private Object successEnvelope;
     private Object errorEnvelope;
@@ -151,6 +151,20 @@ public final class HttpContract {
         }
         if (http.isEmpty()) {
             c.loadProblems.add(contractRoot + "：找不到任何 http.yaml；契約沒有被評估");
+        }
+        // D-115：契約可以用別的目錄的列舉（enum 目錄.名稱），所以沒有 http.yaml 的目錄也要讀 model.yaml。
+        for (Path root : List.of(contractRoot, specsDir)) {
+            if (!Files.isDirectory(root)) continue;
+            try (Stream<Path> dirs = Files.list(root)) {
+                for (Path dir : dirs.filter(d -> Files.isRegularFile(d.resolve("model.yaml"))).sorted().collect(Collectors.toList())) {
+                    String name = dir.getFileName().toString();
+                    if (!models.containsKey(name)) {
+                        models.put(name, c.read(dir.resolve("model.yaml")));
+                    }
+                }
+            } catch (IOException e) {
+                c.loadProblems.add(root + "：讀不到目錄（" + e.getMessage() + "）");
+            }
         }
         c.build(common, http, usecases, models);
         return c;
@@ -233,6 +247,23 @@ public final class HttpContract {
             }
         }
 
+        // D-115：每個目錄的列舉，另以「目錄.名稱」為鍵，任何目錄的契約都可以用。
+        Map<String, Map<String, Set<String>>> localEnums = new HashMap<>();
+        Map<String, Set<String>> qualifiedEnums = new HashMap<>();
+        for (String dir : new java.util.TreeSet<>(models.keySet())) {
+            Map<String, Set<String>> local = new HashMap<>();
+            Map<?, ?> model = yaml(dir + "/model.yaml", models.get(dir), "aggregate");
+            if (model != null) {
+                for (Object x : list(model.get("enums"))) {
+                    Map<?, ?> m = map(x);
+                    Set<String> values = list(m.get("values")).stream().map(String::valueOf).collect(Collectors.toSet());
+                    local.put(String.valueOf(m.get("name")), values);
+                    qualifiedEnums.put(dir + "." + m.get("name"), values);
+                }
+            }
+            localEnums.put(dir, local);
+        }
+
         Set<String> keys = new HashSet<>();
         for (Map.Entry<String, String> a : http.entrySet()) {
             String aggregate = a.getKey();
@@ -255,15 +286,8 @@ public final class HttpContract {
                 }
             }
             codeCategories.put(aggregate, categories);
-            Map<String, Set<String>> en = new HashMap<>();
-            Map<?, ?> model = yaml(aggregate + "/model.yaml", models.get(aggregate), "aggregate");
-            if (model != null) {
-                for (Object x : list(model.get("enums"))) {
-                    Map<?, ?> m = map(x);
-                    en.put(String.valueOf(m.get("name")),
-                            list(m.get("values")).stream().map(String::valueOf).collect(Collectors.toSet()));
-                }
-            }
+            Map<String, Set<String>> en = new HashMap<>(qualifiedEnums);
+            en.putAll(localEnums.getOrDefault(aggregate, Map.of()));
             enums.put(aggregate, en);
 
             Map<?, ?> h = yaml(aggregate + "/http.yaml", a.getValue(), "http");

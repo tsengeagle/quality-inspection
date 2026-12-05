@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-05-d115-contract-enums",
+  "decision": "D-115",
+  "reason": "D-115：HTTP 契約的列舉可以指到別的目錄（enum 目錄.名稱），後端的比對器與前端的產生器支援並各加測試；review-case/http.yaml 的 stage、送出版本的 status、scoreType、requiredRule 改用既有的列舉，projectionType、三種 pageMode、候選人的 role 新立五個列舉；前端落後清單登記 21 項。不改程式的行為",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/",
+    "frontends/quality-inspection-frontend/tools/contract/",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
+  ]
+}

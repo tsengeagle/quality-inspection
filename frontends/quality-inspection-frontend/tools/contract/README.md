@@ -22,6 +22,7 @@
 | `int`、`decimal` | `number` |
 | `boolean` | `boolean` |
 | `enum 名稱` | 列舉的型別（名稱要在同目錄的 `model.yaml`） |
+| `enum 目錄.名稱` | 別的目錄的列舉（D-115）；型別用列舉的名稱，不含目錄 |
 | 結尾的 `?`、鍵結尾的 `?` | `T \| null`（不是選填：欄位一定要有） |
 | 字面值 `'null'`、`'true'`、`'false'` | `null`、`true`、`false` |
 | 只有一個元素的清單 | `T[]` |

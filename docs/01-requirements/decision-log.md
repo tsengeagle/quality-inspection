@@ -4802,3 +4802,54 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/http.yaml`、`specs/review-case/examples.yaml`
 - `frontends/quality-inspection-frontend/contract-lag.txt`
 - 草稿 `docs/harness/62-rereview-context-submitted-at-draft.md`
+
+---
+
+## D-115 — HTTP 契約裡只有固定幾個值的欄位改成列舉；列舉可以指到別的目錄
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/63-contract-text-fields-as-enums-draft.md` 的 X-1～X-7 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 X-n）。只改契約、列舉與兩個工具，不改程式的行為。
+
+1. **分兩類處理（X-1 選 A）**：已經有列舉、只是在別的目錄的（第 2 點）；還沒有列舉的（第 3 點）。
+2. **列舉可以指到別的目錄（X-2 選 A）**：HTTP 契約的純量型別多一種寫法 `enum <目錄>.<名稱>`，例如 `enum review-submission.ReviewStage`。沒有寫目錄時只找同目錄（不變）。那個目錄不必有 `http.yaml`。後端的比對器與前端的產生器都支援；前端的型別用列舉的名稱，不含目錄。用這個寫法改掉的欄位（都在 `specs/review-case/http.yaml`）：
+   - `stage`（9 處）→ `enum review-submission.ReviewStage`
+   - 送出版本的 `status`（17 處）→ `enum review-submission.SubmissionStatus`
+   - `GetReviewCaseScoreSheet` 的 `scoreType`、`requiredRule` → `enum score-sheet.ScoreType`、`enum score-sheet.RequiredRule`
+3. **新立五個列舉（X-3 選 B、X-4 選 A）**，在 `specs/review-case/model.yaml`：
+   - `ProjectionType`：`FULL`、`METADATA_ONLY`（案件列表每一列、案件詳情，3 處）
+   - `InitialReviewPageMode`：`NEW_INITIAL_REVIEW`、`EDIT_DRAFT`、`REVISION`、`READONLY_BLOCKED`
+   - `RereviewPageMode`：`NEW_REREVIEW`、`EDIT_DRAFT`、`REVISION`、`READONLY_BLOCKED`
+   - `AssignmentPageMode`：`ASSIGN_INITIAL`、`REASSIGN_INITIAL`、`MIXED_ASSIGNMENT`、`READONLY_BLOCKED`
+   - `AssignmentCandidateRole`：`REVIEWER`、`REREVIEWER`
+   三種 `pageMode` 各自一個列舉：三個脈絡的值不同，合成一個的話初審脈絡就可以合法地送 `NEW_REREVIEW`。
+4. **`allowedActions` 這一輪不立（X-3 選 B）**：值就是指令的名稱，是一個列舉還是每個脈絡一個要先想清楚，另立一題。
+5. **`actorRole`、`blockedReason`、`tone` 這一輪不立（X-5 選 A）**：`actorRole` 牽涉雙角色的身分怎麼表示（D-107）；`blockedReason` 的值沒有清點、散在多處。
+6. **來源（X-6）**：第 3 點五個列舉的 `source` 是本裁決，`model.yaml` 註明值是照現在的程式立的，不是從權威文件推得的。
+7. **分批（X-7）**：草稿的第一批（工具）與第二批（契約）合成本修法 PR；工具的修改先寫測試。第三批是前端的建構 PR：重新產生型別檔、拿掉對應的 `assumed()`、清掉落後清單。後端不用改。
+
+### Relationship / Evidence
+
+- **起因**：D-099 批 3（#260）前端改用契約產生的型別之後，這些欄位在型別上只是 `string`，前端用 `assumed<T>()` 自己收窄，收窄的聯集沒有來源；後端多送一個值、前端拼錯值，都沒有東西會發現。
+- **值的依據（讀程式）**：`GetReviewCaseDetailUseCase`（兩個審查脈絡的 `pageMode`）、`GetCaseAssignmentContextUseCase.resolvePageMode`（分派脈絡的 `pageMode`）、`AssignmentCandidateRole`（Java 的列舉）；`projectionType` 在正式的程式裡只出現 `"FULL"` 與 `"METADATA_ONLY"` 兩個字面值。
+- **工具先寫測試**：
+  - 前端的產生器：加 2 個測試，先是失敗的（30 個裡 2 個失敗），實作之後 `npm run test:contract` 65 個全過。重新產生的型別檔在改契約之前與提交的逐字相同（工具的修改不影響既有的輸出）。改契約之後，產生器的測試裡用現行契約編譯假回應的四個案例，假資料的 `projectionType` 原本寫 `'M'`，改成 `'METADATA_ONLY'`（其中兩個因此先失敗：編譯器先指出 `'M'` 不是列舉的值）。
+  - 後端的比對器：`HttpContractEvaluatorTest` 加 5 個測試（別的目錄的列舉照那個目錄的值比對、可為 null、目錄或列舉不存在是載入問題、沒有寫目錄時不找別的目錄、沒有 `http.yaml` 的目錄也讀得到列舉），先是 5 個失敗，實作之後全過。
+- **整體的結果**（本機，JDK 17，`./gradlew cleanTest test`）：改完契約之後建置成功，HTTP 契約報告問題 0。既有測試的假資料沒有不在列舉裡的值，所以不需要過渡中的形狀。
+- **確認比對器真的在擋**：暫時把 `ProjectionType` 改成只有 `FULL`、`ReviewStage` 改成只有 `INITIAL`（沒有提交），建置失敗，契約問題 27 個（「不是 ProjectionType 的值」「不是 review-submission.ReviewStage 的值」）；還原之後通過。
+- **前端的契約檢查**：改完契約後 `npm run contract:check` 列出 21 項落後（16 個端點或形狀、5 個新的列舉），登記進 `contract-lag.txt` 之後通過。
+- **與草稿不同的地方**：草稿說要改三個工具（比對器、`spec_lint`、產生器）。`spec_lint` 不檢查 `http.yaml` 的列舉（`specs/README.md` 第七節第 7 點），所以只改兩個。
+- **沒有驗證的**：第 3 點的值是讀程式整理的，加上測試裡觀察到的回應都符合；沒有窮舉的證明（程式之後多送一個值，要有經過 HTTP 的測試觀察到才會被擋）。其他目錄的契約（`review-project`、`sampling-batch`、`score-sheet`、報表）有沒有同樣的 `text` 欄位，沒有查。對 Oracle 的行為。
+- **與既有裁決的關係**：D-088（HTTP 契約的寫法）多一種純量型別的寫法；D-113 的落後清單第一次登記這麼多項。
+
+### Mapping
+
+- `specs/review-case/http.yaml`、`specs/review-case/model.yaml`、`specs/README.md`
+- `services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/http/`（`HttpContract.java`、`JsonShape.java`、`HttpContractEvaluatorTest.java`）
+- `frontends/quality-inspection-frontend/tools/contract/`（`contract-types.js`、測試、`README.md`）
+- `frontends/quality-inspection-frontend/contract-lag.txt`
+- 草稿 `docs/harness/63-contract-text-fields-as-enums-draft.md`
