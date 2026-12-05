@@ -15,4 +15,6 @@ export class CaseSummaryHeaderComponent {
   @Input() stageLabel = '';
   /** 傳入 true 時在 header 內顯示 C04 ProjectionNoticeBanner */
   @Input() showProjectionNotice = false;
+  /** 截止日的顯示文字（D-111）。null 時不顯示這一格（metadata 形狀、載入失敗）。 */
+  @Input() dueAtText: string | null = null;
 }

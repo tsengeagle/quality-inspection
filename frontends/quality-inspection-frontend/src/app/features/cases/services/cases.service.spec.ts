@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { environment } from '@env/environment';
 
+import { contractResponse, contractVariantResponse } from '../../../contract/contract-fixture';
+import { fullCaseDetailSample, initialReviewContextSample, REREVIEW_DRAFT_SUBMITTED_AT, rereviewContextSample } from '../../../contract/contract-samples';
 import { CasesService } from './cases.service';
 
 describe('CasesService', () => {
@@ -25,7 +27,7 @@ describe('CasesService', () => {
 
   // D-108（RC-LST-06）
   it('sends assignedToMe only when asked for the cases of the actor', () => {
-    const empty = { success: true, data: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } };
+    const empty = contractResponse('GET /review-cases', { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
 
     service.getCases({ assignedToMe: true, page: 0, size: 20 }).subscribe();
     const mine = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
@@ -40,7 +42,7 @@ describe('CasesService', () => {
 
   // D-109（RC-LST-07）
   it('sends awaitingMyAction only when asked for the cases awaiting the actor', () => {
-    const empty = { success: true, data: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } };
+    const empty = contractResponse('GET /review-cases', { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
 
     service.getCases({ awaitingMyAction: true, page: 0, size: 20 }).subscribe();
     const mine = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
@@ -64,9 +66,7 @@ describe('CasesService', () => {
     const request = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('status')).toBe('PENDING_INITIAL_REVIEW');
-    request.flush({
-      success: true,
-      data: {
+    request.flush(contractVariantResponse('GET /review-cases', 'full', {
         content: [
           {
             caseId: 'CASE-009',
@@ -88,8 +88,7 @@ describe('CasesService', () => {
         size: 20,
         totalElements: 1,
         totalPages: 1
-      }
-    });
+    }));
 
     expect(actual).toEqual({
       items: [
@@ -116,10 +115,30 @@ describe('CasesService', () => {
     });
   });
 
+  // D-100（RC-LST-05）：SYSTEM_ADMIN 的列表每一列只有八欄
+  it('maps the metadata list shape and leaves the four missing fields undefined', () => {
+    let actual: { items: unknown[]; projectionType?: string } | undefined;
+    service.getCases({ page: 0, size: 20 }).subscribe(result => (actual = result));
+
+    httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`)
+      .flush(contractVariantResponse('GET /review-cases', 'metadata', {
+        content: [{
+          caseId: 'CASE-030', batchId: 'BATCH-001', hospitalId: 'H001', status: 'PENDING_REREVIEW',
+          reviewerId: 'reviewer-1', rereviewerId: null, dueAt: null, projectionType: 'METADATA_ONLY'
+        }],
+        page: 0, size: 20, totalElements: 1, totalPages: 1
+      }));
+
+    expect(actual?.projectionType).toBe('METADATA_ONLY');
+    expect(actual?.items).toEqual([{
+      caseId: 'CASE-030', status: 'PENDING_REREVIEW', projectionType: 'METADATA_ONLY', batchId: 'BATCH-001', hospitalId: 'H001',
+      medicalRecordType: undefined, sourceCaseKey: undefined, reviewerId: 'reviewer-1', rereviewerId: null,
+      createdAt: undefined, assignedAt: undefined, dueAt: null
+    }]);
+  });
+
   // D-036、D-094 第 9 點：SYSTEM_ADMIN 的案件詳情只有七欄（specs/review-case/http.yaml 的 metadata 形狀）
-  const metadataDetailResponse = {
-    success: true,
-    data: {
+  const metadataDetailResponse = contractVariantResponse('GET /review-cases/{caseId}', 'metadata', {
       caseId: 'CASE-020',
       caseStatus: 'REREVIEW_IN_PROGRESS',
       projectName: '品質審查專案',
@@ -127,8 +146,7 @@ describe('CasesService', () => {
       reviewerId: 'reviewer-1',
       rereviewerId: null,
       updatedAt: '2026-11-19T09:00:00Z'
-    }
-  };
+  });
 
   it('maps the seven-field metadata response to a metadata view model', () => {
     let actual: unknown;
@@ -176,6 +194,7 @@ describe('CasesService', () => {
       error: e => { error = e; }
     });
 
+    // 故意不合契約的回應，所以不經過 contractResponse
     httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-021`).flush({
       success: true,
       data: { caseId: 'CASE-021', hospitalId: 'H001' }
@@ -194,9 +213,7 @@ describe('CasesService', () => {
 
     httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-020`).flush(metadataDetailResponse);
     // RC-VIS-03、RC-VIS-05：SYSTEM_ADMIN 的歷程沒有分數與評語
-    httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-020/revision-history`).flush({
-      success: true,
-      data: {
+    httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-020/revision-history`).flush(contractResponse('GET /review-cases/{caseId}/revision-history', {
         caseId: 'CASE-020',
         submissions: [
           {
@@ -211,8 +228,7 @@ describe('CasesService', () => {
             supersededBySubmissionId: null
           }
         ]
-      }
-    });
+    }));
 
     expect(actual).toEqual({
       caseId: 'CASE-020',
@@ -245,34 +261,20 @@ describe('CasesService', () => {
 
     const detailRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-014`);
     expect(detailRequest.request.method).toBe('GET');
-    detailRequest.flush({
-      success: true,
-      data: {
+    detailRequest.flush(contractVariantResponse('GET /review-cases/{caseId}', 'full', fullCaseDetailSample({
         caseId: 'CASE-014',
-        projectId: 'PROJECT-001',
-        batchId: 'BATCH-001',
-        hospitalId: 'H001',
         status: 'CLOSED',
-        reviewerId: 'reviewer-1',
         rereviewerId: 'rereviewer-1',
-        medicalRecordType: 'OUTPATIENT',
         sourceCaseKey: 'SK-014',
-        submissions: [],
         latestRereviewSubmissionId: 'SUB-002',
-        projectionType: 'FULL',
         actorRole: 'REREVIEWER',
         owner: true
-      }
-    });
+    })));
 
     const historyRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-014/revision-history`);
     expect(historyRequest.request.method).toBe('GET');
-    historyRequest.flush({
-      success: true,
-      data: {
+    const history = contractResponse('GET /review-cases/{caseId}/revision-history', {
         caseId: 'CASE-014',
-        // 舊版後端曾帶此欄位；D-032 撤銷 CLOSED 複審 revision 例外，view model 不得再帶出
-        hasExceptionEntry: true,
         submissions: [
           {
             submissionId: 'SUB-001',
@@ -280,6 +282,8 @@ describe('CasesService', () => {
             reviewerId: 'reviewer-1',
             status: 'SUPERSEDED',
             revisionNo: 1,
+            totalScore: 80,
+            comment: 'initial comment',
             submittedAt: '2026-04-01T00:00:00Z',
             supersededBySubmissionId: 'SUB-002'
           },
@@ -289,12 +293,16 @@ describe('CasesService', () => {
             reviewerId: 'rereviewer-1',
             status: 'SUBMITTED',
             revisionNo: 2,
+            totalScore: 85,
+            comment: null,
             submittedAt: '2026-04-02T00:00:00Z',
             supersededBySubmissionId: null
           }
         ]
-      }
     });
+    // 舊版後端曾帶 hasExceptionEntry（契約沒有這個欄位，所以另外加上）；
+    // D-032 撤銷 CLOSED 複審 revision 例外，view model 不得再帶出
+    historyRequest.flush({ ...history, data: { ...history.data, hasExceptionEntry: true } });
 
     expect(actual).toEqual({
       caseId: 'CASE-014',
@@ -308,8 +316,8 @@ describe('CasesService', () => {
           reviewerId: 'reviewer-1',
           status: 'SUPERSEDED',
           revisionNo: 1,
-          totalScore: undefined,
-          comment: undefined,
+          totalScore: 80,
+          comment: 'initial comment',
           submittedAt: '2026-04-01T00:00:00Z',
           supersededBySubmissionId: 'SUB-002',
           isCurrentEffective: false
@@ -320,8 +328,8 @@ describe('CasesService', () => {
           reviewerId: 'rereviewer-1',
           status: 'SUBMITTED',
           revisionNo: 2,
-          totalScore: undefined,
-          comment: undefined,
+          totalScore: 85,
+          comment: null,
           submittedAt: '2026-04-02T00:00:00Z',
           supersededBySubmissionId: null,
           isCurrentEffective: true
@@ -339,17 +347,10 @@ describe('CasesService', () => {
 
     const request = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-012`);
     expect(request.request.method).toBe('GET');
-    request.flush({
-      success: true,
-      data: {
+    request.flush(contractVariantResponse('GET /review-cases/{caseId}', 'full', fullCaseDetailSample({
         caseId: 'CASE-012',
-        projectId: 'PROJECT-001',
-        batchId: 'BATCH-001',
-        hospitalId: 'H001',
         status: 'REREVIEW_IN_PROGRESS',
-        reviewerId: 'reviewer-1',
         rereviewerId: 'rereviewer-1',
-        medicalRecordType: 'OUTPATIENT',
         sourceCaseKey: 'SK-012',
         submissions: [
           {
@@ -363,10 +364,9 @@ describe('CasesService', () => {
           }
         ],
         latestRereviewSubmissionId: 'SUB-REREVIEW-001',
-        projectionType: 'FULL',
         actorRole: 'REREVIEWER',
         owner: true,
-        initialReviewContext: {
+        initialReviewContext: initialReviewContextSample({
           pageMode: 'REVISION',
           hasDraft: false,
           hasSubmittedBase: true,
@@ -381,20 +381,15 @@ describe('CasesService', () => {
             status: 'SUBMITTED',
             submittedAt: '2026-04-01T00:00:00Z'
           },
-          editableSubmission: {
-            submissionId: 'SUB-INITIAL-001',
-            revisionNo: 1,
-            status: 'SUBMITTED',
-            submittedAt: '2026-04-01T00:00:00Z'
-          },
+          editableSubmission: null,
           basedOnVersion: {
             submissionId: 'SUB-INITIAL-001',
             revisionNo: 1,
             status: 'SUBMITTED',
             submittedAt: '2026-04-01T00:00:00Z'
           }
-        },
-        rereviewContext: {
+        }),
+        rereviewContext: rereviewContextSample({
           pageMode: 'EDIT_DRAFT',
           hasDraft: true,
           hasSubmittedBase: true,
@@ -408,13 +403,13 @@ describe('CasesService', () => {
             submissionId: 'SUB-REREVIEW-001',
             revisionNo: 1,
             status: 'DRAFT',
-            submittedAt: null
+            submittedAt: REREVIEW_DRAFT_SUBMITTED_AT
           },
           editableSubmission: {
             submissionId: 'SUB-REREVIEW-001',
             revisionNo: 1,
             status: 'DRAFT',
-            submittedAt: null
+            submittedAt: REREVIEW_DRAFT_SUBMITTED_AT
           },
           basedOnVersion: {
             submissionId: 'SUB-REREVIEW-BASE-001',
@@ -425,13 +420,12 @@ describe('CasesService', () => {
           initialSubmissionId: 'SUB-INITIAL-001',
           initialSubmissionRevisionNo: 1,
           initialReviewerId: 'reviewer-1',
-          initialReviewerName: 'Dr. Initial',
+          initialReviewerName: null,
           initialTotalScore: 88,
           initialSubmittedAt: '2026-04-01T00:00:00Z',
           finalScore: 91
-        }
-      }
-    });
+        })
+    })));
 
     expect(actual).toEqual({
       caseId: 'CASE-012',
@@ -445,13 +439,13 @@ describe('CasesService', () => {
       rereviewerId: 'rereviewer-1',
       medicalRecordType: 'OUTPATIENT',
       sourceCaseKey: 'SK-012',
-      initialReviewScore: undefined,
-      finalScore: undefined,
-      createdAt: undefined,
-      assignedAt: undefined,
-      dueAt: undefined,
-      closedAt: undefined,
-      cancelledAt: undefined,
+      initialReviewScore: null,
+      finalScore: null,
+      createdAt: null,
+      assignedAt: null,
+      dueAt: null,
+      closedAt: null,
+      cancelledAt: null,
       submissions: [
         {
           submissionId: 'SUB-INITIAL-001',
@@ -482,12 +476,7 @@ describe('CasesService', () => {
           status: 'SUBMITTED',
           submittedAt: '2026-04-01T00:00:00Z'
         },
-        editableSubmission: {
-          submissionId: 'SUB-INITIAL-001',
-          version: 1,
-          status: 'SUBMITTED',
-          submittedAt: '2026-04-01T00:00:00Z'
-        },
+        editableSubmission: undefined,
         basedOnVersion: {
           submissionId: 'SUB-INITIAL-001',
           version: 1,
@@ -525,7 +514,7 @@ describe('CasesService', () => {
         initialSubmissionId: 'SUB-INITIAL-001',
         initialSubmissionRevisionNo: 1,
         initialReviewerId: 'reviewer-1',
-        initialReviewerName: 'Dr. Initial',
+        initialReviewerName: null,
         initialSubmittedAt: '2026-04-01T00:00:00Z'
       }
     });
@@ -545,9 +534,7 @@ describe('CasesService', () => {
 
     const request = httpMock.expectOne(`${environment.apiBasePath}/review-submissions/SUB-INITIAL-001`);
     expect(request.request.method).toBe('GET');
-    request.flush({
-      success: true,
-      data: {
+    request.flush(contractVariantResponse('GET /review-submissions/{submissionId}', 'full', {
         submissionId: 'SUB-INITIAL-001',
         caseId: 'CASE-012',
         stage: 'INITIAL',
@@ -558,10 +545,12 @@ describe('CasesService', () => {
           { itemId: 'ITEM-1', answerValue: 'Y', derivedScore: 5 }
         ],
         comment: 'draft comment',
+        attachmentRefsJson: null,
         totalScore: 5,
-        maskedFields: []
-      }
-    });
+        createdAt: '2026-04-01T00:00:00Z',
+        submittedAt: null,
+        maskedFields: null
+      }));
 
     expect(actual).toEqual({
       submissionId: 'SUB-INITIAL-001',
@@ -574,12 +563,39 @@ describe('CasesService', () => {
         { itemId: 'ITEM-1', answerValue: 'Y', derivedScore: 5 }
       ],
       comment: 'draft comment',
-      attachmentRefsJson: undefined,
+      attachmentRefsJson: null,
       totalScore: 5,
-      createdAt: undefined,
-      submittedAt: undefined,
+      createdAt: '2026-04-01T00:00:00Z',
+      submittedAt: null,
       maskedFields: []
     });
+  });
+
+  // RC-SBV-02、RC-SBV-03：遮罩與白名單形狀沒有作答明細，不能當成 full 形狀讀
+  it('maps the masked and whitelist submission detail shapes without answers', () => {
+    const actual: Array<{ answers: unknown[]; comment?: unknown; totalScore?: unknown; maskedFields: string[] }> = [];
+    service.getSubmissionDetail('SUB-MASKED').subscribe(result => actual.push(result));
+    service.getSubmissionDetail('SUB-WHITELIST').subscribe(result => actual.push(result));
+
+    httpMock.expectOne(`${environment.apiBasePath}/review-submissions/SUB-MASKED`)
+      .flush(contractVariantResponse('GET /review-submissions/{submissionId}', 'masked', {
+        submissionId: 'SUB-MASKED', caseId: 'CASE-012', stage: 'INITIAL', revisionNo: 1, status: 'SUBMITTED',
+        reviewerId: 'reviewer-1', answers: null, comment: null, attachmentRefsJson: null, totalScore: null,
+        createdAt: '2026-04-01T00:00:00Z', submittedAt: '2026-04-01T01:00:00Z',
+        maskedFields: ['answers', 'comment', 'totalScore']
+      }));
+    httpMock.expectOne(`${environment.apiBasePath}/review-submissions/SUB-WHITELIST`)
+      .flush(contractVariantResponse('GET /review-submissions/{submissionId}', 'whitelist', {
+        submissionId: 'SUB-WHITELIST', caseId: 'CASE-012', stage: 'INITIAL', revisionNo: 1, status: 'SUBMITTED',
+        reviewerId: 'reviewer-1', submittedAt: '2026-04-01T01:00:00Z',
+        maskedFields: ['answers', 'comment', 'totalScore']
+      }));
+
+    expect(actual.length).toBe(2);
+    expect(actual[0].answers).toEqual([]);
+    expect(actual[0].maskedFields).toEqual(['answers', 'comment', 'totalScore']);
+    expect(actual[1].answers).toEqual([]);
+    expect(actual[1].maskedFields).toEqual(['answers', 'comment', 'totalScore']);
   });
 
   it('maps initial-review command endpoints and payloads', () => {
@@ -601,33 +617,28 @@ describe('CasesService', () => {
     const startRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-012/initial-review/start`);
     expect(startRequest.request.method).toBe('POST');
     expect(startRequest.request.body).toEqual({});
-    startRequest.flush({ success: true, data: { submissionId: 'SUB-START-001' } });
+    startRequest.flush(contractResponse('POST /review-cases/{caseId}/initial-review/start', { submissionId: 'SUB-START-001' }));
 
     const saveRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-012/initial-review/draft`);
     expect(saveRequest.request.method).toBe('POST');
     expect(saveRequest.request.body).toEqual(savePayload);
-    saveRequest.flush({ success: true, data: { submissionId: 'SUB-DRAFT-001', status: 'DRAFT', stage: 'INITIAL', totalScore: 5 } });
+    saveRequest.flush(contractResponse('POST /review-cases/{caseId}/initial-review/draft', { submissionId: 'SUB-DRAFT-001', status: 'DRAFT', stage: 'INITIAL', totalScore: 5 }));
 
     const submitRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-012/initial-review/submit`);
     expect(submitRequest.request.method).toBe('POST');
     expect(submitRequest.request.body).toEqual({});
-    submitRequest.flush({
-      success: true,
-      data: {
+    submitRequest.flush(contractResponse('POST /review-cases/{caseId}/initial-review/submit', {
         submissionId: 'SUB-DRAFT-001',
         status: 'SUBMITTED',
         caseId: 'CASE-012',
         caseStatus: 'PENDING_REREVIEW',
         totalScore: 91
-      }
-    });
+      }));
 
     const reviseRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-012/initial-review/submissions/SUB-INITIAL-001/revise`);
     expect(reviseRequest.request.method).toBe('POST');
     expect(reviseRequest.request.body).toEqual(revisePayload);
-    reviseRequest.flush({
-      success: true,
-      data: {
+    reviseRequest.flush(contractResponse('POST /review-cases/{caseId}/initial-review/submissions/{submissionId}/revise', {
         newSubmissionId: 'SUB-INITIAL-002',
         oldSubmissionId: 'SUB-INITIAL-001',
         revisionNo: 2,
@@ -635,8 +646,7 @@ describe('CasesService', () => {
         status: 'SUBMITTED',
         stage: 'INITIAL',
         caseId: 'CASE-012'
-      }
-    });
+      }));
 
     expect(actual).toEqual([
       { submissionId: 'SUB-START-001' },
@@ -687,33 +697,28 @@ describe('CasesService', () => {
     const startRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-013/start-rereview`);
     expect(startRequest.request.method).toBe('POST');
     expect(startRequest.request.body).toEqual({});
-    startRequest.flush({ success: true, data: null });
+    startRequest.flush(contractResponse('POST /review-cases/{caseId}/start-rereview', null));
 
     const saveRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-013/rereview/draft`);
     expect(saveRequest.request.method).toBe('POST');
     expect(saveRequest.request.body).toEqual(draftPayload);
-    saveRequest.flush({ success: true, data: { submissionId: 'SUB-REREVIEW-001', status: 'DRAFT', stage: 'REREVIEW', totalScore: 88 } });
+    saveRequest.flush(contractResponse('POST /review-cases/{caseId}/rereview/draft', { submissionId: 'SUB-REREVIEW-001', status: 'DRAFT', stage: 'REREVIEW', totalScore: 88 }));
 
     const submitRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-013/rereview/submit`);
     expect(submitRequest.request.method).toBe('POST');
     expect(submitRequest.request.body).toEqual(submitPayload);
     expect(submitRequest.request.body.totalScore).toBeUndefined();
-    submitRequest.flush({
-      success: true,
-      data: {
+    submitRequest.flush(contractResponse('POST /review-cases/{caseId}/rereview/submit', {
         submissionId: 'SUB-REREVIEW-001',
         status: 'SUBMITTED',
         caseId: 'CASE-013',
         caseStatus: 'REREVIEW_IN_PROGRESS'
-      }
-    });
+      }));
 
     const reviseRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-013/rereview/submissions/SUB-REREVIEW-001/revise`);
     expect(reviseRequest.request.method).toBe('POST');
     expect(reviseRequest.request.body).toEqual(revisePayload);
-    reviseRequest.flush({
-      success: true,
-      data: {
+    reviseRequest.flush(contractResponse('POST /review-cases/{caseId}/rereview/submissions/{submissionId}/revise', {
         newSubmissionId: 'SUB-REREVIEW-002',
         oldSubmissionId: 'SUB-REREVIEW-001',
         revisionNo: 2,
@@ -721,8 +726,7 @@ describe('CasesService', () => {
         status: 'SUBMITTED',
         stage: 'REREVIEW',
         caseId: 'CASE-013'
-      }
-    });
+      }));
 
     expect(actual).toEqual([
       { caseId: 'CASE-013' },
@@ -754,9 +758,7 @@ describe('CasesService', () => {
 
     const contextRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-011/assignment-context`);
     expect(contextRequest.request.method).toBe('GET');
-    contextRequest.flush({
-      success: true,
-      data: {
+    contextRequest.flush(contractResponse('GET /review-cases/{caseId}/assignment-context', {
         caseId: 'CASE-011',
         projectId: 'PROJECT-001',
         projectName: '2026 年第二季品質審查',
@@ -779,16 +781,13 @@ describe('CasesService', () => {
         reviewerDueAt: '2026-04-20T04:00:00Z',
         rereviewerDueAt: '2026-04-26T04:00:00Z',
         effectiveDueAt: '2026-04-26T04:00:00Z'
-      }
-    });
+      }));
 
     const candidateRequest = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases/CASE-011/assignment-candidates`);
     expect(candidateRequest.request.method).toBe('GET');
     expect(candidateRequest.request.params.get('role')).toBe('REREVIEWER');
     expect(candidateRequest.request.params.get('keyword')).toBe('Reviewer');
-    candidateRequest.flush({
-      success: true,
-      data: [
+    candidateRequest.flush(contractResponse('GET /review-cases/{caseId}/assignment-candidates', [
         {
           userId: 'rereviewer-1',
           displayName: 'Dr. ReReviewer One',
@@ -807,8 +806,7 @@ describe('CasesService', () => {
           selectable: false,
           blockedReason: 'REREVIEWER_SAME_AS_REVIEWER'
         }
-      ]
-    });
+      ]));
 
     expect(actual).toEqual([
       {
@@ -877,22 +875,22 @@ describe('CasesService', () => {
     const assignReviewerRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-011/assign-reviewer`);
     expect(assignReviewerRequest.request.method).toBe('POST');
     expect(assignReviewerRequest.request.body).toEqual(reviewerPayload);
-    assignReviewerRequest.flush({ success: true, data: null });
+    assignReviewerRequest.flush(contractResponse('POST /review-cases/{caseId}/assign-reviewer', null));
 
     const reassignReviewerRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-011/reassign-reviewer`);
     expect(reassignReviewerRequest.request.method).toBe('POST');
     expect(reassignReviewerRequest.request.body).toEqual(reviewerPayload);
-    reassignReviewerRequest.flush({ success: true, data: null });
+    reassignReviewerRequest.flush(contractResponse('POST /review-cases/{caseId}/reassign-reviewer', null));
 
     const assignRereviewerRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-011/assign-rereviewer`);
     expect(assignRereviewerRequest.request.method).toBe('POST');
     expect(assignRereviewerRequest.request.body).toEqual(rereviewerPayload);
-    assignRereviewerRequest.flush({ success: true, data: null });
+    assignRereviewerRequest.flush(contractResponse('POST /review-cases/{caseId}/assign-rereviewer', null));
 
     const reassignRereviewerRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-011/reassign-rereviewer`);
     expect(reassignRereviewerRequest.request.method).toBe('POST');
     expect(reassignRereviewerRequest.request.body).toEqual(rereviewerPayload);
-    reassignRereviewerRequest.flush({ success: true, data: null });
+    reassignRereviewerRequest.flush(contractResponse('POST /review-cases/{caseId}/reassign-rereviewer', null));
 
     expect(actual).toEqual([
       { caseId: 'CASE-011' },
@@ -929,10 +927,7 @@ describe('CasesService', () => {
     const request = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-012/initial-review/submissions/SUB-INITIAL-002/fix`);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({});
-    request.flush({
-      success: true,
-      data: { caseId: 'CASE-012', caseStatus: 'PENDING_REREVIEW', submissionId: 'SUB-INITIAL-002', fixedAt: '2026-11-17T01:00:00Z' }
-    });
+    request.flush(contractResponse('POST /review-cases/{caseId}/initial-review/submissions/{submissionId}/fix', { caseId: 'CASE-012', caseStatus: 'PENDING_REREVIEW', submissionId: 'SUB-INITIAL-002', fixedAt: '2026-11-17T01:00:00Z' }));
 
     expect(actual).toEqual([{
       caseId: 'CASE-012', caseStatus: 'PENDING_REREVIEW', submissionId: 'SUB-INITIAL-002', fixedAt: '2026-11-17T01:00:00Z'
@@ -946,7 +941,7 @@ describe('CasesService', () => {
     const request = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-013/rereview/submissions/SUB-REREVIEW-002/close`);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({});
-    request.flush({ success: true, data: { caseId: 'CASE-013', caseStatus: 'CLOSED', submissionId: 'SUB-REREVIEW-002' } });
+    request.flush(contractResponse('POST /review-cases/{caseId}/rereview/submissions/{submissionId}/close', { caseId: 'CASE-013', caseStatus: 'CLOSED', submissionId: 'SUB-REREVIEW-002' }));
 
     expect(actual).toEqual([{ caseId: 'CASE-013', caseStatus: 'CLOSED', submissionId: 'SUB-REREVIEW-002' }]);
   });
@@ -972,9 +967,7 @@ describe('CasesService', () => {
 
     const request = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-012/score-sheet`);
     expect(request.request.method).toBe('GET');
-    request.flush({
-      success: true,
-      data: {
+    request.flush(contractResponse('GET /review-cases/{caseId}/score-sheet', {
         caseId: 'CASE-012',
         scoreSheetVersionId: 'SS-001',
         sections: [{
@@ -985,8 +978,7 @@ describe('CasesService', () => {
             { itemId: 'I2', code: 'c2', title: '簽章', scoreType: 'RANGE', maxScore: 20, weight: 0.5, requiredRule: 'CONDITIONAL', conditionExpression: 'inpatient' }
           ]
         }]
-      }
-    });
+      }));
 
     expect(actual).toEqual({
       caseId: 'CASE-012',

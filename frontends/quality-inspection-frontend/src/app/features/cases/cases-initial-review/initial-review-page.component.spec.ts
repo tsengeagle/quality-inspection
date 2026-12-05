@@ -108,6 +108,16 @@ describe('InitialReviewPageComponent', () => {
     fixture.detectChanges();
   }
 
+  // D-111 第 5 點：初審作業頁只在初審階段顯示截止日
+  it('shows the due date only while the case is in the initial stage', () => {
+    render(buildDetail({ status: 'INITIAL_REVIEW_IN_PROGRESS', dueAt: '2026-12-31T04:00:00Z' }));
+    expect(component.context.dueAtText).toBe('2026-12-31 12:00');
+
+    // 進入複審之後 dueAt 是複審的期限（RC-DTV-05），不是這位初審醫師的
+    component.applyCaseDetail(buildDetail({ status: 'PENDING_REREVIEW', dueAt: '2026-06-30T04:00:00Z' }));
+    expect(component.context.dueAtText).toBe('—');
+  });
+
   function buildSubmissionDetail(overrides: Record<string, unknown> = {}) {
     return {
       submissionId: 'SUB-DRAFT-001',

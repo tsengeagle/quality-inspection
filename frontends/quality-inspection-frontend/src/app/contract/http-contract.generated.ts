@@ -1,0 +1,842 @@
+/* eslint-disable */
+// 這個檔案是產生的，不要手改。產生器：tools/contract/（D-099）。
+// 來源：specs/http-common.yaml、specs/*/http.yaml、specs/*/model.yaml 的 enums。
+// 欄位都是必有的（契約的對應表是封閉物件）；可以是 null 的寫成 `T | null`，不是選填。
+
+export const CASE_STATUS_VALUES = ["SELECTED_PENDING_ASSIGNMENT", "PENDING_INITIAL_REVIEW", "INITIAL_REVIEW_IN_PROGRESS", "INITIAL_REVIEW_COMPLETED", "PENDING_REREVIEW", "REREVIEW_IN_PROGRESS", "RETURNED", "CLOSED", "CANCELLED"] as const;
+export type CaseStatus = typeof CASE_STATUS_VALUES[number];
+
+export const EXECUTION_MODE_VALUES = ["MANUAL", "SCHEDULED", "RETRY"] as const;
+export type ExecutionMode = typeof EXECUTION_MODE_VALUES[number];
+
+export const MEDICAL_RECORD_TYPE_VALUES = ["OUTPATIENT", "INPATIENT", "EMERGENCY"] as const;
+export type MedicalRecordType = typeof MEDICAL_RECORD_TYPE_VALUES[number];
+
+export const PROJECT_STATUS_VALUES = ["DRAFT", "ACTIVE", "DEACTIVATED"] as const;
+export type ProjectStatus = typeof PROJECT_STATUS_VALUES[number];
+
+export const REQUIRED_RULE_VALUES = ["ALWAYS_REQUIRED", "OPTIONAL", "CONDITIONAL"] as const;
+export type RequiredRule = typeof REQUIRED_RULE_VALUES[number];
+
+export const REVIEW_STAGE_VALUES = ["INITIAL", "REREVIEW"] as const;
+export type ReviewStage = typeof REVIEW_STAGE_VALUES[number];
+
+export const SAMPLING_BATCH_STATUS_VALUES = ["STARTED", "COLLECTING_CANDIDATES", "SAMPLING", "COMPLETED", "FAILED"] as const;
+export type SamplingBatchStatus = typeof SAMPLING_BATCH_STATUS_VALUES[number];
+
+export const SCORE_SHEET_STATUS_VALUES = ["DRAFT", "PUBLISHED"] as const;
+export type ScoreSheetStatus = typeof SCORE_SHEET_STATUS_VALUES[number];
+
+export const SCORE_TYPE_VALUES = ["FIXED", "RANGE", "BOOLEAN"] as const;
+export type ScoreType = typeof SCORE_TYPE_VALUES[number];
+
+export const SUBMISSION_STATUS_VALUES = ["DRAFT", "SUBMITTED", "SUPERSEDED"] as const;
+export type SubmissionStatus = typeof SUBMISSION_STATUS_VALUES[number];
+
+export type ApiSuccess<T> = {
+  success: true;
+  data: T;
+  meta: null;
+  error: null;
+};
+
+export type ApiError = {
+  success: false;
+  data: null;
+  meta: null;
+  error: {
+    code: string;
+    message: string;
+  };
+};
+
+/** GET /review-cases（ListReviewCases，形狀 full） */
+export type ListReviewCasesFullData = {
+  content: {
+    caseId: string;
+    projectId: string;
+    batchId: string;
+    hospitalId: string;
+    status: CaseStatus;
+    reviewerId: string | null;
+    rereviewerId: string | null;
+    medicalRecordType: string;
+    sourceCaseKey: string;
+    createdAt: string | null;
+    assignedAt: string | null;
+    dueAt: string | null;
+    projectionType: string;
+  }[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
+/** GET /review-cases（ListReviewCases，形狀 metadata） */
+export type ListReviewCasesMetadataData = {
+  content: {
+    caseId: string;
+    batchId: string;
+    hospitalId: string;
+    status: CaseStatus;
+    reviewerId: string | null;
+    rereviewerId: string | null;
+    dueAt: string | null;
+    projectionType: string;
+  }[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
+/** GET /review-cases（ListReviewCases）：每一筆回應剛好是其中一種形狀 */
+export type ListReviewCasesData = ListReviewCasesFullData | ListReviewCasesMetadataData;
+
+/** GET /review-cases/{caseId}（GetReviewCaseDetail，形狀 full） */
+export type GetReviewCaseDetailFullData = {
+  caseId: string;
+  projectId: string;
+  batchId: string;
+  hospitalId: string;
+  status: CaseStatus;
+  reviewerId: string | null;
+  rereviewerId: string | null;
+  medicalRecordType: string | null;
+  sourceCaseKey: string | null;
+  initialReviewScore: number | null;
+  finalScore: number | null;
+  createdAt: string | null;
+  assignedAt: string | null;
+  dueAt: string | null;
+  closedAt: string | null;
+  cancelledAt: string | null;
+  latestInitialSubmissionId: string | null;
+  scoreSheetVersionRef: string | null;
+  submissions: {
+    submissionId: string;
+    stage: string;
+    reviewerId: string;
+    revisionNo: number;
+    status: string;
+    totalScore: number | null;
+    submittedAt: string | null;
+  }[];
+  latestRereviewSubmissionId: string | null;
+  projectionType: string;
+  actorRole: string;
+  initialReviewContext: {
+    pageMode: string;
+    hasDraft: boolean;
+    hasSubmittedBase: boolean;
+    readonly: boolean;
+    blocked: boolean;
+    blockedReason: string | null;
+    scoreSheetVersionId: string | null;
+    allowedActions: string[];
+    currentSubmission: {
+      submissionId: string;
+      revisionNo: number;
+      status: string;
+      submittedAt: string | null;
+    } | null;
+    editableSubmission: {
+      submissionId: string;
+      revisionNo: number;
+      status: string;
+      submittedAt: null;
+    } | null;
+    basedOnVersion: {
+      submissionId: string;
+      revisionNo: number;
+      status: string;
+      submittedAt: string;
+    } | null;
+  };
+  rereviewContext: {
+    pageMode: string;
+    hasDraft: boolean;
+    hasSubmittedBase: boolean;
+    closedRevisionException: boolean;
+    readonly: boolean;
+    blocked: boolean;
+    blockedReason: string | null;
+    scoreSheetVersionId: string | null;
+    allowedActions: string[];
+    currentSubmission: {
+      submissionId: string;
+      revisionNo: number;
+      status: string;
+      submittedAt: string;
+    } | null;
+    editableSubmission: {
+      submissionId: string;
+      revisionNo: number;
+      status: string;
+      submittedAt: string;
+    } | null;
+    basedOnVersion: {
+      submissionId: string;
+      revisionNo: number;
+      status: string;
+      submittedAt: string;
+    } | null;
+    initialSubmissionId: string | null;
+    initialSubmissionRevisionNo: number | null;
+    initialReviewerId: string | null;
+    initialReviewerName: null;
+    initialTotalScore: number | null;
+    initialSubmittedAt: string | null;
+    finalScore: number | null;
+  };
+  owner: boolean;
+};
+
+/** GET /review-cases/{caseId}（GetReviewCaseDetail，形狀 metadata） */
+export type GetReviewCaseDetailMetadataData = {
+  caseId: string;
+  caseStatus: CaseStatus;
+  projectName: string;
+  hospitalId: string;
+  reviewerId: string | null;
+  rereviewerId: string | null;
+  updatedAt: string | null;
+};
+
+/** GET /review-cases/{caseId}（GetReviewCaseDetail）：每一筆回應剛好是其中一種形狀 */
+export type GetReviewCaseDetailData = GetReviewCaseDetailFullData | GetReviewCaseDetailMetadataData;
+
+/** GET /review-cases/{caseId}/score-sheet（GetReviewCaseScoreSheet） */
+export type GetReviewCaseScoreSheetData = {
+  caseId: string;
+  scoreSheetVersionId: string;
+  sections: {
+    sectionId: string;
+    title: string;
+    items: {
+      itemId: string;
+      code: string;
+      title: string;
+      scoreType: string;
+      maxScore: number;
+      weight: number;
+      requiredRule: string;
+      conditionExpression: string | null;
+    }[];
+  }[];
+};
+
+/** GET /review-cases/{caseId}/assignment-context（GetCaseAssignmentContext） */
+export type GetCaseAssignmentContextData = {
+  caseId: string;
+  projectId: string;
+  projectName: string;
+  batchId: string;
+  hospitalId: string;
+  sourceCaseKey: string;
+  medicalRecordType: string;
+  status: CaseStatus;
+  pageMode: string;
+  blocked: boolean;
+  blockedReason: string | null;
+  allowedActions: string[];
+  currentReviewer: {
+    userId: string;
+    displayName: string;
+    displayLabel: string;
+    assignedAt: string;
+  } | null;
+  currentRereviewer: {
+    userId: string;
+    displayName: string;
+    displayLabel: string;
+    assignedAt: string;
+  } | null;
+  reviewerDueAt: string | null;
+  rereviewerDueAt: string | null;
+  effectiveDueAt: string | null;
+};
+
+/** GET /review-cases/{caseId}/assignment-candidates（ListCaseAssignmentCandidates） */
+export type ListCaseAssignmentCandidatesData = {
+  userId: string;
+  displayName: string;
+  displayLabel: string;
+  role: string;
+  active: boolean;
+  selectable: boolean;
+  blockedReason: string | null;
+}[];
+
+/** GET /review-cases/{caseId}/lifecycle（GetCaseLifecycle） */
+export type GetCaseLifecycleData = {
+  id: string;
+  entityType: string;
+  entityId: string;
+  action: string;
+  actorUserId: string;
+  actorUserName: string;
+  hospitalId: string;
+  occurredAt: string;
+  detail: string | null;
+}[];
+
+/** POST /review-cases/{caseId}/assign-reviewer（AssignReviewCase） */
+export type AssignReviewCaseData = null;
+
+/** POST /review-cases/{caseId}/reassign-reviewer（ReassignReviewCase） */
+export type ReassignReviewCaseData = null;
+
+/** POST /review-cases/{caseId}/cancel（CancelReviewCase） */
+export type CancelReviewCaseData = null;
+
+/** POST /review-cases/{caseId}/initial-review/return（ReturnInitialReview） */
+export type ReturnInitialReviewData = null;
+
+/** POST /review-cases/{caseId}/reopen（ReopenInitialReview） */
+export type ReopenInitialReviewData = null;
+
+/** POST /review-cases/{caseId}/initial-review/start（StartInitialReview） */
+export type StartInitialReviewData = {
+  submissionId: string;
+};
+
+/** POST /review-cases/{caseId}/initial-review/draft（SaveInitialReviewDraft） */
+export type SaveInitialReviewDraftData = {
+  submissionId: string;
+  status: string;
+  stage: string;
+  totalScore: number;
+};
+
+/** POST /review-cases/{caseId}/initial-review/submit（SubmitInitialReview） */
+export type SubmitInitialReviewData = {
+  submissionId: string;
+  status: string;
+  caseId: string;
+  caseStatus: CaseStatus;
+  totalScore: number;
+};
+
+/** POST /review-cases/{caseId}/initial-review/submissions/{submissionId}/revise（ReviseInitialReview） */
+export type ReviseInitialReviewData = {
+  newSubmissionId: string;
+  oldSubmissionId: string;
+  revisionNo: number;
+  totalScore: number;
+  status: string;
+  stage: string;
+  caseId: string;
+};
+
+/** GET /review-cases/{caseId}/revision-history（GetRevisionHistory） */
+export type GetRevisionHistoryData = {
+  caseId: string;
+  submissions: {
+    submissionId: string;
+    stage: string;
+    reviewerId: string;
+    status: string;
+    revisionNo: number;
+    totalScore: number | null;
+    comment: string | null;
+    submittedAt: string;
+    supersededBySubmissionId: string | null;
+  }[];
+};
+
+/** POST /review-cases/{caseId}/close-without-rereview（CloseWithoutRereview） */
+export type CloseWithoutRereviewData = null;
+
+/** POST /review-cases/{caseId}/send-to-rereview（SendToRereview） */
+export type SendToRereviewData = null;
+
+/** POST /review-cases/{caseId}/assign-rereviewer（AssignRereviewer） */
+export type AssignRereviewerData = null;
+
+/** POST /review-cases/{caseId}/reassign-rereviewer（ReassignRereviewer） */
+export type ReassignRereviewerData = null;
+
+/** POST /review-cases/{caseId}/start-rereview（StartRereview） */
+export type StartRereviewData = null;
+
+/** POST /review-cases/{caseId}/rereview/draft（SaveRereviewDraft） */
+export type SaveRereviewDraftData = {
+  submissionId: string;
+  status: string;
+  stage: string;
+  totalScore: number;
+};
+
+/** POST /review-cases/{caseId}/rereview/submit（SubmitRereview） */
+export type SubmitRereviewData = {
+  submissionId: string;
+  status: string;
+  caseId: string;
+  caseStatus: CaseStatus;
+};
+
+/** POST /review-cases/{caseId}/initial-review/submissions/{submissionId}/fix（FixInitialReview） */
+export type FixInitialReviewData = {
+  caseId: string;
+  caseStatus: CaseStatus;
+  submissionId: string;
+  fixedAt: string;
+};
+
+/** POST /review-cases/{caseId}/rereview/submissions/{submissionId}/close（CloseRereview） */
+export type CloseRereviewData = {
+  caseId: string;
+  caseStatus: CaseStatus;
+  submissionId: string;
+};
+
+/** POST /review-cases/{caseId}/rereview/submissions/{submissionId}/revise（ReviseRereview） */
+export type ReviseRereviewData = {
+  newSubmissionId: string;
+  oldSubmissionId: string;
+  revisionNo: number;
+  totalScore: number;
+  status: string;
+  stage: string;
+  caseId: string;
+};
+
+/** GET /review-submissions/{submissionId}（GetSubmissionDetail，形狀 full） */
+export type GetSubmissionDetailFullData = {
+  submissionId: string;
+  caseId: string;
+  stage: string;
+  revisionNo: number;
+  status: string;
+  reviewerId: string;
+  answers: {
+    itemId: string;
+    answerValue: string;
+    derivedScore: number;
+  }[];
+  comment: string;
+  attachmentRefsJson: string | null;
+  totalScore: number;
+  createdAt: string;
+  submittedAt: string | null;
+  maskedFields: null;
+};
+
+/** GET /review-submissions/{submissionId}（GetSubmissionDetail，形狀 masked） */
+export type GetSubmissionDetailMaskedData = {
+  submissionId: string;
+  caseId: string;
+  stage: string;
+  revisionNo: number;
+  status: string;
+  reviewerId: string;
+  answers: null;
+  comment: null;
+  attachmentRefsJson: null;
+  totalScore: null;
+  createdAt: string;
+  submittedAt: string;
+  maskedFields: string[];
+};
+
+/** GET /review-submissions/{submissionId}（GetSubmissionDetail，形狀 whitelist） */
+export type GetSubmissionDetailWhitelistData = {
+  submissionId: string;
+  caseId: string;
+  stage: string;
+  revisionNo: number;
+  status: string;
+  reviewerId: string;
+  submittedAt: string;
+  maskedFields: string[];
+};
+
+/** GET /review-submissions/{submissionId}（GetSubmissionDetail）：每一筆回應剛好是其中一種形狀 */
+export type GetSubmissionDetailData = GetSubmissionDetailFullData | GetSubmissionDetailMaskedData | GetSubmissionDetailWhitelistData;
+
+/** GET /audit-trails（ListAuditTrails） */
+export type ListAuditTrailsData = {
+  content: {
+    id: string;
+    entityType: string;
+    entityId: string;
+    action: string;
+    actorUserId: string;
+    actorUserName: string;
+    hospitalId: string;
+    occurredAt: string;
+    detail: string | null;
+  }[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
+/** GET /reports/dashboard-summary（GetDashboardSummary） */
+export type GetDashboardSummaryData = {
+  totalCases: number;
+  closedCases: number;
+  rereviewedCases: number;
+  overdueCases: number;
+  completionRate: number;
+  rereviewRate: number;
+  overdueRate: number;
+};
+
+/** POST /reports/export（ExportReport，形狀 full） */
+export type ExportReportFullData = {
+  reportType: string;
+  rows: {
+    caseId: string;
+    projectId: string;
+    hospitalId: string;
+    status: CaseStatus;
+    reviewerId: string | null;
+    rereviewerId: string | null;
+    initialScore: number | null;
+    finalScore: number | null;
+    createdAt: string;
+    closedAt: string | null;
+    maskedFields: string[];
+  }[];
+  summary: {
+    totalCases: number;
+    closedCases: number;
+    rereviewedCases: number;
+    overdueCases: number;
+    completionRate: number;
+    rereviewRate: number;
+    overdueRate: number;
+  };
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
+/** POST /reports/export（ExportReport，形狀 metadata） */
+export type ExportReportMetadataData = {
+  reportType: string;
+  rows: {
+    caseId: string;
+    hospitalId: string;
+    status: CaseStatus;
+    reviewerId: string | null;
+    rereviewerId: string | null;
+    createdAt: string;
+    closedAt: string | null;
+  }[];
+  summary: {
+    totalCases: number;
+    closedCases: number;
+    rereviewedCases: number;
+    overdueCases: number;
+    completionRate: number;
+    rereviewRate: number;
+    overdueRate: number;
+  };
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
+/** POST /reports/export（ExportReport）：每一筆回應剛好是其中一種形狀 */
+export type ExportReportData = ExportReportFullData | ExportReportMetadataData;
+
+/** POST /review-projects（CreateReviewProject） */
+export type CreateReviewProjectData = {
+  projectId: string;
+  status: ProjectStatus;
+};
+
+/** PUT /review-projects/{projectId}（UpdateReviewProjectDraft） */
+export type UpdateReviewProjectDraftData = null;
+
+/** POST /review-projects/{projectId}/publish（PublishReviewProjectVersion） */
+export type PublishReviewProjectVersionData = null;
+
+/** POST /review-projects/{projectId}/activate（ActivateReviewProject） */
+export type ActivateReviewProjectData = null;
+
+/** POST /review-projects/{projectId}/deactivate（DeactivateReviewProject） */
+export type DeactivateReviewProjectData = null;
+
+/** POST /review-projects/{projectId}/bind-score-sheet（BindScoreSheetToProject） */
+export type BindScoreSheetToProjectData = null;
+
+/** GET /review-projects/{projectId}（GetReviewProjectDetail） */
+export type GetReviewProjectDetailData = {
+  projectId: string;
+  hospitalId: string;
+  name: string;
+  description: string | null;
+  status: ProjectStatus;
+  scoreSheetVersionId: string | null;
+  currentVersionNumber: number;
+  currentVersionPublished: boolean;
+};
+
+/** GET /review-projects（ListReviewProjects） */
+export type ListReviewProjectsData = {
+  items: {
+    projectId: string;
+    hospitalId: string;
+    name: string;
+    description: string | null;
+    status: ProjectStatus;
+    scoreSheetVersionId: string | null;
+    currentVersionNumber: number;
+    currentVersionPublished: boolean;
+  }[];
+};
+
+/** GET /review-projects/{projectId}/version（GetReviewProjectVersion） */
+export type GetReviewProjectVersionData = {
+  versionNumber: number;
+  published: boolean;
+};
+
+/** GET /review-projects/{projectId}/sampling/execute-context（GetSamplingExecuteContext） */
+export type GetSamplingExecuteContextData = {
+  projectId: string;
+  projectName: string;
+  hospitalId: string;
+  projectStatus: string;
+  versionNo: number;
+  scoreSheetId: string | null;
+  qualityThreshold: string;
+  ruleSummary: string;
+  previewReady: boolean;
+  executing: boolean;
+  executeFailed: boolean;
+  executedBatchId: string | null;
+  blockedReason: string | null;
+  previewStats: null;
+  postExecuteSummary: {
+    tone: string;
+    title: string;
+    description: string;
+    batchId: string;
+    startedAt: string;
+    finishedAt: string;
+  } | null;
+};
+
+/** POST /review-projects/{projectId}/sampling/preview（PreviewSamplingPopulation） */
+export type PreviewSamplingPopulationData = {
+  populationCount: number;
+  eligibleCount: number;
+  excludedCount: number;
+};
+
+/** POST /review-projects/{projectId}/sampling/execute（ExecuteSampling） */
+export type ExecuteSamplingData = {
+  batchId: string;
+};
+
+/** POST /sampling-batches/{batchId}/retry（RetrySamplingBatch） */
+export type RetrySamplingBatchData = {
+  batchId: string;
+};
+
+/** GET /sampling-batches（ListSamplingBatches） */
+export type ListSamplingBatchesData = {
+  content: {
+    batchId: string;
+    projectId: string;
+    projectName: string;
+    executionMode: ExecutionMode;
+    status: SamplingBatchStatus;
+    populationCount: number;
+    eligibleCount: number;
+    excludedCount: number;
+    selectedCount: number;
+    projectVersionId: string;
+    projectVersionNumber: number;
+    retryOfBatchId: string | null;
+    startedAt: string;
+    finishedAt: string;
+  }[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
+/** GET /sampling-batches/{batchId}（GetSamplingBatchDetail） */
+export type GetSamplingBatchDetailData = {
+  batchId: string;
+  projectId: string;
+  executionMode: ExecutionMode;
+  status: SamplingBatchStatus;
+  populationCount: number;
+  eligibleCount: number;
+  excludedCount: number;
+  selectedCount: number;
+  retryOfBatchId: string | null;
+  failureReason: string | null;
+  startedAt: string;
+  finishedAt: string;
+  ruleSnapshot: {
+    projectVersionId: string;
+    projectVersionNumber: number;
+    scoreSheetVersionId: string;
+    samplingPolicy: string;
+  };
+  selectedCases: {
+    sourceCaseKey: string;
+    hospitalId: string;
+    medicalRecordType: string;
+  }[];
+};
+
+/** GET /sampling-batches/{batchId}/export（ExportSamplingBatchResult） */
+export type ExportSamplingBatchResultData = {
+  detail: {
+    batchId: string;
+    projectId: string;
+    executionMode: ExecutionMode;
+    status: SamplingBatchStatus;
+    populationCount: number;
+    eligibleCount: number;
+    excludedCount: number;
+    selectedCount: number;
+    retryOfBatchId: string | null;
+    failureReason: string | null;
+    startedAt: string;
+    finishedAt: string;
+    ruleSnapshot: {
+      projectVersionId: string;
+      projectVersionNumber: number;
+      scoreSheetVersionId: string;
+      samplingPolicy: string;
+    };
+    selectedCases: {
+      sourceCaseKey: string;
+      hospitalId: string;
+      medicalRecordType: string;
+    }[];
+  };
+};
+
+/** POST /score-sheets（CreateScoreSheetDraft） */
+export type CreateScoreSheetDraftData = {
+  scoreSheetId: string;
+};
+
+/** PUT /score-sheets/{scoreSheetId}（UpdateScoreSheetDraft） */
+export type UpdateScoreSheetDraftData = null;
+
+/** POST /score-sheets/{scoreSheetId}/publish（PublishScoreSheetVersion） */
+export type PublishScoreSheetVersionData = {
+  scoreSheetVersionId: string;
+};
+
+/** GET /score-sheets/{scoreSheetId}（GetScoreSheetDetail） */
+export type GetScoreSheetDetailData = {
+  scoreSheetId: string;
+  projectId: string;
+  status: ScoreSheetStatus;
+  version: number;
+  sectionCount: number;
+  itemCount: number;
+};
+
+/** GET /score-sheets（ListScoreSheetSummaries） */
+export type ListScoreSheetSummariesData = {
+  items: {
+    scoreSheetId: string;
+    projectId: string;
+    status: ScoreSheetStatus;
+    version: number;
+    sectionCount: number;
+    itemCount: number;
+  }[];
+};
+
+/** GET /score-sheets/{scoreSheetId}/sections（GetScoreSheetSections） */
+export type GetScoreSheetSectionsData = {
+  scoreSheetId: string;
+  sections: {
+    sectionId: string;
+    title: string;
+    items: {
+      itemId: string;
+      code: string;
+      title: string;
+      scoreType: ScoreType;
+      maxScore: number;
+      weight: number;
+      requiredRule: RequiredRule;
+      conditionExpression: string | null;
+    }[];
+  }[];
+};
+
+/** GET /score-sheets/{scoreSheetId}/version（GetScoreSheetVersion） */
+export type GetScoreSheetVersionData = {
+  version: number;
+  published: boolean;
+  scoreSheetVersionId: string | null;
+};
+
+/** 契約裡的每一個端點：鍵是「方法 路徑」，路徑照契約的寫法（不含 base path）。 */
+export interface HttpContract {
+  "GET /review-cases": { usecase: 'ListReviewCases'; status: 200; data: ListReviewCasesData; variants: { full: ListReviewCasesFullData; metadata: ListReviewCasesMetadataData } };
+  "GET /review-cases/{caseId}": { usecase: 'GetReviewCaseDetail'; status: 200; data: GetReviewCaseDetailData; variants: { full: GetReviewCaseDetailFullData; metadata: GetReviewCaseDetailMetadataData } };
+  "GET /review-cases/{caseId}/score-sheet": { usecase: 'GetReviewCaseScoreSheet'; status: 200; data: GetReviewCaseScoreSheetData };
+  "GET /review-cases/{caseId}/assignment-context": { usecase: 'GetCaseAssignmentContext'; status: 200; data: GetCaseAssignmentContextData };
+  "GET /review-cases/{caseId}/assignment-candidates": { usecase: 'ListCaseAssignmentCandidates'; status: 200; data: ListCaseAssignmentCandidatesData };
+  "GET /review-cases/{caseId}/lifecycle": { usecase: 'GetCaseLifecycle'; status: 200; data: GetCaseLifecycleData };
+  "POST /review-cases/{caseId}/assign-reviewer": { usecase: 'AssignReviewCase'; status: 200; data: AssignReviewCaseData };
+  "POST /review-cases/{caseId}/reassign-reviewer": { usecase: 'ReassignReviewCase'; status: 200; data: ReassignReviewCaseData };
+  "POST /review-cases/{caseId}/cancel": { usecase: 'CancelReviewCase'; status: 200; data: CancelReviewCaseData };
+  "POST /review-cases/{caseId}/initial-review/return": { usecase: 'ReturnInitialReview'; status: 200; data: ReturnInitialReviewData };
+  "POST /review-cases/{caseId}/reopen": { usecase: 'ReopenInitialReview'; status: 200; data: ReopenInitialReviewData };
+  "POST /review-cases/{caseId}/initial-review/start": { usecase: 'StartInitialReview'; status: 201; data: StartInitialReviewData };
+  "POST /review-cases/{caseId}/initial-review/draft": { usecase: 'SaveInitialReviewDraft'; status: 200; data: SaveInitialReviewDraftData };
+  "POST /review-cases/{caseId}/initial-review/submit": { usecase: 'SubmitInitialReview'; status: 200; data: SubmitInitialReviewData };
+  "POST /review-cases/{caseId}/initial-review/submissions/{submissionId}/revise": { usecase: 'ReviseInitialReview'; status: 200; data: ReviseInitialReviewData };
+  "GET /review-cases/{caseId}/revision-history": { usecase: 'GetRevisionHistory'; status: 200; data: GetRevisionHistoryData };
+  "POST /review-cases/{caseId}/close-without-rereview": { usecase: 'CloseWithoutRereview'; status: 200; data: CloseWithoutRereviewData };
+  "POST /review-cases/{caseId}/send-to-rereview": { usecase: 'SendToRereview'; status: 200; data: SendToRereviewData };
+  "POST /review-cases/{caseId}/assign-rereviewer": { usecase: 'AssignRereviewer'; status: 200; data: AssignRereviewerData };
+  "POST /review-cases/{caseId}/reassign-rereviewer": { usecase: 'ReassignRereviewer'; status: 200; data: ReassignRereviewerData };
+  "POST /review-cases/{caseId}/start-rereview": { usecase: 'StartRereview'; status: 200; data: StartRereviewData };
+  "POST /review-cases/{caseId}/rereview/draft": { usecase: 'SaveRereviewDraft'; status: 200; data: SaveRereviewDraftData };
+  "POST /review-cases/{caseId}/rereview/submit": { usecase: 'SubmitRereview'; status: 200; data: SubmitRereviewData };
+  "POST /review-cases/{caseId}/initial-review/submissions/{submissionId}/fix": { usecase: 'FixInitialReview'; status: 200; data: FixInitialReviewData };
+  "POST /review-cases/{caseId}/rereview/submissions/{submissionId}/close": { usecase: 'CloseRereview'; status: 200; data: CloseRereviewData };
+  "POST /review-cases/{caseId}/rereview/submissions/{submissionId}/revise": { usecase: 'ReviseRereview'; status: 200; data: ReviseRereviewData };
+  "GET /review-submissions/{submissionId}": { usecase: 'GetSubmissionDetail'; status: 200; data: GetSubmissionDetailData; variants: { full: GetSubmissionDetailFullData; masked: GetSubmissionDetailMaskedData; whitelist: GetSubmissionDetailWhitelistData } };
+  "GET /audit-trails": { usecase: 'ListAuditTrails'; status: 200; data: ListAuditTrailsData };
+  "GET /reports/dashboard-summary": { usecase: 'GetDashboardSummary'; status: 200; data: GetDashboardSummaryData };
+  "POST /reports/export": { usecase: 'ExportReport'; status: 200; data: ExportReportData; variants: { full: ExportReportFullData; metadata: ExportReportMetadataData } };
+  "POST /review-projects": { usecase: 'CreateReviewProject'; status: 201; data: CreateReviewProjectData };
+  "PUT /review-projects/{projectId}": { usecase: 'UpdateReviewProjectDraft'; status: 200; data: UpdateReviewProjectDraftData };
+  "POST /review-projects/{projectId}/publish": { usecase: 'PublishReviewProjectVersion'; status: 200; data: PublishReviewProjectVersionData };
+  "POST /review-projects/{projectId}/activate": { usecase: 'ActivateReviewProject'; status: 200; data: ActivateReviewProjectData };
+  "POST /review-projects/{projectId}/deactivate": { usecase: 'DeactivateReviewProject'; status: 200; data: DeactivateReviewProjectData };
+  "POST /review-projects/{projectId}/bind-score-sheet": { usecase: 'BindScoreSheetToProject'; status: 200; data: BindScoreSheetToProjectData };
+  "GET /review-projects/{projectId}": { usecase: 'GetReviewProjectDetail'; status: 200; data: GetReviewProjectDetailData };
+  "GET /review-projects": { usecase: 'ListReviewProjects'; status: 200; data: ListReviewProjectsData };
+  "GET /review-projects/{projectId}/version": { usecase: 'GetReviewProjectVersion'; status: 200; data: GetReviewProjectVersionData };
+  "GET /review-projects/{projectId}/sampling/execute-context": { usecase: 'GetSamplingExecuteContext'; status: 200; data: GetSamplingExecuteContextData };
+  "POST /review-projects/{projectId}/sampling/preview": { usecase: 'PreviewSamplingPopulation'; status: 200; data: PreviewSamplingPopulationData };
+  "POST /review-projects/{projectId}/sampling/execute": { usecase: 'ExecuteSampling'; status: 201; data: ExecuteSamplingData };
+  "POST /sampling-batches/{batchId}/retry": { usecase: 'RetrySamplingBatch'; status: 201; data: RetrySamplingBatchData };
+  "GET /sampling-batches": { usecase: 'ListSamplingBatches'; status: 200; data: ListSamplingBatchesData };
+  "GET /sampling-batches/{batchId}": { usecase: 'GetSamplingBatchDetail'; status: 200; data: GetSamplingBatchDetailData };
+  "GET /sampling-batches/{batchId}/export": { usecase: 'ExportSamplingBatchResult'; status: 200; data: ExportSamplingBatchResultData };
+  "POST /score-sheets": { usecase: 'CreateScoreSheetDraft'; status: 201; data: CreateScoreSheetDraftData };
+  "PUT /score-sheets/{scoreSheetId}": { usecase: 'UpdateScoreSheetDraft'; status: 200; data: UpdateScoreSheetDraftData };
+  "POST /score-sheets/{scoreSheetId}/publish": { usecase: 'PublishScoreSheetVersion'; status: 200; data: PublishScoreSheetVersionData };
+  "GET /score-sheets/{scoreSheetId}": { usecase: 'GetScoreSheetDetail'; status: 200; data: GetScoreSheetDetailData };
+  "GET /score-sheets": { usecase: 'ListScoreSheetSummaries'; status: 200; data: ListScoreSheetSummariesData };
+  "GET /score-sheets/{scoreSheetId}/sections": { usecase: 'GetScoreSheetSections'; status: 200; data: GetScoreSheetSectionsData };
+  "GET /score-sheets/{scoreSheetId}/version": { usecase: 'GetScoreSheetVersion'; status: 200; data: GetScoreSheetVersionData };
+}

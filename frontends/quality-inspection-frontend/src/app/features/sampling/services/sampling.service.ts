@@ -2,66 +2,19 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '@env/environment';
+import {
+  ApiSuccess,
+  ExecuteSamplingData,
+  GetSamplingExecuteContextData,
+  ListSamplingBatchesData,
+  PreviewSamplingPopulationData,
+  RetrySamplingBatchData
+} from '../../../contract/http-contract.generated';
 
-// ── BE response shapes (private) ──────────────────────────────────────────
-interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-}
-
-interface PageResponse<T> {
-  content: T[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-}
-
-interface SamplingBatchSummaryDto {
-  batchId: string;
-  projectId: string;
-  projectName: string;
-  executionMode: string;
-  status: string;
-  populationCount: number;
-  eligibleCount: number;
-  excludedCount: number;
-  selectedCount: number | null;
-  projectVersionId: string | null;
-  projectVersionNumber: number;
-  retryOfBatchId: string | null;
-  startedAt: string | null;
-  finishedAt: string | null;
-}
-
-interface SamplingExecuteContextDto {
-  projectId: string;
-  projectName: string;
-  hospitalId: string;
-  projectStatus: string;
-  versionNo: number;
-  scoreSheetId?: string | null;
-  qualityThreshold?: string | null;
-  ruleSummary: string;
-  previewReady: boolean;
-  executing: boolean;
-  executeFailed: boolean;
-  executedBatchId: string | null;
-  blockedReason: string | null;
-  previewStats: {
-    populationCount: number;
-    eligibleCount: number;
-    excludedCount: number;
-  } | null;
-  postExecuteSummary: {
-    tone: 'success' | 'failed';
-    title: string;
-    description: string;
-    batchId: string | null;
-    startedAt?: string | null;
-    finishedAt?: string | null;
-  } | null;
-}
+// ── 回應的型別由 HTTP 契約產生（D-099）：src/app/contract/http-contract.generated.ts ──
+type ApiResponse<T> = ApiSuccess<T>;
+type SamplingBatchSummaryDto = ListSamplingBatchesData['content'][number];
+type SamplingExecuteContextDto = GetSamplingExecuteContextData;
 
 export type SamplingExecuteBlockedReason =
   | 'PROJECT_NOT_ACTIVE'
@@ -173,7 +126,7 @@ export class SamplingService {
     }
 
     return this.http
-      .get<ApiResponse<PageResponse<SamplingBatchSummaryDto>>>(this.batchBaseUrl, { params })
+      .get<ApiResponse<ListSamplingBatchesData>>(this.batchBaseUrl, { params })
       .pipe(
         map(res => ({
           items: res.data.content.map(dto => this.mapBatchSummary(dto)),
@@ -188,7 +141,7 @@ export class SamplingService {
   /** POST /review-projects/{projectId}/sampling/preview — B-002 */
   previewSampling(projectId: string): Observable<{ populationCount: number; eligibleCount: number; excludedCount: number }> {
     return this.http
-      .post<ApiResponse<{ populationCount: number; eligibleCount: number; excludedCount: number }>>(
+      .post<ApiResponse<PreviewSamplingPopulationData>>(
         `${this.projectBaseUrl}/${projectId}/sampling/preview`,
         {}
       )
@@ -198,7 +151,7 @@ export class SamplingService {
   /** POST /review-projects/{projectId}/sampling/execute — B-003 */
   executeSampling(projectId: string): Observable<{ batchId: string }> {
     return this.http
-      .post<ApiResponse<{ batchId: string }>>(
+      .post<ApiResponse<ExecuteSamplingData>>(
         `${this.projectBaseUrl}/${projectId}/sampling/execute`,
         {}
       )
@@ -208,7 +161,7 @@ export class SamplingService {
   /** POST /sampling-batches/{batchId}/retry — F-001 */
   retrySamplingBatch(batchId: string): Observable<{ batchId: string }> {
     return this.http
-      .post<ApiResponse<{ batchId: string }>>(
+      .post<ApiResponse<RetrySamplingBatchData>>(
         `${this.batchBaseUrl}/${batchId}/retry`,
         {}
       )
@@ -221,7 +174,12 @@ export class SamplingService {
       .pipe(
         map(res => ({
           ...res.data,
-          blockedReason: res.data.blockedReason as SamplingExecuteBlockedReason
+          // 契約把這兩欄寫成 text，值的範圍沒有立法；維持原本的行為（不檢查）。
+          blockedReason: res.data.blockedReason as SamplingExecuteBlockedReason,
+          postExecuteSummary: res.data.postExecuteSummary === null ? null : {
+            ...res.data.postExecuteSummary,
+            tone: res.data.postExecuteSummary.tone as SamplingPostExecuteSummary['tone']
+          }
         }))
       );
   }

@@ -9,5 +9,6 @@
   <div class="case-summary-header__meta">
     <span class="case-summary-header__stage">{{ stageLabel }}</span>
     <span class="case-summary-header__status">{{ status }}</span>
+    <span *ngIf="dueAtText !== null" class="case-summary-header__due-at" data-testid="case-summary-due-at">截止日：{{ dueAtText }}</span>
   </div>
 </div>

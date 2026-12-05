@@ -154,6 +154,18 @@ describe('CaseDetailPageComponent', () => {
     expect(element.textContent).not.toContain('案件指派');
   });
 
+  // D-111 第 4 點：full 形狀顯示截止日（沒有值是「—」）；metadata 形狀不顯示這一格
+  it('shows the due date of a full case detail and none for the metadata shape', () => {
+    render(buildDetail({ dueAt: '2026-12-31T04:00:00Z' }));
+    expect(component.dueAtText).toBe('2026-12-31 12:00');
+
+    component.caseDetail = buildDetail({ dueAt: null });
+    expect(component.dueAtText).toBe('—');
+
+    component.caseDetail = null;
+    expect(component.dueAtText).toBeNull();
+  });
+
   it('navigates from the Revision 歷程 button to a route that exists', () => {
     render(buildDetail({ status: 'PENDING_INITIAL_REVIEW', actorRole: 'HOSPITAL_MANAGER' }));
     const router = TestBed.inject(Router) as jasmine.SpyObj<Router>;

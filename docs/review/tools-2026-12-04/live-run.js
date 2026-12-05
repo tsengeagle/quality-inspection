@@ -1,4 +1,4 @@
-// 對執行中的後端實測，有斷言的版本（2026-12-04；2026-12-05 改成 D-109 的行為，並補上 D-110 的截止日、#252 的前端修正、Y-06 與逐題得分）。
+// 對執行中的後端實測，有斷言的版本（2026-12-04；2026-12-05 改成 D-109 的行為，並補上 D-110 的截止日、#252 的前端修正、Y-06 與逐題得分；再補 D-111 詳情與作業頁的截止日）。
 // 用法：node live-run.js      後端在 :8080、前端（套了 standalone-actor-switch.patch）在 :4200；Node 18 以上。
 // 每次都自己建立一個新的專案與案件，所以可以對同一個後端重複跑。有任何一項不符就以 1 結束。
 const { open, close, BE, token } = require('./lib');
@@ -66,6 +66,14 @@ const dueOf = async (actor, caseId) => {
   return c ? c.dueAt : `找不到 ${caseId}（${r.status} ${r.code}）`;
 };
 const effectiveDueOf = async caseId => { const r = await api('GET', `/review-cases/${caseId}/assignment-context`, MGR); return r.data ? r.data.effectiveDueAt : `${r.status} ${r.code}`; };
+// 案件詳情 API 回的 dueAt（D-111：目前階段的期限）。
+const detailDueOf = async (actor, caseId) => { const r = await api('GET', `/review-cases/${caseId}`, actor); return r.data ? r.data.dueAt : `${r.status} ${r.code}`; };
+// 詳情頁、作業頁頁首的「截止日」那一格（沒有這一格時是 null）。
+const DUE_AT_CELL = '[data-testid=case-summary-due-at]';
+async function headerDue(s, path) {
+  await s.goto(path);
+  return (await s.has(DUE_AT_CELL)) ? (await s.page.locator(DUE_AT_CELL).first().innerText()).trim() : null;
+}
 // 列表畫面上某個案件那一列「截止日」欄的文字（沒有這一列時是 null）。
 async function dueCell(s, caseId) {
   const tr = s.page.locator(`tr:has-text("${caseId}")`);
@@ -121,6 +129,23 @@ async function dueCell(s, caseId) {
   await as(DUAL, async s => {
     await s.goto('/cases');
     eq('雙角色的佇列畫面：A 是初審期限、B 是複審期限', [await dueCell(s, A), await dueCell(s, B)], [dueText, dueReText]);
+  });
+
+  // ---------- 案件詳情與作業頁的截止日（D-111） ----------
+  console.log('\n詳情與作業頁的截止日（D-111）');
+  eq('詳情的 dueAt：初審階段的 A 是初審期限，待複審已指派的 B 是複審期限（RC-DTV-05）', [await detailDueOf(MGR, A), await detailDueOf(MGR, B)], [due, dueRe]);
+  eq('B 的複審醫師讀詳情：拿到的是複審期限', await detailDueOf(DUAL, B), dueRe);
+  await as(MGR, async s => {
+    eq('管理者的詳情頁：A 顯示初審期限、B 顯示複審期限（台北時間）', [await headerDue(s, `/cases/${A}`), await headerDue(s, `/cases/${B}`)], [`截止日：${dueText}`, `截止日：${dueReText}`]);
+  });
+  await as(ADMIN, async s => {
+    eq('系統管理者的詳情頁（metadata 形狀）：沒有「截止日」這一格', await headerDue(s, `/cases/${B}`), null);
+  });
+  await as(DUAL, async s => {
+    eq('初審作業頁（A，初審階段）顯示初審期限；複審作業頁（B，待複審）顯示複審期限', [await headerDue(s, `/cases/${A}/initial-review`), await headerDue(s, `/cases/${B}/rereview`)], [`截止日：${dueText}`, `截止日：${dueReText}`]);
+  });
+  await as(REV2, async s => {
+    eq('B 的初審醫師開初審作業頁：案件已在複審階段，截止日是「—」', await headerDue(s, `/cases/${B}/initial-review`), '截止日：—');
   });
 
   // ---------- 我的佇列（D-108、D-109） ----------
@@ -208,6 +233,7 @@ async function dueCell(s, caseId) {
   await as(MGR, async s => {
     await s.goto('/cases?tab=ALL_CASES');
     eq('管理者的列表畫面：A 的「截止日」欄是「—」', await dueCell(s, A), '—');
+    eq('詳情的 dueAt 也是 null，管理者的詳情頁顯示「—」（D-111）', [await detailDueOf(MGR, A), await headerDue(s, `/cases/${A}`)], [null, '截止日：—']);
   });
   await as(DUAL, async s => {
     await s.goto('/cases?tab=MY_QUEUE&status=PENDING_REREVIEW');

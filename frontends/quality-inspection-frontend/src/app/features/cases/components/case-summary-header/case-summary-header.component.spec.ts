@@ -32,6 +32,20 @@ describe('CaseSummaryHeaderComponent', () => {
     expect(element.querySelector('.case-summary-header__status')?.textContent).toContain('PENDING');
   });
 
+  // D-111
+  it('shows the due date cell only when a text is given', () => {
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="case-summary-due-at"]')).toBeNull();
+
+    component.dueAtText = '2026-12-31 12:00';
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="case-summary-due-at"]')?.textContent).toContain('截止日：2026-12-31 12:00');
+
+    component.dueAtText = '—';
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="case-summary-due-at"]')?.textContent).toContain('截止日：—');
+  });
+
   it('keeps the inline projection notice slot when metadata-only mode is enabled', () => {
     component.showProjectionNotice = true;
 

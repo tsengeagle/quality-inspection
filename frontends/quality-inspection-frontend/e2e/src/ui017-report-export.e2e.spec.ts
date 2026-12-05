@@ -1,5 +1,7 @@
 import { readFileSync } from 'fs';
 import { expect, test } from '@playwright/test';
+import { contractVariantResponse } from '../../src/app/contract/contract-fixture';
+import { ExportReportFullData } from '../../src/app/contract/http-contract.generated';
 
 // UI-017 報表匯出頁：docs/05-ui/ui-page-spec-ui017報表匯出頁.md
 // 瀏覽器以 UTC 時區執行：§4 的日期是台北日期，結果不依瀏覽器的時區（D-077 第 4 點）。
@@ -12,7 +14,9 @@ const SUMMARY = {
   completionRate: 2 / 3, rereviewRate: 1 / 3, overdueRate: 0
 };
 
-function exportRow(caseId: string, overrides: Record<string, unknown> = {}) {
+type ExportRow = ExportReportFullData['rows'][number];
+
+function exportRow(caseId: string, overrides: Partial<ExportRow> = {}): ExportRow {
   return {
     caseId, projectId: 'PRJ-001', hospitalId: 'HOSPITAL-001', status: 'CLOSED',
     reviewerId: 'reviewer-1', rereviewerId: null, initialScore: 85.5, finalScore: 90,
@@ -40,13 +44,10 @@ test.describe('UI-017 report export', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          data: {
+        body: JSON.stringify(contractVariantResponse('POST /reports/export', 'full', {
             reportType: 'REVIEW_COMPLETION', rows: ROWS, summary: SUMMARY,
             page: body.page, size: body.size, totalElements: ROWS.length, totalPages: 1
-          }
-        })
+          }))
       });
     });
 
@@ -89,16 +90,13 @@ test.describe('UI-017 report export', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          data: {
+        body: JSON.stringify(contractVariantResponse('POST /reports/export', 'full', {
             reportType: 'REVIEW_COMPLETION',
             rows: size === 1000 ? pages[index] : ROWS,
             summary: SUMMARY, page: index, size,
             totalElements: ROWS.length,
             totalPages: size === 1000 ? pages.length : 1
-          }
-        })
+          }))
       });
     });
 
@@ -133,15 +131,12 @@ test.describe('UI-017 report export', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          data: {
+        body: JSON.stringify(contractVariantResponse('POST /reports/export', 'full', {
             reportType: 'REVIEW_COMPLETION', rows: [ROWS[index] ?? ROWS[0]], summary: SUMMARY,
             page: index, size: body.size,
             totalElements: downloading && index === 1 ? 4 : 3,
             totalPages: downloading ? 3 : 1
-          }
-        })
+          }))
       });
     });
 

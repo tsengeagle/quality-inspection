@@ -143,6 +143,18 @@ describe('RereviewPageComponent', () => {
     fixture.detectChanges();
   }
 
+  // D-111 第 5 點：複審作業頁只在複審階段顯示截止日
+  it('shows the due date only while the case is in the rereview stage', () => {
+    render(buildDetail({ status: 'REREVIEW_IN_PROGRESS', dueAt: '2026-06-30T04:00:00Z' }));
+    expect(component.context.dueAtText).toBe('2026-06-30 12:00');
+
+    component.applyCaseDetail(buildDetail({ status: 'PENDING_REREVIEW', dueAt: null }));
+    expect(component.context.dueAtText).toBe('—');
+
+    component.applyCaseDetail(buildDetail({ status: 'CLOSED', dueAt: '2026-12-31T04:00:00Z' }));
+    expect(component.context.dueAtText).toBe('—');
+  });
+
   it('covers NEW baseline with C18/C19 skeleton and rereview form placeholder', () => {
     render(buildDetail());
 

@@ -2,6 +2,8 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 
 import { environment } from '@env/environment';
+import { contractVariantResponse } from '../../../contract/contract-fixture';
+import { ExportReportFullData, ExportReportMetadataData } from '../../../contract/http-contract.generated';
 import {
   EXPORT_DOWNLOAD_PAGE_SIZE,
   ExportDownloadError,
@@ -17,7 +19,7 @@ const SUMMARY = {
   completionRate: 2 / 3, rereviewRate: 1 / 3, overdueRate: 0
 };
 
-function rowDto(caseId: string) {
+function rowDto(caseId: string): ExportReportFullData['rows'][number] {
   return {
     caseId, projectId: 'PRJ-001', hospitalId: 'H001', status: 'CLOSED',
     reviewerId: 'reviewer-1', rereviewerId: null, initialScore: null, finalScore: 88,
@@ -27,13 +29,25 @@ function rowDto(caseId: string) {
 }
 
 function pageBody(page: number, totalElements: number, totalPages: number, caseIds: string[]) {
+  return contractVariantResponse('POST /reports/export', 'full', {
+    reportType: 'REVIEW_COMPLETION', rows: caseIds.map(rowDto), summary: SUMMARY,
+    page, size: EXPORT_DOWNLOAD_PAGE_SIZE, totalElements, totalPages
+  });
+}
+
+// D-100：SYSTEM_ADMIN 拿到的資料列沒有 projectId、分數與 maskedFields
+function metadataRowDto(caseId: string): ExportReportMetadataData['rows'][number] {
   return {
-    success: true,
-    data: {
-      reportType: 'REVIEW_COMPLETION', rows: caseIds.map(rowDto), summary: SUMMARY,
-      page, size: EXPORT_DOWNLOAD_PAGE_SIZE, totalElements, totalPages
-    }
+    caseId, hospitalId: 'H001', status: 'CLOSED', reviewerId: 'reviewer-1', rereviewerId: null,
+    createdAt: '2026-10-02T01:00:00Z', closedAt: '2026-10-05T01:30:00Z'
   };
+}
+
+function metadataPageBody(caseIds: string[]) {
+  return contractVariantResponse('POST /reports/export', 'metadata', {
+    reportType: 'REVIEW_COMPLETION', rows: caseIds.map(metadataRowDto), summary: SUMMARY,
+    page: 0, size: EXPORT_DOWNLOAD_PAGE_SIZE, totalElements: caseIds.length, totalPages: 1
+  });
 }
 
 const CRITERIA = { from: '2026-09-30T16:00:00.000Z', to: '2026-10-31T16:00:00.000Z' };
@@ -76,32 +90,25 @@ describe('ReportExportService', () => {
       expect('hospitalId' in http.expectOne(URL).request.body).toBeFalse();
     });
 
-      // UI-017 §3.4（D-100）：資料列沒有 maskedFields 這個欄位就是 metadata 形狀
-    it('marks rows without maskedFields as the metadata shape and the others as full', () => {
+    // UI-017 §3.4（D-100）：資料列沒有 maskedFields 這個欄位就是 metadata 形狀
+    it('marks rows with maskedFields as the full shape', () => {
       let result: ExportPageResult | undefined;
       service.fetchPage({ ...CRITERIA, page: 0, size: 100 }).subscribe(r => (result = r));
-      const body = pageBody(0, 2, 1, ['CASE-001', 'CASE-002']);
-      const metadataRow = body.data.rows[1] as Partial<ReturnType<typeof rowDto>>;
-      delete metadataRow.maskedFields;
-      delete metadataRow.projectId;
-      delete metadataRow.initialScore;
-      delete metadataRow.finalScore;
-      http.expectOne(URL).flush(body);
+      http.expectOne(URL).flush(pageBody(0, 2, 1, ['CASE-001', 'CASE-002']));
 
-      expect(result?.rows.map(r => r.shape)).toEqual(['full', 'metadata']);
+      expect(result?.rows.map(r => r.shape)).toEqual(['full', 'full']);
+    });
+
+    it('marks rows without maskedFields as the metadata shape and fills the missing fields', () => {
+      let result: ExportPageResult | undefined;
+      service.fetchPage({ ...CRITERIA, page: 0, size: 100 }).subscribe(r => (result = r));
+      http.expectOne(URL).flush(metadataPageBody(['CASE-001', 'CASE-002']));
+
+      expect(result?.rows.map(r => r.shape)).toEqual(['metadata', 'metadata']);
       expect(result?.rows[1].projectId).toBeNull();
       expect(result?.rows[1].initialScore).toBeNull();
       expect(result?.rows[1].finalScore).toBeNull();
       expect(result?.rows[1].maskedFields).toEqual([]);
-    });
-
-    it('gives a row without maskedFields an empty list (metadata shape)', () => {
-      let result: ExportPageResult | undefined;
-      service.fetchPage({ ...CRITERIA, page: 0, size: 100 }).subscribe(r => (result = r));
-      const body = pageBody(0, 1, 1, ['CASE-001']);
-      delete (body.data.rows[0] as Partial<ReturnType<typeof rowDto>>).maskedFields;
-      http.expectOne(URL).flush(body);
-      expect(result?.rows[0].maskedFields).toEqual([]);
     });
   });
 

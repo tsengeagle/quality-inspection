@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { environment } from '@env/environment';
+import { ApiSuccess, GetDashboardSummaryData } from '../../../contract/http-contract.generated';
 import { ExportSummary } from './report-export.service';
 
 /** 與匯出的 summary 同一個後端型別（DashboardSummary）。 */
@@ -18,10 +19,6 @@ export interface DashboardCriteria {
   hospitalId?: string;
 }
 
-interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-}
 
 @Injectable({ providedIn: 'root' })
 export class ReportDashboardService {
@@ -46,7 +43,7 @@ export class ReportDashboardService {
     }
 
     return this.http
-      .get<ApiResponse<DashboardSummary>>(this.summaryUrl, { params })
+      .get<ApiSuccess<GetDashboardSummaryData>>(this.summaryUrl, { params })
       .pipe(map(res => res.data));
   }
 }

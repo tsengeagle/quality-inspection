@@ -15,6 +15,7 @@ import {
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { CanonicalActorRole } from '@core/actor-context/actor-context.model';
 import { formatTaipeiDateTime } from '@shared/time/taipei-time';
+import { dueAtText } from '../models/case-due-date';
 import { CaseLoadError, caseLoadErrorLabel, classifyCaseLoadError } from '../models/case-load-error';
 
 /** C-03 CaseDetailPage mode 列舉 */
@@ -86,6 +87,11 @@ export class CaseDetailPageComponent implements OnInit {
   /** 頁首與生命週期用的案件狀態：完整形狀的 status，或 metadata 形狀的 caseStatus。 */
   get caseStatus(): string {
     return this.caseDetail?.status ?? this.caseMetadata?.status ?? '';
+  }
+
+  /** 截止日（UI-010，D-111 第 4 點）：metadata 形狀與還沒載入時不顯示這一格。 */
+  get dueAtText(): string | null {
+    return this.caseDetail ? dueAtText(this.caseDetail.dueAt) : null;
   }
 
   get stageLabel(): string {
