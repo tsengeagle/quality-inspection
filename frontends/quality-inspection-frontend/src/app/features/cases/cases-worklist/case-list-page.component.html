@@ -45,6 +45,13 @@
   (filterChange)="onFilterChange($event)">
 </app-case-work-queue-filter-bar>
 
+<!-- 專案的篩選（UI-009 §4.3，D-117）：醫師不顯示 -->
+<div *ngIf="showProjectFilter" class="case-list-project-filter" data-testid="case-list-project-filter">
+  <label for="case-list-project">專案</label>
+  <app-project-select selectId="case-list-project" [value]="uiState.projectId || ''"
+                      (selectionChange)="onProjectChange($event.projectId)"></app-project-select>
+</div>
+
 <!-- 套用中的批次篩選（UI-009 §4.3：顯示目前套用中的 filter） -->
 <div *ngIf="uiState.batchId" class="case-list-applied-filters">
   <span class="applied-filter" data-testid="case-list-batch-filter">批次：{{ uiState.batchId }}</span>

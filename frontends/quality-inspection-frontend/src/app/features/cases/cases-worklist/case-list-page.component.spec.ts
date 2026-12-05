@@ -138,6 +138,92 @@ describe('CaseListPageComponent', () => {
     });
   });
 
+  // D-117：專案的篩選（UI-009 §4.3）
+  describe('project filter (D-117)', () => {
+    const filter = (): HTMLElement | null => fixture.nativeElement.querySelector('[data-testid="case-list-project-filter"]');
+
+    for (const role of ['HOSPITAL_MANAGER', 'AUDITOR', 'SYSTEM_ADMIN']) {
+      it(`shows the project filter to ${role}`, () => {
+        actorContextService.setRole(role);
+        activatedRoute.setQueryParams({});
+        fixture.detectChanges();
+        expect(filter()).not.toBeNull();
+        expect(filter()?.querySelector('app-project-select')).not.toBeNull();
+      });
+    }
+
+    for (const role of ['REVIEWER', 'REREVIEWER']) {
+      it(`does not show the project filter to an account that only holds ${role}`, () => {
+        actorContextService.setRole(role);
+        activatedRoute.setQueryParams({});
+        fixture.detectChanges();
+        expect(filter()).toBeNull();
+        expect(fixture.nativeElement.querySelector('app-project-select')).toBeNull();
+      });
+    }
+
+    it('shows the filter to a dual-role account whose current role is a doctor (union of roles)', () => {
+      actorContextService.setRoles('REVIEWER', ['REVIEWER', 'HOSPITAL_MANAGER']);
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+      expect(filter()).not.toBeNull();
+    });
+
+    it('passes the projectId query param to the list query', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({ projectId: 'PRJ-001' });
+      fixture.detectChanges();
+      expect(component.uiState.projectId).toBe('PRJ-001');
+      expect(casesService.getCases).toHaveBeenCalledWith(jasmine.objectContaining({ projectId: 'PRJ-001' }));
+    });
+
+    it('sends no projectId when the query param is absent (全部專案)', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+      expect(casesService.getCases.calls.mostRecent().args[0].projectId).toBeUndefined();
+    });
+
+    it('ignores a projectId in the URL for an account that cannot see the filter', () => {
+      actorContextService.setRole('REVIEWER');
+      activatedRoute.setQueryParams({ projectId: 'PRJ-001' });
+      fixture.detectChanges();
+      expect(component.uiState.projectId).toBeUndefined();
+      expect(casesService.getCases.calls.mostRecent().args[0].projectId).toBeUndefined();
+    });
+
+    it('persists the chosen project in the query params and goes back to the first page', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({ page: '3' });
+      fixture.detectChanges();
+      component.onProjectChange('PRJ-002');
+      expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({
+        queryParams: { projectId: 'PRJ-002', page: null },
+        queryParamsHandling: 'merge'
+      }));
+    });
+
+    it('removes the query param when 全部專案 is chosen', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({ projectId: 'PRJ-001' });
+      fixture.detectChanges();
+      component.onProjectChange('');
+      expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({
+        queryParams: { projectId: null, page: null }
+      }));
+    });
+
+    it('keeps the chosen project when the tab changes (query params are merged)', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({ projectId: 'PRJ-001' });
+      fixture.detectChanges();
+      component.onTabChange('ALL_CASES');
+      const extras = router.navigate.calls.mostRecent().args[1];
+      expect(extras?.queryParamsHandling).toBe('merge');
+      expect(Object.keys(extras?.queryParams ?? {})).not.toContain('projectId');
+    });
+  });
+
   // 抽選執行頁、批次清單導覽過來時網址帶 batchId；原本列表頁沒有把它交給查詢
   it('passes the batchId query param to the list query and shows it as an applied filter', () => {
     actorContextService.setRole('HOSPITAL_MANAGER');

@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { CanAccessDirective } from './access/can-access.directive';
 import { HasPermissionDirective } from './access/has-permission.directive';
 import { HasRoleDirective } from './access/has-role.directive';
+import { ProjectSelectComponent } from './projects/project-select.component';
 
 /**
  * SharedModule — reusable UI components, pipes, directives.
@@ -17,13 +18,15 @@ import { HasRoleDirective } from './access/has-role.directive';
   declarations: [
     HasRoleDirective,
     HasPermissionDirective,
-    CanAccessDirective
+    CanAccessDirective,
+    ProjectSelectComponent
   ],
   exports: [
     CommonModule,
     HasRoleDirective,
     HasPermissionDirective,
-    CanAccessDirective
+    CanAccessDirective,
+    ProjectSelectComponent
   ]
 })
 export class SharedModule { }

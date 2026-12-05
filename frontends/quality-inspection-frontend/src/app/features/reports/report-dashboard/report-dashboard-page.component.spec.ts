@@ -6,6 +6,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
+import { ProjectSelectComponent } from '@shared/projects/project-select.component';
+import { ProjectOption, ReviewProjectsService } from '@shared/projects/review-projects.service';
 import { toExportRange } from '../report-export/export-date-range';
 import { DashboardSummary, ReportDashboardService } from '../services/report-dashboard.service';
 import { ReportDashboardPageComponent } from './report-dashboard-page.component';
@@ -38,6 +40,11 @@ function summary(overrides: Partial<DashboardSummary> = {}): DashboardSummary {
   };
 }
 
+const PROJECT_OPTIONS: ProjectOption[] = [
+  { projectId: 'PRJ-001', label: '門診病歷審查' },
+  { projectId: 'PRJ-002', label: '住院病歷審查（已停用）' }
+];
+
 const PREVIOUS_MONTH = toExportRange('2026-10-01', '2026-10-31');
 
 describe('ReportDashboardPageComponent (UI-015)', () => {
@@ -45,6 +52,16 @@ describe('ReportDashboardPageComponent (UI-015)', () => {
   let component: ReportDashboardPageComponent;
   let dashboardService: jasmine.SpyObj<ReportDashboardService>;
   let actor: ActorContextServiceStub;
+  let projects: jasmine.SpyObj<ReviewProjectsService>;
+
+  const projectSelect = (): HTMLSelectElement =>
+    fixture.nativeElement.querySelector('[data-testid="project-select"]');
+
+  function chooseProject(projectId: string): void {
+    projectSelect().value = projectId;
+    projectSelect().dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+  }
 
   const el = (testId: string): HTMLElement | null =>
     fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);
@@ -68,14 +85,17 @@ describe('ReportDashboardPageComponent (UI-015)', () => {
     dashboardService = jasmine.createSpyObj<ReportDashboardService>('ReportDashboardService', ['fetchSummary']);
     dashboardService.fetchSummary.and.returnValue(of(summary()));
     actor = new ActorContextServiceStub();
+    projects = jasmine.createSpyObj<ReviewProjectsService>('ReviewProjectsService', ['listOptions']);
+    projects.listOptions.and.returnValue(of(PROJECT_OPTIONS));
 
     await TestBed.configureTestingModule({
-      declarations: [ReportDashboardPageComponent],
+      declarations: [ReportDashboardPageComponent, ProjectSelectComponent],
       imports: [FormsModule, RouterTestingModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: ReportDashboardService, useValue: dashboardService },
-        { provide: ActorContextService, useValue: actor }
+        { provide: ActorContextService, useValue: actor },
+        { provide: ReviewProjectsService, useValue: projects }
       ]
     }).compileComponents();
   });
@@ -130,13 +150,87 @@ describe('ReportDashboardPageComponent (UI-015)', () => {
       expect(text('dashboard-range-error')).toContain('起日不可晚於迄日');
     });
 
-    it('sends projectId when given and shows it in the scope summary', () => {
-      create();
-      expect(text('dashboard-scope')).toContain('全部專案');
-      component.form.projectId = 'PRJ-001';
-      query();
-      expect(dashboardService.fetchSummary.calls.mostRecent().args[0]).toEqual({ ...PREVIOUS_MONTH, projectId: 'PRJ-001' });
-      expect(text('dashboard-scope')).toContain('PRJ-001');
+    // D-117：專案用名稱選
+    describe('project select (D-117)', () => {
+      it('offers 全部專案 and every listed project by name; there is no text input for the project code', () => {
+        create();
+        expect(projects.listOptions).toHaveBeenCalledTimes(1);
+        expect(Array.from(projectSelect().options).map(o => o.textContent?.trim()))
+          .toEqual(['全部專案', '門診病歷審查', '住院病歷審查（已停用）']);
+        expect(projectSelect().id).toBe('dashboard-project-id');
+        expect(el('dashboard-project-input')).toBeNull();
+      });
+
+      it('sends no projectId for 全部專案 and says so in the scope summary', () => {
+        create();
+        expect(dashboardService.fetchSummary.calls.mostRecent().args[0]).toEqual(PREVIOUS_MONTH);
+        expect(text('dashboard-scope')).toContain('專案：全部專案');
+      });
+
+      it('sends the projectId of the chosen project and shows its name in the scope summary', () => {
+        create();
+        chooseProject('PRJ-002');
+        query();
+        expect(dashboardService.fetchSummary.calls.mostRecent().args[0]).toEqual({ ...PREVIOUS_MONTH, projectId: 'PRJ-002' });
+        expect(text('dashboard-scope')).toContain('專案：住院病歷審查（已停用）');
+      });
+
+      it('does not query just because a project was chosen; the scope summary keeps the applied one', () => {
+        create();
+        chooseProject('PRJ-001');
+        expect(dashboardService.fetchSummary).toHaveBeenCalledTimes(1);
+        expect(text('dashboard-scope')).toContain('專案：全部專案');
+      });
+
+      it('goes back to all projects after choosing 全部專案 again', () => {
+        create();
+        chooseProject('PRJ-001');
+        query();
+        chooseProject('');
+        query();
+        expect(dashboardService.fetchSummary.calls.mostRecent().args[0]).toEqual(PREVIOUS_MONTH);
+        expect(text('dashboard-scope')).toContain('專案：全部專案');
+      });
+
+      it('keeps the page working when the project list fails: only 全部專案, a notice, and the numbers', () => {
+        projects.listOptions.and.returnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
+        create();
+        expect(projectSelect().options.length).toBe(1);
+        expect(text('project-select-error')).toBe('專案清單載入失敗');
+        expect(text('dashboard-card-totalCases')).toContain('250');
+        query();
+        expect(dashboardService.fetchSummary).toHaveBeenCalledTimes(2);
+      });
+
+      it('disables the project select while loading', () => {
+        const pending = new Subject<DashboardSummary>();
+        dashboardService.fetchSummary.and.returnValue(pending);
+        create();
+        expect(projectSelect().disabled).toBeTrue();
+      });
+
+      it('does not list projects while the identity is unresolved or holds no report role', () => {
+        actor.setContext({ userId: null, roles: [], currentRole: null, hospitalId: null });
+        create();
+        expect(projects.listOptions).not.toHaveBeenCalled();
+        actor.setRole('REVIEWER');
+        fixture.detectChanges();
+        expect(projects.listOptions).not.toHaveBeenCalled();
+      });
+
+      it('reloads the list and goes back to all projects when the identity changes', () => {
+        create();
+        chooseProject('PRJ-001');
+        query();
+        projects.listOptions.and.returnValue(of([PROJECT_OPTIONS[1]]));
+        actor.setContext({ userId: 'U-2', hospitalId: 'H002' });
+        fixture.detectChanges();
+
+        expect(projects.listOptions).toHaveBeenCalledTimes(2);
+        expect(projectSelect().options.length).toBe(2);
+        expect(projectSelect().value).toBe('');
+        expect(dashboardService.fetchSummary.calls.mostRecent().args[0]).toEqual(PREVIOUS_MONTH);
+      });
     });
 
     it('shows the hospital field only to accounts holding SYSTEM_ADMIN; others see 本院', () => {

@@ -5,6 +5,7 @@ import { Subject, merge, takeUntil } from 'rxjs';
 import { ActorContext, CanonicalActorRole } from '@core/actor-context/actor-context.model';
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { AccessControlService } from '@shared/access/access-control.service';
+import { ALL_PROJECTS_LABEL, ProjectSelection } from '@shared/projects/project-select.component';
 import { isOrderedRange, previousFullMonth, toExportRange } from '../report-export/export-date-range';
 import { DashboardCriteria, DashboardSummary, ReportDashboardService } from '../services/report-dashboard.service';
 
@@ -19,7 +20,10 @@ export type DashboardRangeState = 'none' | 'valid' | 'partial' | 'reversed';
 export interface DashboardForm {
   startDate: string;
   endDate: string;
+  /** 空字串是全部專案（D-117）。 */
   projectId: string;
+  /** 所選專案在選單上顯示的字，給條件摘要用。 */
+  projectLabel: string;
   hospitalId: string;
 }
 
@@ -27,6 +31,7 @@ interface AppliedQuery {
   startDate: string;
   endDate: string;
   projectId: string;
+  projectLabel: string;
   hospitalId: string;
 }
 
@@ -70,7 +75,7 @@ export class ReportDashboardPageComponent implements OnInit, OnDestroy {
   readonly countCards = COUNT_CARDS;
   readonly rateCards = RATE_CARDS;
 
-  form: DashboardForm = { startDate: '', endDate: '', projectId: '', hospitalId: '' };
+  form: DashboardForm = { startDate: '', endDate: '', projectId: '', projectLabel: '', hospitalId: '' };
 
   isSystemAdmin = false;
   /** 目前 context 已解析且持有報表角色；手動與自動查詢都以此為前提。 */
@@ -139,7 +144,17 @@ export class ReportDashboardPageComponent implements OnInit, OnDestroy {
   }
 
   get projectLabel(): string {
-    return this.applied?.projectId || '全部專案';
+    return this.applied?.projectId ? this.applied.projectLabel : ALL_PROJECTS_LABEL;
+  }
+
+  /** 專案清單跟著身分載入；身分還沒確定、或沒有報表角色時是 null，不載入（D-117）。 */
+  get projectListKey(): string | null {
+    return this.reportAuthorized ? this.contextKey : null;
+  }
+
+  onProjectChange(selection: ProjectSelection): void {
+    this.form.projectId = selection.projectId;
+    this.form.projectLabel = selection.label;
   }
 
   get scopeLabel(): string {
@@ -164,7 +179,8 @@ export class ReportDashboardPageComponent implements OnInit, OnDestroy {
     const applied: AppliedQuery = {
       startDate: this.form.startDate,
       endDate: this.form.endDate,
-      projectId: this.form.projectId.trim(),
+      projectId: this.form.projectId,
+      projectLabel: this.form.projectLabel,
       hospitalId: this.isSystemAdmin ? this.form.hospitalId.trim() : ''
     };
     this.applied = applied;
@@ -213,6 +229,9 @@ export class ReportDashboardPageComponent implements OnInit, OnDestroy {
       this.applied = null;
       this.errorMessage = '';
       this.status = 'idle';
+      // 換了身分，能列出的專案不一樣：回到全部專案（D-117）
+      this.form.projectId = '';
+      this.form.projectLabel = '';
       if (!this.isSystemAdmin) {
         this.form.hospitalId = '';
       }

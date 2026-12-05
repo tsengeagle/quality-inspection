@@ -22,3 +22,16 @@
     text-decoration: underline;
   }
 }
+
+// 專案的篩選（D-117）
+.case-list-project-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px 8px;
+
+  app-project-select {
+    display: inline-flex;
+    align-items: center;
+  }
+}

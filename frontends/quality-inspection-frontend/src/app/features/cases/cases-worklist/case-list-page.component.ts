@@ -5,6 +5,9 @@ import { CaseListResult, CasesService, CaseSummaryItem, CasesQueryCriteria } fro
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { CanonicalActorRole } from '@core/actor-context/actor-context.model';
 
+/** 可以列出專案的角色（RP-G-01）。 */
+const PROJECT_LISTING_ROLES: readonly string[] = ['SYSTEM_ADMIN', 'HOSPITAL_MANAGER', 'AUDITOR'];
+
 /** C-01 CaseListPage UI state */
 export interface CaseListUIState {
   tab: string;
@@ -12,6 +15,8 @@ export interface CaseListUIState {
   status?: string;
   /** 從抽選的頁面導覽過來時帶的批次（網址的 batchId） */
   batchId?: string;
+  /** 專案的篩選（網址的 projectId，D-117）；沒有是全部專案 */
+  projectId?: string;
   page: number;
   size: number;
 }
@@ -64,6 +69,14 @@ export class CaseListPageComponent implements OnInit {
     return this.actorRoles.includes('HOSPITAL_MANAGER');
   }
 
+  /**
+   * 專案的篩選只給能列出專案的角色（D-117 第 3、7 點）：看所有角色的聯集。
+   * 只有醫師角色的帳號不顯示、也不會呼叫 GET /review-projects。
+   */
+  get showProjectFilter(): boolean {
+    return this.actorRoles.some(r => PROJECT_LISTING_ROLES.includes(r));
+  }
+
   /** 登入者的 id，表格用它判斷每一列是不是輪到他（D-109 第 7 點）。 */
   get actorUserId(): string | null {
     return this.actorContextService.getSnapshot().userId;
@@ -100,6 +113,8 @@ export class CaseListPageComponent implements OnInit {
         tab,
         status: params['status'] ?? this._defaultStatus(tab),
         batchId: params['batchId'] || undefined,
+        // 看不到專案篩選的人（醫師）不套用網址上的 projectId：畫面上沒有地方顯示或取消它
+        projectId: this.showProjectFilter ? params['projectId'] || undefined : undefined,
         page: parseInt(params['page'] ?? '0', 10),
         size: parseInt(params['size'] ?? '20', 10)
       };
@@ -158,6 +173,7 @@ export class CaseListPageComponent implements OnInit {
       role: this.role,
       status: this.uiState.status,
       batchId: this.uiState.batchId,
+      projectId: this.uiState.projectId,
       // D-109 第 6 點：「我的佇列」沒有按狀態時是等我處理的（RC-LST-07）；
       // 按了狀態之後是我的案件裡那個狀態的（RC-LST-06）。都由後端依登入者篩選
       awaitingMyAction: this.isAwaitingQueue ? true : undefined,
@@ -187,6 +203,15 @@ export class CaseListPageComponent implements OnInit {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { status: status === this.uiState.status ? null : status, tab: this.uiState.tab },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  /** 選了專案 → query params 持久化；全部專案時拿掉參數。回到第一頁。換頁籤時保留（D-117）。 */
+  onProjectChange(projectId: string): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { projectId: projectId || null, page: null },
       queryParamsHandling: 'merge'
     });
   }

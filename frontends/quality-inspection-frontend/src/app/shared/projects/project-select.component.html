@@ -1,0 +1,7 @@
+<select class="form-select" [id]="selectId" [disabled]="disabled" data-testid="project-select"
+        (change)="onChange($any($event.target).value)">
+  <option value="" [selected]="!value">{{ allLabel }}</option>
+  <option *ngFor="let option of options" [value]="option.projectId" [selected]="option.projectId === value">{{ option.label }}</option>
+  <option *ngIf="unknownValue" [value]="unknownValue" selected>{{ unknownValue }}</option>
+</select>
+<span class="text-danger small ms-2" *ngIf="loadFailed" data-testid="project-select-error" role="alert">專案清單載入失敗</span>
