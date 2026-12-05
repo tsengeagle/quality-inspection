@@ -1,5 +1,5 @@
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
-import { ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, DefaultUrlSerializer, Router } from '@angular/router';
 
 import { ActorContext } from '@core/actor-context/actor-context.model';
 import { ActorContextService } from '@core/actor-context/actor-context.service';
@@ -34,6 +34,9 @@ class ActorContextServiceStub {
   }
 }
 
+const FORBIDDEN = new DefaultUrlSerializer().parse('/forbidden');
+const routerStub = { createUrlTree: () => FORBIDDEN } as unknown as Router;
+
 describe('ScopeGuard', () => {
   it('allows a protected route when the actor has hospital scope', async () => {
     const actorContextService = new ActorContextServiceStub();
@@ -46,7 +49,8 @@ describe('ScopeGuard', () => {
     });
     const guard = new ScopeGuard(
       actorContextService as unknown as ActorContextService,
-      new AccessControlService(actorContextService as unknown as ActorContextService)
+      new AccessControlService(actorContextService as unknown as ActorContextService),
+      routerStub
     );
     const route = new ActivatedRouteSnapshot();
     route.data = { requiresHospitalScope: true };
@@ -65,23 +69,25 @@ describe('ScopeGuard', () => {
     });
     const guard = new ScopeGuard(
       actorContextService as unknown as ActorContextService,
-      new AccessControlService(actorContextService as unknown as ActorContextService)
+      new AccessControlService(actorContextService as unknown as ActorContextService),
+      routerStub
     );
     const route = new ActivatedRouteSnapshot();
     route.data = { requiresHospitalScope: true };
 
-    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(false);
+    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(FORBIDDEN);
   });
 
   it('denies a protected route when actor context has not resolved yet', async () => {
     const actorContextService = new ActorContextServiceStub();
     const guard = new ScopeGuard(
       actorContextService as unknown as ActorContextService,
-      new AccessControlService(actorContextService as unknown as ActorContextService)
+      new AccessControlService(actorContextService as unknown as ActorContextService),
+      routerStub
     );
     const route = new ActivatedRouteSnapshot();
     route.data = { requiresHospitalScope: true };
 
-    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(false);
+    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(FORBIDDEN);
   });
 });

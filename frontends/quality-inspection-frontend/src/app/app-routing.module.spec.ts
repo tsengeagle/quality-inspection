@@ -8,4 +8,12 @@ describe('app route policy rollout', () => {
     expect(samplingRoute?.canActivateChild?.length).toBe(3);
     expect(casesRoute?.canActivateChild?.length).toBe(3);
   });
+
+  it('has a forbidden page for routes the guards deny', () => {
+    const forbidden = appRoutes.findIndex(route => route.path === 'forbidden');
+    const wildcard = appRoutes.findIndex(route => route.path === '**');
+
+    expect(forbidden).toBeGreaterThan(-1);
+    expect(forbidden).toBeLessThan(wildcard);
+  });
 });
