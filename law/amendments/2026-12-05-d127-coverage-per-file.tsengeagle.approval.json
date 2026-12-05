@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d127-coverage-per-file",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:266cf2ce324acba4c8dcaaecfb4ba314c915272f22afe57d1ce5b2d49717ea76",
+  "reviewed_commit": "1385531aef6ec8ef0240841c3751cbe236dc820a",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECcSs54xFV8bV4MdjKaez1PIspRyul3G9lBFuRjbImCriPKe+lU25XF\nbQIAWBgOnlo0zQvR2aZJHlhtT9RwZpcLAQAAAcc=\n-----END SSH SIGNATURE-----\n"
+}
