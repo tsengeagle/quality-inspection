@@ -28,6 +28,17 @@ enums:
     values: [MANUAL, SCHEDULED, RETRY]
     status: decided
     source: [{ decision: D-086 }]
+  # D-118：值照現在的程式立（GetSamplingExecuteContextUseCase）
+  - name: SamplingBlockedReason
+    values: [PROJECT_VERSION_NOT_PUBLISHED, PROJECT_NOT_ACTIVE]
+    status: decided
+    source: [{ decision: D-118 }]
+    note: 抽選執行脈絡（GetSamplingExecuteContext）的 blockedReason
+  - name: PostExecuteTone
+    values: [success, failed]
+    status: decided
+    source: [{ decision: D-118 }]
+    note: 抽選執行脈絡 postExecuteSummary 的 tone。值是小寫，照程式現況
 
 # 抽選母體的來源是外部系統。v2.0 只有宣告與 returns（D-065 第 11 點）。
 ports:

@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d118-remaining-contract-enums",
+  "decision": "D-118",
+  "reason": "D-118：HTTP 契約的 allowedActions、actorRole、blockedReason、tone 共 10 處改成列舉，review-case 與 sampling-batch 的 model.yaml 新立 10 個列舉（每個脈絡各一個，值照程式現況）；前端落後清單登記 14 項。不改程式的行為，不改工具",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
+  ]
+}
