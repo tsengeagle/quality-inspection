@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d129-frontend-scope-test",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:0e63651b36ac183ac3e0f585532e7b3e5c762e8660afbf4033759fd5104dbb19",
+  "reviewed_commit": "e05a11e7de670f30498e1e990d3c73857623b0d8",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECPNMrdeMW+gIIyY7LvqlkXlMHke06iwqd8ao6P/IyTC2JkmdRylBs6\n5xlTmvLnvUBu06aczejTFYlU2S5mQMIOAQAAAco=\n-----END SSH SIGNATURE-----\n"
+}
