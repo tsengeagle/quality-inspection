@@ -1271,7 +1271,7 @@ usecases:
         source: [{ decision: D-107 }, { decision: D-055 }]
       - id: RC-DTV-01
         when: 操作者是 HOSPITAL_MANAGER、AUDITOR 或 REVIEWER，通過前面的檢查
-        text: 完整投影：projectionType = FULL，有 initialReviewScore、finalScore，每一筆提交都有 totalScore；寫入讀取者紀錄（同一人同一案一筆）
+        text: 完整投影：projectionType = FULL，有 initialReviewScore、finalScore，每一筆提交都有 totalScore（別人的草稿除外，RC-DTV-06）；寫入讀取者紀錄（同一人同一案一筆）
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-055 }, { decision: D-084 }]
@@ -1299,6 +1299,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-111 }, { decision: D-110 }]
+      - id: RC-DTV-06
+        when: 操作者拿到的是完整投影或盲審投影，submissions 裡有一筆草稿（DRAFT），它的醫師不是操作者
+        text: 那一列留著（submissionId、stage、reviewerId、status、revisionNo 照舊），totalScore 是 null。看得到有人已經開始、還沒送出，看不到還沒定案的分數。自己的草稿照原本的規則
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-122 }]
       - id: RC-DTC-01
         when: 操作者是本案的初審醫師
         text: initialReviewContext 的 pageMode、allowedActions：有自己的草稿是 EDIT_DRAFT（SAVE_INITIAL_REVIEW_DRAFT、SUBMIT_INITIAL_REVIEW）；有已提交的是 REVISION（REVISE_INITIAL_REVIEW，案件是 INITIAL_REVIEW_COMPLETED、未固定且是目前有效的提交時另有 FIX_INITIAL_REVIEW）；都沒有是 NEW_INITIAL_REVIEW（START_INITIAL_REVIEW）。結案、取消、固定後是 READONLY_BLOCKED（CASE_ALREADY_CLOSED、CASE_ALREADY_CANCELLED、INITIAL_REVIEW_FIXED）
@@ -1423,6 +1429,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-107 }]
+      - id: RC-SBD-04
+        when: 提交是草稿（DRAFT），操作者不是這份提交的醫師，也不是 SYSTEM_ADMIN
+        text: 還沒有送出的內容只有作者本人讀得到。管理者、稽核、另一個階段的醫師都一樣；不寫入讀取者紀錄。與 RC-SBD-01、RC-SBD-02 的結果相同，先後不影響結果。SYSTEM_ADMIN 照 RC-SBV-02 只拿到白名單欄位，裡面沒有內容
+        outcome: { result: REJECTED, code: ACCESS_DENIED }
+        status: decided
+        source: [{ decision: D-122 }]
       - id: RC-SBV-01
         when: 操作者是 REREVIEWER，提交是初審；或操作者是 SYSTEM_ADMIN
         text: answers、comment、totalScore、attachmentRefsJson 是 null，maskedFields 依序列出這四個

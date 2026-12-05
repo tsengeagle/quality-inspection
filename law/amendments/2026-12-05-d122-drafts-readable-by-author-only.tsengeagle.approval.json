@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d122-drafts-readable-by-author-only",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:e7614bce607ef1ec0a69c76b76261b71b2927c731da7c14dd03c4b1af6038ce9",
+  "reviewed_commit": "91ae61b394b97d7874e498601650e173881aba80",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDI5CzgmtVbe44OmIuGvGYd6WRa07kU6noudjDU2FFRd4YJtBRGiAyY\nUw3Hyt64vlv4EGdDkcY8p3Rd3N6Q8/cFAQAAAa0=\n-----END SSH SIGNATURE-----\n"
+}
