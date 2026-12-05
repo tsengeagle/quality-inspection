@@ -121,7 +121,7 @@ N11 要注意的地方：型別產生器壞掉時，只有兩個契約檢查看�
 ## 七、這次沒有涵蓋的
 
 - **及格線第 2 項**（改律法沒有核准）當時沒有重做：那台機器沒有 `ssh-keygen`，簽章驗證的 34 個測試跑不起來。同一天在有 `ssh-keygen` 的機器上補做了，見第八節。
-- **D-105 的跳過條件與 workflow 本身**（哪些 PR 可以不跑前端檢查）只在 CI 上生效，本機做不了。
+- **D-105 的跳過條件與 workflow 本身**（哪些 PR 可以不跑前端檢查）只在 CI 上生效，當時沒有做。同一天補做了，見第九節。
 - V01、V01b 沒有重跑。
 - 每個偵測器只弄壞一兩處，不是窮舉。擋下代表「這幾處有測試看著」，不代表每一處都有。
 - 植入的十個錯是執行的人挑的位置；換一個位置結果可能不同（B07 就只試了一個欄位）。
@@ -174,3 +174,72 @@ N11 要注意的地方：型別產生器壞掉時，只有兩個契約檢查看�
 - 實驗在本機跑 `law_check.py`，沒有在 CI 上開真的 PR 重現。CI 跑的是同一支程式，但 workflow 本身（例如 `law-check` 用的是不是 base 上的 `harness-core`）沒有在這次驗。
 - 沒有試實體金鑰（FIDO）本身，例如沒有觸碰能不能簽章。那是 OpenSSH 與金鑰的保證，不是這個 repo 的。
 - ruleset 的擁有者可以改 ruleset 本身。這一點閘門擋不住，屬於 `04-definition-of-enough.md` 第五節「harness 擋不住的」。
+
+## 九、D-105 的跳過條件（同日補做）
+
+負責人 2026-12-05 決定要驗。`main` = `11e7ebb`。判斷寫在 `.github/workflows/frontend-check.yml` 的「detect frontend changes」那一步，是 workflow 裡的一段 shell，沒有任何測試。驗了三件事。
+
+### GitHub 上實際跑過的三條路
+
+D-105 裁決時寫的是「跳過的那條路在 GitHub 上還沒有實際跑過」。現在三條路都有實際的執行可查（`frontend-check` 的步驟結果與 log 裡的 `e2e=` 那一行）：
+
+| 情況 | 看的執行 | `e2e=` | 安裝 Playwright、E2E |
+|---|---|---|---|
+| PR 沒有動到前端 | #294（head `5aaa546`，只有律法與文件）、#295（head `9acca24`，後端測試與文件） | `false` | 兩步都是 skipped；型別檢查、單元測試照跑，job 通過 |
+| PR 動到前端 | #287（head `bee4c9f`）、#282（head `60138ba`） | `true` | 兩步都執行、通過 |
+| `main` 的 push | `11e7ebb`（#294 的合併，內容沒有前端） | `true` | 兩步都執行、通過 |
+
+「只改 `frontend-check.yml`」與「比不出差異」兩條路在 D-105 之後沒有自然發生過，用下一小節的方式在本機驗。
+
+### 把判斷取出來，對 14 種 PR 跑
+
+`docs/review/tools-2026-12-05/frontend_scope_cases.py`：從 workflow 把那一段原樣取出（不是另抄一份），在臨時建立的 git repo 上做出「base → PR → 合併提交」，帶著 `EVENT_NAME` 執行，讀它寫到 `GITHUB_OUTPUT` 的值。不修改 repo。
+
+| 編號 | 情境 | 事件 | 應該 | 實際 | 結果 |
+|---|---|---|---|---|---|
+| S01 | 只改文件 | pull_request | e2e=false | e2e=false | 相符 |
+| S02 | 只改後端與規格 | pull_request | e2e=false | e2e=false | 相符 |
+| S03 | 改前端的檔案 | pull_request | e2e=true | e2e=true | 相符 |
+| S04 | 前端與文件一起改 | pull_request | e2e=true | e2e=true | 相符 |
+| S05 | 只改 frontend-check.yml | pull_request | e2e=true | e2e=true | 相符 |
+| S06 | 只改別的 workflow | pull_request | e2e=false | e2e=false | 相符 |
+| S07 | 刪掉前端的檔案 | pull_request | e2e=true | e2e=true | 相符 |
+| S08 | 前端新增檔案 | pull_request | e2e=true | e2e=true | 相符 |
+| S09 | main 的 push（內容只有文件） | push | e2e=true | e2e=true | 相符 |
+| S10 | 比不出差異（簽出只有一層） | pull_request | e2e=true | e2e=true | 相符 |
+| S11 | 路徑只是開頭像（xfrontends/、docs/frontends/） | pull_request | e2e=false | e2e=false | 相符 |
+| S12 | 把前端的檔案搬到前端以外（內容不變） | pull_request | e2e=true | e2e=false | **不符** |
+| S13 | 前端新增中文檔名的檔案 | pull_request | e2e=true | e2e=false | **不符** |
+| S14 | 前端新增檔名有空白的檔案 | pull_request | e2e=true | e2e=true | 相符 |
+
+12 個相符，2 個不符。兩個不符都是「動到前端，卻判成跳過」：
+
+- **S12**：`git diff --name-only` 預設會偵測改名，改名的檔案只列出新的路徑。檔案從 `frontends/` 搬出去，列出來的路徑就不在 `frontends/` 底下。
+- **S13**：git 預設把非 ASCII 的路徑加上引號並跳脫（`"frontends/app/src/\350\252\252..."`），開頭多了一個引號，`^frontends/` 比不到。
+
+兩個都要「整個 PR 在前端只有這種修改」才會發生（同一個 PR 另外改了任何一個 ASCII 檔名的前端檔案，就會判成全跑）。前端目前沒有中文檔名的檔案。跳過之後，合併到 `main` 的那一次 push 仍然全跑，所以錯會在合併之後才被看到，不是永遠看不到。
+
+把指令換成 `git -c core.quotePath=false diff --no-renames --name-only HEAD^1 HEAD` 再跑同樣 14 個情境：全部相符（在記憶體裡換的，沒有改 workflow）。
+
+### 把判斷弄壞，有沒有東西發現
+
+沒有實際去改 workflow 做這一項，用讀的就能確定：這一段判斷沒有任何測試，上面的情境腳本也不在任何閘門裡。把預設值改成 `e2e=false`、把樣式改窄、把條件反過來，都不會有檢查失敗。改這個檔案的 PR 自己會被判成全跑——但用的是**改過之後**的判斷，所以改壞的那個 PR 自己就可能跳過。擋得住的只有兩件事：workflow 是律法路徑，改它要負責人簽章；合併後 `main` 的 push 一律全跑（除非連這個也被改掉）。
+
+### 前提還成立嗎
+
+D-105 的前提是「前端的檢查不讀前端以外的檔案」。之後 D-099、D-113 加的契約工具（`tools/contract/`）會讀 repo 根目錄的 `specs/`，但它們是「contract generator tests」「contract check」兩步，不受跳過條件影響，每個 PR 都跑。E2E（`e2e/`、`playwright.config.ts`）搜尋 `specs/`、`services/`、`readFileSync`、`path.resolve`：只有註解提到 `specs/`，以及讀下載檔的一處，沒有讀前端以外的檔案。前提對被跳過的兩步仍然成立。
+
+### 結論與建議
+
+| # | 發現 | 建議的回應 | 要不要修法 |
+|---|---|---|---|
+| S12、S13 | 兩種 PR 動到前端卻被判成跳過 | 判斷的指令加上 `-c core.quotePath=false` 與 `--no-renames` | 要（workflow） |
+| 沒有測試 | 判斷被改壞不會有檢查失敗 | 把情境腳本放進 CI，每次都對 workflow 裡的那一段跑一遍 | 要（workflow，以及腳本要放到律法路徑） |
+
+細節與待裁決的題目在 `docs/harness/78-frontend-scope-detection-draft.md`。
+
+### 沒有涵蓋的
+
+- 情境是在本機的 git（2.x）上跑的，不是在 runner 上；runner 的 git 版本或設定不同時，結果可能不同（上面「實際跑過的三條路」是 runner 上的證據，但只涵蓋三種情況）。
+- `pull_request` 以外、`push` 以外的事件（目前 workflow 沒有設）沒有試。
+- 只試了 14 個情境，不是窮舉；例如子模組、符號連結、只改檔案權限沒有試。
