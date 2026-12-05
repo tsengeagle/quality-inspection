@@ -8,9 +8,14 @@
 
 > **2026-12-05 收工時的現況**（`main` = `b863ed0`，#255）：#252（前端 Y-03、Y-04、Y-06、Y-08 後半、X-06）、#253（D-110 修法）、#254（D-110 後端）、#255（實測工具與文件）都已合併。**沒有開著的 PR，已知失敗清單是空的，沒有等負責人簽章的修法。**分支 `claude/sharp-volta-hndq5p` 已從 `main` 重開。
 >
-> - **驗證到哪裡**：`live-run.js` 對 `main`（`1635136`，#255 只改工具與文件）執行中的後端與前端跑過，101 項檢查 0 項不符。後端是 local profile、H2，**沒有對 Oracle 驗證**。Y-06 只有單元測試；D-110 的斷言沒有對 #254 之前的後端跑過。
+> - **驗證到哪裡**：`live-run.js` 對 `main`（`1635136`，#255 只改工具與文件）執行中的後端與前端跑過，101 項檢查 0 項不符。後端是 local profile、H2，**沒有對 Oracle 驗證**。D-110 的斷言沒有對 #254 之前的後端跑過。
 > - **實測的環境**：後端 `JAVA_HOME` 指到 JDK 17 再 `./gradlew bootRun`；前端先套 `docs/review/tools-2026-11-28/standalone-actor-switch.patch`（暫時的，跑完還原，不要提交）再 `npx ng serve --configuration=standalone --port 4200`；然後 `node docs/review/tools-2026-12-04/live-run.js`。
-> - **接下來可以做的**（細節在第 G 節，都還沒有人要求做）：案件詳情的 `dueAt`（D-110 第 7 點）；詳情頁逐題作答的後續（每一題的得分、附件、切換舊版）；D-099 批 2～4；`frontend-check` 拿掉 `--with-deps`；`live-run.js` 補 Y-06 的斷言。
+> - **負責人 2026-12-05 指示照下列順序接著做，做到的地方**（分支 `claude/sharp-volta-hndq5p`，還沒有開 PR）：
+>   1. 案件詳情的 `dueAt`（D-110 第 7 點）：查完了。後端一律回初審期限，前端沒有任何畫面顯示它；要改得先修法。寫成草稿 `docs/harness/60-case-detail-due-date-draft.md`（U-1～U-7），**等負責人裁決**。
+>   2. 詳情頁逐題作答的後續：每一題的得分已做（前端，UI-010 §4.5.1）。附件不做（系統沒有上傳附件的功能）；在本頁切換舊版不做（舊版從 UI-014 看）。
+>   3. D-099 批 2～4：批 2（產生器）與批 4 是修法 PR，要簽章，而且不能與上面的程式放在同一個 PR。
+>   4. `frontend-check` 拿掉 `--with-deps`：`.github/workflows/` 是 gate，也是修法 PR；試跑就是那個 PR 自己的 CI。
+>   5. `live-run.js` 補 Y-06 的斷言：已做，連同逐題得分一起實測，106 項 0 項不符（H2）。
 >
 > **2026-12-05 接續的 session（第三段）**（`main` = `a0829ee`，#253 已簽章合併）：D-110 在 `main` 生效。後端的建構 PR 是 #254（分支 `claude/sharp-volta-hndq5p`，不需要簽章），合併後已知失敗清單回到空的。後端測試要 JDK 17（Gradle 7.6.4 不能在 JDK 21 上跑）。#254 已合併（`main` = `1635136`）；`live-run.js` 已補上 D-110 與 #252 的斷言並對 `main` 重測：101 項檢查 0 項不符（H2，沒有對 Oracle）。之後可以做的見第 G 節：案件詳情的 `dueAt`（D-110 第 7 點）、D-099 批 2～4、`frontend-check` 拿掉 `--with-deps`。
 >
