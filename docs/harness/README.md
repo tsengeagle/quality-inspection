@@ -27,9 +27,9 @@
 |---|---|
 | `01-mgd-concepts.md` | MGD 的基本概念、十條義務、名詞對照 |
 | `02-ezddd-java-lessons.md` | ezddd-java 踩過的坑、能力限制、哪些值得學 |
-| `03-harness-plan.md` | 本專案的 harness 計畫：義務對照、搬與不搬、工具、順序 |
+| `03-harness-plan.md` | 本專案的 harness 計畫：義務對照、搬與不搬、工具、分期，以及有日期的驗證紀錄。不寫現況 |
 | `04-definition-of-enough.md` | 怎麼判斷 harness 做得夠不夠 |
-| `05-current-state.md` | 2026-11-18 的專案現況：頁面進度、驗證閘門、已知缺口、待決事項、建議的下一步、未驗證事項 |
+| `05-current-state.md` | **歷史快照，不再更新**（現況見交接文件與題目清單）。2026-11-18 的專案現況：頁面進度、驗證閘門、已知缺口、待決事項、建議的下一步、未驗證事項 |
 | `06-paper-digest.md` | MGD 兩篇原文的逐節重點整理，含出處與授權 |
 | `07-github-settings.md` | GitHub 端要手動做的設定（main 的保護規則、必要檢查）與驗收方式 |
 | `08-legislation-design.md` | 修法機制的設計草稿：律法清冊、修法紀錄、簽章核准、CI 判決規則；涵蓋 GitHub 與 GitLab、多種 AI 工具。待審，尚未實作 |
@@ -90,7 +90,7 @@
 | `62-rereview-context-submitted-at-draft.md` | 案件詳情的複審脈絡，草稿的 `submittedAt` 契約寫成必有、後端送 null（負責人 2026-12-05 全部照建議裁決 W-1～W-5；條文是 D-114，另含修訂歷程的契約與一種過渡中的形狀）。D-099 批 3 發現；錯的是契約，後端不用改 |
 | `63-contract-text-fields-as-enums-draft.md`（條文是 D-115） | 契約裡是 `text`、實際只有固定幾個值的欄位要不要立列舉（負責人 2026-12-05 全部照建議裁決 X-1～X-7）。D-099 批 3 發現；`enum X` 只能指到同目錄的 `model.yaml` 是其中四個欄位寫成 `text` 的原因 |
 | `64-contract-lag-and-coverage-draft.md` | D-099 批 4 的做法：落後清單怎麼比對、假回應的涵蓋怎麼認定（已裁決，Z-1～Z-10 全部照建議；條文是 D-113）。D-099 第 4、6 點已定「做什麼」，這份是「怎麼做」。現況：型別檔與契約一致；前端呼叫的 33 種形狀都有假回應（#260 補了最後 4 種） |
-| `65-doc-conflict-markers-and-stale-status-draft.md`（條文是 D-116） | 文件裡的合併衝突標記沒有檢查會擋、現況文件過期沒人發現（已裁決，A-1～A-8 全部照建議；衝突標記的檢查在 D-116 的修法 PR，現況文件的文件 PR 還沒有開）。題目清單待辦第 6 題。建議：衝突標記的檢查放進 `spec_lint.py`；現況只留在交接文件與題目清單 |
+| `65-doc-conflict-markers-and-stale-status-draft.md`（條文是 D-116） | 文件裡的合併衝突標記沒有檢查會擋、現況文件過期沒人發現（已裁決，A-1～A-8 全部照建議；衝突標記的檢查是修法 PR #270；現況文件的文件 PR 在分支 `claude/sharp-volta-hndq5p`）。題目清單待辦第 6 題。建議：衝突標記的檢查放進 `spec_lint.py`；現況只留在交接文件與題目清單 |
 | `66-project-selector-draft.md` | 專案的選擇器：儀表板與案件列表用下拉選單選專案（已裁決，B-1～B-8 全部照建議；還沒有做）。題目清單待辦第 9 題。後端已有 `GET /review-projects`，不用修法；醫師不能列出專案 |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
@@ -100,8 +100,8 @@
 ## 接續工作的方式
 
 1. 在本 repo 的根目錄開 Claude Code session，不要在參考 repo 開。
-2. 第一句話請 AI 讀 `docs/harness/README.md` 和 `05-current-state.md`。
-3. 下一步：立法題目的順序與進度見 `25-topic-backlog.md`；harness 各期的現況見 `03-harness-plan.md` 第三、六節。`05-current-state.md` 只有最前面一節是 2026-11-26 更新的。
+2. 第一句話請 AI 讀 `docs/harness/README.md` 和 `docs/handoffs/` 裡最新的一份交接文件。
+3. 下一步：立法題目的順序與進度見 `25-topic-backlog.md`。現況只寫在交接文件與題目清單（D-116 第 6 點）；`03-harness-plan.md` 是計畫的結構，`05-current-state.md` 是歷史快照，都不是現況。
 4. 找到缺陷時記漏網（負責人 2026-11-27 裁決，細節在 `12-escaped-defects.md`「之後怎麼記」）：
    - 起草時，「查到的事實」裡每一個缺陷都註明當時是否已立法。
    - 修缺陷的建構 PR，說明裡回答「閘門為什麼沒擋到」。

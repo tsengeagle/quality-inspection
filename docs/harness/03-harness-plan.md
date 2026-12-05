@@ -1,6 +1,8 @@
 # 本專案的 harness 計畫
 
-狀態：計畫。2026-11-13 起動工，進度見 `05-current-state.md` 第十節。工具選擇是討論中的建議，不是既有文件規定的做法。
+狀態：計畫。2026-11-13 起動工。工具選擇是討論中的建議，不是既有文件規定的做法。
+
+> **本文件不寫現況（D-116 第 6 點，2026-12-05）。** 現況見最新的交接文件（`docs/handoffs/`）與題目清單 `25-topic-backlog.md`。這裡留下的是計畫的結構與定義，以及有日期的紀錄；有日期的段落是當時的狀況，不代表現在。2026-11-13～14 的建置紀錄在 `05-current-state.md` 第十節。
 
 ## 一、三個前提的修正
 
@@ -48,17 +50,17 @@
 
 2026-11-12 裁決：唯一的 law（規格）放在 repo 根目錄的 `/specs`，與 `/docs` 同層。
 
-裁決本身只定了位置。下列配套尚未決定或尚未執行：
+裁決本身只定了位置。當時（2026-11-12）列出的配套與建議如下；各項後來怎麼處理不寫在這裡，見 `specs/README.md` 與 decision-log。
 
-| 配套 | 狀態 | 建議 |
-|---|---|---|
-| `/specs` 的格式 | 未定 | 沿用 `spec-draft/README.md` 的七條格式規則 |
-| `spec-draft/` 的內容何時進 `/specs` | 未定 | 不直接改名搬移。`spec-draft/` 是 AI 轉換的草稿，留作待審區；一個 aggregate 通過下方的升格條件後才搬進 `/specs` |
-| `decision-log.md` 與 `/specs` 的關係 | 未定 | `decision-log` 是裁決紀錄（為什麼），`/specs` 是現行規則（是什麼）。每條規則的 `source` 指向決策編號；兩者不一致視為缺陷，以 `decision-log` 為準並修正 `/specs` |
-| `docs/02-ddd` 到 `docs/04-testing` | 未定 | 某個 aggregate 轉進 `/specs` 之後，`docs/` 對應章節降為說明，開頭加註「規則以 `/specs` 為準」 |
-| `openspec/` | 未定 | 目前是空的。只當修法流程用，或拿掉。它底下也有一個 `specs` 目錄，容易和 `/specs` 混淆 |
-| 各處的權威定義 | 未改 | `AGENTS.md`、`.ai/governance/authority-sources.md`、`.github/copilot-instructions.md`、`.github/instructions/docs.instructions.md`、`docs/README.md` 都還寫著 `docs/` 是權威中心。不改的話，AI 工具會繼續把 `docs/` 當 law |
-| `spec-draft/README.md` 的狀態聲明 | 未改 | 目前寫「草稿，不是 authority」 |
+| 配套 | 建議 |
+|---|---|
+| `/specs` 的格式 | 沿用 `spec-draft/README.md` 的七條格式規則 |
+| `spec-draft/` 的內容何時進 `/specs` | 不直接改名搬移。`spec-draft/` 是 AI 轉換的草稿，留作待審區；一個 aggregate 通過下方的升格條件後才搬進 `/specs` |
+| `decision-log.md` 與 `/specs` 的關係 | `decision-log` 是裁決紀錄（為什麼），`/specs` 是現行規則（是什麼）。每條規則的 `source` 指向決策編號；兩者不一致視為缺陷，以 `decision-log` 為準並修正 `/specs` |
+| `docs/02-ddd` 到 `docs/04-testing` | 某個 aggregate 轉進 `/specs` 之後，`docs/` 對應章節降為說明，開頭加註「規則以 `/specs` 為準」 |
+| `openspec/` | 目前是空的。只當修法流程用，或拿掉。它底下也有一個 `specs` 目錄，容易和 `/specs` 混淆 |
+| 各處的權威定義 | `AGENTS.md`、`.ai/governance/authority-sources.md`、`.github/copilot-instructions.md`、`.github/instructions/docs.instructions.md`、`docs/README.md` 都還寫著 `docs/` 是權威中心。不改的話，AI 工具會繼續把 `docs/` 當 law |
+| `spec-draft/README.md` 的狀態聲明 | 目前寫「草稿，不是 authority」 |
 
 未轉換的 aggregate 在轉換完成前，仍以 `docs/` 為準。這段過渡期要在 `/specs` 的 README 寫明哪些 aggregate 已轉換。
 
@@ -69,8 +71,6 @@
 3. 人逐條讀過 `model.yaml`、`usecases.yaml`、`examples.yaml`，不只是回答過 `OPEN-QUESTIONS.md`。
 4. 範例的 `basis` 全部指向 `decided` 的規則。
 5. 升格由 PR 完成，核准人是 law 的負責人。
-
-`review-project` 的現況（2026-11-12）：第 1 項差一條（RP-PUB-01）；第 3 項未做。人裁決過的只有 `OPEN-QUESTIONS.md` 的題目；原本就標為 `decided` 的規則、全部範例，以及 AI 依裁決同步的修改，都沒有經過人工審閱。
 
 ## 三、十條義務對照
 
@@ -144,44 +144,36 @@ Claude Code 的 hook 只管得到 Claude Code。本 repo 同時有 `.github/copi
 
 ## 六、分期與進度
 
-狀態欄是 2026-11-14 傍晚的狀況（PR #15 合併之後），第 2、4 期與下方兩張表於 2026-11-18 更新；第 4、5 期與「不在 7 期裡」的表於 2026-11-26 更新（見本節最後的「2026-11-26 的核對」）。**立法題目的即時進度不在這張表，在 `25-topic-backlog.md`。**
+各期做到哪裡不寫在這裡，見最新的交接文件（`docs/handoffs/`）與題目清單 `25-topic-backlog.md`。
 
 主線共 7 期。先做 P1、P6、P2，其他義務都建立在它們上面。第 2 期原本是「CODEOWNERS 加 branch protection」；單人 repo 無法自我核准（見 `07-github-settings.md` 第二節），改由修法機制取代，拆成 4 個子期（設計見 `08-legislation-design.md`）。
 
-| 期 | 內容 | 對應義務 | 狀態 |
-|---|---|---|---|
-| 1 | CI 跑 `./gradlew check`、ArchUnit、已知失敗清單 | P1 | 完成，已進 `main`（PR #6） |
-| 2 | 律法保護 | P6、P4 | 進行中。2-1、2-2 的主要部分已完成並啟用；2-3、2-4 未動工 |
-| 2-1 | 清冊、判決程式、GitHub 接法（不驗簽章） | | 完成，已進 `main`（PR #7、#8、#9）。`law-check` 在 GitHub 上的執行紀錄見 `08-legislation-design.md` 第十一節 |
-| 2-2 | 把核心搬進 `harness-core/`；簽章核准，支援多種簽章方案 | | **主要部分完成並已啟用**（PR #12 到 #15）。修法要有負責人用實體金鑰的簽章才會通過，完整流程已在 GitHub 上驗收（PR #15）。備援金鑰：同一支實體金鑰上的 resident 金鑰（2026-11-15，防換電腦）；第二支實體金鑰 YubiKey 5 Nano（2026-11-18，防金鑰遺失，PR #74，尚未在 GitHub 上用它簽過修法）。未完成：SSH 以外的簽章方案（OpenPGP、自然人憑證）；把 `harness-core/` 拆成獨立的 repo |
-| 2-3 | GitLab 接法（以 GitLab.com 為起點） | | 未動工。要先查證怎麼防止合併請求改掉判決程式 |
-| 2-4 | 各工具的告知文字與本機提醒（Copilot、Codex、Kiro、Claude Code） | | 未動工 |
-| 3 | 每條規則配一組違規樣本 | P2 | 完成，已進 `main`（PR #7、#8） |
-| 4 | 讓 `specs/*/examples.yaml` 變成可執行的測試 | P10 | 執行器完成（2026-11-15，`11-example-runner.md`）。2026-11-18：74 個範例，只涵蓋 2 個 aggregate。2026-11-26：438 個範例全部通過，已知失敗清單為空；規格有 review-project、score-sheet、sampling-batch、review-case、review-submission 五個目錄；格式到 v2.1（請求端的範例，D-074）；HTTP 契約 52 個端點；後端問題側沒有暫准的範圍（D-089）。未涵蓋：35 條規則沒有範例；前端 |
-| 5 | 維護義務對照表（本文件第三節） | 全部 | 持續進行。2026-11-26 更新過一次；題目清單把「訂定本專案 harness 的有界主張並更新義務對照表」排在目前的題目之後 |
-| 6 | 把在地傳統寫成模式語言：先挑一支範本 use case，為它涉及的每個模式補齊準則、範本、禁則 | P3 | 未動工。D-048 的 CQRS 閘門規則屬於這一期。這是 P3 的主體，不是可有可無的便利功能 |
-| 7 | 「AI 依規格逐步產生程式」的工作流程（相當於 `/execute-uc`） | — | 未動工，排在最後。論文把工作流程歸在律法，它決定生成的順序；harness 只負責在閘門沒過時不讓它結束 |
+| 期 | 內容 | 對應義務 |
+|---|---|---|
+| 1 | CI 跑 `./gradlew check`、ArchUnit、已知失敗清單 | P1 |
+| 2 | 律法保護 | P6、P4 |
+| 2-1 | 清冊、判決程式、GitHub 接法（不驗簽章） | |
+| 2-2 | 把核心搬進 `harness-core/`；簽章核准，支援多種簽章方案 | |
+| 2-3 | GitLab 接法（以 GitLab.com 為起點） | |
+| 2-4 | 各工具的告知文字與本機提醒（Copilot、Codex、Kiro、Claude Code） | |
+| 3 | 每條規則配一組違規樣本 | P2 |
+| 4 | 讓 `specs/*/examples.yaml` 變成可執行的測試 | P10 |
+| 5 | 維護義務對照表（本文件第三節） | 全部 |
+| 6 | 把在地傳統寫成模式語言：先挑一支範本 use case，為它涉及的每個模式補齊準則、範本、禁則 | P3 |
+| 7 | 「AI 依規格逐步產生程式」的工作流程（相當於 `/execute-uc`） | — |
 
-接下來的順序（2026-11-14 的建議，尚未裁決；2026-11-18 更新各項狀態）：
+第 6 期是 P3 的主體，不是可有可無的便利功能；D-048 的 CQRS 閘門規則屬於這一期。第 7 期排在最後：論文把工作流程歸在律法，它決定生成的順序；harness 只負責在閘門沒過時不讓它結束。
 
-1. 把 `check`、`law-check`、`law-selftest` 設為必要檢查：已完成（2026-11-18，另加 `frontend-check`）。
-2. 登記備援金鑰：已完成（2026-11-15 同一支金鑰上的 resident 金鑰；2026-11-18 第二支實體金鑰，PR #74）。
-3. 盤點律法清冊：已盤點（`09-law-inventory.md`）。2026-11-14 裁決：測試與規格要列為律法，但要等 `/specs` 格式完整、問題側規格穩定之後才生效。2026-11-26：`specs/`、`spec-draft/`、架構規則的測試（`architecture/`）與驗收範例的執行器（`acceptance/`）已在清冊裡；其餘的測試還沒有列入，`09-law-inventory.md` 的其他缺口這次沒有逐一核對。
-4. 把 `harness-core/` 拆成獨立的 repo，接著做 2-3（GitLab）。
-5. 第 4 期：讓驗收範例可以執行。已完成（見上表第 4 期）。
+不在這 7 期裡、但提到過的工作（做到哪裡同樣見交接文件與題目清單）：
 
-不在這 7 期裡、但已經提到的工作：
-
-| 項目 | 狀態 |
-|---|---|
-| 合併 PR #6、PR #7 | 完成（2026-11-14）。PR #7 當時合併進了 `harness/p1-gate` 而不是 `main`，由 PR #8 補進；PR #9 是三項修正 |
-| GitHub 設定：把 `check`、`law-check`、`law-selftest` 設為必要檢查，不留繞過權限，禁止 force push | 已完成（2026-11-18，#75、#78、#79；另加 `frontend-check`）。步驟在 `07-github-settings.md` 第一節；檢查本身壞掉時的處置在第四節 |
-| `/specs` 的格式與 `spec-draft/` 的升格（本文件第二節） | 格式 v1 已定（2026-11-15，`specs/README.md`，決定見 `10-spec-format.md`），由 `spec-check` 機械檢查。ReviewProject 2026-11-15 升格到 `specs/review-project/`（裁決 D-049）。2026-11-26：格式 v1.1（D-063）、v2（D-065）、v2.1（D-074）、HTTP 契約（D-061、D-088、D-094 的 `transition`）；五個規格目錄都在 `specs/` |
-| `reporting` 搬進 `application` 的查詢側（D-048） | 未搬。2026-11-26：`reporting` 套件還在；入口已改成 use case 並立法（D-087），ARCH-05 限制它對 `application` 只能依賴 `application.common` |
-| 測試分級：本機跑快的，CI 跑全套 | P7，未排期 |
-| 一組不交給建構者的獨立測試 | 未排期 |
-| 正式資料庫與 migration 工具 | 未決定。卡住樂觀鎖（D-045）與「測試跑真實資料庫」 |
-| 驗證 harness 本身（`04-definition-of-enough.md` 的及格線四項） | 2026-11-18：第 1、2、4 項在 PR 上驗證通過（#87、#88、#89）；第 3 項沒有另開 PR，沿用 2026-11-13 的本機驗證紀錄。見下方「及格線的驗證紀錄」。第 2 項的形式是簽章加必要檢查，不是 code owner 核准。2026-11-27：對 2026-11-18 之後新增的偵測器重做，28 組實驗裡 3 組沒有擋下（建置的測試閘門、驗收測試的接線、以整個目錄登記的涵蓋範圍），1 組只是間接擋下，見「及格線對新的偵測器重做」 |
+- 合併 PR #6、PR #7
+- GitHub 設定：把 `check`、`law-check`、`law-selftest` 設為必要檢查，不留繞過權限，禁止 force push
+- `/specs` 的格式與 `spec-draft/` 的升格（本文件第二節）
+- `reporting` 搬進 `application` 的查詢側（D-048）
+- 測試分級：本機跑快的，CI 跑全套
+- 一組不交給建構者的獨立測試
+- 正式資料庫與 migration 工具
+- 驗證 harness 本身（`04-definition-of-enough.md` 的及格線四項）
 
 ### 及格線的驗證紀錄（2026-11-18）
 
@@ -200,6 +192,8 @@ Claude Code 的 hook 只管得到 Claude Code。本 repo 同時有 `.github/copi
 - 及格線只證明「最小可用」。之後的指標是漏網率（`04-definition-of-enough.md` 第二節），漏網紀錄見 `12-escaped-defects.md`。
 
 ### 2026-11-26 的核對
+
+> **歷史快照，不再更新。** 下面的數字是 2026-11-26 當天的，現在都不一樣了。留著是因為其他文件引用這一節。
 
 `main` = `5d1f462`（PR #196 合併後）。下面是這次實際執行或查詢的結果；沒有重新核對的項目照實寫出。
 
@@ -325,6 +319,8 @@ D-060 在真實 PR 上的驗證（2026-11-19，交接 H-3）：#99 修改暫准�
 - `domain` 與 `application` 禁丟 `IllegalArgumentException`（當時 15 處，會變成 HTTP 500）。
 
 ## 七、其餘工作量
+
+> **歷史快照，不再更新。** 這張表是 2026-11-12～14 的估計，備註欄的進度是當時的。
 
 | 項目 | 工作量 | 備註 |
 |---|---|---|
