@@ -81,15 +81,17 @@ frontends/quality-inspection-frontend/karma.conf.js           gate
 frontends/quality-inspection-frontend/playwright.config.ts    gate
 frontends/quality-inspection-frontend/webpack.config.js       gate
 frontends/quality-inspection-frontend/src/test.ts             gate
-# 下面兩項現在不存在，先登記路徑：E2E 的型別檢查（D-099 第 5 點）、由 HTTP 契約產生前端型別的產生器（D-099 第 2 點）
+# E2E 的型別檢查（D-099 第 5 點）、由 HTTP 契約產生前端型別的產生器與契約檢查（D-099 第 2、4、6 點；D-113）
 frontends/quality-inspection-frontend/e2e/tsconfig.json       gate
 frontends/quality-inspection-frontend/tools/contract/         gate
 # 凍結基線
 services/quality-inspection-service/known-test-failures.txt                         baseline
 services/quality-inspection-service/src/test/resources/archunit_store/              baseline
 services/quality-inspection-service/src/test/resources/layer-import-baseline.txt    baseline
-# 前端落後清單（D-099 第 4 點）：前端的型別還沒有跟上的契約端點。現在不存在，由之後的修法 PR 建立
+# 前端落後清單（D-099 第 4 點；D-113）：前端的型別還沒有跟上的契約端點
 frontends/quality-inspection-frontend/contract-lag.txt                              baseline
+# 假回應的涵蓋缺口清單（D-099 第 6 點；D-113 第 7 點）：前端呼叫的端點裡沒有假回應的形狀。現在不存在（沒有缺口），由第一個需要登記缺口的修法 PR 建立
+frontends/quality-inspection-frontend/contract-coverage-gaps.txt                    baseline
 
 # 給 AI 的指示
 AGENTS.md                               tradition

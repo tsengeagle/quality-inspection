@@ -4712,3 +4712,46 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - `.github/workflows/frontend-check.yml`
 - 草稿 `docs/harness/61-frontend-check-without-deps-draft.md`
+
+---
+
+## D-113 — D-099 批 4 的做法：落後清單的比對、假回應的涵蓋與缺口清單
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/64-contract-lag-and-coverage-draft.md` 的 Z-1～Z-10 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 Z-n）。補充 D-099 第 4 點的格式、取代 D-099 第 6 點「先只列出、清空之後改成擋下」的做法；D-099 其餘各點不變。
+
+1. **落後逐段比對（Z-1 選 A）**：重新產生一次型別，與提交的型別檔 `src/app/contract/http-contract.generated.ts` 逐段比對。一個端點一段（包含它在端點表 `HttpContract` 的那一行）、一種形狀一段。段落不同、提交的檔案少了或多了那一段，就是落後。實際落後的項目必須與 `contract-lag.txt` 完全相同（D-099 第 4 點）。
+2. **列舉另外算一行（Z-2 選 B）**：列舉的值改了，清單寫 `enum 名稱`，用到它的端點不算落後。清單的寫法因此有四種：`方法 路徑`、`方法 路徑 形狀`、`enum 名稱`，以及回應的外殼 `envelope` 與檔頭 `header`。項目後面可以接裁決編號（`D-nnn`），不影響比對。
+3. **程式與接法（Z-3）**：`tools/contract/contract-check.js`（邏輯）、`tools/contract/check.js`（命令列）、`tools/contract/contract-check.test.js`（測試）。`package.json` 新增 `contract:check`，`test:contract` 一併跑兩份測試，`verify:frontend` 加上 `contract:check`。`frontend-check.yml` 在 `contract generator tests` 之後加一步 `contract check`。
+4. **「前端呼叫的端點」由程式推得（Z-4 選 A）**：`src/app` 裡非測試（不是 `*.spec.ts`）、不在 `contract/` 目錄的檔案，引用了哪些產生的 `…Data` 型別（含形狀的型別），對應的端點就算前端呼叫的端點。不另外維護清單。
+5. **不擋「service 的回應型別不是產生的」（Z-5 選 A）**：這一輪不檢查，列為擋不到的。現況見 Evidence：有 5 個呼叫是這樣。
+6. **「有假回應」的認定（Z-6）**：掃 `src/**/*.spec.ts` 與 `e2e/src/**/*.ts`，找 `contractResponse`、`contractData`、`contractVariantResponse`、`contractVariant` 的呼叫。端點（與形狀）要寫成字串字面值；不是字面值、端點不在端點表、形狀不是那個端點的形狀，都擋下並指出檔案與行號。有多種形狀的端點，沒有指定形狀的呼叫不算涵蓋任何一種。
+7. **一開始就擋下，另設涵蓋缺口清單（Z-7 選 B）**：`frontends/quality-inspection-frontend/contract-coverage-gaps.txt`，類別 `baseline`，規則與落後清單相同：前端呼叫的端點裡沒有假回應的形狀，必須與清單完全相同；新增或改寫行要修法紀錄與簽章，只刪除行免修法。現在沒有缺口，所以檔案先不建立：檔案不存在等於空的清單。本修法 PR 只把路徑登記進清冊，第一個需要登記缺口的修法 PR 建立它（與 D-099 批 0 先登記 `contract-lag.txt` 的做法相同）。
+8. **只看成功的形狀（Z-8 選 A）**：錯誤回應（4xx）的假回應不算。
+9. **順序（Z-9）**：批 4 先做。之後的修法 PR 改 `specs/` 時，在同一個 PR 把受影響的項目加進 `contract-lag.txt`；前端的建構 PR 重新產生型別檔、修好前端之後刪掉。
+10. **一個修法 PR（Z-10）**：檢查程式與測試、落後清單（空的）、`package.json`、`frontend-check.yml`、`law/manifest.txt`（登記缺口清單的路徑）、修法紀錄。不需要建構 PR。
+
+### Relationship / Evidence
+
+- **起因**：D-099 第 4、6 點定了「做什麼」，沒有定怎麼比對、怎麼認定。批 3（#260）之後型別檔第一次提交，才有東西可以比對。
+- **對現在的前端跑的結果**（`npm run contract:check`，2026-12-05）：前端呼叫的端點 23 個；落後 0 項；沒有假回應的形狀 0 個；通過。落後清單因此一開始是空的，缺口清單不用建立。
+- **缺口清單為什麼不在本修法 PR 建立**：`law_check` 用 `main` 的清冊判斷哪些路徑是律法。缺口清單的路徑在本修法 PR 才登記，同一個 PR 新增這個檔案會被判成「夾帶律法與文件以外的修改」（實際跑過，未通過）。草稿 64 的 Z-10 寫「兩份清單（都是空的）」，這一點照做不了，改成第 7 點的寫法；檢查的行為相同。
+- **試過會擋下**：把契約的副本裡 `GET /review-cases/{caseId}` 完整形狀的 `dueAt` 由 `'text?'` 改成 `'text'`，對副本跑檢查：列出 `GET /review-cases/{caseId} full` 落後、沒有登記，以 1 結束。其餘情形（清單多了一行、少一種形狀的假回應、非字面值的呼叫、列舉、外殼、行尾是 CRLF）由 `contract-check.test.js` 的 35 個測試涵蓋，用的是測試自己造的小契約，不是這個 repo 的契約。
+- **草稿 64 第二節有一格寫錯**：草稿說「沒有引用產生型別就呼叫後端的地方，目前沒有」，前端呼叫的端點是 28 個。檢查程式只認到 23 個。差的 5 個在 `cases.service.ts`：`start-rereview`、`assign-reviewer`、`reassign-reviewer`、`assign-rereviewer`、`reassign-rereviewer`，回應都寫成 `ApiResponse<unknown>`（它們的 data 用不到），沒有引用產生的型別。這正是第 5 點說的洞：這 5 個端點現在不在涵蓋的檢查範圍內。讓它們引用產生的型別是前端的建構修改，不能放在本修法 PR；那個建構 PR 併入時，若有端點還沒有假回應，`contract check` 會擋下，要在同一個 PR 補上。
+- **擋不到的**（除了 D-099 已經列的）：第 5 點的洞；有假回應但沒有測試斷言它造成的畫面；假回應的值不合理但型別正確；掃描是文字比對，不是 TypeScript 的語法樹，註解或字串裡寫了型別名稱或輔助函式的呼叫也會被算進去。
+- **沒有驗證的**：本修法 PR 的 `frontend-check` 會跑新的那一步，結果寫在 PR 的說明（條文不能記自己這個提交的結果）；Windows 上只用測試確認了 CRLF 不造成誤判，沒有在 Windows 上實際跑過 `verify:frontend`。
+- **與既有裁決的關係**：補充 D-099 第 4 點；取代 D-099 第 6 點的落地方式（效果相同，少一個修法 PR）。草稿 62、63 的修法 PR 依第 9 點登記落後。
+
+### Mapping
+
+- `frontends/quality-inspection-frontend/tools/contract/contract-check.js`、`check.js`、`contract-check.test.js`、`README.md`
+- `frontends/quality-inspection-frontend/contract-lag.txt`；`contract-coverage-gaps.txt`（只登記路徑，檔案還不存在）
+- `frontends/quality-inspection-frontend/package.json`
+- `.github/workflows/frontend-check.yml`
+- `law/manifest.txt`
+- 草稿 `docs/harness/64-contract-lag-and-coverage-draft.md`
