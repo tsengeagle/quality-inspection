@@ -27,6 +27,7 @@ import { CaseRowActionSetComponent } from './cases-worklist/components/case-row-
 import { CaseControlCenterNavComponent } from './case-detail/components/case-control-center-nav/case-control-center-nav.component';
 import { InitialSummaryRegionComponent } from './case-detail/components/initial-summary-region/initial-summary-region.component';
 import { ReviewerAssignmentInfoComponent } from './case-detail/components/reviewer-assignment-info/reviewer-assignment-info.component';
+import { SubmissionAnswersRegionComponent } from './case-detail/components/submission-answers-region/submission-answers-region.component';
 import { RereviewSummaryRegionComponent } from './case-detail/components/rereview-summary-region/rereview-summary-region.component';
 import { LifecycleProgressRegionComponent } from './case-detail/components/lifecycle-progress-region/lifecycle-progress-region.component';
 // Wave 3 — C-12 revision-history child components
@@ -60,6 +61,7 @@ import { RevisionCompareSummaryComponent } from './revision-history/components/r
     InitialSummaryRegionComponent,    // C09
     ReviewerAssignmentInfoComponent,  // C10
     RereviewSummaryRegionComponent,   // C10
+    SubmissionAnswersRegionComponent, // 作答內容區（UI-010 §4.5.1）
     LifecycleProgressRegionComponent, // C11
     // Wave 3 — C-12: RevisionHistoryPage child components
     RevisionTimelineComponent,        // C20

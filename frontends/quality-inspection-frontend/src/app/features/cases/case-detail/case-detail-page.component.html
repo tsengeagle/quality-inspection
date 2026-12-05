@@ -59,11 +59,31 @@
     [summary]="initialSummary">
   </app-initial-summary-region>
 
+  <!-- 初審作答內容（UI-010 §4.5.1）：管理者與稽核 -->
+  <app-submission-answers-region
+    *ngIf="showSubmissionAnswers"
+    title="初審作答內容"
+    testIdPrefix="case-detail-initial-answers"
+    [state]="initialAnswers"
+    [sections]="answerSections"
+    [scoreSheetState]="answerScoreSheetState">
+  </app-submission-answers-region>
+
   <!-- C10 RereviewSummaryRegion -->
   <app-rereview-summary-region
     *ngIf="showRereviewSummary"
     [summary]="rereviewSummary">
   </app-rereview-summary-region>
+
+  <!-- 複審作答內容（UI-010 §4.5.1）：管理者與稽核 -->
+  <app-submission-answers-region
+    *ngIf="showSubmissionAnswers"
+    title="複審作答內容"
+    testIdPrefix="case-detail-rereview-answers"
+    [state]="rereviewAnswers"
+    [sections]="answerSections"
+    [scoreSheetState]="answerScoreSheetState">
+  </app-submission-answers-region>
 
   <!-- C11 LifecycleProgressRegion -->
   <app-lifecycle-progress-region

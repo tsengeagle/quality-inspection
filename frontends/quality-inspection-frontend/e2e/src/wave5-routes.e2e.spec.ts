@@ -386,7 +386,89 @@ async function mockRereviewCase(  page: Page,
   });
 }
 
+/** 管理者看的案件詳情：一筆有效的初審提交（UI-010 §4.5.1）。形狀照 specs/review-case/http.yaml。 */
+async function mockManagerCaseDetail(page: Page, caseId: string): Promise<void> {
+  await mockCaseScoreSheet(page, caseId);
+  await page.route(`**/api/quality-inspection/review-cases/${caseId}`, async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        data: {
+          caseId,
+          projectId: 'PROJECT-001',
+          batchId: 'BATCH-001',
+          hospitalId: 'H001',
+          status: 'PENDING_REREVIEW',
+          reviewerId: 'reviewer-1',
+          rereviewerId: null,
+          medicalRecordType: 'OUTPATIENT',
+          sourceCaseKey: 'SK-010',
+          submissions: [
+            {
+              submissionId: 'SUB-INITIAL-001', stage: 'INITIAL', reviewerId: 'reviewer-1', status: 'SUBMITTED',
+              revisionNo: 1, totalScore: 16, submittedAt: '2026-12-01T02:00:00Z', supersededBySubmissionId: null
+            }
+          ],
+          latestRereviewSubmissionId: null,
+          projectionType: 'FULL',
+          actorRole: 'HOSPITAL_MANAGER',
+          owner: false
+        }
+      })
+    });
+  });
+  await page.route('**/api/quality-inspection/review-submissions/SUB-INITIAL-001', async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        data: {
+          submissionId: 'SUB-INITIAL-001', caseId, stage: 'INITIAL', revisionNo: 1, status: 'SUBMITTED',
+          reviewerId: 'reviewer-1', answers: [{ itemId: 'ITEM-1', answerValue: '16', derivedScore: 16 }],
+          comment: '病歷記載完整，簽章齊全。', totalScore: 16, submittedAt: '2026-12-01T02:00:00Z', maskedFields: []
+        }
+      })
+    });
+  });
+}
+
 test.describe('Wave 5 command-flow limited wiring smoke', () => {
+  test('shows the effective initial answers to a manager on the case detail page (UI-010 §4.5.1)', async ({ page }) => {
+    await mockManagerCaseDetail(page, 'CASE-010');
+    await page.goto('/cases/CASE-010');
+
+    const initial = page.getByTestId('case-detail-initial-answers');
+    await expect(initial).toContainText('第 1 版');
+    await expect(page.getByTestId('case-detail-initial-answers-submitted-at')).toHaveText('2026-12-01 10:00');
+    await expect(page.getByTestId('case-detail-initial-answers-total-score')).toHaveText('16');
+    await expect(page.getByTestId('case-detail-initial-answers-comment')).toHaveText('病歷記載完整，簽章齊全。');
+    await expect(initial).toContainText('病歷完整性');
+    await expect(page.getByTestId('case-detail-initial-answers-item-ITEM-1-input')).toHaveValue('16');
+    await expect(page.getByTestId('case-detail-initial-answers-item-ITEM-1-input')).toBeDisabled();
+    await expect(page.getByTestId('case-detail-rereview-answers-none')).toHaveText('尚未提交。');
+    if (process.env['QI_E2E_SCREENSHOT_DIR']) {
+      await page.screenshot({ path: `${process.env['QI_E2E_SCREENSHOT_DIR']}/case-detail-manager-answers.png`, fullPage: true });
+    }
+  });
+
+  test('says the actor has no permission when the case detail returns 403', async ({ page }) => {
+    await page.route('**/api/quality-inspection/review-cases/CASE-403', async route => {
+      await route.fulfill({
+        status: 403,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: false, error: { code: 'ACCESS_DENIED', message: 'denied' } })
+      });
+    });
+    await page.goto('/cases/CASE-403');
+
+    await expect(page.getByText('無權限查看此案件。')).toBeVisible();
+    await expect(page.getByTestId('case-detail-back-to-list')).toBeVisible();
+    await expect(page.locator('.case-detail-content')).toHaveCount(0);
+  });
+
   test('loads /cases/:caseId/assign with backend assignment truth and candidate state', async ({ page }) => {
     await mockAssignmentCase(page);
     await page.goto('/cases/CASE-011/assign');
