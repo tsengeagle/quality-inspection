@@ -1,9 +1,13 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Params, Router } from '@angular/router';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CaseListResult, CasesService, CaseSummaryItem, CasesQueryCriteria } from '../services/cases.service';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
-import { CanonicalActorRole } from '@core/actor-context/actor-context.model';
+import { ActorContext, CanonicalActorRole } from '@core/actor-context/actor-context.model';
+
+/** 可以列出專案的角色（RP-G-01）。 */
+const PROJECT_LISTING_ROLES: readonly string[] = ['SYSTEM_ADMIN', 'HOSPITAL_MANAGER', 'AUDITOR'];
 
 /** C-01 CaseListPage UI state */
 export interface CaseListUIState {
@@ -12,6 +16,8 @@ export interface CaseListUIState {
   status?: string;
   /** 從抽選的頁面導覽過來時帶的批次（網址的 batchId） */
   batchId?: string;
+  /** 專案的篩選（網址的 projectId，D-117）；沒有是全部專案 */
+  projectId?: string;
   page: number;
   size: number;
 }
@@ -24,7 +30,7 @@ export interface CaseListUIState {
   templateUrl: './case-list-page.component.html',
   styleUrls: ['./case-list-page.component.scss']
 })
-export class CaseListPageComponent implements OnInit {
+export class CaseListPageComponent implements OnInit, OnDestroy {
 
   private readonly fallbackRole: CanonicalActorRole = 'REVIEWER';
 
@@ -48,6 +54,17 @@ export class CaseListPageComponent implements OnInit {
   /** 案件列表 */
   cases: CaseSummaryItem[] = [];
 
+  /**
+   * 目前身分的識別（使用者、院區、角色）。頁面開著時身分改變，整頁照新的身分重新載入；
+   * 也交給專案的選單，讓它重新載入選項（D-117）。
+   */
+  contextKey: string | null = null;
+
+  private readonly destroy$ = new Subject<void>();
+  /** 進行中的列表查詢；換身分或換條件時取消，上一個的回應不會蓋掉新的。 */
+  private loading?: Subscription;
+  private lastParams: Params = {};
+
   /** 登入者持有的全部角色（主要角色加上其他角色）。 */
   private get actorRoles(): string[] {
     const context = this.actorContextService.getSnapshot();
@@ -62,6 +79,14 @@ export class CaseListPageComponent implements OnInit {
   /** 「指派」只給管理者（D-109 第 8 點）。 */
   get canAssign(): boolean {
     return this.actorRoles.includes('HOSPITAL_MANAGER');
+  }
+
+  /**
+   * 專案的篩選只給能列出專案的角色（D-117 第 3、7 點）：看所有角色的聯集。
+   * 只有醫師角色的帳號不顯示、也不會呼叫 GET /review-projects。
+   */
+  get showProjectFilter(): boolean {
+    return this.actorRoles.some(r => PROJECT_LISTING_ROLES.includes(r));
   }
 
   /** 登入者的 id，表格用它判斷每一列是不是輪到他（D-109 第 7 點）。 */
@@ -92,19 +117,67 @@ export class CaseListPageComponent implements OnInit {
   ngOnInit(): void {
     this.role = this.actorContextService.resolvePrimaryRole('REVIEWER');
 
+    // context$ 是 BehaviorSubject：第一次只記下身分；之後身分改變才重新載入
+    this.actorContextService.context$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(context => this._applyActorContext(context));
+
     // 從 query params 還原 UI state（filter/tab 持久化）
-    this.route.queryParams.subscribe(params => {
-      // 網址指定了登入者看不到的頁籤時（例如別人給的連結），改用他的預設頁籤
-      const tab = this._tabAvailable(params['tab']) ? params['tab'] : this._defaultTab();
-      this.uiState = {
-        tab,
-        status: params['status'] ?? this._defaultStatus(tab),
-        batchId: params['batchId'] || undefined,
-        page: parseInt(params['page'] ?? '0', 10),
-        size: parseInt(params['size'] ?? '20', 10)
-      };
-      this._loadCases();
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
+      this.lastParams = params;
+      this._applyParams(params);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.loading?.unsubscribe();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private _applyParams(params: Params): void {
+    // 網址指定了登入者看不到的頁籤時（例如別人給的連結），改用他的預設頁籤
+    const tab = this._tabAvailable(params['tab']) ? params['tab'] : this._defaultTab();
+    // 頁籤被換掉時，網址上的狀態是給原本那個頁籤的，不沿用
+    const status = tab === (params['tab'] ?? tab) ? params['status'] : undefined;
+    this.uiState = {
+      tab,
+      status: status ?? this._defaultStatus(tab),
+      batchId: params['batchId'] || undefined,
+      // 看不到專案篩選的人（醫師）不套用網址上的 projectId：畫面上沒有地方顯示或取消它
+      projectId: this.showProjectFilter ? params['projectId'] || undefined : undefined,
+      page: parseInt(params['page'] ?? '0', 10),
+      size: parseInt(params['size'] ?? '20', 10)
+    };
+    this._loadCases();
+  }
+
+  /**
+   * 頁面開著時身分改變（hosted 模式下 shell 換了使用者、院區或角色）：
+   * 馬上清掉上一個身分的案件，照新的身分重新決定頁籤並重新查詢；
+   * 專案回到全部、頁碼回到第一頁（上一個身分選的專案，新的身分不一定看得到）。
+   */
+  private _applyActorContext(context: ActorContext): void {
+    const key = JSON.stringify([
+      context.userId, context.hospitalId, context.currentRole, [...context.roles].sort()
+    ]);
+    const changed = this.contextKey !== null && this.contextKey !== key;
+    this.contextKey = key;
+    if (!changed) {
+      return;
+    }
+    this.role = this.actorContextService.resolvePrimaryRole('REVIEWER');
+    this.cases = [];
+    const hadScopedParams = this.lastParams['projectId'] != null || this.lastParams['page'] != null;
+    this.lastParams = { ...this.lastParams, projectId: undefined, page: undefined };
+    this._applyParams(this.lastParams);
+    if (hadScopedParams) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { projectId: null, page: null },
+        queryParamsHandling: 'merge'
+      });
+    }
   }
 
   private _tabAvailable(tab: string | undefined): tab is string {
@@ -158,6 +231,7 @@ export class CaseListPageComponent implements OnInit {
       role: this.role,
       status: this.uiState.status,
       batchId: this.uiState.batchId,
+      projectId: this.uiState.projectId,
       // D-109 第 6 點：「我的佇列」沒有按狀態時是等我處理的（RC-LST-07）；
       // 按了狀態之後是我的案件裡那個狀態的（RC-LST-06）。都由後端依登入者篩選
       awaitingMyAction: this.isAwaitingQueue ? true : undefined,
@@ -165,7 +239,8 @@ export class CaseListPageComponent implements OnInit {
       page: this.uiState.page,
       size: this.uiState.size
     };
-    this.casesService.getCases(criteria).subscribe((result: CaseListResult) => {
+    this.loading?.unsubscribe();
+    this.loading = this.casesService.getCases(criteria).subscribe((result: CaseListResult) => {
       this.cases = result.items;
       this.projectionType = result.projectionType;
       this._resolveMode();
@@ -187,6 +262,15 @@ export class CaseListPageComponent implements OnInit {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { status: status === this.uiState.status ? null : status, tab: this.uiState.tab },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  /** 選了專案 → query params 持久化；全部專案時拿掉參數。回到第一頁。換頁籤時保留（D-117）。 */
+  onProjectChange(projectId: string): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { projectId: projectId || null, page: null },
       queryParamsHandling: 'merge'
     });
   }

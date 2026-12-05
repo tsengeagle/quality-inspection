@@ -18,10 +18,11 @@
         </div>
 
         <div>
-          <label class="form-label" for="dashboard-project-id">專案（留空為全部專案）</label>
-          <input id="dashboard-project-id" type="text" class="form-control" name="projectId"
-                 [(ngModel)]="form.projectId" [disabled]="controlsLocked" placeholder="全部專案"
-                 data-testid="dashboard-project-input" />
+          <label class="form-label" for="dashboard-project-id">專案</label>
+          <!-- D-117：用名稱選專案，送出的是 projectId -->
+          <app-project-select selectId="dashboard-project-id" [value]="form.projectId" [disabled]="controlsLocked"
+                              [reloadKey]="projectListKey" (selectionChange)="onProjectChange($event)"
+                              data-testid="dashboard-project"></app-project-select>
         </div>
 
         <div *ngIf="isSystemAdmin" data-testid="dashboard-hospital">

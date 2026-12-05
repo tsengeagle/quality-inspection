@@ -7,6 +7,16 @@ test.use({ timezoneId: 'UTC' });
 
 const SUMMARY_URL = '**/api/quality-inspection/reports/dashboard-summary**';
 
+const PROJECTS_URL = '**/api/quality-inspection/review-projects';
+
+const PROJECT = {
+  hospitalId: 'H001', description: null, scoreSheetVersionId: null, currentVersionNumber: 1, currentVersionPublished: true
+};
+const PROJECTS = [
+  { ...PROJECT, projectId: 'PRJ-001', name: '門診病歷審查', status: 'ACTIVE' as const },
+  { ...PROJECT, projectId: 'PRJ-002', name: '住院病歷審查', status: 'DEACTIVATED' as const }
+];
+
 const SUMMARY = {
   totalCases: 250, closedCases: 200, rereviewedCases: 50, overdueCases: 25,
   completionRate: 0.8, rereviewRate: 0.2, overdueRate: 0.1
@@ -28,6 +38,12 @@ test.describe('UI-015 dashboard', () => {
       });
     });
 
+    await page.route(PROJECTS_URL, route => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(contractResponse('GET /review-projects', { items: PROJECTS }))
+    }));
+
     await page.goto('/reports/dashboard');
 
     await expect(page.getByTestId('dashboard-card-totalCases')).toContainText('250');
@@ -41,12 +57,15 @@ test.describe('UI-015 dashboard', () => {
     });
 
     await page.getByTestId('dashboard-clear-range').click();
-    await page.getByTestId('dashboard-project-input').fill('PRJ-001');
+    // D-117：專案用名稱選，送出的是 projectId
+    await expect(page.getByTestId('project-select').locator('option')).toHaveText(['全部專案', '門診病歷審查', '住院病歷審查（已停用）']);
+    await page.getByTestId('project-select').selectOption({ label: '門診病歷審查' });
     await page.getByTestId('dashboard-query').click();
 
     await expect(page.getByTestId('dashboard-scope')).toContainText('不限期間');
     await expect.poll(() => requests.length).toBe(2);
     expect(Object.fromEntries(requests[1])).toEqual({ projectId: 'PRJ-001' });
+    await expect(page.getByTestId('dashboard-scope')).toContainText('專案：門診病歷審查');
   });
 
   test('links to the case list and the export page', async ({ page }) => {
