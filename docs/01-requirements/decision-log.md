@@ -5088,3 +5088,50 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/enum-values-unobserved.txt`、`specs/README.md` 第七節第 5 點
 - `law/manifest.txt`
 - `docs/harness/12-escaped-defects.md`（E-12 的回應）、`docs/harness/68-enum-values-observed-gate-draft.md`
+
+---
+
+## D-121 — 抽選批次的 `finishedAt` 可為 null；執行脈絡的 `projectStatus` 立成列舉
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/70-sampling-batch-finished-at-and-project-status-draft.md` 的 J-1～J-6 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 J-n）。
+
+1. **批次的 `finishedAt` 可為 null（J-1 選 A）**：`GET /sampling-batches`、`GET /sampling-batches/{batchId}`、`GET /sampling-batches/{batchId}/export` 三處由 `text` 改成 `'text?'`。進行中的批次（`STARTED`、`COLLECTING_CANDIDATES`、`SAMPLING`）還沒有完成時間。
+2. **null 靠測試直接存進行中的批次來觀察（J-2 選 A）**：比照 `FAILED`、`SCHEDULED` 現在被觀察到的方式。三個端點各要觀察到一次 null；三個狀態因此被觀察到。
+3. **`postExecuteSummary.finishedAt` 不改（J-3 選 A）**：只有 `COMPLETED`、`FAILED` 的批次才有摘要，這兩個狀態都有完成時間。
+4. **`projectStatus` 立成列舉（J-4 選 A）**：`GET /review-projects/{projectId}/sampling/execute-context` 的 `projectStatus` 由 `text` 改成 `enum review-project.ProjectStatus`。`usecases.yaml` 的輸出本來就是這個型別，這次是契約跟上。
+5. **前端「專案狀態」顯示中文（J-5 選 A）**：前端的建構 PR 補對照表，用列舉當鍵（比照 D-118 第 7 點）。文字由建構 PR 提出，負責人審。
+6. **分批（J-6）**：
+   1. **本修法 PR**：本裁決；契約的第 1、4 點；三個端點標 `transition: D-121`；`specs/enum-values-unobserved.txt` 刪掉三行；前端落後清單登記四個端點。
+   2. **建構 PR**：後端補三個端點讀進行中批次的測試。前端重新產生型別、補第 5 點的對照、清落後清單。
+   3. **收尾的修法 PR**：拿掉三個 `transition`。
+
+   三個端點要標過渡，是因為契約一改成可為 null，涵蓋檢查就要求觀察到 null，而補測試的檔案不是律法、不能放進修法 PR。清單的三行要在本 PR 刪掉，是因為 `SamplingBatchStatus` 只被這三個端點用到：三個都在過渡中時，這個列舉不在 D-120 的檢查範圍，清單留著會被判為「可以刪掉」。
+
+### Relationship / Evidence
+
+- **起因**：`docs/harness/25-topic-backlog.md` 第 20 題；D-120 把三個狀態登記為觀察不到，原因就是這個欄位。
+- **更正題目清單的說法**：題目清單把它寫成「契約缺陷」。起草時查到，執行與重跑都是一個交易內 `start` → `complete` → `save`（`ExecuteSamplingUseCase`、`RetrySamplingBatchUseCase`），`SamplingBatch.start` 沒有別的呼叫點，所以**現在沒有任何行為會留下進行中的批次**；以走得到的行為來說，原本的契約沒有錯。改的理由是其他層都當它會出現：資料表的 `finished_at` 可為 null、`SamplingBatch.reconstitute` 接受任何狀態、`GetSamplingExecuteContextUseCase` 遇到這三個狀態回 `executing: true`、前端有「抽選執行中」的模式而且 `finishedAt` 是 null 時顯示 `-`。只有契約說必有，讀取端壞掉時沒有東西擋得住。
+- **受影響的是三處，不是四處**：`postExecuteSummary.finishedAt` 不會是 null（第 3 點）。
+- **驗證**（本機，JDK 17）：
+
+  | 項目 | 結果 |
+  |---|---|
+  | `./gradlew cleanTest test` | 通過；`enforced-problems: 0`；已知失敗 0 筆；報告列出過渡中的形狀 3 個（列表觀察到 7 次、明細 4 次、匯出 3 次，都符合新的形狀） |
+  | 前端 `npm run contract:check` | 沒有登記落後時未通過，指出四個端點；登記之後通過 |
+  | 前端 `npm run test:contract` | 65 通過 |
+  | `spec_lint` | 通過 |
+
+- **沒有驗證的**：進行中的批次在列表與匯出會不會有 `finishedAt` 以外的欄位也是 null。先前的實驗只讀了明細（3 個問題都是 `finishedAt`）。建構 PR 補測試時三個端點各跑一次；有別的欄位就回來修法。
+- **與既有裁決的關係**：D-088（契約照程式現況）——這三個狀態當時沒有被經過 HTTP 的測試涵蓋，與 D-114 是同一類。D-086 第 1、7 點（`FAILED`、排程抽選等母體來源的介接）不變：本裁決沒有讓任何行為產生進行中的批次。D-115（跨目錄的列舉寫法）用在第 4 點。D-120 的清單清空。
+
+### Mapping
+
+- `specs/sampling-batch/http.yaml`、`specs/enum-values-unobserved.txt`
+- `frontends/quality-inspection-frontend/contract-lag.txt`
+- 草稿 `docs/harness/70-sampling-batch-finished-at-and-project-status-draft.md`（隨建構 PR 帶入）
