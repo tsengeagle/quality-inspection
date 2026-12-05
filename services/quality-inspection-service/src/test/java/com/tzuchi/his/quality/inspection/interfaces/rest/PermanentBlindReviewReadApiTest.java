@@ -93,7 +93,9 @@ class PermanentBlindReviewReadApiTest {
         s.setTotalScore(new BigDecimal(stage == ReviewStage.INITIAL ? "92" : "80"));
         s.setComment(stage == ReviewStage.INITIAL ? "SECRET_INITIAL_COMMENT" : "own comment");
         s.setAttachmentRefsJson(stage == ReviewStage.INITIAL ? "SECRET_INITIAL_ATTACHMENT" : "own attachment");
-        s.setCreatedAt(Instant.parse("2026-01-01T00:00:00Z")); s.setSubmittedAt(s.getCreatedAt());
+        s.setCreatedAt(Instant.parse("2026-01-01T00:00:00Z"));
+        // 草稿沒有送出時間（ReviewSubmission 只有 submit() 會寫入 submittedAt）
+        s.setSubmittedAt(state == SubmissionStatus.DRAFT ? null : s.getCreatedAt());
         if (state == SubmissionStatus.SUPERSEDED) s.setSupersededBySubmissionId("i2");
         return s;
     }
