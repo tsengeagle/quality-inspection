@@ -5505,3 +5505,34 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `.github/workflows/frontend-check.yml`
 - `.github/workflows/frontend_scope_cases.py`
 - 草稿 `docs/harness/78-frontend-scope-detection-draft.md`
+
+---
+
+## D-130 — 匯出的分數不受保存中的草稿影響
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/79-export-without-draft-scores-draft.md` 的 R-1～R-5 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 R-n）。
+
+1. **新增 RC-RPT-14**（`ExportReport`）：`initialScore` 是已送出的初審結果，`finalScore` 是案件結算的結果；保存中的草稿（初審或複審）不影響這兩個欄位。
+2. **兩個範例**：fixture `rereview_answered`（初審送出 20 分、複審草稿作答 10 分）之後，院區管理者匯出，`initialScore` 是 `"20"`、`finalScore` 是 `null`；同一案件在複審中取消之後匯出，結果相同。
+3. **儀表板不立規則**：它沒有分數欄位，HTTP 契約的封閉形狀擋住多出來的欄位。
+4. **初審草稿不另外寫範例**：初審草稿只存在於 `INITIAL_REVIEW_IN_PROGRESS`，那時分數一律遮罩（RC-RPT-08，已有範例）。
+5. **一張修法 PR，沒有建構 PR**：程式不用改，範例現在就會通過。
+
+### Relationship / Evidence
+
+- **起因**：D-122 留下的事項（題目清單「還沒有立題」第 1 項）：報表與匯出會不會帶出草稿的分數，只搜尋過程式，沒有測試證明。
+- **查到的事實**（2026-12-05）：匯出只讀案件的 `initialScore`、`finalScore`；這兩個欄位只在送出與修正時寫入，保存草稿不碰。暫時的範例實測：複審中與複審中取消後，匯出的分數都不是草稿的分數。沒有找到缺陷，不記漏網。細節見草稿 79。
+- **守不到的**：範例只走 `rereview_answered` 一條路；複審的修正（`ReviseRereview`）會不會在送出前留下草稿，沒有查。
+- **與既有裁決的關係**：D-122（草稿只有作者讀得到）的延伸；RC-RPT-08～11 的遮罩不變；D-106（複審草稿保存時也計分）的分數只在提交上，不在案件上。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`ExportReport` 的 RC-RPT-14）
+- `specs/review-case/examples.yaml`（`export_in_rereview_ignores_the_rereview_draft`、`export_of_a_case_cancelled_during_rereview_ignores_the_rereview_draft`）
+- 草稿 `docs/harness/79-export-without-draft-scores-draft.md`

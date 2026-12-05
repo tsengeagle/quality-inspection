@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-05-d130-export-without-draft-scores",
+  "decision": "D-130",
+  "reason": "D-130：匯出新增 RC-RPT-14（分數是已送出的結果，保存中的草稿不影響）與兩個範例（複審中、複審中取消，複審草稿的分數都不出現在匯出）。程式不用改",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/"
+  ]
+}

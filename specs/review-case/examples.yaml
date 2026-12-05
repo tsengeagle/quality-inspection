@@ -4220,6 +4220,21 @@ examples:
       as: manager_h1
     then: { result: SUCCESS, output: { totalCases: 1, closedCases: 0 } }
 
+  # D-130：複審草稿作答 10 分（加權後 15），匯出的分數仍是案件的值：初審送出的 20，複審還沒送出所以 finalScore 是 null。
+  - name: export_in_rereview_ignores_the_rereview_draft
+    basis: [RC-RPT-14, RC-RPT-11]
+    given: [{ use: rereview_answered }]
+    when: { run: ExportReport, as: manager_h1, input: { reportType: REVIEW_COMPLETION, from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" } }
+    then: { result: SUCCESS, output: { rows: [{ caseId: "${c}", status: REREVIEW_IN_PROGRESS, initialScore: "20", finalScore: null, maskedFields: [] }] } }
+
+  - name: export_of_a_case_cancelled_during_rereview_ignores_the_rereview_draft
+    basis: [RC-RPT-14, RC-RPT-11]
+    given:
+      - use: rereview_answered
+      - { run: CancelReviewCase, as: manager_h1, input: { caseId: "${c}", reason: "病歷資料有誤" } }
+    when: { run: ExportReport, as: manager_h1, input: { reportType: REVIEW_COMPLETION, from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" } }
+    then: { result: SUCCESS, output: { rows: [{ caseId: "${c}", status: CANCELLED, initialScore: "20", finalScore: null, maskedFields: [] }] } }
+
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
   - rules: [RC-RVI-06, RC-RVR-07]
