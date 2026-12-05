@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { environment } from '@env/environment';
 
 import { contractResponse, contractVariantResponse } from '../../../contract/contract-fixture';
-import { fullCaseDetailSample, initialReviewContextSample, REREVIEW_DRAFT_SUBMITTED_AT, rereviewContextSample } from '../../../contract/contract-samples';
+import { fullCaseDetailSample, initialReviewContextSample, rereviewContextSample } from '../../../contract/contract-samples';
 import { CasesService } from './cases.service';
 
 describe('CasesService', () => {
@@ -226,6 +226,18 @@ describe('CasesService', () => {
             comment: null,
             submittedAt: '2026-11-19T08:00:00Z',
             supersededBySubmissionId: null
+          },
+          // D-114 第 3 點：歷程會列出草稿，草稿沒有送出時間
+          {
+            submissionId: 'SUB-002',
+            stage: 'REREVIEW',
+            reviewerId: 'rereviewer-1',
+            status: 'DRAFT',
+            revisionNo: 1,
+            totalScore: null,
+            comment: null,
+            submittedAt: null,
+            supersededBySubmissionId: null
           }
         ]
     }));
@@ -247,6 +259,18 @@ describe('CasesService', () => {
           submittedAt: '2026-11-19T08:00:00Z',
           supersededBySubmissionId: null,
           isCurrentEffective: true
+        },
+        {
+          submissionId: 'SUB-002',
+          stage: 'REREVIEW',
+          reviewerId: 'rereviewer-1',
+          status: 'DRAFT',
+          revisionNo: 1,
+          totalScore: null,
+          comment: null,
+          submittedAt: null,
+          supersededBySubmissionId: null,
+          isCurrentEffective: false
         }
       ]
     });
@@ -403,13 +427,13 @@ describe('CasesService', () => {
             submissionId: 'SUB-REREVIEW-001',
             revisionNo: 1,
             status: 'DRAFT',
-            submittedAt: REREVIEW_DRAFT_SUBMITTED_AT
+            submittedAt: null
           },
           editableSubmission: {
             submissionId: 'SUB-REREVIEW-001',
             revisionNo: 1,
             status: 'DRAFT',
-            submittedAt: REREVIEW_DRAFT_SUBMITTED_AT
+            submittedAt: null
           },
           basedOnVersion: {
             submissionId: 'SUB-REREVIEW-BASE-001',

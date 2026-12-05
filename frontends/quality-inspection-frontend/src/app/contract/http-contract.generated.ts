@@ -168,13 +168,13 @@ export type GetReviewCaseDetailFullData = {
       submissionId: string;
       revisionNo: number;
       status: string;
-      submittedAt: string;
+      submittedAt: string | null;
     } | null;
     editableSubmission: {
       submissionId: string;
       revisionNo: number;
       status: string;
-      submittedAt: string;
+      submittedAt: null;
     } | null;
     basedOnVersion: {
       submissionId: string;
@@ -341,7 +341,7 @@ export type GetRevisionHistoryData = {
     revisionNo: number;
     totalScore: number | null;
     comment: string | null;
-    submittedAt: string;
+    submittedAt: string | null;
     supersededBySubmissionId: string | null;
   }[];
 };
