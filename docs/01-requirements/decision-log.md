@@ -4888,3 +4888,36 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - `harness-core/spec_lint.py`、`harness-core/tests/test_spec_lint.py`、`harness-core/README.md`
 - 草稿 `docs/harness/65-doc-conflict-markers-and-stale-status-draft.md`
+
+## D-117 — 專案用名稱選：儀表板與案件列表的專案改成下拉選單
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/66-project-selector-draft.md` 的 B-1～B-8 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 B-n）。只改頁面的行為；後端、規格（`specs/`）與 HTTP 契約都不改。
+
+1. **儀表板（UI-015）的專案改成下拉選單（B-1 選 A）**：選項是「全部專案」加上 `GET /review-projects` 回的每一個專案；顯示名稱，送出的是 `projectId`。
+2. **案件列表（UI-009）加專案的篩選（B-2 選 A）**：同一個下拉選單，送 `ListReviewCases` 的 `projectId`。
+3. **醫師的列表不顯示專案的篩選（B-3 選 A）**：只持有 `REVIEWER`、`REREVIEWER` 的帳號不能列出專案（RP-G-01，D-051），不顯示、也不呼叫。不為此修改誰能列出專案；不從目前這一頁的案件湊出清單。
+4. **選單顯示什麼（B-4）**：專案的名稱；清單裡同名的後面加代碼；`DEACTIVATED` 的也列出，標示「已停用」，照樣可以選（報表與舊案件仍然屬於它）。
+5. **先用一般的下拉選單（B-5 選 A）**：`ListReviewProjects` 一次回全部、沒有分頁；現在沒有資料量的依據。可搜尋的選單留作之後的方向。
+6. **列出專案失敗時（B-6）**：選單只剩「全部專案」，旁邊顯示「專案清單載入失敗」；頁面其他功能照常。不退回文字框。
+7. **雙角色（B-7）**：看所有角色的聯集，有任何一個能列出專案的角色就顯示。實際能不能呼叫由後端決定（D-107）；被拒絕時照第 6 點。
+8. **分批（B-8）**：本修法 PR 只有裁決與兩份頁面規格。前端是一個建構 PR，依據寫 D-117：`ReviewProjectsService`（回應型別用契約產生的 `ListReviewProjectsData`）、共用的下拉選單元件、兩個頁面接上；單元測試與 E2E 的假回應經過 `contract-fixture`。
+
+### Relationship / Evidence
+
+- **起因**：題目清單待辦第 9 題（負責人 2026-11-27）：使用者很難記住 `projectId`。儀表板要在文字框輸入專案代碼；案件列表沒有專案的篩選；專案的管理頁（UI-001～005）還沒有做，沒有畫面能查到 `projectId`。
+- **後端不用改的依據（讀規格與契約）**：`specs/review-project/http.yaml` 的 `ListReviewProjects`（`GET /review-projects`，回 `{ items }`，每一項有 `projectId`、`hospitalId`、`name`、`description`、`status`、`scoreSheetVersionId`、`currentVersionNumber`、`currentVersionPublished`）；RP-G-01（誰可以呼叫）、RP-LST-01（院區範圍）；`ListReviewCases` 收選填的 `projectId`。
+- **與草稿不同的地方**：草稿的 B-8 寫「一個 PR」。裁決編號要先在 `main` 的 decision-log 生效，建構的提交才能寫它（D-097），而且修法與程式不能在同一個 PR，所以分成本修法 PR 與之後的建構 PR。頁面規格（`docs/05-ui/`，不是律法路徑）放在本 PR，前端照它做。
+- **寫進頁面規格、草稿沒有寫的細節**：清單還沒回來時選單只有「全部專案」；失敗不自動重試；案件列表換頁籤時保留所選的專案；選項的順序照回應。
+- **沒有驗證的**：`GET /review-projects` 沒有對著執行中的後端看過實際回應（只讀了契約；契約由後端的 HTTP 測試比對）。專案數量的實際規模。匯出（UI-017）要不要加專案的條件沒有處理，後端的 `ExportReport` 收不收 `projectId` 沒有確認。`SYSTEM_ADMIN` 選了院區時，專案清單沒有跟著縮小（列在 UI-015 的「本版不做」）。本 PR 沒有程式，頁面的行為要到建構 PR 才有測試。
+- **與既有裁決的關係**：D-051（醫師不能列出專案）不變；D-107（雙角色由後端決定）；UI-015 原本依負責人 2026-11-17 的裁決用文字欄位、把下拉選單列為「本版不做」，本裁決取代那一項。
+
+### Mapping
+
+- `docs/05-ui/ui-page-spec-ui015儀表板頁.md`、`docs/05-ui/ui-page-spec-ui009案件列表頁.md`
+- 草稿 `docs/harness/66-project-selector-draft.md`

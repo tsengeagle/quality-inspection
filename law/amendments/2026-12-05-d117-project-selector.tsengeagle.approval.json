@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d117-project-selector",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:60e46f110b281a7cd961b4451b89bf15686eb896b378658e20b809ed173f0560",
+  "reviewed_commit": "61113810196ad5d49bab82098fc9c7f100fc0f5f",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBZelnSowv56c59/hkX9YOISGBWwz2MnNY9Fo49CG6nRFHigIBfPJjO\nWqGFh3nOaORCRAvcuNOAxl3ePAnzStYOAQAAAYc=\n-----END SSH SIGNATURE-----\n"
+}

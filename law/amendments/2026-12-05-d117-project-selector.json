@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-05-d117-project-selector",
+  "decision": "D-117",
+  "reason": "D-117：儀表板與案件列表的專案改成用名稱選的下拉選單（選項來自既有的 GET /review-projects）；醫師的列表不顯示。本 PR 只有裁決與兩份頁面規格，不改後端、規格與契約",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md"
+  ]
+}
