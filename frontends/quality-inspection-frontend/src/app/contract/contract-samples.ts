@@ -8,14 +8,6 @@ import { GetReviewCaseDetailFullData } from './http-contract.generated';
 export type InitialReviewContextSample = GetReviewCaseDetailFullData['initialReviewContext'];
 export type RereviewContextSample = GetReviewCaseDetailFullData['rereviewContext'];
 
-/**
- * 契約缺口（2026-12-05 批 3 發現，待另立修法題目）：`specs/review-case/http.yaml` 把
- * `rereviewContext.currentSubmission.submittedAt` 與 `editableSubmission.submittedAt` 寫成必有的文字，
- * 但後端在複審草稿時送的是 null（`GetReviewCaseDetailUseCase.buildRereviewContext`）。
- * 契約修好之前，複審草稿的假回應用這個值，修好之後刪掉。
- */
-export const REREVIEW_DRAFT_SUBMITTED_AT = null as unknown as string;
-
 /** 初審脈絡：預設是沒有草稿、沒有已送出版本的新初審。 */
 export function initialReviewContextSample(overrides: Partial<InitialReviewContextSample> = {}): InitialReviewContextSample {
   return {
