@@ -132,6 +132,33 @@ class ExampleRunnerTest {
     }
 
     @Test
+    void d126_listenerIsToldOfEachExampleHandedToTheRunner() {
+        ExampleRunner r = runner(
+                "  - name: passes",
+                "    given: [{ use: thing }]",
+                "    when: { run: RenameThing, as: owner, input: { id: \"${t}\", name: pear } }",
+                "    then: { result: SUCCESS }",
+                "  - name: fails",
+                "    given: [{ use: thing }]",
+                "    when: { run: RenameThing, as: owner, input: { id: \"${t}\", name: pear } }",
+                "    then: { result: REJECTED, code: VALIDATION_ERROR }");
+        java.util.List<String> told = new java.util.ArrayList<>();
+        r.onExecuted(told::add);
+        assertEquals(java.util.List.of(), told);
+        r.run("passes");
+        assertThrows(AssertionError.class, () -> r.run("fails"));
+        // 沒有通過的範例也算交給了執行器；不存在的名稱不算
+        assertThrows(AssertionError.class, () -> r.run("nope"));
+        assertEquals(java.util.List.of("passes", "fails"), told);
+    }
+
+    @Test
+    void d126_executionRecordStartsWithTheRunIdThenOneExamplePerLine() {
+        assertEquals("run-id: r1\nthing/a\nthing/b\n", ExecutedExamples.render("r1", java.util.List.of("thing/a", "thing/b")));
+        assertEquals("run-id: r1\n", ExecutedExamples.render("r1", java.util.List.of()));
+    }
+
+    @Test
     void expectedRejectionWithTheRightCodePasses() {
         ExampleRunner r = runner(
                 "  - name: e",

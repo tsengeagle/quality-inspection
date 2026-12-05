@@ -43,6 +43,22 @@ jobs:
           fi
           echo "閘門的自我測試通過：不在清單上的失敗讓建置失敗"
 
+      # 閘門的自我測試（D-126）：第一個驗收範例只列出、不執行，建置必須失敗，而且原因是「沒有交給執行器」。
+      # 看的是 build.gradle 有沒有把執行紀錄與驗收範例的類別交給判定。
+      - name: gate self-test (examples)
+        run: |
+          if GATE_SELFTEST=skip-example ./gradlew cleanTest test --tests '*AcceptanceExamplesTest' > gate-selftest-examples.log 2>&1; then
+            cat gate-selftest-examples.log
+            echo "::error::閘門的自我測試：有一個範例只列出、沒有執行，建置卻通過了"
+            exit 1
+          fi
+          if ! grep -q '驗收範例被列為測試，卻沒有交給執行器（1）' gate-selftest-examples.log; then
+            cat gate-selftest-examples.log
+            echo "::error::閘門的自我測試：建置失敗了，但不是因為那個沒有執行的範例"
+            exit 1
+          fi
+          echo "閘門的自我測試通過：列出但沒有執行的範例讓建置失敗"
+
       # 與開發者、AI 在本機跑的是同一個指令
       - run: ./gradlew check
 

@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-05-d126-examples-actually-executed",
+  "decision": "D-126",
+  "reason": "D-126：列出的驗收範例必須真的執行。執行器接到範例時留下紀錄；建置的閘門核對列出的每個測試、規格裡的每個範例都在紀錄裡（另外讀一次 examples.yaml）；backend-check 多一步自我測試，確認有範例只列出不執行時建置會失敗",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "services/quality-inspection-service/build.gradle",
+    "services/quality-inspection-service/buildSrc/",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/",
+    ".github/workflows/"
+  ]
+}

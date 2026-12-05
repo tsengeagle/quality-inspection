@@ -19,6 +19,8 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 dependencies {
+    // 讀 examples.yaml（D-126）。版本與 Spring Boot 2.7.18 的 BOM 相同。
+    implementation 'org.yaml:snakeyaml:1.30'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.8.2'
 }
 

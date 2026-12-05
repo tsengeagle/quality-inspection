@@ -193,4 +193,111 @@ class TestGateTest {
         assertEquals(List.of("a.T#y x2", "b.T#z"), TestGate.evaluate(in).actualFailures);
         assertEquals(Set.of("a.T#one", "a.T#two"), in.executed);
     }
+
+    // ---- 驗收範例有沒有真的執行（D-126） ----
+
+    private static final String ACCEPTANCE = "a.AcceptanceExamplesTest";
+
+    /** 對照組：規格有兩個範例定義（一個是三列的矩陣），列出的四個測試都交給了執行器。 */
+    private static TestGate.Input cleanWithExamples() {
+        TestGate.Input in = clean();
+        in.acceptanceClass = ACCEPTANCE;
+        in.expectedExamples.put("thing/plain", 0);
+        in.expectedExamples.put("thing/grid", 3);
+        for (String id : List.of("thing/plain", "thing/grid.a", "thing/grid.b", "thing/grid.c")) {
+            in.executed.add(ACCEPTANCE + "#" + id);
+        }
+        in.examplesReportPath = "/r/executed.txt";
+        in.examplesReportText = "run-id: run-1\nthing/plain\nthing/grid.a\nthing/grid.b\nthing/grid.c\n";
+        return in;
+    }
+
+    @Test
+    void examplesAllHandedToTheRunnerHaveNoProblems() {
+        assertEquals(List.of(), TestGate.evaluate(cleanWithExamples()).problems);
+    }
+
+    @Test
+    void exampleListedButNotHandedToTheRunnerBlocks() {
+        TestGate.Input in = cleanWithExamples();
+        in.examplesReportText = "run-id: run-1\nthing/plain\nthing/grid.a\nthing/grid.c\n";
+        assertBlocked(in, "驗收範例被列為測試，卻沒有交給執行器（1）：\n  thing/grid.b");
+    }
+
+    @Test
+    void exampleListedButNotRunBlocksEvenWithAFilter() {
+        TestGate.Input in = cleanWithExamples();
+        in.fullRun = false;
+        in.examplesReportText = "run-id: run-1\nthing/grid.a\nthing/grid.b\nthing/grid.c\n";
+        assertBlocked(in, "驗收範例被列為測試，卻沒有交給執行器（1）：\n  thing/plain");
+    }
+
+    @Test
+    void exampleInTheSpecsThatWasNeverRunBlocksOnAFullRun() {
+        TestGate.Input in = cleanWithExamples();
+        in.executed.remove(ACCEPTANCE + "#thing/plain");
+        in.examplesReportText = "run-id: run-1\nthing/grid.a\nthing/grid.b\nthing/grid.c\n";
+        assertBlocked(in, "規格裡的範例沒有執行（1）：\n  thing/plain");
+        in.fullRun = false;
+        assertEquals(List.of(), TestGate.evaluate(in).problems);
+    }
+
+    @Test
+    void matrixExampleMustRunOncePerRow() {
+        TestGate.Input in = cleanWithExamples();
+        in.executed.remove(ACCEPTANCE + "#thing/grid.c");
+        in.examplesReportText = "run-id: run-1\nthing/plain\nthing/grid.a\nthing/grid.b\n";
+        assertBlocked(in, "規格裡的範例沒有執行（1）：\n  thing/grid（矩陣 3 列，執行 2 列）");
+    }
+
+    @Test
+    void anotherExampleWithTheSamePrefixDoesNotCount() {
+        TestGate.Input in = cleanWithExamples();
+        in.executed.remove(ACCEPTANCE + "#thing/plain");
+        in.executed.add(ACCEPTANCE + "#thing/plain2");
+        in.expectedExamples.put("thing/plain2", 0);
+        in.examplesReportText = "run-id: run-1\nthing/plain2\nthing/grid.a\nthing/grid.b\nthing/grid.c\n";
+        assertBlocked(in, "規格裡的範例沒有執行（1）：\n  thing/plain");
+    }
+
+    @Test
+    void missingExamplesReportBlocksOnAFullRun() {
+        TestGate.Input in = cleanWithExamples();
+        in.examplesReportText = null;
+        assertBlocked(in, "驗收範例的執行紀錄不存在，或不是本次執行產生的（/r/executed.txt）");
+        // 沒有紀錄時，列出的範例一個都不算執行過
+        assertBlocked(in, "驗收範例被列為測試，卻沒有交給執行器（4）");
+    }
+
+    @Test
+    void examplesReportFromAnotherRunDoesNotCount() {
+        TestGate.Input in = cleanWithExamples();
+        in.examplesReportText = in.examplesReportText.replace("run-1\n", "run-0\n");
+        assertBlocked(in, "驗收範例的執行紀錄不存在，或不是本次執行產生的");
+        assertBlocked(in, "驗收範例被列為測試，卻沒有交給執行器（4）");
+    }
+
+    @Test
+    void fullRunWithSpecsButNoExampleTestsBlocks() {
+        TestGate.Input in = cleanWithExamples();
+        in.executed.removeIf(id -> id.startsWith(ACCEPTANCE + "#"));
+        in.examplesReportText = null;
+        assertBlocked(in, "規格裡的範例沒有執行（2）");
+    }
+
+    @Test
+    void filteredRunWithoutExampleTestsNeedsNoReport() {
+        TestGate.Input in = cleanWithExamples();
+        in.fullRun = false;
+        in.executed.removeIf(id -> id.startsWith(ACCEPTANCE + "#"));
+        in.examplesReportText = null;
+        assertEquals(List.of(), TestGate.evaluate(in).problems);
+    }
+
+    @Test
+    void testsOfOtherClassesAreNotExamples() {
+        TestGate.Input in = cleanWithExamples();
+        in.executed.add("a.AcceptanceExamplesTestHelper#thing/other");
+        assertEquals(List.of(), TestGate.evaluate(in).problems);
+    }
 }

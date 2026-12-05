@@ -5330,11 +5330,59 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `.github/workflows/backend-check.yml`
 - 草稿 `docs/harness/75-test-gate-selftest-draft.md`
 
+---
+
+## D-126 — 列出的驗收範例必須真的執行
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/review/gate-experiments-2026-12-05.md` 第六節的建議裁決同意；做法的細節在 `docs/harness/76-examples-actually-executed-draft.md`）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 X-n）。
+
+1. **執行器留下執行紀錄**：`ExampleRunner.run` 接到範例時通知一次，驗收測試把「目錄/名稱」記下來，測試 JVM 結束時寫成 `build/reports/acceptance/executed-examples.txt`，第一行是本次執行的識別碼。
+2. **列出的都要執行**：`AcceptanceExamplesTest` 的每個測試都要在紀錄裡；有篩選條件時也核對。
+3. **規格裡的都要執行**：建置的閘門另外讀一次 `specs/*/examples.yaml`，完整執行時每個範例都要在紀錄裡，矩陣的範例每一列都要。這一份讀法不共用驗收測試的程式。
+4. **紀錄必須是本次的**：不存在或識別碼不符，列出的範例一個都不算執行過。
+5. **接線的自我測試**：`GATE_SELFTEST=skip-example` 時第一個範例只列出、不執行；`backend-check` 帶著它只跑 `AcceptanceExamplesTest`，建置必須失敗，原因要是「沒有交給執行器（1）」。
+6. **一張修法 PR，沒有建構 PR**。
+
+### Relationship / Evidence
+
+- **起因**：實驗 J14（`rejects` 開頭的範例列出但不執行，建置通過）、J12（全部不執行，只被 HTTP 契約的涵蓋要求間接擋下）。2026-11-27 發現，2026-12-05 重跑相同（`docs/harness/03-harness-plan.md`「閘門實驗（2026-12-05）與沒有擋下的四項」）。
+- **驗證**（本機，JDK 17）：
+
+  | 項目 | 結果 |
+  |---|---|
+  | `./gradlew cleanTest check` | 2069 個測試，0 失敗；`enforced-problems: 0`；已知失敗 0 筆；紀錄裡 564 個範例 |
+  | `buildSrc` 的測試 | 35 個通過 |
+  | J14 重做 | 擋下，「沒有交給執行器」244 個 |
+  | J12 重做 | 擋下，執行紀錄不存在 |
+  | 驗收測試不列 `rejects` 開頭的範例 | 擋下，「規格裡的範例沒有執行」238 個 |
+  | 執行紀錄不記 | 擋下，564 個 |
+  | 閘門沒有拿到驗收範例的類別（檢查等於關掉） | 自我測試發現 |
+
+- **守不到的**：紀錄的時間點是執行器接到範例、執行之前，之後的步驟由執行器自己的測試守；故意同時改兩邊擋不下；自我測試只在 CI 的 Linux job；矩陣只比數目；別的測試類別不在這一題。
+- **與既有裁決的關係**：D-125（建置的測試閘門要有自己的測試）——判定加在同一個 `gate.TestGate`，自我測試用同一個環境變數。D-061（HTTP 契約的報告）——執行紀錄用同一個識別碼、同樣在測試 JVM 結束時寫出。
+- **閘門弱點的紀錄**（`03-harness-plan.md`）：J14、J12 的回應由本裁決完成。
+
+### Mapping
+
+- `services/quality-inspection-service/buildSrc/`（`gate/TestGate.java`、`gate/SpecExamples.java` 與測試、`build.gradle`）
+- `services/quality-inspection-service/build.gradle`
+- `services/quality-inspection-service/src/test/java/.../acceptance/`（`ExecutedExamples.java`、`ExampleRunner.java`、`AcceptanceExamplesTest.java`、`ExampleRunnerTest.java`）
+- `.github/workflows/backend-check.yml`
+- 草稿 `docs/harness/76-examples-actually-executed-draft.md`
+
+---
+
 ## D-128 — 漏網紀錄的維護：什麼時候記寫進給 AI 的指示，E-06～E-10 的回應
 
 ### Status
 
-`accepted`（2026-12-05，負責人對 `docs/harness/76-escaped-defects-maintenance-draft.md` 的 K-1～K-6 全部照建議裁決）
+`accepted`（2026-12-05，負責人對 `docs/harness/77-escaped-defects-maintenance-draft.md` 的 K-1～K-6 全部照建議裁決）
 
 ### Decision
 
@@ -5350,7 +5398,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 ### Relationship / Evidence
 
 - **起因**：題目清單第 4 題。「什麼時候記」由負責人 2026-11-27 裁決（草稿 48 的 L-3、L-4），之前只寫在不是律法的 `docs/harness/README.md` 與 `12-escaped-defects.md`。E-06～E-10 的偵測器回應一直是「待裁決」。
-- **查到的事實**（2026-12-05）：`ScoredDetailMask` 仍用白名單（`SCORED_ACTIONS` 5 個、`SCORED_SUBMISSION_ACTIONS` 2 個），測試只核對清單等於 D-071、D-078 列的值，沒有核對每一種 action 都被分類。細節見草稿 76「查到的事實」。
+- **查到的事實**（2026-12-05）：`ScoredDetailMask` 仍用白名單（`SCORED_ACTIONS` 5 個、`SCORED_SUBMISSION_ACTIONS` 2 個），測試只核對清單等於 D-071、D-078 列的值，沒有核對每一種 action 都被分類。細節見草稿 77「查到的事實」。
 - **守不到的**：第 1 點是給 AI 的指示，不是閘門，沒有照做不會被擋；第 3 點只保證每一種 action 都被分類，不保證分類正確；第 2、5 點是接受風險。
 - **與既有裁決的關係**：D-071、D-078（遮罩）不變；D-123 不變；D-060（涵蓋清單）是第 1 點判斷「當時是否已立法」的依據。
 
@@ -5359,4 +5407,4 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `AGENTS.md` §5.0.2、`CLAUDE.md` Key rules
 - `docs/harness/12-escaped-defects.md`（E-06～E-10 的回應狀態）、`docs/harness/README.md`「接續工作的方式」第 4 點
 - 建構 PR：`services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/audit/`（第 3 點的測試）
-- 草稿 `docs/harness/76-escaped-defects-maintenance-draft.md`
+- 草稿 `docs/harness/77-escaped-defects-maintenance-draft.md`
