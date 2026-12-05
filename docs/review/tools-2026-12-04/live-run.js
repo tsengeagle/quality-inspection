@@ -1,4 +1,4 @@
-// 對執行中的後端實測，有斷言的版本（2026-12-04；2026-12-05 改成 D-109 的行為）。
+// 對執行中的後端實測，有斷言的版本（2026-12-04；2026-12-05 改成 D-109 的行為，並補上 D-110 的截止日與 #252 的前端修正）。
 // 用法：node live-run.js      後端在 :8080、前端（套了 standalone-actor-switch.patch）在 :4200；Node 18 以上。
 // 每次都自己建立一個新的專案與案件，所以可以對同一個後端重複跑。有任何一項不符就以 1 結束。
 const { open, close, BE, token } = require('./lib');
@@ -10,6 +10,7 @@ const ADMIN = ['admin-1', 'SYSTEM_ADMIN'];
 const DUAL = ['reviewer-1', ['REVIEWER', 'REREVIEWER']]; // 同時是初審與複審醫師
 const REV2 = ['reviewer-2', 'REVIEWER'];
 const REV3 = ['reviewer-3', 'REVIEWER'];
+const MGR_H002 = ['mgr-h002', 'HOSPITAL_MANAGER', 'H002']; // 別院的管理者
 
 const results = [];
 function check(name, ok, detail) {
@@ -18,9 +19,9 @@ function check(name, ok, detail) {
 }
 const eq = (name, actual, expected) => check(name, JSON.stringify(actual) === JSON.stringify(expected), `得到 ${JSON.stringify(actual)}，預期 ${JSON.stringify(expected)}`);
 
-async function api(method, path, [uid, role], body) {
+async function api(method, path, [uid, role, hosp], body) {
   const r = await fetch(API + path, {
-    method, headers: { 'api-key': token(uid, role), 'Content-Type': 'application/json' },
+    method, headers: { 'api-key': token(uid, role, hosp), 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   let json = null; try { json = await r.json(); } catch { /* 沒有內容 */ }
@@ -37,8 +38,8 @@ const listIds = async (actor, query) => {
 };
 
 // 一個角色開一個分頁；fn 結束後關掉。
-async function as([uid, role], fn) {
-  const s = await open(role, uid);
+async function as([uid, role, hosp], fn) {
+  const s = await open(role, uid, hosp);
   const lastList = () => [...s.log.api].reverse().find(a => a.m === 'GET' && /^\/review-cases\?/.test(a.u));
   const query = () => new URLSearchParams((lastList() || { u: '?' }).u.split('?')[1]);
   const calls = (m, re) => s.log.api.filter(a => a.m === m && re.test(a.u));
@@ -57,6 +58,22 @@ async function row(s, caseId) {
 }
 const queueOf = async actor => { let q; await as(actor, async s => { await s.goto('/cases'); q = { A: await row(s, QA), B: await row(s, QB), C: await row(s, QC) }; }); return q; };
 let QA, QB, QC;
+// 案件列表 API 回的 dueAt（D-110：目前階段的期限）；用 batchId 只看這次建立的案件。
+let BATCH;
+const dueOf = async (actor, caseId) => {
+  const r = await api('GET', `/review-cases?batchId=${BATCH}&size=100`, actor);
+  const c = r.data && r.data.content.find(x => x.caseId === caseId);
+  return c ? c.dueAt : `找不到 ${caseId}（${r.status} ${r.code}）`;
+};
+const effectiveDueOf = async caseId => { const r = await api('GET', `/review-cases/${caseId}/assignment-context`, MGR); return r.data ? r.data.effectiveDueAt : `${r.status} ${r.code}`; };
+// 列表畫面上某個案件那一列「截止日」欄的文字（沒有這一列時是 null）。
+async function dueCell(s, caseId) {
+  const tr = s.page.locator(`tr:has-text("${caseId}")`);
+  if (await tr.count() === 0) return null;
+  const heads = await s.page.locator('table thead th').allInnerTexts();
+  const i = heads.findIndex(h => h.trim() === '截止日');
+  return i < 0 ? '找不到「截止日」欄' : (await tr.first().locator('td').nth(i).innerText()).trim();
+}
 
 (async () => {
   // ---------- 準備：專案、評分表（三種題型）、抽選、三個案件 ----------
@@ -77,7 +94,10 @@ let QA, QB, QC;
   const sampled = (await must('案件', api('GET', `/review-cases?batchId=${batch}&size=100`, MGR))).content.map(c => c.caseId);
   const [A, B, C] = sampled; // A：雙角色的人初審；B：別人初審、雙角色的人複審；C：別人的案件
   [QA, QB, QC] = [A, B, C];
-  const due = '2099-12-31T23:59:59Z';
+  BATCH = batch;
+  // 初審與複審的期限刻意不同，才分得出列表給的是哪一個（D-110）。畫面顯示台北時間。
+  const due = '2099-12-31T04:00:00Z', dueText = '2099-12-31 12:00';
+  const dueRe = '2099-06-30T04:00:00Z', dueReText = '2099-06-30 12:00';
   await must('A 指派', api('POST', `/review-cases/${A}/assign-reviewer`, MGR, { reviewerId: DUAL[0], dueAt: due }));
   await must('B 指派', api('POST', `/review-cases/${B}/assign-reviewer`, MGR, { reviewerId: REV2[0], dueAt: due }));
   await must('C 指派', api('POST', `/review-cases/${C}/assign-reviewer`, MGR, { reviewerId: REV3[0], dueAt: due }));
@@ -85,8 +105,23 @@ let QA, QB, QC;
   await must('B 草稿', api('POST', `/review-cases/${B}/initial-review/draft`, REV2, { answers: [{ itemId: 'I1', answerValue: '20' }, { itemId: 'I2', answerValue: '25' }, { itemId: 'I3', answerValue: 'true' }], comment: 'SECRET-INITIAL-COMMENT' }));
   await must('B 提交', api('POST', `/review-cases/${B}/initial-review/submit`, REV2, {}));
   await must('B 固定', api('POST', `/review-cases/${B}/initial-review/submissions/${bInitial}/fix`, REV2, {}));
-  await must('B 指派複審', api('POST', `/review-cases/${B}/assign-rereviewer`, MGR, { rereviewerId: DUAL[0], dueAt: due }));
+  await must('B 指派複審', api('POST', `/review-cases/${B}/assign-rereviewer`, MGR, { rereviewerId: DUAL[0], dueAt: dueRe }));
   const mine = ids => ids.filter(id => sampled.includes(id)); // 只看這次建立的案件，同一個後端可以重複跑
+
+  // ---------- 截止日是目前階段的期限（D-110） ----------
+  console.log('\n截止日（D-110）');
+  eq('初審階段的 A、C：列表的 dueAt 是初審期限（RC-LST-08）', [await dueOf(MGR, A), await dueOf(MGR, C)], [due, due]);
+  eq('待複審、已指派複審醫師的 B：列表的 dueAt 是複審期限', await dueOf(MGR, B), dueRe);
+  eq('B 的複審醫師與系統管理者看到的也是複審期限', [await dueOf(DUAL, B), await dueOf(ADMIN, B)], [dueRe, dueRe]);
+  eq('分派頁的 effectiveDueAt：A 是初審期限、B 是複審期限（RC-ACX-06）', [await effectiveDueOf(A), await effectiveDueOf(B)], [due, dueRe]);
+  await as(MGR, async s => {
+    await s.goto('/cases?tab=ALL_CASES');
+    eq('管理者的列表畫面：「截止日」欄 A 是初審期限、B 是複審期限（台北時間）', [await dueCell(s, A), await dueCell(s, B)], [dueText, dueReText]);
+  });
+  await as(DUAL, async s => {
+    await s.goto('/cases');
+    eq('雙角色的佇列畫面：A 是初審期限、B 是複審期限', [await dueCell(s, A), await dueCell(s, B)], [dueText, dueReText]);
+  });
 
   // ---------- 我的佇列（D-108、D-109） ----------
   console.log('\n我的佇列（D-108、D-109）');
@@ -169,6 +204,11 @@ let QA, QB, QC;
   const a = (await api('GET', `/review-cases/${A}`, DUAL)).data;
   eq('A：身分、狀態、初審分數（20 + 24 + 10）', [a.actorRole, a.status, a.initialReviewScore], ['REVIEWER', 'PENDING_REREVIEW', 54]);
   eq('固定之後 A 不在佇列（實測的 Y-01），B 還在', await queueOf(DUAL).then(q => [q.A, q.B && q.B.action]), [null, '開始複審']);
+  eq('A 固定之後待複審、還沒指派複審醫師：列表的 dueAt 是 null，effectiveDueAt 也是（D-110）', [await dueOf(MGR, A), await effectiveDueOf(A)], [null, null]);
+  await as(MGR, async s => {
+    await s.goto('/cases?tab=ALL_CASES');
+    eq('管理者的列表畫面：A 的「截止日」欄是「—」', await dueCell(s, A), '—');
+  });
   await as(DUAL, async s => {
     await s.goto('/cases?tab=MY_QUEUE&status=PENDING_REREVIEW');
     eq('按「待複審」找得回 A，但沒有動作按鈕（實測的 Y-02）', await row(s, A), { status: '待複審', action: null, assign: null });
@@ -186,6 +226,7 @@ let QA, QB, QC;
     check('複審作業頁列出三題的名稱', ['病歷完整性', '診斷品質', '時效內完成'].every(x => t.includes(x)));
     check('複審作業頁沒有出現初審的評語', !t.includes('SECRET-INITIAL-COMMENT'));
     await s.click('button:has-text("開始複審")', 1200);
+    eq('複審中的 B：列表的 dueAt 與 effectiveDueAt 都是複審期限（D-110）', [await dueOf(MGR, B), await dueOf(ADMIN, B), await effectiveDueOf(B)], [dueRe, dueRe, dueRe]);
     await s.page.locator('[data-testid=rereview-item-I1-input]').check();
     await s.page.locator('[data-testid=rereview-item-I2-input]').fill('18');
     await s.page.locator('input[type=radio]').nth(1).check();
@@ -200,6 +241,7 @@ let QA, QB, QC;
   });
   const b = (await api('GET', `/review-cases/${B}`, DUAL)).data;
   eq('B：身分、狀態', [b.actorRole, b.status], ['REREVIEWER', 'CLOSED']);
+  eq('結案之後的 B：列表的 dueAt 回到初審期限（D-110，複審階段以外）', await dueOf(MGR, B), due);
   const hist = (await api('GET', `/review-cases/${B}/revision-history`, DUAL)).data.submissions;
   eq('B 的修正歷史：初審那一筆沒有分數與評語，複審是 38 分（20 + 18 + 0）',
     hist.map(h => [h.stage, h.totalScore, h.comment]), [['INITIAL', null, null], ['REREVIEW', 38, '複審評語']]);
@@ -211,6 +253,49 @@ let QA, QB, QC;
   eq('雙角色的人開始 C 的初審：403', (await api('POST', `/review-cases/${C}/initial-review/start`, DUAL)).status, 403);
   eq('別的醫師讀 A 的詳情：403', (await api('GET', `/review-cases/${A}`, REV3)).status, 403);
   eq('把 A 的初審醫師指派成 A 的複審醫師：422', await api('POST', `/review-cases/${A}/assign-rereviewer`, MGR, { rereviewerId: DUAL[0], dueAt: due }).then(r => [r.status, r.code]), [422, 'REREVIEWER_SAME_AS_REVIEWER']);
+
+  // ---------- #252 的前端修正（Y-03、Y-04、Y-08、X-06） ----------
+  console.log('\n前端修正（#252）');
+  const answersOf = async (s, prefix) => ({
+    score: (await s.page.locator(`[data-testid=${prefix}-total-score]`).innerText()).trim(),
+    comment: (await s.page.locator(`[data-testid=${prefix}-comment]`).innerText()).trim(),
+    i2: await s.page.locator(`[data-testid=${prefix}-item-I2-input]`).inputValue(),
+    readOnly: await s.page.locator(`[data-testid=${prefix}-item-I2-input]`).isDisabled(),
+  });
+  for (const [label, actor] of [['管理者', MGR], ['稽核', AUD]]) {
+    await as(actor, async s => {
+      await s.goto(`/cases/${B}`);
+      eq(`${label}：B 的詳情頁看得到初審的逐題作答（Y-03）`, await answersOf(s, 'case-detail-initial-answers').catch(e => String(e).slice(0, 200)), { score: '55', comment: 'SECRET-INITIAL-COMMENT', i2: '25', readOnly: true });
+      eq(`${label}：B 的詳情頁看得到複審的逐題作答`, await answersOf(s, 'case-detail-rereview-answers').catch(e => String(e).slice(0, 200)), { score: '38', comment: '複審評語', i2: '18', readOnly: true });
+      await s.goto(`/cases/${C}`);
+      check(`${label}：還沒提交的 C 顯示「尚未提交」`, await s.has('[data-testid=case-detail-initial-answers-none]'));
+    });
+  }
+  await as(DUAL, async s => {
+    await s.goto(`/cases/${B}`);
+    check('B 的複審醫師：詳情頁沒有逐題作答的區塊，也沒有初審的評語', !(await s.has('[data-testid=case-detail-initial-answers]')) && !(await s.text()).includes('SECRET-INITIAL-COMMENT'));
+    for (const [page, path] of [['詳情頁', `/cases/${C}`], ['初審作業頁', `/cases/${C}/initial-review`], ['複審作業頁', `/cases/${C}/rereview`]]) {
+      await s.goto(path);
+      const t = await s.text();
+      check(`雙角色的人開別人的 C 的${page}：顯示無權限，不是「已取消」（Y-04）`, t.includes('無權限') && !t.includes('已取消'), t.slice(0, 200));
+    }
+  });
+  await as(AUD, async s => {
+    await s.goto(`/cases/${C}/assign`);
+    check('稽核開分派頁：路由守衛不讓進（不是管理者）', !s.page.url().includes('/assign') && s.calls('GET', /assignment-context/).length === 0, s.page.url());
+  });
+  await as(MGR_H002, async s => {
+    await s.goto(`/cases/${C}/assign`);
+    const t = await s.text();
+    eq('別院的管理者開分派頁：後端回 403', s.calls('GET', /assignment-context$/).map(x => x.s), [403]);
+    check('別院的管理者開分派頁：顯示「無權限分派此案件。」，沒有分派區塊（X-06）', t.includes('無權限分派此案件。') && !(await s.has('[data-testid=assignment-mode-banner]')), t.slice(0, 200));
+  });
+  for (const [label, actor, expected] of [['管理者', MGR, true], ['系統管理者', ADMIN, false], ['稽核', AUD, false], ['雙角色', DUAL, false]]) {
+    await as(actor, async s => {
+      await s.goto('/cases');
+      eq(`${label}：「我管理的專案」頁籤${expected ? '有' : '沒有'}（Y-08）`, await s.has('[data-testid=case-list-tab-managed-projects]'), expected);
+    });
+  }
 
   // ---------- 種子資料（Y-05） ----------
   console.log('\n種子資料');
