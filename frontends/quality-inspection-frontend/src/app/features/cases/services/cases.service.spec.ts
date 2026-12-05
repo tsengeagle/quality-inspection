@@ -226,19 +226,8 @@ describe('CasesService', () => {
             comment: null,
             submittedAt: '2026-11-19T08:00:00Z',
             supersededBySubmissionId: null
-          },
-          // D-114 第 3 點：歷程會列出草稿，草稿沒有送出時間
-          {
-            submissionId: 'SUB-002',
-            stage: 'REREVIEW',
-            reviewerId: 'rereviewer-1',
-            status: 'DRAFT',
-            revisionNo: 1,
-            totalScore: null,
-            comment: null,
-            submittedAt: null,
-            supersededBySubmissionId: null
           }
+          // D-119：歷程只列送出過的提交，沒有草稿
         ]
     }));
 
@@ -259,18 +248,6 @@ describe('CasesService', () => {
           submittedAt: '2026-11-19T08:00:00Z',
           supersededBySubmissionId: null,
           isCurrentEffective: true
-        },
-        {
-          submissionId: 'SUB-002',
-          stage: 'REREVIEW',
-          reviewerId: 'rereviewer-1',
-          status: 'DRAFT',
-          revisionNo: 1,
-          totalScore: null,
-          comment: null,
-          submittedAt: null,
-          supersededBySubmissionId: null,
-          isCurrentEffective: false
         }
       ]
     });
