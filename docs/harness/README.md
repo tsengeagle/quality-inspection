@@ -92,7 +92,7 @@
 | `64-contract-lag-and-coverage-draft.md` | D-099 批 4 的做法：落後清單怎麼比對、假回應的涵蓋怎麼認定（已裁決，Z-1～Z-10 全部照建議；條文是 D-113）。D-099 第 4、6 點已定「做什麼」，這份是「怎麼做」。現況：型別檔與契約一致；前端呼叫的 33 種形狀都有假回應（#260 補了最後 4 種） |
 | `65-doc-conflict-markers-and-stale-status-draft.md`（條文是 D-116） | 文件裡的合併衝突標記沒有檢查會擋、現況文件過期沒人發現（已裁決，A-1～A-8 全部照建議；衝突標記的檢查是修法 PR #270；現況文件的文件 PR 在分支 `claude/sharp-volta-hndq5p`）。題目清單待辦第 6 題。建議：衝突標記的檢查放進 `spec_lint.py`；現況只留在交接文件與題目清單 |
 | `66-project-selector-draft.md`（條文是 D-117） | 專案的選擇器：儀表板與案件列表用下拉選單選專案（已裁決，B-1～B-8 全部照建議；修法 PR 是 #272；前端的建構 PR 在分支 `claude/sharp-volta-hndq5p`）。題目清單待辦第 9 題。後端已有 `GET /review-projects`，不用修法；醫師不能列出專案 |
-| `67-contract-remaining-text-fields-draft.md` | D-115 沒有立的四個欄位：`allowedActions`、`actorRole`、`blockedReason`、`tone`（待裁決，C-1～C-9）。建議每個脈絡各立列舉，共 10 個；查的時候發現分派候選人有三個被擋的原因前端沒有訊息、直接顯示英文代碼 |
+| `67-contract-remaining-text-fields-draft.md` | D-115 沒有立的四個欄位：`allowedActions`、`actorRole`、`blockedReason`、`tone`（已裁決，C-1～C-9 全部照建議；還沒有做）。每個脈絡各立列舉，共 10 個；查的時候發現分派候選人有三個被擋的原因前端沒有訊息、直接顯示英文代碼 |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
 
