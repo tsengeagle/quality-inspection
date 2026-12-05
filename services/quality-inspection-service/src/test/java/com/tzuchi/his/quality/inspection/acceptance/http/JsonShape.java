@@ -35,11 +35,16 @@ final class JsonShape {
 
     private JsonShape() {}
 
-    /** 一個端點累積觀察到的東西（位置的索引寫成 []）：非空的陣列、出現過 null 的欄位、出現過非 null 值的欄位。 */
+    /**
+     * 一個端點累積觀察到的東西（位置的索引寫成 []）：非空的陣列、出現過 null 的欄位、出現過非 null 值的欄位，
+     * 以及出現過的列舉值（D-120）。
+     */
     static final class Seen {
         final Set<String> arrays = new java.util.HashSet<>();
         final Set<String> nulls = new java.util.HashSet<>();
         final Set<String> values = new java.util.HashSet<>();
+        /** D-120：出現過、而且是列舉定義裡的值。每項是 {列舉在契約裡的寫法, 值}。 */
+        final Set<List<String>> enumValues = new java.util.HashSet<>();
         /** 符合這種形狀的成功回應次數（只有幾種形狀的端點才計，D-088）。 */
         int observed;
     }
@@ -207,6 +212,8 @@ final class JsonShape {
                 out.add(path + "：預期字串，實際是" + kind(node));
             } else if (!enums.getOrDefault(m.group(1), Set.of()).contains(node.textValue())) {
                 out.add(path + "：" + node.textValue() + " 不是 " + m.group(1) + " 的值");
+            } else {
+                seen.enumValues.add(List.of(m.group(1), node.textValue()));
             }
             return;
         }
@@ -226,6 +233,19 @@ final class JsonShape {
                 return;
             default:
                 out.add(path + "：不認得的型別 " + s);
+        }
+    }
+
+    /** D-120：形狀裡用到的列舉（契約裡的寫法：名稱，或 目錄.名稱），加進 out。無效的形狀略過，那是載入問題。 */
+    static void enumsIn(Object shape, Set<String> out) {
+        if (shape instanceof Map) {
+            for (Object value : ((Map<?, ?>) shape).values()) enumsIn(value, out);
+        } else if (shape instanceof List) {
+            for (Object element : (List<?>) shape) enumsIn(element, out);
+        } else if (shape instanceof String) {
+            String s = (String) shape;
+            Matcher m = ENUM.matcher(s.endsWith("?") ? s.substring(0, s.length() - 1) : s);
+            if (m.matches()) out.add(m.group(1));
         }
     }
 

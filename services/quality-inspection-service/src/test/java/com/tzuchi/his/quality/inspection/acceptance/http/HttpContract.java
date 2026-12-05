@@ -124,6 +124,10 @@ public final class HttpContract {
     private final Map<String, Integer> transportCodes = new TreeMap<>();
     private final Map<String, Map<String, String>> codeCategories = new HashMap<>();   // aggregate -> code -> category
     private final Map<String, Map<String, Set<String>>> enums = new HashMap<>();       // aggregate -> 列舉的寫法（名稱，或 目錄.名稱）-> values
+    /** D-120：每一個列舉，鍵是「目錄.名稱」。 */
+    private final Map<String, Set<String>> allEnums = new TreeMap<>();
+    /** D-120：登記為觀察不到的列舉值（目錄.名稱.值）-> 裁決編號。 */
+    private final Map<String, String> unobservedEnumValues = new TreeMap<>();
     private String basePath = "";
     private Object successEnvelope;
     private Object errorEnvelope;
@@ -167,15 +171,60 @@ public final class HttpContract {
             }
         }
         c.build(common, http, usecases, models);
+        Path unobserved = contractRoot.resolve(UNOBSERVED_ENUM_VALUES);
+        if (Files.isRegularFile(unobserved)) {
+            c.readUnobservedEnumValues(c.read(unobserved));
+        }
         return c;
     }
 
     /** 從字串建立（測試用）。四個對應表都以 aggregate 目錄名稱為鍵；usecases、models 的值可以是 null。 */
     public static HttpContract parse(String common, Map<String, String> http, Map<String, String> usecases,
                                      Map<String, String> models) {
+        return parse(common, http, usecases, models, null);
+    }
+
+    /** 同上，另給觀察不到的列舉值清單的內容（D-120）；沒有清單時是 null。 */
+    public static HttpContract parse(String common, Map<String, String> http, Map<String, String> usecases,
+                                     Map<String, String> models, String unobservedEnumValues) {
         HttpContract c = new HttpContract();
         c.build(common, new TreeMap<>(http), usecases, models);
+        if (unobservedEnumValues != null) c.readUnobservedEnumValues(unobservedEnumValues);
         return c;
+    }
+
+    /**
+     * D-120：觀察不到的列舉值清單，放在契約的根目錄（{@code specs/enum-values-unobserved.txt}）。
+     * 每行「目錄.列舉.值  裁決編號」；空行與 # 開頭的行略過。格式不對、列舉或值不存在、重複，都是載入問題。
+     */
+    static final String UNOBSERVED_ENUM_VALUES = "enum-values-unobserved.txt";
+    private static final java.util.regex.Pattern UNOBSERVED_LINE =
+            java.util.regex.Pattern.compile("^([a-z][a-z0-9-]*\\.\\w+)\\.(\\w+)\\s+(D-\\d{3})$");
+
+    private void readUnobservedEnumValues(String text) {
+        if (text == null) {
+            loadProblems.add(UNOBSERVED_ENUM_VALUES + "：讀不到這個檔案");
+            return;
+        }
+        String[] lines = text.split("\\r?\\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            if (line.isEmpty() || line.startsWith("#")) continue;
+            String where = UNOBSERVED_ENUM_VALUES + " 第 " + (i + 1) + " 行";
+            java.util.regex.Matcher m = UNOBSERVED_LINE.matcher(line);
+            if (!m.matches()) {
+                loadProblems.add(where + "：格式必須是「目錄.列舉.值  裁決編號」（例如 thing.ThingStatus.DRAFT  D-120）：" + line);
+                continue;
+            }
+            Set<String> values = allEnums.get(m.group(1));
+            if (values == null) {
+                loadProblems.add(where + "：沒有 " + m.group(1) + " 這個列舉");
+            } else if (!values.contains(m.group(2))) {
+                loadProblems.add(where + "：" + m.group(1) + " 沒有 " + m.group(2) + " 這個值");
+            } else if (unobservedEnumValues.putIfAbsent(m.group(1) + "." + m.group(2), m.group(3)) != null) {
+                loadProblems.add(where + "：重複的項目 " + m.group(1) + "." + m.group(2));
+            }
+        }
     }
 
     public List<String> loadProblems() { return Collections.unmodifiableList(loadProblems); }
@@ -183,6 +232,10 @@ public final class HttpContract {
     Object successEnvelope() { return successEnvelope; }
     Object errorEnvelope() { return errorEnvelope; }
     Map<String, Set<String>> enumsOf(String aggregate) { return enums.getOrDefault(aggregate, Map.of()); }
+    /** D-120：列舉的值；name 是「目錄.名稱」。沒有這個列舉時是空的。 */
+    Set<String> enumValues(String qualifiedName) { return allEnums.getOrDefault(qualifiedName, Set.of()); }
+    /** D-120：登記為觀察不到的列舉值（目錄.名稱.值）-> 裁決編號。 */
+    Map<String, String> unobservedEnumValues() { return Collections.unmodifiableMap(unobservedEnumValues); }
 
     /** 錯誤代碼應有的狀態碼；說明放在 reason[0]。沒有定義時回傳 null。 */
     Integer expectedStatus(Endpoint endpoint, String code, String[] reason) {
@@ -263,6 +316,7 @@ public final class HttpContract {
             }
             localEnums.put(dir, local);
         }
+        allEnums.putAll(qualifiedEnums);
 
         Set<String> keys = new HashSet<>();
         for (Map.Entry<String, String> a : http.entrySet()) {

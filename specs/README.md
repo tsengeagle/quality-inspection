@@ -30,6 +30,7 @@ specs/
   forbidden-vocabulary.txt     規格裡不得出現的實作詞彙
   spec-profile.yaml            格式裡屬於本專案的部分：操作者、錯誤分類、guard 順序（第九節，D-064）
   http-common.yaml             HTTP 契約的共用層（第七節，D-061）
+  enum-values-unobserved.txt   HTTP 契約用到的列舉裡，測試觀察不到的值（第七節第 5 點，D-120）
   <aggregate>/
     model.yaml                 aggregate 模型：屬性、狀態、轉移、不變量
     usecases.yaml              use case 合約：誰能做、輸入、前置檢查、規則與結果
@@ -165,6 +166,8 @@ specs/
 3. **錯誤回應。** 錯誤代碼先查 `transport_codes`，再查該 aggregate `usecases.yaml` 的 `error_codes`，以分類對應狀態碼。兩邊都找不到的代碼算違反。
 4. **比對（B-1 觀察）。** 測試期間經過 MockMvc 的每一個回應，都用契約比對；本文必須是單一 JSON 文件。比對器在 `services/quality-inspection-service/src/test/java/.../acceptance/http/`（律法，gate），以 `application-test.yml` 的 `context.initializer.classes` 掛進每個測試 context。
 5. **涵蓋。** 每個端點至少觀察到一次成功回應（有 `variants` 時每一種都要，標 `transition` 的除外）；data 形狀裡的每個陣列至少觀察到一次非空；data 形狀裡可為 null 的欄位，null 與非 null 都要觀察到。有 `variants` 時依形狀分開計算。共用層的外殼不寫可為 null 的欄位（錯誤回應的 `message` 一律要有值）。
+   - **列舉的值（D-120）。** 成功回應的形狀用到的每一個列舉，它的每個值至少要在某一筆成功回應觀察到一次。以列舉為單位：哪個端點、哪個欄位觀察到都算，別的目錄的契約觀察到也算。只被標 `transition` 的形狀用到的列舉不檢查。沒有觀察到時先補一個會回這個值、經過 HTTP 的測試。
+   - **觀察不到的值。** 測試確定到不了的值登記在 `specs/enum-values-unobserved.txt`，一行一個：`目錄.列舉.值  D-nnn`（空行與 `#` 開頭的行略過）。這個檔案是凍結基線：新增或改寫一行要修法紀錄，刪除一行不用。格式不對、列舉或值不存在、重複的項目是載入問題；清單裡的值已經觀察到、或它的列舉沒有被任何成功回應的形狀用到，是涵蓋問題（要把那一行刪掉）。
 6. **閘門。** 報告寫在 `build/reports/http-contract/report.txt`，`build.gradle` 的 test 閘門讀它判決：
    - `specs/` 的契約有問題就未通過。
    - 完整執行時，報告必須是本次執行產生的。

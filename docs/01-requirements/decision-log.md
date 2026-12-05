@@ -5038,3 +5038,53 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/known-test-failures.txt`
 - `docs/03-contracts/api-spec.md` §13.2、`docs/05-ui/ui-page-spec-ui014revision歷程頁.md` §9.2
 - 草稿 `docs/harness/69-revision-history-without-drafts-draft.md`（隨建構 PR 帶入）
+
+---
+
+## D-120 — HTTP 契約用到的列舉，每個值都要被測試觀察到
+
+### Status
+
+`accepted`（2026-12-05，負責人指示「列舉要立成閘門」，並對 `docs/harness/68-enum-values-observed-gate-draft.md` 的 G-1～G-7 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 G-n）。
+
+1. **以列舉為單位（G-1 選 A）**：成功回應的形狀用到的列舉，它的每個值至少在某一筆成功回應觀察到一次。哪個端點、哪個欄位觀察到都算；別的目錄的契約用 `enum 目錄.名稱`（D-115）觀察到的也算。不在列舉定義裡的值不算觀察到（它本來就是違反）。
+2. **放在既有的涵蓋檢查（G-2 選 A）**：`HttpContractEvaluator` 的涵蓋問題多一類。只有完整執行時算進 `enforced-problems`；有篩選條件時只列出。
+3. **觀察不到的值登記在清單（G-3 選 A）**：`specs/enum-values-unobserved.txt`，一行一個 `目錄.列舉.值  D-nnn`。
+   - 清冊類別是凍結基線：新增或改寫一行要修法紀錄，刪除一行不用。
+   - 格式不對、列舉或值不存在、重複的項目：載入問題（任何執行都擋）。
+   - 清單裡的值已經觀察到，或它的列舉沒有被任何成功回應的形狀用到：涵蓋問題，訊息寫明要刪掉那一行。清單不會留著過期的項目。
+4. **先補測試（G-4 選 A）**：沒有觀察到的值先補經過 HTTP 的測試，確定到不了的才登記。立法時量到 8 個值，建構 PR #277 補了 5 個；剩下 3 個登記進清單：`sampling-batch.SamplingBatchStatus` 的 `STARTED`、`COLLECTING_CANDIDATES`、`SAMPLING`。
+5. **範圍（G-5 選 A）**：`specs/` 底下所有 `http.yaml` 的成功回應用到的列舉。錯誤回應的外殼沒有列舉。
+6. **過渡中的形狀與草稿層（G-6 選 A）**：只被標 `transition` 的形狀用到的列舉不檢查（D-094、D-101）；過渡中的形狀觀察到的值仍然算觀察到。`spec-draft/` 的契約照既有做法只列出、不擋，它的清單是 `spec-draft/enum-values-unobserved.txt`。
+7. **分批（G-7）**：建構 PR（#277）補測試；本修法 PR 帶比對器的檢查與它自己的測試、清單、清冊的一行、本裁決。沒有後續的建構 PR。
+
+### Relationship / Evidence
+
+- **起因**：`docs/harness/12-escaped-defects.md` 的 E-12。契約比對只擋「觀察到的值不在列舉裡」；列舉裡有、但沒有測試觀察到的值，後端改名或拿掉不會被發現。D-118 立的 42 個值當時有 19 個是這樣（PR #275 補了測試），沒有東西防止之後再發生。
+- **三個值為什麼到不了**：抽樣批次在同一個請求裡跑完，回應出去時已經是 `COMPLETED`。用測試資料把批次存成進行中的狀態再讀，回應的 `finishedAt` 是 null，`specs/sampling-batch/http.yaml` 寫的是必有，契約比對判不符（實際跑過，3 個問題）。那是契約的缺陷，另外立題（`docs/harness/25-topic-backlog.md` 第 20 題）；契約修好、補上測試之後，這三行要刪掉——不刪，閘門會指出來（第 3 點）。
+- **比對器自己的測試**（`HttpContractEvaluatorTest`，`d120_` 開頭，10 個）：值沒有觀察到是涵蓋問題、不是每筆回應的問題；別的端點觀察到算數；不在定義裡的值不算；別的目錄的列舉以那個目錄命名；只被過渡中的形狀用到的列舉不檢查；登記的值不算問題；登記的值已經觀察到要刪；登記的列舉不在檢查範圍要刪；清單格式的載入問題（缺裁決、沒有這個值、沒有這個列舉、沒寫目錄、重複、多餘的字）；`load` 讀契約根目錄的清單。
+- **測試擋得住的證據**（本機，JDK 17）：暫時拿掉比對器裡把列舉問題加進涵蓋問題的那一行，10 個測試裡 6 個失敗（另外 4 個測的是「不該有問題」與載入問題）；還原後 `acceptance.http` 的 74 個測試全部通過。測試是先寫的，但沒有單獨跑一次「還沒有實作」的紅燈（新測試呼叫的方法還不存在，只會是編譯失敗），以上面的實驗代替。
+- **真實的結果**（`./gradlew cleanTest test`）：
+
+  | 步驟 | 結果 |
+  |---|---|
+  | 加上檢查，沒有清單 | 建置失敗：`enforced-problems: 3`，就是第 4 點的三個值，沒有別的 |
+  | 再加上清單的三行 | 建置成功：`enforced-problems: 0`，已知失敗 0 筆 |
+
+  草稿 68 用文字搜尋估的是 24 個列舉、91 個值、8 個沒有觀察到；正式的檢查跑出來與估計一致（8 個扣掉 #277 補的 5 個）。
+- **`spec_lint`**：通過（它不讀這個清單）。
+- **清冊**：`law/manifest.txt` 加一行，把清單列為凍結基線，排在 `specs/` 之後才會生效。判決程式讀的是 base 的清冊，所以本 PR 裡這個檔案仍然照規格（`specs/`）判，需要修法紀錄；合併之後才是基線。
+- **沒有驗證的**：清冊那一行合併之後「只刪除行免修法」實際生效（要等下一個刪行的 PR）；Windows 上清單的換行（讀的時候接受 `\r\n`，沒有在 Windows 跑過，CI 的 `check (windows)` 會跑到）。
+- **限制**：以列舉為單位，不是以欄位為單位——一個欄位永遠只回列舉的一部分，檢查看不出來（G-1 的取捨）。檢查的是「有沒有出現過」，不檢查出現的情境對不對。
+- **與既有裁決的關係**：D-061（HTTP 契約與涵蓋）多一類涵蓋；D-094、D-101（過渡中的形狀）照用；D-115、D-118 立的列舉全部在範圍內。
+
+### Mapping
+
+- `services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/http/`（`HttpContractEvaluator`、`HttpContract`、`JsonShape`、`HttpContractEvaluatorTest`）
+- `specs/enum-values-unobserved.txt`、`specs/README.md` 第七節第 5 點
+- `law/manifest.txt`
+- `docs/harness/12-escaped-defects.md`（E-12 的回應）、`docs/harness/68-enum-values-observed-gate-draft.md`
