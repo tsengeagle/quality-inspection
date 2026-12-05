@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-05-d114-close-transition",
+  "decision": "D-114",
+  "reason": "D-114 第 5 點之 3 的收尾：建構 PR #265 修掉測試的假資料之後，刪除案件詳情過渡中的形狀 full-rereview-draft-with-time，以及前端落後清單對應的兩行；decision-log 的 D-114 加上進度",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/"
+  ]
+}
