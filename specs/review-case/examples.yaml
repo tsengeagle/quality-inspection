@@ -801,6 +801,7 @@ examples:
       output:
         "content[caseId=${c}]": { batchId: "${b}", hospitalId: H-01, status: CLOSED, reviewerId: u-r1, rereviewerId: u-rr1, projectionType: METADATA_ONLY }
       only:
+        ".": [content, page, size, totalElements, totalPages]
         "content[*]": [caseId, batchId, hospitalId, status, reviewerId, rereviewerId, dueAt, projectionType]
 
   # admin 的院區是 H-09，案件在 H-01。
@@ -1704,6 +1705,10 @@ examples:
     then:
       result: SUCCESS
       absent: ["entries[*].detail"]
+      # D-123：稽核紀錄不是案件的內容，SYSTEM_ADMIN 看得到誰、什麼時候、做了什麼動作。
+      only:
+        ".": [entries]
+        "entries[*]": [id, entityType, entityId, action, actorUserId, actorUserName, hospitalId, occurredAt]
 
   - name: reading_the_lifecycle_does_not_block_a_later_rereviewer_assignment
     basis: [RC-LCY-02, RC-LCY-04]
@@ -1748,6 +1753,9 @@ examples:
     then:
       result: SUCCESS
       absent: ["content[*].detail"]
+      only:
+        ".": [content, page, size, totalElements, totalPages]
+        "content[*]": [id, entityType, entityId, action, actorUserId, actorUserName, hospitalId, occurredAt]
 
   # D-092：事件的發生時間取注入的時鐘。設定檔的 clock_start 是 2026-11-19T09:00:00Z。
   - name: lifecycle_records_when_each_event_occurred
@@ -2861,6 +2869,8 @@ examples:
       result: SUCCESS
       output: { submissionId: "${s1}", caseId: "${c}", stage: INITIAL, revisionNo: 1, status: SUBMITTED, reviewerId: u-r1, submittedAt: "2026-11-19T09:00:00Z", maskedFields: [answers, comment, totalScore, attachmentRefsJson] }
       absent: [answers, comment, totalScore, createdAt]
+      only:
+        ".": [submissionId, caseId, stage, revisionNo, status, reviewerId, submittedAt, maskedFields]
 
   # D-107：同時是初審與複審醫師的人，照他在提交所屬案件的身分。
   - name: dual_role_initial_reviewer_reads_the_own_initial_submission
@@ -3433,7 +3443,12 @@ examples:
     basis: [RC-DSH-04]
     given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
     when: { run: GetDashboardSummary, as: admin, input: { projectId: "${p}" } }
-    then: { result: SUCCESS, output: { totalCases: 1 } }
+    then:
+      result: SUCCESS
+      output: { totalCases: 1 }
+      # D-123：只有統計數字，沒有個別案件的欄位。
+      only:
+        ".": [totalCases, closedCases, rereviewedCases, overdueCases, completionRate, rereviewRate, overdueRate]
 
   - name: system_admin_dashboard_narrows_to_a_hospital
     basis: [RC-DSH-04]
@@ -3525,7 +3540,9 @@ examples:
       result: SUCCESS
       output: { rows: [{ caseId: "${c}", hospitalId: H-01, status: CLOSED, reviewerId: u-r1, rereviewerId: u-rr1, createdAt: "2026-11-19T09:00:00Z" }] }
       only:
+        ".": [reportType, rows, summary, page, size, totalElements, totalPages]
         "rows[*]": [caseId, hospitalId, status, reviewerId, rereviewerId, createdAt, closedAt]
+        summary: [totalCases, closedCases, rereviewedCases, overdueCases, completionRate, rereviewRate, overdueRate]
       absent: ["rows[*].initialScore", "rows[*].finalScore"]
 
   - name: system_admin_export_narrows_to_a_hospital

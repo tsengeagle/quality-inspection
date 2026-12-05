@@ -721,6 +721,10 @@ examples:
           output:
             items:
               - { projectId: "${p2}", hospitalId: H-02 }
+          # D-123：專案是設定，不是案件的內容；SYSTEM_ADMIN 看得到全部欄位。
+          only:
+            ".": [items]
+            "items[*]": [projectId, hospitalId, name, description, medicalRecordTypes, status, scoreSheetVersionRef, versionNo, versionPublished, qualityThreshold, initialReviewWeight, rereviewWeight]
 
   - name: rejects_project_list_for_a_reviewer
     basis: [RP-G-01]
@@ -880,6 +884,36 @@ examples:
         query: { hospitalId: H-01 }
       as: admin
     then: { result: SUCCESS, output: { "items[projectId=${p}]": { hospitalId: H-01 } } }
+
+  # D-123：SYSTEM_ADMIN 讀得到的查詢都要有封閉的範例。專案是設定，SYSTEM_ADMIN 看得到全部欄位。
+  # admin 的院區是 H-09，專案在 H-01。
+  - name: system_admin_reads_a_project_of_another_hospital
+    basis: [RP-G-03]
+    given:
+      - use: active_project
+    when:
+      run: GetReviewProjectDetail
+      as: admin
+      input: { projectId: "${p}" }
+    then:
+      result: SUCCESS
+      output: { projectId: "${p}", hospitalId: H-01, status: ACTIVE }
+      only:
+        ".": [projectId, hospitalId, name, description, medicalRecordTypes, status, scoreSheetVersionRef, versionNo, versionPublished, qualityThreshold, initialReviewWeight, rereviewWeight]
+
+  - name: system_admin_reads_the_version_of_a_project_of_another_hospital
+    basis: [RP-G-03]
+    given:
+      - use: active_project
+    when:
+      run: GetReviewProjectVersion
+      as: admin
+      input: { projectId: "${p}" }
+    then:
+      result: SUCCESS
+      output: { versionNo: 1, published: true }
+      only:
+        ".": [versionNo, published]
 
 not_covered:
   - rules: [RP-BND-03]

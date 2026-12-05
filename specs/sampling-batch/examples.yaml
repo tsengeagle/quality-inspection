@@ -345,7 +345,13 @@ examples:
     basis: [SB-LST-02]
     given: [{ use: completed_batch }]
     when: { run: ListSamplingBatches, as: admin, input: { hospitalId: H-01 } }
-    then: { result: SUCCESS, output: { content: [{ batchId: "${b}" }] } }
+    then:
+      result: SUCCESS
+      output: { content: [{ batchId: "${b}" }] }
+      # D-123：批次的筆數與版本不是案件的內容，SYSTEM_ADMIN 看得到。
+      only:
+        ".": [content, page, size, totalElements, totalPages]
+        "content[*]": [batchId, projectId, projectName, executionMode, status, populationCount, eligibleCount, excludedCount, selectedCount, projectVersionId, projectVersionNumber, retryOfBatchId, startedAt, finishedAt]
 
   - name: system_admin_narrows_to_a_hospital_without_batches
     basis: [SB-LST-02]
@@ -427,6 +433,10 @@ examples:
       result: SUCCESS
       output: { batchId: "${b}", status: COMPLETED, selectedCount: 2, ruleSnapshot.scoreSheetVersionId: "${sv}" }
       absent: [selectedCases]
+      # D-123：抽中的案件清單不給（SB-DET-02）；其餘是批次的筆數與規則快照。
+      only:
+        ".": [batchId, projectId, executionMode, status, populationCount, eligibleCount, excludedCount, selectedCount, retryOfBatchId, failureReason, startedAt, finishedAt, ruleSnapshot]
+        ruleSnapshot: [projectVersionId, projectVersionNumber, scoreSheetVersionId, samplingPolicy]
 
   - name: rejects_detail_by_a_reviewer
     basis: [SB-G-01]

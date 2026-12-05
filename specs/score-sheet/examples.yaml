@@ -635,7 +635,11 @@ examples:
       run: GetScoreSheetDetail
       as: admin
       input: { scoreSheetId: "${s}" }
-    then: { result: SUCCESS }
+    then:
+      result: SUCCESS
+      # D-123：評分表是設定，不是案件的內容；SYSTEM_ADMIN 看得到全部欄位。
+      only:
+        ".": [scoreSheetId, projectId, status, versionNo, sectionCount, itemCount]
 
   - name: rejects_detail_from_another_hospital
     basis: [SS-G-04]
@@ -702,6 +706,9 @@ examples:
             items:
               - { scoreSheetId: "${s}" }
               - { scoreSheetId: "${s2}" }
+          only:
+            ".": [items]
+            "items[*]": [scoreSheetId, projectId, status, versionNo, sectionCount, itemCount]
       - run: ListScoreSheetSummaries
         as: admin
         input: { hospitalId: H-02 }
@@ -710,6 +717,38 @@ examples:
           output:
             items:
               - { scoreSheetId: "${s2}" }
+
+  # D-123：SYSTEM_ADMIN 讀得到的查詢都要有封閉的範例。題目定義不含任何人的作答（permission-matrix.md §5）。
+  # admin 的院區是 H-09，評分表在 H-01。
+  - name: system_admin_reads_the_sections_of_any_hospital
+    basis: [SS-G-04]
+    given:
+      - use: filled_sheet
+    when:
+      run: GetScoreSheetSections
+      as: admin
+      input: { scoreSheetId: "${s}" }
+    then:
+      result: SUCCESS
+      output: { scoreSheetId: "${s}" }
+      only:
+        ".": [scoreSheetId, sections]
+        "sections[*]": [sectionId, title, items]
+        "sections[*].items[*]": [itemId, code, title, scoreType, maxScore, weight, requiredRule, conditionExpression]
+
+  - name: system_admin_reads_the_version_of_any_hospital
+    basis: [SS-G-04]
+    given:
+      - use: published_sheet
+    when:
+      run: GetScoreSheetVersion
+      as: admin
+      input: { scoreSheetId: "${s}" }
+    then:
+      result: SUCCESS
+      output: { versionNo: 1, published: true }
+      only:
+        ".": [versionNo, published, scoreSheetVersionId]
 
   # ---------- 請求端（D-089；格式 v2.1） ----------
   # 本文的列舉由 use case 檢查，角色在前（D-024）。經過 HTTP 的成功範例確認請求的欄位名稱有傳到 use case；
