@@ -27,6 +27,7 @@ import {
   InitialReviewDraftPayload,
   SubmissionDetailViewModel
 } from '../services/cases.service';
+import { dueAtTextInStage, INITIAL_STAGE_STATUSES } from '../models/case-due-date';
 
 export type InitialReviewMode = 'NEW' | 'EDIT_DRAFT' | 'REVISION' | 'READONLY_BLOCKED';
 
@@ -35,6 +36,8 @@ export interface InitialReviewContext {
   caseTitle: string;
   status: string;
   stageLabel: string;
+  /** 截止日的顯示文字（D-111 第 5 點）；null 時不顯示（還沒載入、載入失敗）。 */
+  dueAtText: string | null;
   blockedReason: string | null;
   hasDraft: boolean;
   hasSubmittedBase: boolean;
@@ -106,6 +109,7 @@ export class InitialReviewPageComponent implements OnInit {
       caseTitle: '初審作業',
       status: detail.status,
       stageLabel: this.resolveStageLabel(detail.status),
+      dueAtText: dueAtTextInStage(detail.status, detail.dueAt, INITIAL_STAGE_STATUSES),
       blockedReason: bootstrap?.blockedReason ?? null,
       hasDraft: bootstrap?.hasDraft ?? false,
       hasSubmittedBase: bootstrap?.hasSubmittedBase ?? false,
@@ -392,6 +396,7 @@ export class InitialReviewPageComponent implements OnInit {
       caseTitle: '初審作業',
       status: 'PENDING_INITIAL_REVIEW',
       stageLabel: '待初審',
+      dueAtText: null,
       blockedReason: null,
       hasDraft: false,
       hasSubmittedBase: false

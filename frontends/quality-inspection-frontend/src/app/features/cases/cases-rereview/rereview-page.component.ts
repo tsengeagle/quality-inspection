@@ -29,6 +29,7 @@ import {
   RereviewSubmitPayload,
   SubmissionDetailViewModel
 } from '../services/cases.service';
+import { dueAtTextInStage, REREVIEW_STAGE_STATUSES } from '../models/case-due-date';
 
 export type RereviewMode =
   | 'NEW'
@@ -41,6 +42,8 @@ export interface RereviewContext {
   caseTitle: string;
   status: string;
   stageLabel: string;
+  /** 截止日的顯示文字（D-111 第 5 點）；null 時不顯示（還沒載入、載入失敗）。 */
+  dueAtText: string | null;
   blockedReason: string | null;
   hasDraft: boolean;
   hasSubmittedBase: boolean;
@@ -117,6 +120,7 @@ export class RereviewPageComponent implements OnInit {
       caseTitle: '複審作業',
       status: detail.status,
       stageLabel: this.resolveStageLabel(detail.status),
+      dueAtText: dueAtTextInStage(detail.status, detail.dueAt, REREVIEW_STAGE_STATUSES),
       blockedReason: bootstrap?.blockedReason ?? null,
       hasDraft: bootstrap?.hasDraft ?? false,
       hasSubmittedBase: bootstrap?.hasSubmittedBase ?? false,
@@ -401,6 +405,7 @@ export class RereviewPageComponent implements OnInit {
       caseTitle: '複審作業',
       status: 'PENDING_REREVIEW',
       stageLabel: '待複審',
+      dueAtText: null,
       blockedReason: null,
       hasDraft: false,
       hasSubmittedBase: false,
