@@ -236,7 +236,7 @@ D-105 的前提是「前端的檢查不讀前端以外的檔案」。之後 D-09
 | S12、S13 | 兩種 PR 動到前端卻被判成跳過 | 判斷的指令加上 `-c core.quotePath=false` 與 `--no-renames` | 要（workflow） |
 | 沒有測試 | 判斷被改壞不會有檢查失敗 | 把情境腳本放進 CI，每次都對 workflow 裡的那一段跑一遍 | 要（workflow，以及腳本要放到律法路徑） |
 
-細節與待裁決的題目在 `docs/harness/78-frontend-scope-detection-draft.md`。
+細節在 `docs/harness/78-frontend-scope-detection-draft.md`。**負責人同日裁決：兩項都照建議做（D-129）**；情境腳本的位置定為 `.github/workflows/frontend_scope_cases.py`。
 
 ### 沒有涵蓋的
 

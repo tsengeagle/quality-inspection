@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d129-frontend-scope-test",
+  "decision": "D-129",
+  "reason": "D-129：frontend-check 判斷 PR 有沒有動到前端的那一段，指令加上 --no-renames 與 core.quotePath=false（前端的檔案搬出去、中文檔名不再被判成沒動到前端）；新增情境腳本 .github/workflows/frontend_scope_cases.py，並在 frontend-check 加一步每次對那一段跑 14 個情境，不符就失敗",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    ".github/workflows/frontend-check.yml",
+    ".github/workflows/frontend_scope_cases.py"
+  ]
+}
