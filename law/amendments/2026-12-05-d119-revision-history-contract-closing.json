@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d119-revision-history-contract-closing",
+  "decision": "D-119",
+  "reason": "D-119 第 7 點之 3（收尾）：後端已不列草稿，修訂歷程的 submissions[].submittedAt 改回 text，拿掉 transition: D-119；前端落後清單登記修訂歷程一項；decision-log 補進度",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
+  ]
+}

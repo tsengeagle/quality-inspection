@@ -5029,6 +5029,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - **`spec_lint`**：通過。
 - **沒有驗證的**：對 Oracle 的行為；31 個用歷程的範例裡另外 21 個沒有逐一讀，只由上表第三列確認程式改完之後它們仍然通過；前端的歷程頁沒有針對草稿的程式（搜尋過），沒有實際在畫面上看；案件詳情的 `submissions` 列不列草稿不在這個題目裡，沒有查。
+- **進度（2026-12-05）**：第 7 點之 1 是修法 PR #276；之 2 是建構 PR #277（`GetRevisionHistoryUseCase` 過濾草稿，已知失敗清單的 4 項清掉）；之 3 是收尾的修法 PR：`submissions[].submittedAt` 改回 `text`、拿掉 `transition: D-119`，`http.yaml` 不再有過渡中的端點或形狀；`contract-lag.txt` 登記修訂歷程一項，等之 4 前端的建構 PR。收尾的內容在本機驗過：`./gradlew cleanTest test` 建置成功，契約問題 0，過渡中 0 項。
 - **與既有裁決的關係**：D-114 第 3 點的理由（歷程會列出草稿）不再成立，`submittedAt` 由第 4 點分兩步改回；用 D-101 的過渡標記、D-113 的落後清單。草稿 69 在分支 `claude/sharp-volta-hndq5p` 上，隨建構 PR 進 `main`。
 
 ### Mapping
