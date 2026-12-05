@@ -30,7 +30,8 @@ final class JsonShape {
     static final String DATA = "$data";
     private static final Set<String> SCALARS = Set.of("id", "text", "int", "decimal", "boolean");
     private static final Set<String> LITERALS = Set.of("null", "true", "false");
-    private static final Pattern ENUM = Pattern.compile("^enum (\\w+)$");
+    /** {@code enum 名稱} 是同目錄的列舉；{@code enum 目錄.名稱} 是別的目錄的（D-115）。enums 的鍵就是這個寫法。 */
+    private static final Pattern ENUM = Pattern.compile("^enum ((?:[a-z][a-z0-9-]*\\.)?\\w+)$");
 
     private JsonShape() {}
 

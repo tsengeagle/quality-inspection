@@ -282,6 +282,76 @@ class HttpContractEvaluatorTest {
                 c.loadProblems().toString());
     }
 
+    // ---------- D-115：別的目錄的列舉寫成「目錄.名稱」 ----------
+
+    private static final String SHARED_MODEL = String.join("\n",
+            "spec_version: 1",
+            "kind: aggregate",
+            "enums:",
+            "  - { name: Kind, values: [A, B] }");
+
+    private static HttpContract contractWithShared(String enumRef) {
+        Map<String, String> models = new java.util.HashMap<>();
+        models.put("thing", MODEL);
+        models.put("shared", SHARED_MODEL);
+        return HttpContract.parse(COMMON, Map.of("thing", HTTP.replace("enum ThingStatus", enumRef)),
+                Map.of("thing", USECASES), models);
+    }
+
+    @Test
+    void enumFromAnotherDirectoryIsCheckedAgainstThatDirectory() {
+        HttpContract c = contractWithShared("enum shared.Kind");
+        assertEquals(List.of(), c.loadProblems());
+        HttpContractEvaluator good = new HttpContractEvaluator(c);
+        good.observe(new HttpObservation("GET", "/things", 200, GOOD_LIST.replace("DRAFT", "A")));
+        assertTrue(good.problems().stream().noneMatch(p -> p.contains("status")), good.problems().toString());
+
+        HttpContractEvaluator bad = new HttpContractEvaluator(c);
+        bad.observe(new HttpObservation("GET", "/things", 200, GOOD_LIST));
+        assertProblem(bad, "$.data.items[0].status：DRAFT 不是 shared.Kind 的值");
+    }
+
+    @Test
+    void enumFromAnotherDirectoryMayBeNullable() {
+        HttpContract c = contractWithShared("enum shared.Kind?");
+        assertEquals(List.of(), c.loadProblems());
+        HttpContractEvaluator e = new HttpContractEvaluator(c);
+        e.observe(new HttpObservation("GET", "/things", 200, GOOD_LIST.replace("\"DRAFT\"", "null")));
+        assertTrue(e.problems().stream().noneMatch(p -> p.contains("items[0].status")), e.problems().toString());
+    }
+
+    @Test
+    void unknownDirectoryOrEnumInAnotherDirectoryIsALoadProblem() {
+        assertTrue(contractWithShared("enum shared.Nope").loadProblems().stream()
+                .anyMatch(p -> p.contains("列舉 shared.Nope 沒有定義")));
+        assertTrue(contractWithShared("enum nowhere.Kind").loadProblems().stream()
+                .anyMatch(p -> p.contains("列舉 nowhere.Kind 沒有定義")));
+        // 沒有寫目錄時只找同目錄：別的目錄的同名列舉不算
+        assertTrue(contractWithShared("enum Kind").loadProblems().stream()
+                .anyMatch(p -> p.contains("列舉 Kind 沒有定義")));
+        assertTrue(contractWithShared("enum shared.sub.Kind").loadProblems().stream()
+                .anyMatch(p -> p.contains("不認得的型別")));
+    }
+
+    @Test
+    void ownDirectoryMayBeWrittenOut() {
+        assertEquals(List.of(), contractWithShared("enum thing.ThingStatus").loadProblems());
+    }
+
+    @Test
+    void loadReadsEnumsOfDirectoriesWithoutHttpContract(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws java.io.IOException {
+        java.nio.file.Files.writeString(dir.resolve("http-common.yaml"), COMMON);
+        java.nio.file.Files.createDirectories(dir.resolve("thing"));
+        java.nio.file.Files.writeString(dir.resolve("thing/http.yaml"), HTTP.replace("enum ThingStatus", "enum shared.Kind"));
+        java.nio.file.Files.writeString(dir.resolve("thing/usecases.yaml"), USECASES);
+        java.nio.file.Files.writeString(dir.resolve("thing/model.yaml"), MODEL);
+        java.nio.file.Files.createDirectories(dir.resolve("shared"));
+        java.nio.file.Files.writeString(dir.resolve("shared/model.yaml"), SHARED_MODEL);
+        HttpContract c = HttpContract.load(dir.resolve("http-common.yaml"), dir, dir);
+        assertEquals(List.of(), c.loadProblems());
+    }
+
     @Test
     void duplicateEndpointIsALoadProblem() {
         String dup = HTTP + "\n  - usecase: GetThing\n    method: GET\n    path: /things/{id}\n    success: { status: 200, data: { thingId: id } }";

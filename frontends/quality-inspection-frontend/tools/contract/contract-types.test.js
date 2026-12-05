@@ -143,6 +143,25 @@ test('列舉只認同目錄的 model.yaml', () => {
     [{ dir: 'zzz', enums: [{ name: 'Other', values: ['A'] }], endpoints: [] }])), /列舉 Other 不在同目錄/);
 });
 
+test('別的目錄的列舉寫成「目錄.名稱」（D-115）：型別用列舉的名稱，值的清單只產生一次', () => {
+  const other = { name: 'Other', values: ['A', 'B'] };
+  const text = generate(specs([endpoint({ success: { status: 200, data: { kind: 'enum zzz.Other', maybe: 'enum zzz.Other?', list: ['enum zzz.Other'] } } })], [],
+    [{ dir: 'zzz', enums: [other], endpoints: [] }]));
+  assert.match(text, /kind: Other;\n  maybe: Other \| null;\n  list: Other\[\];/);
+  assert.equal(text.split('export const OTHER_VALUES = ["A", "B"] as const;').length, 2);
+});
+
+test('「目錄.名稱」的目錄或列舉不存在被拒絕；同目錄的列舉也可以寫出目錄', () => {
+  const other = { name: 'Other', values: ['A'] };
+  const more = [{ dir: 'zzz', enums: [other], endpoints: [] }];
+  const withData = data => specs([endpoint({ success: { status: 200, data } })], [{ name: 'Mine', values: ['X'] }], more);
+  rejects(() => generate(withData({ kind: 'enum nope.Other' })), /列舉 nope\.Other：specs\/nope\/model\.yaml 沒有列舉 Other/);
+  rejects(() => generate(withData({ kind: 'enum zzz.Missing' })), /列舉 zzz\.Missing：specs\/zzz\/model\.yaml 沒有列舉 Missing/);
+  rejects(() => generate(withData({ kind: 'enum zzz.other.Other' })), /不認得的型別/);
+  rejects(() => generate(withData({ kind: 'enum .Other' })), /不認得的型別/);
+  assert.match(generate(withData({ kind: 'enum thing.Mine' })), /kind: Mine;/);
+});
+
 test('同一個方法與路徑（路徑參數視為相同）只能出現一次；型別名稱不能重複', () => {
   rejects(() => generate(specs([endpoint(), endpoint({ usecase: 'GetOther', path: '/things/{thingId}' })])), /同一個方法與路徑/);
   rejects(() => generate(specs([endpoint(), endpoint({ path: '/others' })])), /型別名稱 GetThingData/);
@@ -232,10 +251,10 @@ test('現行的契約：產生的型別檔通過 tsc --strict；符合契約的�
 });
 
 for (const [title, row, expected] of [
-  ['多一個欄位', "{ caseId: 'C1', batchId: 'B1', hospitalId: 'H001', status: 'CLOSED', reviewerId: null, rereviewerId: null, dueAt: null, projectionType: 'M', projectId: 'P1' }", /projectId/],
-  ['少一個欄位', "{ caseId: 'C1', batchId: 'B1', hospitalId: 'H001', status: 'CLOSED', reviewerId: null, rereviewerId: null, projectionType: 'M' }", /dueAt/],
-  ['列舉以外的值', "{ caseId: 'C1', batchId: 'B1', hospitalId: 'H001', status: 'DONE', reviewerId: null, rereviewerId: null, dueAt: null, projectionType: 'M' }", /"DONE"|'DONE'/],
-  ['不可為 null 的欄位給 null', "{ caseId: null, batchId: 'B1', hospitalId: 'H001', status: 'CLOSED', reviewerId: null, rereviewerId: null, dueAt: null, projectionType: 'M' }", /null/]
+  ['多一個欄位', "{ caseId: 'C1', batchId: 'B1', hospitalId: 'H001', status: 'CLOSED', reviewerId: null, rereviewerId: null, dueAt: null, projectionType: 'METADATA_ONLY', projectId: 'P1' }", /projectId/],
+  ['少一個欄位', "{ caseId: 'C1', batchId: 'B1', hospitalId: 'H001', status: 'CLOSED', reviewerId: null, rereviewerId: null, projectionType: 'METADATA_ONLY' }", /dueAt/],
+  ['列舉以外的值', "{ caseId: 'C1', batchId: 'B1', hospitalId: 'H001', status: 'DONE', reviewerId: null, rereviewerId: null, dueAt: null, projectionType: 'METADATA_ONLY' }", /"DONE"|'DONE'/],
+  ['不可為 null 的欄位給 null', "{ caseId: null, batchId: 'B1', hospitalId: 'H001', status: 'CLOSED', reviewerId: null, rereviewerId: null, dueAt: null, projectionType: 'METADATA_ONLY' }", /null/]
 ]) {
   test(`現行的契約：假回應${title}時編譯失敗`, () => {
     const result = compile([

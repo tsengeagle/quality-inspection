@@ -30,7 +30,7 @@ endpoints:
                 createdAt: 'text?'
                 assignedAt: 'text?'
                 dueAt: 'text?'
-                projectionType: text
+                projectionType: enum ProjectionType
             page: int
             size: int
             totalElements: int
@@ -45,7 +45,7 @@ endpoints:
                 reviewerId: 'id?'
                 rereviewerId: 'id?'
                 dueAt: 'text?'
-                projectionType: text
+                projectionType: enum ProjectionType
             page: int
             size: int
             totalElements: int
@@ -79,17 +79,17 @@ endpoints:
             scoreSheetVersionRef: 'text?'
             submissions:
               - submissionId: id
-                stage: text
+                stage: enum review-submission.ReviewStage
                 reviewerId: id
                 revisionNo: int
-                status: text
+                status: enum review-submission.SubmissionStatus
                 totalScore: 'decimal?'
                 submittedAt: 'text?'
             latestRereviewSubmissionId: 'id?'
-            projectionType: text
+            projectionType: enum ProjectionType
             actorRole: text
             initialReviewContext:
-              pageMode: text
+              pageMode: enum InitialReviewPageMode
               hasDraft: boolean
               hasSubmittedBase: boolean
               readonly: boolean
@@ -100,20 +100,20 @@ endpoints:
               currentSubmission?:
                 submissionId: id
                 revisionNo: int
-                status: text
+                status: enum review-submission.SubmissionStatus
                 submittedAt: 'text?'
               editableSubmission?:
                 submissionId: id
                 revisionNo: int
-                status: text
+                status: enum review-submission.SubmissionStatus
                 submittedAt: 'null'
               basedOnVersion?:
                 submissionId: id
                 revisionNo: int
-                status: text
+                status: enum review-submission.SubmissionStatus
                 submittedAt: text
             rereviewContext:
-              pageMode: text
+              pageMode: enum RereviewPageMode
               hasDraft: boolean
               hasSubmittedBase: boolean
               closedRevisionException: boolean
@@ -125,17 +125,17 @@ endpoints:
               currentSubmission?:
                 submissionId: id
                 revisionNo: int
-                status: text
+                status: enum review-submission.SubmissionStatus
                 submittedAt: 'text?'
               editableSubmission?:
                 submissionId: id
                 revisionNo: int
-                status: text
+                status: enum review-submission.SubmissionStatus
                 submittedAt: 'null'
               basedOnVersion?:
                 submissionId: id
                 revisionNo: int
-                status: text
+                status: enum review-submission.SubmissionStatus
                 submittedAt: text
               initialSubmissionId: 'id?'
               initialSubmissionRevisionNo: 'int?'
@@ -160,7 +160,7 @@ endpoints:
     method: GET
     path: /review-cases/{caseId}/score-sheet
     # D-101：審查醫師作答時的題目來源。
-    # scoreType、requiredRule 的值是 specs/score-sheet/model.yaml 的列舉，本目錄沒有這兩個列舉，所以寫 text。
+    # scoreType、requiredRule 是 specs/score-sheet/model.yaml 的列舉（D-115：別的目錄的列舉寫成「目錄.名稱」）。
     success:
       status: 200
       data:
@@ -173,10 +173,10 @@ endpoints:
               - itemId: id
                 code: text
                 title: text
-                scoreType: text
+                scoreType: enum score-sheet.ScoreType
                 maxScore: decimal
                 weight: decimal
-                requiredRule: text
+                requiredRule: enum score-sheet.RequiredRule
                 conditionExpression: 'text?'
 
   - usecase: GetCaseAssignmentContext
@@ -193,7 +193,7 @@ endpoints:
         sourceCaseKey: text
         medicalRecordType: text
         status: enum CaseStatus
-        pageMode: text
+        pageMode: enum AssignmentPageMode
         blocked: boolean
         blockedReason: 'text?'
         allowedActions: [ text ]
@@ -220,7 +220,7 @@ endpoints:
         - userId: id
           displayName: text
           displayLabel: text
-          role: text
+          role: enum AssignmentCandidateRole
           active: boolean
           selectable: boolean
           blockedReason: 'text?'
@@ -291,8 +291,8 @@ endpoints:
       status: 200
       data:
         submissionId: id
-        status: text
-        stage: text
+        status: enum review-submission.SubmissionStatus
+        stage: enum review-submission.ReviewStage
         totalScore: decimal
 
   - usecase: SubmitInitialReview
@@ -302,7 +302,7 @@ endpoints:
       status: 200
       data:
         submissionId: id
-        status: text
+        status: enum review-submission.SubmissionStatus
         caseId: id
         caseStatus: enum CaseStatus
         totalScore: decimal
@@ -317,8 +317,8 @@ endpoints:
         oldSubmissionId: id
         revisionNo: int
         totalScore: decimal
-        status: text
-        stage: text
+        status: enum review-submission.SubmissionStatus
+        stage: enum review-submission.ReviewStage
         caseId: id
 
   - usecase: GetRevisionHistory
@@ -330,9 +330,9 @@ endpoints:
         caseId: id
         submissions:
           - submissionId: id
-            stage: text
+            stage: enum review-submission.ReviewStage
             reviewerId: id
-            status: text
+            status: enum review-submission.SubmissionStatus
             revisionNo: int
             totalScore: 'decimal?'
             comment: 'text?'
@@ -381,8 +381,8 @@ endpoints:
       status: 200
       data:
         submissionId: id
-        status: text
-        stage: text
+        status: enum review-submission.SubmissionStatus
+        stage: enum review-submission.ReviewStage
         totalScore: decimal
 
   - usecase: SubmitRereview
@@ -392,7 +392,7 @@ endpoints:
       status: 200
       data:
         submissionId: id
-        status: text
+        status: enum review-submission.SubmissionStatus
         caseId: id
         caseStatus: enum CaseStatus
 
@@ -427,8 +427,8 @@ endpoints:
         oldSubmissionId: id
         revisionNo: int
         totalScore: decimal
-        status: text
-        stage: text
+        status: enum review-submission.SubmissionStatus
+        stage: enum review-submission.ReviewStage
         caseId: id
 
   - usecase: GetSubmissionDetail
@@ -441,9 +441,9 @@ endpoints:
           data:
             submissionId: id
             caseId: id
-            stage: text
+            stage: enum review-submission.ReviewStage
             revisionNo: int
-            status: text
+            status: enum review-submission.SubmissionStatus
             reviewerId: id
             answers:
               - itemId: id
@@ -459,9 +459,9 @@ endpoints:
           data:
             submissionId: id
             caseId: id
-            stage: text
+            stage: enum review-submission.ReviewStage
             revisionNo: int
-            status: text
+            status: enum review-submission.SubmissionStatus
             reviewerId: id
             answers: 'null'
             comment: 'null'
@@ -474,9 +474,9 @@ endpoints:
           data:
             submissionId: id
             caseId: id
-            stage: text
+            stage: enum review-submission.ReviewStage
             revisionNo: int
-            status: text
+            status: enum review-submission.SubmissionStatus
             reviewerId: id
             submittedAt: text
             maskedFields: [ text ]
