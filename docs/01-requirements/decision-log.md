@@ -4984,3 +4984,56 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `frontends/quality-inspection-frontend/contract-lag.txt`
 - `docs/harness/12-escaped-defects.md`（E-12）
 - 草稿 `docs/harness/67-contract-remaining-text-fields-draft.md`（隨建構 PR 帶入）
+
+---
+
+## D-119 — 修訂歷程只列送出過的提交，不列草稿
+
+### Status
+
+`accepted`（2026-12-05，負責人指示「修訂歷程不用列出草稿」，並對 `docs/harness/69-revision-history-without-drafts-draft.md` 的 H-1～H-7 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 H-n）。
+
+1. **對所有角色都不列（H-1 選 A）**：包含草稿的作者本人。作者在作業頁看得到自己的草稿；歷程的意思是「送出過的版本」。
+2. **寫成規則（H-2 選 A）**：`GetRevisionHistory` 新增 RC-RVH-06——歷程只列出 `SUBMITTED`、`SUPERSEDED` 的提交。
+3. **只有草稿的案件（H-3 選 A）**：回 200，`entries`（HTTP 的 `submissions`）是空的清單，不是 404。
+4. **契約（H-4 選 A）**：`GET /review-cases/{caseId}/revision-history` 的 `submissions[].submittedAt` 改回 `text`（不再可為 null），`status` 維持 `enum SubmissionStatus`。**分兩步做**，理由見第 7 點：本修法 PR 只把這個端點標成 `transition: D-119`，形狀不動；收尾的修法 PR 才改回 `text` 並拿掉標記。
+5. **靠歷程觀察草稿的 10 個範例（H-5 選 A）**：改用 `GetSubmissionDetail` 觀察。
+6. **UI-014 §9.2（H-6 選 A）**：刪掉「可顯示目前是否仍在 draft 階段」。
+7. **分批（H-7）**：
+   1. **本修法 PR**：本裁決、RC-RVH-06、範例、契約的過渡標記、UI-014、`api-spec.md` §13.2。斷言「草稿不列」的 4 項在程式改好之前會失敗，登記進 `known-test-failures.txt`。
+   2. **建構 PR**：`GetRevisionHistoryUseCase` 過濾草稿，清掉已知失敗清單的 4 行。
+   3. **收尾的修法 PR**：契約的 `submittedAt` 改回 `text`、拿掉 `transition`、`contract-lag.txt` 登記修訂歷程一項。
+   4. **前端的建構 PR**：重新產生型別、清掉落後清單。
+
+   契約不能在本修法 PR 直接改回 `text`：程式還會送出草稿（`submittedAt` 是 null），建置的閘門會直接判不符。也不能維持 `'text?'` 不標過渡：建構 PR 之後不會再有 null，「可為 null 的欄位要觀察到 null」的涵蓋檢查會失敗，而建構 PR 不能改契約。所以用 D-101 的寫法把整個端點標成過渡中（涵蓋不評估，觀察到的回應照常比對）。D-101 原本是給還沒有建構的新端點用的；這裡用在既有的端點，機制相同。
+
+### Relationship / Evidence
+
+- **起因**：D-114 第 3 點留下的題目（「修訂歷程該不該列出草稿是行為的問題，本裁決不處理」）。
+- **現況（讀程式）**：`GetRevisionHistoryUseCase` 用 `findAllByCaseId` 取出所有提交，沒有照狀態過濾；`usecases.yaml` 原本沒有任何一條規則說列不列草稿。
+- **這次改動收緊的一點**：管理者、稽核讀歷程是完整內容（RC-VIS-01），歷程列出草稿時，還沒有送出的草稿也在裡面。不列之後歷程裡沒有草稿。**但提交明細（`GetSubmissionDetail`）仍然讀得到草稿**：本次改寫的範例裡，管理者讀複審草稿、讀改派前後兩位初審醫師的草稿都成功。所以「管理者讀不到未送出的草稿」不是本裁決的效果；要不要限制提交明細，是另一個題目，本裁決不處理。
+- **10 個範例**（`specs/review-case/examples.yaml`）：`starts_the_initial_review`、`saves_the_draft`、`a_started_initial_review_is_a_first_draft_scored_zero`、`a_started_rereview_is_a_draft_scored_zero`、`a_saved_rereview_draft_is_scored`、`a_rereview_draft_cleared_of_answers_is_scored_zero`、`starts_the_rereview`、`saves_the_rereview_draft`、`restarts_with_the_same_draft_after_reopen`、`restarts_with_a_new_draft_after_reopen_and_reassign`。草稿第三節說沒有查的「這 10 個範例的操作者是否都讀得到草稿的明細」：都讀得到（下面第一列）。
+- **變弱的一個斷言**：`restarts_with_the_same_draft_after_reopen` 原本斷言歷程剛好一筆（沒有另外建立草稿）；改寫之後這件事只由「`StartInitialReview` 回傳同一個 `submissionId`」表示，不再有「案件底下沒有第二筆草稿」的觀察。
+- **新增與改寫的斷言**：`revision_history_visibility` 矩陣裡 `INITIAL_REVIEW_IN_PROGRESS` 的兩列（初審醫師本人、系統管理者）改成「歷程是空的」；新增 `revision_history_lists_only_submitted_versions`（複審進行中，歷程只有初審那一筆）；D-114 第 3 點經過 HTTP 的範例從「列出自己的草稿」改成 `revision_history_leaves_out_the_own_draft_over_http`。
+- **先紅後綠**（本機，JDK 17，`./gradlew cleanTest test`）：
+
+  | 步驟 | 結果 |
+  |---|---|
+  | 規則、範例、契約的過渡標記，不登記已知失敗 | 建置失敗：剛好 4 項失敗，就是上面斷言「草稿不列」的 4 項；10 個改寫的範例都通過；契約問題 0，過渡中 1 項（修訂歷程，觀察到 35 次） |
+  | 再登記 4 項已知失敗（本修法 PR 的內容） | 建置成功 |
+  | 再暫時讓 `GetRevisionHistoryUseCase` 過濾草稿（一行，沒有提交） | 建置的閘門只指出「清單裡的 4 項已經通過，要從清單移除」；沒有其他測試失敗，契約問題 0。第 7 點之 2 的建構走得通 |
+
+- **`spec_lint`**：通過。
+- **沒有驗證的**：對 Oracle 的行為；31 個用歷程的範例裡另外 21 個沒有逐一讀，只由上表第三列確認程式改完之後它們仍然通過；前端的歷程頁沒有針對草稿的程式（搜尋過），沒有實際在畫面上看；案件詳情的 `submissions` 列不列草稿不在這個題目裡，沒有查。
+- **與既有裁決的關係**：D-114 第 3 點的理由（歷程會列出草稿）不再成立，`submittedAt` 由第 4 點分兩步改回；用 D-101 的過渡標記、D-113 的落後清單。草稿 69 在分支 `claude/sharp-volta-hndq5p` 上，隨建構 PR 進 `main`。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（RC-RVH-06）、`specs/review-case/examples.yaml`、`specs/review-case/http.yaml`
+- `services/quality-inspection-service/known-test-failures.txt`
+- `docs/03-contracts/api-spec.md` §13.2、`docs/05-ui/ui-page-spec-ui014revision歷程頁.md` §9.2
+- 草稿 `docs/harness/69-revision-history-without-drafts-draft.md`（隨建構 PR 帶入）

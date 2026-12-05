@@ -1180,6 +1180,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-107 }]
+      - id: RC-RVH-06
+        when: 操作者通過授權
+        text: 歷程只列出送出過的提交（SUBMITTED、SUPERSEDED）；草稿不列，對草稿的作者也一樣。沒有送出過的案件，entries 是空的清單
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-119 }]
       - id: RC-VIS-01
         when: 操作者是 HOSPITAL_MANAGER、AUDITOR，或本案的初審醫師，且不是本案現任或曾經的複審醫師
         text: 每一筆歷程都有 totalScore 與 comment

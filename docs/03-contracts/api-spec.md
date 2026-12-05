@@ -1758,6 +1758,10 @@ SYSTEM_ADMIN 也遮罩這四個欄位，且只輸出 permission-matrix §5.1 白
 * `REVIEWER` / `REREVIEWER`：合法範圍內
 * `SYSTEM_ADMIN`：metadata only。每一筆只有 `submissionId`、`stage`、`revisionNo`、`status`、`submittedAt`、`reviewerId`、`supersededBySubmissionId`，依 `permission-matrix.md` §5.1（D-067 第 4 點）
 
+#### 列出哪些提交
+
+只列出送出過的提交（`SUBMITTED`、`SUPERSEDED`）；草稿不列，對草稿的作者也一樣。沒有送出過的案件回空的清單（D-119）。
+
 #### Response
 
 下面是回應的範例，不分角色，不是任何角色的欄位清單。

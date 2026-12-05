@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d119-revision-history-without-drafts",
+  "decision": "D-119",
+  "reason": "D-119：修訂歷程只列送出過的提交，不列草稿。GetRevisionHistory 新增 RC-RVH-06；10 個靠歷程觀察草稿的範例改用 GetSubmissionDetail；新增與改寫斷言草稿不列的範例，4 項在程式改好之前登記為已知失敗；契約的修訂歷程端點標成 transition: D-119（形狀不動）。程式由建構 PR 配合",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}
