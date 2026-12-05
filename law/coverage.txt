@@ -18,6 +18,9 @@
 @problem-side services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/reporting/
 
 # ---- 已立法 ----
+# 以整個目錄登記的範圍（下面四行、稽核查詢一行、interfaces/config/ 一行）：目錄裡新增檔案不需要另外登記，
+# law-check 不擋、也不提醒（D-127：負責人裁決接受）。這些目錄裡沒有規格的新 use case 因此不會被機械擋下；
+# 靠的是建構 PR 要宣告依據的裁決（D-097）、對外的 HTTP 介面逐檔登記（D-089 第 6 點），以及審查。
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/                  legislated  specs/review-project/
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/             legislated  specs/review-project/
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/               legislated  specs/score-sheet/

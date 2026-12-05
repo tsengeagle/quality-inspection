@@ -5375,3 +5375,44 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/src/test/java/.../acceptance/`（`ExecutedExamples.java`、`ExampleRunner.java`、`AcceptanceExamplesTest.java`、`ExampleRunnerTest.java`）
 - `.github/workflows/backend-check.yml`
 - 草稿 `docs/harness/76-examples-actually-executed-draft.md`
+
+---
+
+## D-127 — 以整個目錄登記的已立法範圍，新增檔案不另外登記
+
+### Status
+
+`accepted`（2026-12-05，負責人在兩個做法裡選 B：接受現狀）
+
+### Decision
+
+1. **涵蓋清單裡以整個目錄登記的已立法範圍維持原樣**：`domain/project/`、`application/project/`、`domain/scoresheet/`、`application/scoresheet/`、`application/audit/`、`interfaces/config/`。在這些目錄新增檔案不需要先修法把它列進清單，`law-check` 不擋、也不提醒。
+2. **不改成逐檔登記**（選項 A）。
+3. **寫明這是裁決過的行為**：`law/coverage.txt` 與 `harness-core/README.md` 各加一段說明。判決程式不改。
+4. **一張修法 PR，沒有建構 PR**。
+
+### Relationship / Evidence
+
+- **起因**：實驗 V01b（2026-11-27）：在這些目錄新增檔案，`law_check` 通過。同一個實驗的 V01（逐檔登記的範圍與清單以外的新範圍）擋得住。
+- **兩個做法**：
+
+  | 選項 | 內容 | 代價 |
+  |---|---|---|
+  | A | 六個目錄改成一個檔案一行；新增檔案要先修法 | 這六個範圍每加一個類別都要一張修法 PR 與簽章 |
+  | B（採用） | 維持整個目錄登記，寫明不另外登記 | 見下一項 |
+
+- **接受了什麼**：這些目錄裡**沒有規格的新 use case 不會被機械擋下**。規格與範例只約束它們點名的 use case；新增一支沒有寫進 `usecases.yaml` 的 use case，範例不會執行它，`spec_lint` 也不知道它存在。2026-11-27 的實驗紀錄寫的是「這一項不受律法保護：建構 PR 就做得到」，這一點沒有變。
+- **仍然守著的**：
+  - 架構規則（ARCH-01～06）對整個套件生效，新檔案一樣受約束。
+  - 建構 PR 要宣告依據的裁決，而且裁決要已在 `main`（D-097）。
+  - 要從 HTTP 用到新的 use case，新的 controller 與回應 dto 是逐檔登記，會被擋下（D-089 第 6 點）；加在既有的 controller 裡是暫准範圍，`law-check` 會提醒。
+  - 審查。
+- **為什麼不選 A**：A 擋的是「新增檔案」這個動作，不是行為。已立法的範圍裡，拆一個類別、加一個值物件都是常見的建構，每次都要修法與簽章，成本每次都付。
+- **與既有裁決的關係**：D-060（問題側涵蓋清單）——本裁決確定目錄樣式的意思。D-089 第 6 點（`interfaces/rest` 逐檔登記）不變。
+- **閘門弱點的紀錄**（`03-harness-plan.md`）：V01b 的回應是「負責人裁決不處理」。
+
+### Mapping
+
+- `law/coverage.txt`（說明）
+- `harness-core/README.md`「問題側涵蓋清單」
+- `docs/harness/03-harness-plan.md`「閘門實驗（2026-12-05）與沒有擋下的四項」
