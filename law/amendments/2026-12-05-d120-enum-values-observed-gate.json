@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-05-d120-enum-values-observed-gate",
+  "decision": "D-120",
+  "reason": "D-120：HTTP 契約的成功回應用到的列舉，每個值都要被測試觀察到。契約比對器的涵蓋檢查多一類（完整執行時算進強制的問題），附它自己的測試；觀察不到的值登記在 specs/enum-values-unobserved.txt（現在 3 行：SamplingBatchStatus 進行中的三個狀態），清冊把這個檔案列為凍結基線",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "law/manifest.txt",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/"
+  ]
+}

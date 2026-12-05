@@ -19,6 +19,8 @@ import java.util.Set;
  *   <li>每個回應：成功的比對外殼、狀態碼與 data 形狀；失敗的比對錯誤外殼，以及錯誤代碼的分類對應的狀態碼。</li>
  *   <li>涵蓋：契約裡每個端點至少觀察到一次成功回應；data 形狀裡的每個陣列至少觀察到一次非空，元素的形狀才算比對過；
  *       可為 null 的欄位，null 與非 null 都要觀察到（W-7，D-061）。</li>
+ *   <li>列舉（D-120）：成功回應的形狀用到的列舉，每個值至少在某一筆成功回應的某一個欄位觀察到一次；
+ *       觀察不到的值登記在 {@code enum-values-unobserved.txt}。</li>
  * </ul>
  *
  * <p>契約以外的端點不比對（那些範圍還沒有 HTTP 契約）。</p>
@@ -123,6 +125,7 @@ public final class HttpContractEvaluator {
             target.arrays.addAll(matchedSeen.get(0).arrays);
             target.nulls.addAll(matchedSeen.get(0).nulls);
             target.values.addAll(matchedSeen.get(0).values);
+            target.enumValues.addAll(matchedSeen.get(0).enumValues);
             return;
         }
         if (matched.size() > 1) {
@@ -162,7 +165,10 @@ public final class HttpContractEvaluator {
         return all;
     }
 
-    /** 涵蓋問題：沒有觀察到成功回應、陣列從未非空、可為 null 的欄位只觀察到一種值。只有完整執行時才有意義。 */
+    /**
+     * 涵蓋問題：沒有觀察到成功回應、陣列從未非空、可為 null 的欄位只觀察到一種值、列舉的值從未觀察到（D-120）。
+     * 只有完整執行時才有意義。
+     */
     public List<String> coverageProblems() {
         List<String> all = new ArrayList<>();
         for (HttpContract.Endpoint e : contract.endpoints()) {
@@ -193,6 +199,52 @@ public final class HttpContractEvaluator {
                         all.add(key + "：可為 null 的欄位 " + field + " 從未觀察到 null");
                     }
                 }
+            }
+        }
+        all.addAll(enumCoverageProblems());
+        return all;
+    }
+
+    /** 列舉在契約裡的寫法（名稱，或 目錄.名稱）換成「目錄.名稱」。 */
+    private static String qualified(String aggregate, String written) {
+        return written.contains(".") ? written : aggregate + "." + written;
+    }
+
+    /**
+     * D-120：不在過渡中的成功形狀用到的每一個列舉，每個值都要在某一筆成功回應觀察到（哪個端點、哪個欄位都算）。
+     * 觀察不到的值登記在清單裡；清單裡已經觀察到的、或不在檢查範圍的項目也是問題，清單才不會留著過期的項目。
+     */
+    private List<String> enumCoverageProblems() {
+        Set<String> checked = new java.util.TreeSet<>();
+        Set<String> observedValues = new java.util.HashSet<>();
+        for (HttpContract.Endpoint e : contract.endpoints()) {
+            for (HttpContract.Variant v : e.variants()) {
+                for (List<String> pair : seen.get(seenKey(e, v)).enumValues) {
+                    observedValues.add(qualified(e.aggregate(), pair.get(0)) + "." + pair.get(1));
+                }
+                if (v.transition() != null) continue;  // D-094：過渡中的形狀不檢查涵蓋
+                Set<String> written = new java.util.HashSet<>();
+                JsonShape.enumsIn(v.shape(), written);
+                for (String w : written) checked.add(qualified(e.aggregate(), w));
+            }
+        }
+        Map<String, String> listed = contract.unobservedEnumValues();
+        List<String> all = new ArrayList<>();
+        for (String name : checked) {
+            for (String value : new java.util.TreeSet<>(contract.enumValues(name))) {
+                String key = name + "." + value;
+                if (!observedValues.contains(key) && !listed.containsKey(key)) {
+                    all.add("列舉 " + name + " 的值 " + value + " 從未在成功回應觀察到（補一個會回這個值的測試；確定到不了的值登記在 "
+                            + HttpContract.UNOBSERVED_ENUM_VALUES + "）");
+                }
+            }
+        }
+        for (String key : listed.keySet()) {
+            String name = key.substring(0, key.lastIndexOf('.'));
+            if (!checked.contains(name)) {
+                all.add(HttpContract.UNOBSERVED_ENUM_VALUES + " 的 " + key + "：沒有成功回應的形狀用到 " + name + "，可以刪掉這一行");
+            } else if (observedValues.contains(key)) {
+                all.add(HttpContract.UNOBSERVED_ENUM_VALUES + " 的 " + key + " 已經觀察到，可以刪掉這一行");
             }
         }
         return all;

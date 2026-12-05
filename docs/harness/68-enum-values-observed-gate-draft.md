@@ -1,6 +1,6 @@
 # 草稿 68：契約列舉的每個值都要被 HTTP 測試觀察到（閘門）
 
-狀態：**已裁決**（2026-12-05，負責人指示 G-1～G-7 全部照建議）。條文還沒有寫進 decision-log。
+狀態：**已裁決**（2026-12-05，負責人指示 G-1～G-7 全部照建議）。條文是 decision-log 的 D-120；閘門、清單與比對器的測試在 D-120 的修法 PR。
 
 **進度（2026-12-05）**：G-7 的第一步（建構 PR 補測試）已做，8 個值補了 5 個：`ProjectStatus` 的 `ACTIVE`、`DEACTIVATED`，`ExecutionMode` 的 `SCHEDULED`，`RequiredRule` 的 `OPTIONAL`，`ScoreSheetStatus` 的 `PUBLISHED`。**剩下 3 個補不了**：`SamplingBatchStatus` 的 `STARTED`、`COLLECTING_CANDIDATES`、`SAMPLING`。原因是補測試時發現的契約缺陷——執行中的批次 `finishedAt` 是 null，`specs/sampling-batch/http.yaml` 四處都寫必有（`text`）；測試一加，契約比對就判不符（實際跑過：3 個問題，都是 `$.data.finishedAt` 不可為 null）。修契約是修法題目，所以這 3 個值照 G-3、G-4 進豁免清單，契約缺陷另外立題（見 `25-topic-backlog.md`）。負責人 2026-12-05 指示「列舉要立成閘門」，本文件把做法拆成要裁決的題目。本文件不是律法；題號只在本文件使用（G-1～G-7）。來源是 `12-escaped-defects.md` 的 E-12。
 

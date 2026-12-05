@@ -700,4 +700,136 @@ class HttpContractEvaluatorTest {
         HttpContract both = contract(VARIANT_HTTP.replace("      variants:", "      transition: D-101\n      variants:"), USECASES);
         assertTrue(both.loadProblems().stream().anyMatch(p -> p.contains("有 variants 時 transition 寫在各個形狀上")), both.loadProblems().toString());
     }
+
+    // ---------- D-120：成功回應用到的列舉，每個值都要觀察到 ----------
+
+    private static final String LIST_DRAFT_WITH_NOTE = ok("{\"items\":[{\"thingId\":\"T2\",\"status\":\"DRAFT\",\"count\":1,\"ratio\":1,\"note\":\"n\"}]}");
+
+    /** 其他涵蓋都滿足，只有 ThingStatus 的 PUBLISHED 沒有出現過。 */
+    private static HttpContractEvaluator publishedNeverObserved(HttpContract c) {
+        HttpContractEvaluator e = new HttpContractEvaluator(c);
+        e.observe(new HttpObservation("GET", "/things", 200, GOOD_LIST));
+        e.observe(new HttpObservation("GET", "/things", 200, LIST_DRAFT_WITH_NOTE));
+        e.observe(new HttpObservation("GET", "/things/T1/parts", 200, GOOD_PARTS));
+        e.observe(new HttpObservation("GET", "/things/T1", 200, GOOD_THING));
+        return e;
+    }
+
+    private static HttpContract contractWithUnobserved(String unobserved) {
+        return HttpContract.parse(COMMON, Map.of("thing", HTTP), Map.of("thing", USECASES), Map.of("thing", MODEL), unobserved);
+    }
+
+    @Test
+    void d120_enumValueNeverObservedIsACoverageProblem() {
+        HttpContractEvaluator e = publishedNeverObserved(contract());
+        assertEquals(List.of(), e.observationProblems());
+        assertEquals(1, e.coverageProblems().size(), e.coverageProblems().toString());
+        assertTrue(e.coverageProblems().get(0).contains("列舉 thing.ThingStatus 的值 PUBLISHED 從未在成功回應觀察到"),
+                e.coverageProblems().toString());
+    }
+
+    @Test
+    void d120_valueObservedInAnyFieldOfAnyEndpointCounts() {
+        String http = HTTP.replace("    success: { status: 200, data: { thingId: id } }",
+                "    success: { status: 200, data: { thingId: id, status: enum ThingStatus } }");
+        HttpContractEvaluator e = publishedNeverObserved(contract(http, USECASES));
+        e.observe(new HttpObservation("GET", "/things/T1", 200, ok("{\"thingId\":\"T1\",\"status\":\"PUBLISHED\"}")));
+        assertEquals(List.of(), e.coverageProblems());
+    }
+
+    @Test
+    void d120_invalidValueDoesNotCountAsObserved() {
+        HttpContractEvaluator e = publishedNeverObserved(contract());
+        e.observe(new HttpObservation("GET", "/things", 200, GOOD_LIST.replace("DRAFT", "FROZEN")));
+        assertTrue(e.coverageProblems().stream().anyMatch(p -> p.contains("的值 PUBLISHED 從未")), e.coverageProblems().toString());
+        assertTrue(e.coverageProblems().stream().noneMatch(p -> p.contains("FROZEN")), e.coverageProblems().toString());
+    }
+
+    @Test
+    void d120_enumFromAnotherDirectoryIsNamedByThatDirectory() {
+        HttpContract c = contractWithShared("enum shared.Kind");
+        HttpContractEvaluator e = new HttpContractEvaluator(c);
+        e.observe(new HttpObservation("GET", "/things", 200, GOOD_LIST.replace("DRAFT", "A")));
+        assertTrue(e.coverageProblems().stream().anyMatch(p -> p.contains("列舉 shared.Kind 的值 B 從未在成功回應觀察到")),
+                e.coverageProblems().toString());
+        assertTrue(e.coverageProblems().stream().noneMatch(p -> p.contains("的值 A ")), e.coverageProblems().toString());
+        // 沒有被任何成功形狀用到的列舉不檢查
+        assertTrue(e.coverageProblems().stream().noneMatch(p -> p.contains("ThingStatus")), e.coverageProblems().toString());
+    }
+
+    @Test
+    void d120_enumUsedOnlyByShapesInTransitionIsNotChecked() {
+        String http = HTTP.replace("    success:\n      status: 200\n      data:\n        items:",
+                "    success:\n      status: 200\n      transition: D-120\n      data:\n        items:");
+        HttpContract c = contract(http, USECASES);
+        assertEquals(List.of(), c.loadProblems());
+        assertTrue(publishedNeverObserved(c).coverageProblems().stream().noneMatch(p -> p.contains("列舉")),
+                publishedNeverObserved(c).coverageProblems().toString());
+    }
+
+    @Test
+    void d120_listedValueIsNotAProblem() {
+        HttpContract c = contractWithUnobserved("# 到不了的值\n\nthing.ThingStatus.PUBLISHED  D-120\n");
+        assertEquals(List.of(), c.loadProblems());
+        assertEquals(List.of(), publishedNeverObserved(c).problems());
+    }
+
+    @Test
+    void d120_listedValueThatIsObservedShouldBeRemoved() {
+        HttpContract c = contractWithUnobserved("thing.ThingStatus.PUBLISHED D-120\n");
+        HttpContractEvaluator e = fullyCovered(c);
+        assertEquals(List.of(), e.observationProblems());
+        assertEquals(1, e.coverageProblems().size(), e.coverageProblems().toString());
+        assertTrue(e.coverageProblems().get(0).contains("thing.ThingStatus.PUBLISHED 已經觀察到，可以刪掉這一行"),
+                e.coverageProblems().toString());
+    }
+
+    @Test
+    void d120_listedValueOfAnEnumThatIsNotCheckedShouldBeRemoved() {
+        Map<String, String> models = new java.util.HashMap<>();
+        models.put("thing", MODEL);
+        models.put("shared", SHARED_MODEL);
+        HttpContract c = HttpContract.parse(COMMON, Map.of("thing", HTTP), Map.of("thing", USECASES), models,
+                "shared.Kind.B D-120\n");
+        assertEquals(List.of(), c.loadProblems());
+        HttpContractEvaluator e = fullyCovered(c);
+        assertEquals(1, e.coverageProblems().size(), e.coverageProblems().toString());
+        assertTrue(e.coverageProblems().get(0).contains("shared.Kind.B：沒有成功回應的形狀用到 shared.Kind，可以刪掉這一行"),
+                e.coverageProblems().toString());
+    }
+
+    @Test
+    void d120_malformedListIsALoadProblem() {
+        List<String> p = contractWithUnobserved(String.join("\n",
+                "thing.ThingStatus.PUBLISHED",              // 沒有裁決
+                "thing.ThingStatus.FROZEN D-120",           // 沒有這個值
+                "thing.Nope.X D-120",                       // 沒有這個列舉
+                "ThingStatus.DRAFT D-120",                  // 沒有寫目錄
+                "thing.ThingStatus.DRAFT D-120",
+                "thing.ThingStatus.DRAFT D-120",            // 重複
+                "thing.ThingStatus.DRAFT D-120 多的")).loadProblems();
+        assertTrue(p.stream().anyMatch(x -> x.contains("第 1 行") && x.contains("格式")), p.toString());
+        assertTrue(p.stream().anyMatch(x -> x.contains("第 2 行") && x.contains("thing.ThingStatus 沒有 FROZEN 這個值")), p.toString());
+        assertTrue(p.stream().anyMatch(x -> x.contains("第 3 行") && x.contains("沒有 thing.Nope 這個列舉")), p.toString());
+        assertTrue(p.stream().anyMatch(x -> x.contains("第 4 行")), p.toString());
+        assertTrue(p.stream().noneMatch(x -> x.contains("第 5 行")), p.toString());
+        assertTrue(p.stream().anyMatch(x -> x.contains("第 6 行") && x.contains("重複")), p.toString());
+        assertTrue(p.stream().anyMatch(x -> x.contains("第 7 行") && x.contains("格式")), p.toString());
+    }
+
+    @Test
+    void d120_loadReadsTheListNextToTheContract(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        java.nio.file.Files.createDirectories(dir.resolve("thing"));
+        java.nio.file.Files.writeString(dir.resolve("http-common.yaml"), COMMON);
+        java.nio.file.Files.writeString(dir.resolve("thing/http.yaml"), HTTP);
+        java.nio.file.Files.writeString(dir.resolve("thing/usecases.yaml"), USECASES);
+        java.nio.file.Files.writeString(dir.resolve("thing/model.yaml"), MODEL);
+        HttpContract without = HttpContract.load(dir.resolve("http-common.yaml"), dir, dir);
+        assertEquals(1, publishedNeverObserved(without).coverageProblems().size());
+
+        java.nio.file.Files.writeString(dir.resolve("enum-values-unobserved.txt"), "thing.ThingStatus.PUBLISHED D-120\n");
+        HttpContract with = HttpContract.load(dir.resolve("http-common.yaml"), dir, dir);
+        assertEquals(List.of(), with.loadProblems());
+        assertEquals(List.of(), publishedNeverObserved(with).problems());
+    }
 }

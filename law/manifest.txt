@@ -92,6 +92,8 @@ services/quality-inspection-service/src/test/resources/layer-import-baseline.txt
 frontends/quality-inspection-frontend/contract-lag.txt                              baseline
 # 假回應的涵蓋缺口清單（D-099 第 6 點；D-113 第 7 點）：前端呼叫的端點裡沒有假回應的形狀。現在不存在（沒有缺口），由第一個需要登記缺口的修法 PR 建立
 frontends/quality-inspection-frontend/contract-coverage-gaps.txt                    baseline
+# 觀察不到的列舉值清單（D-120）：HTTP 契約用到的列舉裡，測試到不了的值。寫在 specs/ 底下，所以這一行要排在 specs/ 之後
+specs/enum-values-unobserved.txt                                                    baseline
 
 # 給 AI 的指示
 AGENTS.md                               tradition
