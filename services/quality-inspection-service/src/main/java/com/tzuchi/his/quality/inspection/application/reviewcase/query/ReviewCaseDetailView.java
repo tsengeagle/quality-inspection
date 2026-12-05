@@ -157,6 +157,22 @@ public class ReviewCaseDetailView {
                 projectionType, actorRole, isOwner, null, null);
     }
 
+    /** D-122（RC-DTV-06）：草稿的醫師不是操作者時，那一列的 totalScore 是 null；其他欄位照舊。 */
+    public ReviewCaseDetailView withoutScoresOfOthersDrafts(String actorId) {
+        List<SubmissionSummaryItem> visibleSubmissions = this.submissions.stream()
+                .map(s -> "DRAFT".equals(s.getStatus()) && !actorId.equals(s.getReviewerId())
+                        ? new SubmissionSummaryItem(s.getSubmissionId(), s.getStage(), s.getReviewerId(),
+                                s.getRevisionNo(), s.getStatus(), null, s.getSubmittedAt())
+                        : s)
+                .collect(java.util.stream.Collectors.toList());
+        return new ReviewCaseDetailView(caseId, projectId, batchId, hospitalId, status, reviewerId,
+                rereviewerId, medicalRecordType, sourceCaseKey,
+                initialReviewScore, finalScore, createdAt, assignedAt, dueAt, closedAt, cancelledAt,
+                latestInitialSubmissionId, scoreSheetVersionRef, visibleSubmissions, latestRereviewSubmissionId,
+                projectionType, actorRole, isOwner, initialReviewContext, rereviewContext)
+                .withUpdatedAt(updatedAt).withInitialReviewFixed(initialReviewFixed);
+    }
+
     public ReviewCaseDetailView enrich(String projectionType, String actorRole, boolean isOwner,
                                        InitialReviewBootstrapView initialReviewContext,
                                        RereviewBootstrapView rereviewContext) {

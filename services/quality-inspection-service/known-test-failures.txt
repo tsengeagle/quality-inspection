@@ -6,10 +6,3 @@
 # 本清單只能縮短。測試變綠後，在同一個修改裡把它從清單移除。
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
-# D-122：別人的草稿只有作者讀得到。程式在建構 PR 改，改好之後刪掉。
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/case_detail_hides_the_score_of_another_users_draft_from_a_manager
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/case_detail_hides_the_score_of_the_rereview_draft_from_the_initial_reviewer
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_submission_detail_of_another_users_draft_for_a_manager
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_submission_detail_of_another_users_draft_for_an_auditor
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_submission_detail_of_the_rereview_draft_for_the_initial_reviewer
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/a_rejected_draft_read_leaves_no_reader_record
