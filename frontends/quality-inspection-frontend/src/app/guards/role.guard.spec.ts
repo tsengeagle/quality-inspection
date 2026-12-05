@@ -1,5 +1,5 @@
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
-import { ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, DefaultUrlSerializer, Router } from '@angular/router';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { ActorContext } from '@core/actor-context/actor-context.model';
@@ -30,6 +30,9 @@ class ActorContextServiceStub {
   }
 }
 
+const FORBIDDEN = new DefaultUrlSerializer().parse('/forbidden');
+const routerStub = { createUrlTree: () => FORBIDDEN } as unknown as Router;
+
 describe('RoleGuard', () => {
   it('allows a route when the canonical actor role satisfies route data', async () => {
     const actorContextService = new ActorContextServiceStub();
@@ -42,7 +45,8 @@ describe('RoleGuard', () => {
     });
     const guard = new RoleGuard(
       actorContextService as unknown as ActorContextService,
-      new AccessControlService(actorContextService as unknown as ActorContextService)
+      new AccessControlService(actorContextService as unknown as ActorContextService),
+      routerStub
     );
     const route = new ActivatedRouteSnapshot();
     route.data = { roles: ['HOSPITAL_MANAGER'] };
@@ -61,24 +65,26 @@ describe('RoleGuard', () => {
     });
     const guard = new RoleGuard(
       actorContextService as unknown as ActorContextService,
-      new AccessControlService(actorContextService as unknown as ActorContextService)
+      new AccessControlService(actorContextService as unknown as ActorContextService),
+      routerStub
     );
     const route = new ActivatedRouteSnapshot();
     route.data = { roles: ['HOSPITAL_MANAGER'] };
 
-    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(false);
+    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(FORBIDDEN);
   });
 
   it('denies guarded routes when role context is not available yet', async () => {
     const actorContextService = new ActorContextServiceStub();
     const guard = new RoleGuard(
       actorContextService as unknown as ActorContextService,
-      new AccessControlService(actorContextService as unknown as ActorContextService)
+      new AccessControlService(actorContextService as unknown as ActorContextService),
+      routerStub
     );
     const route = new ActivatedRouteSnapshot();
     route.data = { roles: ['SYSTEM_ADMIN'] };
 
-    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(false);
+    await expectAsync(firstValueFrom(guard.canActivate(route, {} as never))).toBeResolvedTo(FORBIDDEN);
   });
 
   it('applies the same policy to child routes', async () => {
@@ -92,7 +98,8 @@ describe('RoleGuard', () => {
     });
     const guard = new RoleGuard(
       actorContextService as unknown as ActorContextService,
-      new AccessControlService(actorContextService as unknown as ActorContextService)
+      new AccessControlService(actorContextService as unknown as ActorContextService),
+      routerStub
     );
     const route = new ActivatedRouteSnapshot();
     route.data = { roles: ['HOSPITAL_MANAGER'] };
