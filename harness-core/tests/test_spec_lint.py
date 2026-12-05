@@ -1319,6 +1319,21 @@ class SpecLintV2Test(unittest.TestCase):
                     '        "entries[*].inner": [x]\n')
         self.assert_blocked("欄位 entries 是物件的清單")
 
+    def test_object_type_counts_even_when_it_is_not_declared(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change("specs/review-case/usecases.yaml", "list<RevisionEntry>", "list<NotDeclaredAnywhere>")
+        self.change(self.EXAMPLES, '        "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]\n', "")
+        self.assert_blocked("欄位 entries 是物件的清單")
+
+    def test_dot_inside_a_selector_is_not_a_deeper_level(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.EXAMPLES, '        "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]\n',
+                    '        "entries[submittedAt=2026-11-19T09:00:00.5Z]": [submissionId, stage, revisionNo, status, submittedAt]\n')
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
     def test_actor_with_a_second_role_does_not_count(self):
         self.write("specs/spec-profile.yaml", self.CLOSED)
         self.close_the_list()

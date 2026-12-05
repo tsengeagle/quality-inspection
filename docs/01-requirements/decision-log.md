@@ -5199,7 +5199,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 1. **範圍是 `actor.roles` 有 `SYSTEM_ADMIN` 的每一支查詢（S-1 選 A）**。現在是 17 支（review-case 8、review-project 3、sampling-batch 2、score-sheet 4）。用角色定範圍，新增查詢時不用有人判斷它算不算。
 2. **算數的範例（S-2）**：執行者只有 `SYSTEM_ADMIN` 一個角色；結果是 `SUCCESS`；`then` 或 `observe` 的 `expect` 有 `only`。
-3. **封閉的深度（S-3 選 B）**：`only` 必須有路徑 `.`；輸出第一層裡型別是物件或物件清單的欄位，要嘛在 `only` 有第一層的路徑，要嘛列在 `absent`。第二層以下不檢查。
+3. **封閉的深度（S-3 選 B）**：`only` 必須有路徑 `.`；輸出第一層裡型別是物件或物件清單的欄位，要嘛在 `only` 有第一層的路徑，要嘛列在 `absent`。型別不是純量就算物件，不管有沒有寫在 `output_types`。第二層以下不檢查。
 4. **沒有豁免的寫法（S-4 選 A）**。
 5. **沒有明文的三組照現況封閉（S-5 選 A）**：白名單管的是案件的內容。稽核紀錄的八欄（誰、什麼時候、做了什麼動作，沒有 `detail`）、統計數字、抽選批次的筆數與規則快照不是案件的內容，`SYSTEM_ADMIN` 可以看。專案與評分表是設定，`SYSTEM_ADMIN` 看得到全部欄位。寫進 `permission-matrix.md` §5.1。
 6. **順帶處理（S-6）**：提交明細的範例補上 `only`（`permission-matrix.md` 原本就寫它有）；案件列表與匯出的範例補上最外層，匯出另補 `summary`。分頁的四個欄位沒有寫進 `usecases.yaml` 的輸出欄位表，**不在這一題處理**，另外立題。
@@ -5211,6 +5211,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **起因**：題目清單第 11 題；漏網紀錄 E-10（案件列表）、E-11（匯出）共同的成因——白名單是一張表，「哪些查詢要套用它」沒有清單。
 - **檢查打開時的結果**：17 支裡 2 支已經符合（案件詳情、修訂歷程），15 支被擋下：11 支有 `SYSTEM_ADMIN` 的範例但沒有封閉或封得不完整，4 支完全沒有 `SYSTEM_ADMIN` 的範例（專案明細、專案版本、評分表章節、評分表版本）。
 - **補的範例**：11 支在既有的範例加上 `only`；4 支新增範例。評分表章節另外封閉了第二層（章節裡的題目），這是範例自己寫的，檢查不要求。
+- **審查後的修正（PR #286，Codex）**：第一版只把寫在 `output_types` 的型別當成物件，而 review-project、score-sheet 沒有 `output_types`，所以專案列表、評分表列表、評分表章節三支的清單欄位不會被要求封閉。改成「不是純量就算物件」；把專案列表的 `items[*]` 拿掉實測，會被擋下。另外，中括號裡的點號（`a[k=1.5]`）不再被當成下一層。
 - **沒有找到新的漏網**：補完之後全部通過，表示現況沒有超出這次寫下的清單。清單是照現況寫的；第 5 點是負責人對「現況可以接受」的裁決。
 - **驗證**（本機，JDK 17、Python 3.13）：
 
@@ -5219,7 +5220,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
   | `spec_lint`（打開檢查、補範例之前） | 未通過，15 支 |
   | `spec_lint`（補範例之後） | 通過 |
   | `./gradlew cleanTest test` | 2039 個測試，0 失敗；`enforced-problems: 0`；已知失敗 0 筆 |
-  | `python -m unittest harness-core/tests/test_spec_lint.py` | 154 個通過（新增 10 個：每個案例改壞一處，確認被擋下） |
+  | `python -m unittest harness-core/tests/test_spec_lint.py` | 156 個通過（新增 12 個：每個案例改壞一處，確認被擋下） |
   | `harness-core/tests` 全部 | 本機沒有 `ssh-keygen`，`test_law_check.py` 有 34 個案例在改動之前就無法執行；以 CI 的 `law-selftest` 為準 |
 
 - **這條檢查守不到的**：

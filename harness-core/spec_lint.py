@@ -1300,17 +1300,19 @@ CONFLICT_MIDDLE = b"=" * 7
 CONFLICT_SKIPPED_DIRS = ("node_modules",)
 
 
-def structured_output_fields(agg, usecase):
+# D-123：型別詞彙裡不是物件的型別。其餘的名稱一律當成物件——
+# 不看它有沒有寫在 output_types，沒有宣告的型別不會因此逃過檢查。
+SCALAR_TYPE = re.compile(r"^(id|text|int|bool|boolean|datetime|date|decimal(\(\d+\))?|enum\s+\S+|ref\s+\S+)$")
+BRACKETED = re.compile(r"\[[^\]]*\]")
+
+
+def structured_output_fields(usecase):
     """D-123：輸出的第一層裡，型別是物件或物件清單的欄位。回傳 [(欄位, 是不是清單)]。
 
-    型別寫成 output_types 裡的名稱（可以帶目錄：<目錄>.<名稱>），或 list<名稱>、set<名稱>。
+    型別不是純量（SCALAR_TYPE）就算物件；list<T>、set<T> 看 T。
     """
     def known(type_name):
-        head, dot, tail = type_name.rpartition(".")
-        owner = agg.peers.get(head) if dot else agg
-        doc = owner.docs.get("usecases.yaml") if owner is not None else None
-        types = doc.get("output_types") if isinstance(doc, dict) else None
-        return isinstance(types, dict) and tail in types
+        return not SCALAR_TYPE.match(type_name)
 
     output = usecase.get("output") if isinstance(usecase.get("output"), dict) else {}
     found = []
@@ -1324,7 +1326,7 @@ def structured_output_fields(agg, usecase):
     return found
 
 
-def closed_output_problems(agg, usecase, assertion):
+def closed_output_problems(usecase, assertion):
     """D-123：一個斷言要算「封閉」還缺什麼。沒有缺就回傳空清單。"""
     only = assertion.get("only")
     if not isinstance(only, dict) or not only:
@@ -1332,10 +1334,12 @@ def closed_output_problems(agg, usecase, assertion):
     problems = []
     if "." not in only:
         problems.append("only 沒有封閉最外層（路徑 .）")
-    first_level = lambda path: isinstance(path, str) and "." not in path and re.match(r"^[A-Za-z_]\w*", path)
+    # 中括號裡的條件可以有點號（a[k=1.5]），算層數時先拿掉
+    first_level = lambda path: (isinstance(path, str) and "." not in BRACKETED.sub("", path)
+                                and re.match(r"^[A-Za-z_]\w*", path))
     closed = {first_level(p).group(0) for p in only if p != "." and first_level(p)}
     absent = {first_level(p).group(0) for p in assertion.get("absent") or [] if first_level(p)}
-    for field, many in structured_output_fields(agg, usecase):
+    for field, many in structured_output_fields(usecase):
         if field not in closed and field not in absent:
             problems.append("欄位 %s 是物件%s，要在 only 封閉（路徑 %s），或列在 absent"
                             % (field, "的清單" if many else "", field + "[*]" if many else field))
@@ -1365,7 +1369,7 @@ def check_closed_outputs(aggregates, roles):
                     agg.error(where, "%s 讀得到這支查詢，卻沒有以只有 %s 角色的操作者成功執行的範例；"
                                      "要有一個，並用 only 封閉輸出" % (role, role))
                     continue
-                graded = [(closed_output_problems(agg, usecase, assertion), example) for example, assertion in mine]
+                graded = [(closed_output_problems(usecase, assertion), example) for example, assertion in mine]
                 if any(not problems for problems, _ in graded):
                     continue
                 problems, example = min(graded, key=lambda item: (item[0] == ["沒有 only"], len(item[0]), item[1]))
