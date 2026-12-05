@@ -21,6 +21,8 @@
     "build:production": "ng build --configuration=production",
     "typecheck": "ng build --configuration=development && npm run typecheck:e2e",
     "typecheck:e2e": "tsc -p e2e/tsconfig.json",
+    "contract:generate": "node tools/contract/generate.js",
+    "test:contract": "node --test tools/contract/contract-types.test.js",
     "test": "ng test",
     "test:unit": "ng test",
     "test:ci": "ng test --no-watch --code-coverage",
@@ -29,7 +31,7 @@
     "test:e2e": "playwright test",
     "e2e:headed": "playwright test --headed",
     "test:e2e:headed": "playwright test --headed",
-    "verify:frontend": "npm run typecheck && npm run test:unit:ci",
+    "verify:frontend": "npm run typecheck && npm run test:contract && npm run test:unit:ci",
     "lint": "echo 'lint not yet configured'"
   },
   "dependencies": {
@@ -58,6 +60,7 @@
     "@types/jasmine": "~4.0.0",
     "@types/node": "^16.11.0",
     "jasmine-core": "~4.3.0",
+    "js-yaml": "^3.14.2",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.1.0",
     "karma-coverage": "~2.2.0",
