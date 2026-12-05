@@ -4640,3 +4640,44 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/03-contracts/api-spec.md` §10.1、§10.3；`docs/05-ui/` 的 UI-009、UI-011
 - `docs/harness/25-topic-backlog.md`、`docs/harness/README.md`、草稿 59
 - 後續：後端的建構 PR（`ReviewCaseQueryAdapter` 的列表投影、`GetCaseAssignmentContextUseCase`）
+
+---
+
+## D-111 — 案件詳情的截止日是目前階段的期限；三個頁面顯示截止日
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/60-case-detail-due-date-draft.md` 的 U-1～U-7 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 U-n）。規則是 `RC-DTV-05`。接續 D-110 第 7 點。
+
+1. **詳情的 `dueAt` 是目前階段的期限（U-1 選 A）**：案件詳情（`GetReviewCaseDetail`，`GET /review-cases/{caseId}`）的 `dueAt` 與案件列表（RC-LST-08）同一套定義：待複審（`PENDING_REREVIEW`）、複審中（`REREVIEW_IN_PROGRESS`）是複審期限，還沒有指派複審醫師時是 `null`；其他狀態是初審期限。欄位與 HTTP 契約的形狀不變。
+2. **複審醫師的盲審投影跟著改（U-2）**：複審階段拿到的是指派複審時給他的期限。複審期限不是 D-033 保護的內容。
+3. **`SYSTEM_ADMIN` 的 metadata 白名單不加 `dueAt`（U-3 選 A）**：RC-DTV-04 不變。
+4. **案件詳情頁（UI-010）顯示截止日（U-4 選 A）**：案件摘要區加一格「截止日」，顯示 `dueAt`（台北時間），沒有值顯示「—」。metadata 形狀不顯示這一格。
+5. **初審、複審作業頁只在自己的階段顯示（U-5 選 A）**：初審作業頁（UI-012）在待初審、初審中顯示 `dueAt`；複審作業頁（UI-013）在待複審、複審中顯示；其他狀態顯示「—」。理由：第 1 點之後，案件進入複審時 `dueAt` 是複審的期限，不能在初審作業頁當成初審醫師的截止日。
+6. **不標示逾期（U-6 選 A）**：三個頁面都只顯示日期時間。比照 D-095 第 6 點（列表不顯示逾期）；要做另立一題。
+7. **範例（U-7）**：新增 5 個。初審中由初審醫師讀（初審期限）、待複審已指派由複審醫師讀（複審期限）、複審中（複審期限）、待複審未指派（沒有 `dueAt`）、已結案（初審期限）。
+8. **凍結三個範例**：下列範例在現在的程式上是紅的，凍結在 `known-test-failures.txt`，由後端的建構 PR 解凍：`detail_due_date_is_the_rereview_deadline_for_the_rereviewer`、`detail_due_date_is_the_rereview_deadline_in_rereview`、`detail_due_date_is_empty_while_rereview_waits_for_a_rereviewer`。
+9. **分批**：本裁決的修法 PR（規則、範例、`known-test-failures.txt`、`api-spec.md`、UI-010／UI-012／UI-013 的頁面規格）→ 後端的建構 PR（詳情的投影，解凍範例）→ 前端的建構 PR（三個頁面顯示截止日；`live-run.js` 加斷言）。建構 PR 依 D-097 要等本裁決併入主線。
+
+### Relationship / Evidence
+
+- **起因**：D-110 第 7 點留下的題目。D-110 之後，列表的 `dueAt` 與分派頁的 `effectiveDueAt` 都是目前階段的期限，只剩詳情一律是初審期限。
+- **查到的事實**（草稿 60 第二節）：後端的 `ReviewCaseQueryAdapter.toDetailView` 不看狀態，一律回初審期限；`GetReviewCaseDetail` 原本沒有任何規則說 `dueAt` 是哪一個期限；前端沒有任何畫面顯示詳情的 `dueAt`（整個前端只有列表的「截止日」欄顯示期限），而 UI-010、UI-012、UI-013 的「建議內容」都列了截止日。所以現在沒有使用者看得到錯的日期；不先立法就照頁面規格做出來，複審醫師在複審作業頁看到的會是初審期限（與實測的 Y-07 同樣的錯）。
+- **這不是程式違反律法**，是律法沒有說。
+- **範例與現在的程式**（本機，JDK 17，`./gradlew cleanTest test`）：只加範例、不動程式時，1982 個測試方法裡失敗的 3 個就是第 8 點列的，都是「回的是初審期限 2026-11-26」；另外 2 個新範例（初審中、已結案）在現在的程式上是綠的，記的是沒有變的部分。
+- **預期值的確認**：本機先把建構做出來（詳情的投影改用列表已有的 `currentStageDueAt`，一行），跑 `./gradlew cleanTest test`：1982 個測試方法，0 個失敗，既有的範例沒有一個因此變紅。建構另開 PR，沒有放進本修法 PR。
+- **沒有驗證、沒有立法的**：對執行中的系統與真實資料庫（Oracle）的行為；匯出有沒有期限的欄位；修正歷史頁（UI-014）要不要顯示期限；逾期的標示（第 6 點）。
+- **與既有裁決的關係**：延伸 D-110（列表與分派頁）、D-095（階段的分法）；不改 D-033、D-037、D-094（投影與白名單）。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`GetReviewCaseDetail` 的 RC-DTV-05）
+- `specs/review-case/examples.yaml`
+- `services/quality-inspection-service/known-test-failures.txt`
+- `docs/03-contracts/api-spec.md` §10.2；`docs/05-ui/` 的 UI-010、UI-012、UI-013
+- 草稿 `docs/harness/60-case-detail-due-date-draft.md`（在 #257）
+- 後續：後端的建構 PR（`ReviewCaseQueryAdapter.toDetailView`）、前端的建構 PR

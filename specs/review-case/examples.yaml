@@ -2347,6 +2347,53 @@ examples:
       as: manager_h1
     then: { result: REJECTED, code: BAD_REQUEST }
 
+  # ---------- 讀取：案件詳情的截止日是目前階段的期限（D-111） ----------
+  # 準備步驟給的期限：初審 2026-11-26，複審 2026-12-03。與列表相同（RC-LST-08）。
+
+  - name: detail_due_date_is_the_initial_deadline_in_initial_review
+    basis: [RC-DTV-05]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: GetReviewCaseDetail, as: reviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { status: INITIAL_REVIEW_IN_PROGRESS, dueAt: "2026-11-26T23:59:59Z" }
+
+  # 複審醫師讀自己的案件，拿到的是指派複審時給他的期限，不是初審的期限。
+  - name: detail_due_date_is_the_rereview_deadline_for_the_rereviewer
+    basis: [RC-DTV-05, RC-DTV-03]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: GetReviewCaseDetail, as: rereviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { status: PENDING_REREVIEW, rereviewerId: u-rr1, dueAt: "2026-12-03T23:59:59Z" }
+
+  - name: detail_due_date_is_the_rereview_deadline_in_rereview
+    basis: [RC-DTV-05]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { status: REREVIEW_IN_PROGRESS, dueAt: "2026-12-03T23:59:59Z" }
+
+  # 待複審、還沒有指派複審醫師：等的是管理者，沒有任何人的期限在跑。
+  - name: detail_due_date_is_empty_while_rereview_waits_for_a_rereviewer
+    basis: [RC-DTV-05]
+    given: [{ use: case_in_PENDING_REREVIEW }]
+    when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { status: PENDING_REREVIEW }
+      absent: [dueAt, rereviewerId]
+
+  # 已結案的案件指派過複審醫師，仍然是初審期限。
+  - name: detail_due_date_stays_the_initial_deadline_after_close
+    basis: [RC-DTV-05]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { status: CLOSED, dueAt: "2026-11-26T23:59:59Z" }
+
   # ---------- 讀取：案件詳情（D-084） ----------
 
   - name: manager_reads_the_full_case_detail
