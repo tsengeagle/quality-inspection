@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d120-enum-values-observed-gate",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:83b9087f204d7ba42019acee4de45e74859eab4e52f5a70826c17e9fae2e0e83",
+  "reviewed_commit": "03b688de691ad43e6657b0a27fed3bda462856c7",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAmvb4t2lHKOBC4F5MdgrUStxoA2qoXtXh4C43zilLfYI2TnrQuf3Cx\nRhOBPB9D0ITz9MKtBU3yIt4m5LJY3dwIAQAAAZ0=\n-----END SSH SIGNATURE-----\n"
+}
