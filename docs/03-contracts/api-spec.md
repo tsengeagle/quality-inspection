@@ -1050,6 +1050,7 @@ Accept: application/json
 * 複審醫師的盲審投影：沒有 `initialReviewScore`、`finalScore`；初審提交的 `totalScore` 是 `null`；`rereviewContext` 沒有 `initialTotalScore`、`finalScore`。初審醫師的身分與初審提交的 ID、版本、提交時間可見。`rereviewContext.initialReviewerName` 目前一律是 `null`，請用 `rereviewContext.initialReviewerId`（D-093 第 4 點）。
 * SYSTEM_ADMIN：只有 `caseId`、`caseStatus`、`projectName`、`hospitalId`、`reviewerId`、`rereviewerId`、`updatedAt`（D-094 第 9 點移除 `latestRevisionSummary`）。
 * 沒有 `rereviewRequired`、`finalConclusion`（D-084 第 9 點移除）。
+* `dueAt` 是**目前階段的期限**（D-111、RC-DTV-05），與列表（§10.1）相同：待複審、複審中是複審期限，還沒有指派複審醫師時是 `null`；其他狀態是初審期限。完整投影與盲審投影都一樣；SYSTEM_ADMIN 的白名單沒有 `dueAt`。
 
 #### 新增欄位（GAP-13）
 

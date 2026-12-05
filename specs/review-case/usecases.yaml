@@ -1287,6 +1287,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ doc: docs/02-ddd/permission-matrix.md, section: "§5.1" }, { decision: D-037 }, { rule: RC-INV-02 }]
+      - id: RC-DTV-05
+        when: 操作者拿到的是完整投影或盲審投影（HOSPITAL_MANAGER、AUDITOR、REVIEWER、REREVIEWER）
+        text: dueAt 是目前階段的期限，與案件列表相同（RC-LST-08）。待複審（PENDING_REREVIEW）、複審中（REREVIEW_IN_PROGRESS）是複審期限，還沒有指派複審醫師時是 null；其他狀態是初審期限（還沒有指派初審醫師時是 null）。SYSTEM_ADMIN 的 metadata 白名單沒有 dueAt（RC-DTV-04）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-111 }, { decision: D-110 }]
       - id: RC-DTC-01
         when: 操作者是本案的初審醫師
         text: initialReviewContext 的 pageMode、allowedActions：有自己的草稿是 EDIT_DRAFT（SAVE_INITIAL_REVIEW_DRAFT、SUBMIT_INITIAL_REVIEW）；有已提交的是 REVISION（REVISE_INITIAL_REVIEW，案件是 INITIAL_REVIEW_COMPLETED、未固定且是目前有效的提交時另有 FIX_INITIAL_REVIEW）；都沒有是 NEW_INITIAL_REVIEW（START_INITIAL_REVIEW）。結案、取消、固定後是 READONLY_BLOCKED（CASE_ALREADY_CLOSED、CASE_ALREADY_CANCELLED、INITIAL_REVIEW_FIXED）

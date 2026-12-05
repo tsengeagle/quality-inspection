@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d111-case-detail-due-date",
+  "decision": "D-111",
+  "reason": "D-111 的修法 PR：案件詳情的 dueAt 是目前階段的期限（RC-DTV-05），與列表（RC-LST-08）同一套定義；範例新增 5 個，現在的程式上是紅的 3 個凍結在已知失敗清單，由後端的建構 PR 解凍；api-spec 與 UI-010、UI-012、UI-013 的頁面規格跟著改（三個頁面顯示截止日）",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}
