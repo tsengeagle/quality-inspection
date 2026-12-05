@@ -1,4 +1,4 @@
-// 對執行中的後端實測，有斷言的版本（2026-12-04；2026-12-05 改成 D-109 的行為，並補上 D-110 的截止日與 #252 的前端修正）。
+// 對執行中的後端實測，有斷言的版本（2026-12-04；2026-12-05 改成 D-109 的行為，並補上 D-110 的截止日、#252 的前端修正、Y-06 與逐題得分）。
 // 用法：node live-run.js      後端在 :8080、前端（套了 standalone-actor-switch.patch）在 :4200；Node 18 以上。
 // 每次都自己建立一個新的專案與案件，所以可以對同一個後端重複跑。有任何一項不符就以 1 結束。
 const { open, close, BE, token } = require('./lib');
@@ -296,6 +296,28 @@ async function dueCell(s, caseId) {
       eq(`${label}：「我管理的專案」頁籤${expected ? '有' : '沒有'}（Y-08）`, await s.has('[data-testid=case-list-tab-managed-projects]'), expected);
     });
   }
+
+  // ---------- Y-06：畫面與已載入的草稿相同時，提交不再先保存一次（UI-012 §12.3） ----------
+  console.log('\nC：保存草稿之後重開再提交（Y-06）');
+  await as(REV3, async s => {
+    await s.goto(`/cases/${C}/initial-review`);
+    await s.click('button:has-text("開始初審")', 1200);
+    await s.page.locator('[data-testid=initial-review-item-I1-input]').check();
+    await s.page.locator('[data-testid=initial-review-item-I2-input]').fill('11');
+    await s.page.locator('input[type=radio]').nth(0).check();
+    await s.click('button:has-text("保存草稿")');
+    await s.goto(`/cases/${C}/initial-review`);
+    eq('重開之後畫面是保存的草稿', await s.page.locator('[data-testid=initial-review-item-I2-input]').inputValue(), '11');
+    await s.click('button:has-text("提交初審")', 1500);
+    eq('提交初審：200', s.calls('POST', /initial-review\/submit$/).map(a => a.s), [200]);
+    eq('整段只有「保存草稿」那一次草稿請求，提交時沒有多保存一次（Y-06）', s.calls('POST', /initial-review\/draft$/).map(a => a.s), [200]);
+  });
+  const c = (await api('GET', `/review-cases/${C}`, REV3)).data;
+  eq('C：狀態與初審分數（20 + 11 + 10）', [c.status, c.initialReviewScore], ['INITIAL_REVIEW_COMPLETED', 41]);
+  await as(MGR, async s => {
+    await s.goto(`/cases/${C}`);
+    eq('管理者：C 的詳情頁顯示每一題的得分（UI-010 §4.5.1）', await Promise.all(['I1', 'I2', 'I3'].map(i => s.page.locator(`[data-testid=case-detail-initial-answers-item-${i}-score]`).innerText().then(t => t.trim()))).catch(e => String(e).slice(0, 200)), ['得分 20', '得分 11', '得分 10']);
+  });
 
   // ---------- 種子資料（Y-05） ----------
   console.log('\n種子資料');

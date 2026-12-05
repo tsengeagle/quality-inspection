@@ -374,7 +374,7 @@ describe('CaseDetailPageComponent', () => {
     function submission(overrides: Partial<SubmissionDetailViewModel>): SubmissionDetailViewModel {
       return {
         submissionId: 'SUB-I-1', caseId: 'CASE-010', stage: 'INITIAL', revisionNo: 1, status: 'SUBMITTED',
-        reviewerId: 'reviewer-1', answers: [{ itemId: 'ITEM-1', answerValue: '24' }, { itemId: 'ITEM-2', answerValue: 'true' }],
+        reviewerId: 'reviewer-1', answers: [{ itemId: 'ITEM-1', answerValue: '24', derivedScore: 24 }, { itemId: 'ITEM-2', answerValue: 'true' }],
         comment: '初審的評語', totalScore: 34, submittedAt: '2026-12-01T02:00:00Z', maskedFields: [], ...overrides
       };
     }
@@ -416,6 +416,7 @@ describe('CaseDetailPageComponent', () => {
         expect(el('case-detail-initial-answers-comment')?.textContent).toContain('初審的評語');
         expect(el('case-detail-initial-answers')?.textContent).toContain('病歷完整');
         expect(el<HTMLInputElement>('case-detail-initial-answers-item-ITEM-1-input')?.value).toBe('24');
+        expect(el('case-detail-initial-answers-item-ITEM-1-score')?.textContent?.trim()).toBe('得分 24');
         expect(el<HTMLInputElement>('case-detail-initial-answers-item-ITEM-1-input')?.disabled).toBeTrue();
         expect(el<HTMLInputElement>('case-detail-initial-answers-item-ITEM-2-true')?.checked).toBeTrue();
 

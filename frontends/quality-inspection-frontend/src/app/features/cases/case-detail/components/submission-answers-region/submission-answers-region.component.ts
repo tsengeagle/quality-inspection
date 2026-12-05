@@ -52,6 +52,7 @@ export type ScoreSheetLoadState = 'LOADING' | 'LOADED' | 'FAILED';
           [testIdPrefix]="testIdPrefix"
           [sections]="sections"
           [answers]="answersOf(state.detail)"
+          [itemScores]="state.detail.answers"
           [disabled]="true">
         </app-score-sheet-answer-form>
       </ng-container>

@@ -114,6 +114,23 @@ describe('ScoreSheetAnswerFormComponent', () => {
     expect(controls.every(control => control.disabled)).toBeTrue();
   });
 
+  // UI-010 §4.5.1：案件詳情頁的作答內容區顯示每一題的得分；作業頁不給 itemScores，不顯示。
+  it('shows the derived score of each answered item when item scores are given', () => {
+    component.itemScores = [{ itemId: 'I1', derivedScore: 12.5 }, { itemId: 'I2', derivedScore: 0 }, { itemId: 'I3', derivedScore: null }];
+    render([item('I1'), item('I2'), item('I3'), item('I4')]);
+
+    expect(el('review-item-I1-score')?.textContent?.trim()).toBe('得分 12.5');
+    expect(el('review-item-I2-score')?.textContent?.trim()).toBe('得分 0');
+    expect(el('review-item-I3-score')).toBeNull();
+    expect(el('review-item-I4-score')).toBeNull();
+  });
+
+  it('shows no derived score when item scores are not given', () => {
+    render([item('I1')], [{ itemId: 'I1', answerValue: '10' }]);
+
+    expect(el('review-item-I1-score')).toBeNull();
+  });
+
   it('says so when the score type is not supported', () => {
     render([item('I1', { scoreType: 'OBJECT' })]);
 
