@@ -1,6 +1,6 @@
 # 草稿 78：`frontend-check` 判斷 PR 有沒有動到前端的那一段
 
-狀態：**待裁決**（2026-12-05 起草）。題目清單第 3 題剩下的一項；負責人 2026-12-05 決定要驗 D-105 的跳過條件，驗的結果在 `docs/review/gate-experiments-2026-12-05.md` 第九節。本文件不是律法。
+狀態：**已裁決（D-129，2026-12-05）**。F-1～F-5 照建議；F-4 的位置後來改成 `.github/workflows/`（見該列）。題目清單第 3 題剩下的一項；負責人 2026-12-05 決定要驗 D-105 的跳過條件，驗的結果在 `docs/review/gate-experiments-2026-12-05.md` 第九節。本文件不是律法。
 
 ## 起因
 
@@ -33,14 +33,14 @@ fi
 
 影響的大小：兩種都要「整個 PR 在前端只有這種修改」才會發生；前端目前沒有中文檔名的檔案；判錯的 PR 合併之後，`main` 的 push 仍然全跑，錯會在合併之後被看到。所以是「晚一步發現」，不是「永遠看不到」。
 
-## 待裁決的題目
+## 題目與裁決
 
 | 題號 | 題目 | 選項 | 建議 |
 |---|---|---|---|
 | F-1 | 兩種判錯要不要修 | (a) 修：指令改成 `git -c core.quotePath=false diff --no-renames --name-only HEAD^1 HEAD`；(b) 不修，記為已知的限制 | **(a)**。改動只有一行；在 14 個情境上試過，全部相符（實驗紀錄第九節） |
 | F-2 | 判斷要不要有測試 | (a) 把情境腳本放進 CI：每次從 workflow 取出那一段，對 14 個情境跑，有不符就失敗；(b) 把判斷抽成獨立的腳本檔再加測試；(c) 不加，情境腳本留在 `docs/review/` 供人手動重跑 | **(a)**。腳本本來就是「從 workflow 取出原文」來跑，測到的是真正在用的那一段，不必為了測試搬動它；(b) 多一個檔案、多一層呼叫，換不到更多保護 |
 | F-3 | （F-2 選 a 時）這一步放在哪個 job | (a) `frontend-check`，放在判斷那一步之後；(b) `law-selftest`（它本來就是「閘門自己的測試」，Linux 與 Windows 各跑一次） | **(a)**。判斷只在 Linux 的 `frontend-check` 執行，測試跟著它最直接；腳本用到 `bash` 與 `git`，在 Windows 上跑沒有對應的實際用途。跑一次約 2 秒 |
-| F-4 | （F-2 選 a 時）情境腳本放在哪裡 | (a) `harness-core/tests/` 旁邊另立 `harness-core/ci/frontend_scope_cases.py`；(b) `.github/workflows/` 底下；(c) 留在 `docs/review/tools-2026-12-05/` | **(a)**。它成為閘門的一部分，就該在律法路徑，改它要簽章；`harness-core/` 已經是律法路徑，不必改 `law/manifest.txt`。(c) 的位置不受保護，可以被建構 PR 改掉 |
+| F-4 | （F-2 選 a 時）情境腳本放在哪裡 | (a) `harness-core/tests/` 旁邊另立 `harness-core/ci/frontend_scope_cases.py`；(b) `.github/workflows/` 底下；(c) 留在 `docs/review/tools-2026-12-05/` | 起草時建議 (a)，**裁決是 (b)**：`.github/workflows/frontend_scope_cases.py`。起草修法時發現 (a) 違反 `harness-core/README.md` 的規則（那個目錄不含專案專屬的內容，裡面的程式不得引用目錄外的路徑），負責人同日改選 (b)。(b) 同樣是律法路徑，不必改 `law/manifest.txt`；GitHub 只把 `.yml`、`.yaml` 當 workflow |
 | F-5 | 測試不符時怎麼處理 E2E | (a) 測試那一步失敗，job 失敗；(b) 只警告，並強制全跑 | **(a)**。與其他閘門的自我測試一致（D-125、D-126） |
 
 ## 不做的
@@ -56,7 +56,7 @@ fi
 驗證的方式（寫進 PR 的描述）：
 
 1. 改指令之前，情境腳本的 S12、S13 不符（紅）；改之後 14 個全部相符（綠）。
-2. 把判斷弄壞三種（預設改成 `e2e=false`、樣式拿掉 `frontends/`、條件反過來），情境腳本每一種都要失敗。
+2. 把判斷弄壞三種（預設改成 `e2e=false`、樣式拿掉 `frontends/`、條件反過來），情境腳本每一種都要失敗。（實際做了七種，全部失敗；表在 D-129 的 Evidence。）
 3. 修法 PR 自己改了 `frontend-check.yml`，會全跑；新的那一步在 GitHub 上的結果要看得到。
 
 ## 沒有確認的

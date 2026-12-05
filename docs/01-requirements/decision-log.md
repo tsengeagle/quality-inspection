@@ -5454,3 +5454,54 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/harness/12-escaped-defects.md`（E-06～E-10 的回應狀態）、`docs/harness/README.md`「接續工作的方式」第 4 點
 - 建構 PR：`services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/audit/`（第 3 點的測試）
 - 草稿 `docs/harness/77-escaped-defects-maintenance-draft.md`
+
+---
+
+## D-129 — `frontend-check` 判斷 PR 有沒有動到前端的那一段：修兩種判錯，並加上自己的測試
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/78-frontend-scope-detection-draft.md` 的 F-1～F-5 照建議裁決；F-4 的位置在起草修法時發現原建議違反 `harness-core/README.md` 的規則，負責人同日改選 `.github/workflows/`）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 F-n）。
+
+1. **修兩種判錯**：判斷的指令改成 `git -c core.quotePath=false diff --no-renames --name-only HEAD^1 HEAD`。把前端的檔案搬到 `frontends/` 以外、或前端只動到非 ASCII 檔名的檔案時，PR 都算動到前端。
+2. **判斷要有測試**：情境腳本每次從 workflow 把那一段原樣取出，在臨時的 git repo 上對各種 PR 執行，與應該的結果比對。不把判斷抽成獨立的腳本檔。
+3. **放在 `frontend-check`**：緊接在判斷那一步之後，每次都跑（不受跳過條件影響）。
+4. **腳本的位置**：`.github/workflows/frontend_scope_cases.py`。這個目錄已是律法路徑，改腳本與改 workflow 一樣要核准；不放 `harness-core/`（它不含專案專屬的內容，裡面的程式不得引用目錄外的路徑）。
+5. **不符就失敗**：有一個情境不符，那一步失敗，job 失敗。
+6. **不改 D-105 的範圍**：哪些路徑算動到前端、哪些步驟被跳過，都不變。
+7. **一張修法 PR，沒有建構 PR**。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 3 題剩下的一項。負責人 2026-12-05 決定要驗 D-105 的跳過條件；結果在 `docs/review/gate-experiments-2026-12-05.md` 第九節：GitHub 上三條路都有實際的執行；取出判斷對 14 種 PR 跑，S12（前端的檔案搬出去）、S13（中文檔名）動到前端卻判成跳過；判斷沒有測試。
+- **驗證**（本機）：
+
+  | 項目 | 結果 |
+  |---|---|
+  | 改指令之前跑情境腳本 | 不符 2 / 14（S12、S13），結束碼 1 |
+  | 改指令之後 | 不符 0 / 14，結束碼 0 |
+  | 預設改成 `e2e=false` | 失敗，不符 10 |
+  | 樣式拿掉 `frontends/` | 失敗，不符 7 |
+  | 條件反過來（`if !` 改成 `if`） | 失敗，不符 12 |
+  | `main` 的 push 也進入判斷 | 失敗，不符 1（S09） |
+  | 拿掉 `--no-renames` | 失敗，不符 1（S12） |
+  | 拿掉 `core.quotePath=false` | 失敗，不符 1（S13） |
+  | 比不出差異時不再全跑（指令後面加 `\|\| true`） | 失敗，不符 1（S10） |
+
+- **守不到的**：
+  - 後面兩步的 `if: steps.scope.outputs.e2e == 'true'` 被拿掉或改寫，情境腳本看不到（它只測輸出的值）。
+  - 情境只有 14 個；子模組、符號連結、只改檔案權限沒有試。
+  - 同時改判斷與情境腳本擋不下；兩者都是律法路徑，要負責人簽章。
+  - 情境是在本機的 git 上驗的；runner 上的結果要看修法 PR 自己的執行（它改了 `frontend-check.yml`，會全跑）。
+- **與既有裁決的關係**：D-105（跳過條件）——範圍不變，只修判斷的指令並加測試。D-125、D-126（閘門要有自己的測試）——同一個原則，用在 workflow 裡的判斷。
+- **閘門弱點的紀錄**（`03-harness-plan.md`「同日補做：D-105 的跳過條件」）：兩項的回應由本裁決完成。
+
+### Mapping
+
+- `.github/workflows/frontend-check.yml`
+- `.github/workflows/frontend_scope_cases.py`
+- 草稿 `docs/harness/78-frontend-scope-detection-draft.md`

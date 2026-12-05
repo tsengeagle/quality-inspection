@@ -31,6 +31,7 @@ jobs:
       # D-105：PR 沒有動到前端或這份 workflow 時，跳過安裝 Playwright 與 E2E（其餘步驟照跑）。
       # pull_request 的 HEAD 是合併提交，HEAD^1 是 base；兩者的差異就是這個 PR 帶來的修改。
       # 不是 pull_request（main 的 push），或比不出來時，一律全跑。
+      # D-129：--no-renames（搬走的檔案也要列出原本的路徑）、core.quotePath=false（中文檔名不加引號）。
       - name: detect frontend changes
         id: scope
         working-directory: .
@@ -38,13 +39,18 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           e2e=true
-          if [ "$EVENT_NAME" = "pull_request" ] && files=$(git diff --name-only HEAD^1 HEAD); then
+          if [ "$EVENT_NAME" = "pull_request" ] && files=$(git -c core.quotePath=false diff --no-renames --name-only HEAD^1 HEAD); then
             if ! printf '%s\n' "$files" | grep -qE '^(frontends/|\.github/workflows/frontend-check\.yml$)'; then
               e2e=false
             fi
           fi
           echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
           echo "e2e=$e2e"
+
+      # D-129：上面那一段判斷自己的測試。從這份 workflow 把它原樣取出，對各種 PR 跑一遍，有不符就失敗。
+      - name: detect frontend changes (self-test)
+        working-directory: .
+        run: python3 .github/workflows/frontend_scope_cases.py
 
       - uses: actions/setup-node@v4
         with:
