@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-05-d099-batch2-contract-generator",
+  "decision": "D-099",
+  "reason": "D-099 第 10 點的批 2：由 HTTP 契約產生前端型別的產生器與它的測試（tools/contract/，gate）。package.json 新增 contract:generate、test:contract 兩個指令，verify:frontend 加上 test:contract，並把產生器用到的 js-yaml 寫進 devDependencies（原本就在 lockfile 裡，是別的套件帶進來的 3.14.2，lockfile 只多一行宣告）；frontend-check 多一步執行產生器的測試。這一批不提交產生的型別檔，也不檢查型別檔與契約是否一致（批 3、批 4）",
+  "drafted_by": "claude-code",
+  "paths": [
+    "frontends/quality-inspection-frontend/tools/contract/",
+    "frontends/quality-inspection-frontend/package.json",
+    "frontends/quality-inspection-frontend/package-lock.json",
+    ".github/workflows/frontend-check.yml"
+  ]
+}

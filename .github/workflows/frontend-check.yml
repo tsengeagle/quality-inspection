@@ -59,6 +59,10 @@ jobs:
       - name: typecheck
         run: npm run typecheck
 
+      # D-099 批 2：由 HTTP 契約產生前端型別的產生器，它自己的測試（讀 repo 根目錄的 specs/）
+      - name: contract generator tests
+        run: npm run test:contract
+
       # karma.conf.js 預設 browsers 是 Chrome（有畫面）；CI 沒有顯示器，改用 ChromeHeadless
       - name: unit
         run: npm run test:unit:ci -- --browsers=ChromeHeadless

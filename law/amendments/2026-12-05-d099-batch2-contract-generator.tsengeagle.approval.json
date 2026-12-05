@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d099-batch2-contract-generator",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:3aabbe2369aeca3a83d19745d9d2258c24ffcff3148af72ae58c63afdfa5caaf",
+  "reviewed_commit": "a5c07a14ea4ebcaa7ace5cf27699bda618b387ef",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDZqb0mw5P+H8ZSluQygwE7K2HJPHGQ1qMhgh1ylJp4Gmi5H0OaQh77\nbkfFRrdcH76OHa4woA/eT0r7YRKXo7oNAQAAAWI=\n-----END SSH SIGNATURE-----\n"
+}
