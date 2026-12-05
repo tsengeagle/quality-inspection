@@ -315,6 +315,27 @@ class SamplingControllerApiTest {
                 .andExpect(jsonPath("$.data.selectedCases").isArray());
     }
 
+    // E-12：契約列舉的每個值都要有 HTTP 測試觀察到。排程的批次沒有經過 HTTP 的入口，直接存一筆已完成的再讀。
+    // 執行中的三個狀態（STARTED、COLLECTING_CANDIDATES、SAMPLING）這裡沒有測：執行中的批次 finishedAt 是 null，
+    // 契約寫必有，要先修契約（修法題目）。
+    @Test
+    void getBatchDetail_completedScheduledBatch_reportsScheduledMode() throws Exception {
+        String projectId = createAndActivateProject("Scheduled Batch Test");
+        SamplingBatch batch = SamplingBatch.start("batch-scheduled", projectId, ExecutionMode.SCHEDULED,
+                new RuleSnapshot("PV-" + projectId + "-v1", 1, "SS-001-v1", "SCHEDULED", null), Instant.now());
+        batch.recordCandidateCount(10, 8, 2);
+        batch.selectCases(java.util.List.of(new com.tzuchi.his.quality.inspection.domain.sampling.SelectedCaseRef(
+                "MR-001", "H001", com.tzuchi.his.quality.inspection.domain.common.MedicalRecordType.OUTPATIENT)));
+        batch.complete(Instant.now());
+        batchRepository.save(batch);
+
+        mockMvc.perform(get("/sampling-batches/batch-scheduled")
+                        .header("api-key", TestTokenFactory.hospitalManagerToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.data.executionMode").value("SCHEDULED"));
+    }
+
     @Test
     void getBatchDetail_notFound_shouldReturn404() throws Exception {
         mockMvc.perform(get("/sampling-batches/nonexistent")

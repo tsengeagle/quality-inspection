@@ -8,6 +8,7 @@ import com.tzuchi.his.quality.inspection.domain.common.ResourceNotFoundException
 import com.tzuchi.his.quality.inspection.domain.reviewcase.ReviewCase;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.ReviewCaseRepository;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.ReviewSubmission;
+import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.SubmissionStatus;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.ReviewSubmissionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,7 +45,10 @@ public class GetRevisionHistoryUseCase {
         List<ReviewSubmission> submissions = submissionRepository.findAllByCaseId(caseId);
         DomainRole role = accessPolicy.requireAccess(actor, reviewCase, submissions);
 
+        // D-119（RC-RVH-06）：歷程只列送出過的提交，草稿不列，對草稿的作者也一樣。
+        // 授權（上面）仍然看所有提交；這裡只決定列出哪些。
         List<ReviewSubmission> sorted = submissions.stream()
+                .filter(s -> s.getStatus() != SubmissionStatus.DRAFT)
                 .sorted(Comparator.comparing(ReviewSubmission::getStage)
                         .thenComparing(ReviewSubmission::getRevisionNo))
                 .collect(Collectors.toList());

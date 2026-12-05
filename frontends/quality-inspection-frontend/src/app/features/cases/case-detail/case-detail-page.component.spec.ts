@@ -214,17 +214,6 @@ describe('CaseDetailPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Revision 歷程');
   });
 
-  it('keeps legacy manager aliases scoped to foundation canonicalization only', () => {
-    render(buildDetail({
-      status: 'PENDING_REREVIEW',
-      actorRole: 'MANAGER',
-      projectionType: 'FULL',
-      isOwner: false
-    }));
-
-    expect(component.mode).toBe('FULL_CONTROL_CENTER');
-  });
-
   it('resolves role-limited access for owned reviewer cases', () => {
     render(buildDetail({
       status: 'PENDING_INITIAL_REVIEW',
@@ -413,7 +402,7 @@ describe('CaseDetailPageComponent', () => {
       fixture.detectChanges();
     }
 
-    for (const role of ['HOSPITAL_MANAGER', 'AUDITOR']) {
+    for (const role of ['HOSPITAL_MANAGER', 'AUDITOR'] as const) {
       it(`shows the effective initial and rereview answers item by item to ${role}`, () => {
         stubSubmissions();
         renderFull(buildDetail({ actorRole: role, status: 'REREVIEW_IN_PROGRESS', submissions: bothStages }));
@@ -475,7 +464,7 @@ describe('CaseDetailPageComponent', () => {
       expect(el('case-detail-rereview-answers-none')).not.toBeNull();
     });
 
-    for (const role of ['REVIEWER', 'REREVIEWER']) {
+    for (const role of ['REVIEWER', 'REREVIEWER'] as const) {
       it(`does not show or read the answers for ${role}`, () => {
         stubSubmissions();
         renderFull(buildDetail({ actorRole: role, isOwner: true, status: 'REREVIEW_IN_PROGRESS', submissions: bothStages }));

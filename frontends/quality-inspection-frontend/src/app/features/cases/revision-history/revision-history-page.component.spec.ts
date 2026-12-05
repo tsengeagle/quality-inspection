@@ -121,7 +121,7 @@ describe('RevisionHistoryPageComponent', () => {
   });
 
   it('resolves METADATA_HISTORY and shows the metadata compare notice', () => {
-    render(buildVm({ projectionType: 'METADATA_ONLY', actorRole: 'SYSTEM_ADMIN' }));
+    render(buildVm({ projectionType: 'METADATA_ONLY', actorRole: null }));
 
     expect(component.mode).toBe('METADATA_HISTORY');
     expect(component.showMetadataOnlyNotice).toBeTrue();
@@ -168,9 +168,9 @@ describe('RevisionHistoryPageComponent', () => {
     expect(component.stageTab).toBe('ALL');
   });
 
-  it('keeps legacy manager aliases compatible through foundation canonicalization only', () => {
+  it('defaults to ALL when the response has no actor role (metadata shape)', () => {
     activatedRouteStub.snapshot.queryParamMap = convertToParamMap({});
-    render(buildVm({ actorRole: 'MANAGER' }));
+    render(buildVm({ projectionType: 'METADATA_ONLY', actorRole: null }));
 
     expect(component.stageTab).toBe('ALL');
   });

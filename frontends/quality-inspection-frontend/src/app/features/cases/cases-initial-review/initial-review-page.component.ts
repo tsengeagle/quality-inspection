@@ -32,6 +32,21 @@ import { dueAtTextInStage, INITIAL_STAGE_STATUSES } from '../models/case-due-dat
 
 export type InitialReviewMode = 'NEW' | 'EDIT_DRAFT' | 'REVISION' | 'READONLY_BLOCKED';
 
+/** 不可作業原因的訊息（D-118 第 7 點）。用契約的列舉當鍵：契約多一個值而這裡沒有補，編譯就失敗。 */
+const INITIAL_BLOCKED_MESSAGES: Record<InitialReviewBlockedReason, string> = {
+  ROLE_DENIED: '您目前的身分不能執行初審作業。',
+  NOT_ASSIGNED_REVIEWER: '您不是本案目前指派的初審醫師，不能執行初審作業。',
+  CASE_ALREADY_CLOSED: '案件已結案，不能再執行初審作業。',
+  CASE_ALREADY_CANCELLED: '案件已取消，不能執行初審作業。',
+  INITIAL_REVIEW_FIXED: '初審已固定，不可再修改。',
+  CASE_NOT_IN_INITIAL_REVIEW_STAGE: '案件目前不在初審階段，不能執行初審作業。'
+};
+
+/** 後端沒有給原因，或執行時送了契約以外的值，用通用的訊息。 */
+function initialBlockedMessage(blockedReason: InitialReviewBlockedReason | null): string {
+  return (blockedReason && INITIAL_BLOCKED_MESSAGES[blockedReason]) || '案件目前不可執行初審作業。';
+}
+
 export interface InitialReviewContext {
   caseId: string;
   caseTitle: string;
@@ -139,16 +154,14 @@ export class InitialReviewPageComponent implements OnInit {
     if ((!backendMode && context.blockedReason) || ['CLOSED', 'CANCELLED'].includes(context.status)) {
       this.mode = 'READONLY_BLOCKED';
       this.modeLabel = 'READONLY_BLOCKED';
-      this.bannerMessage = '案件目前不可執行初審作業。';
+      this.bannerMessage = initialBlockedMessage(context.blockedReason);
       return;
     }
 
     if (backendMode === 'READONLY_BLOCKED') {
       this.mode = 'READONLY_BLOCKED';
       this.modeLabel = 'READONLY_BLOCKED';
-      this.bannerMessage = context.blockedReason === 'INITIAL_REVIEW_FIXED'
-        ? '初審已固定，不可再修改。'
-        : '案件目前不可執行初審作業。';
+      this.bannerMessage = initialBlockedMessage(context.blockedReason);
       return;
     }
 

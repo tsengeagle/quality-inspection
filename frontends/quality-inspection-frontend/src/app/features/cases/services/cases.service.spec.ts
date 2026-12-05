@@ -245,7 +245,7 @@ describe('CasesService', () => {
     expect(actual).toEqual({
       caseId: 'CASE-020',
       status: 'REREVIEW_IN_PROGRESS',
-      actorRole: '',
+      actorRole: null,
       projectionType: 'METADATA_ONLY',
       revisions: [
         {

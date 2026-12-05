@@ -11,7 +11,11 @@ import { ReviewFormSummaryStripComponent } from '../components/review-form-summa
 import { ReviewVersionSummaryRegionComponent } from '../components/review-version-summary-region/review-version-summary-region.component';
 import { ScoreSheetAnswerFormComponent } from '../components/score-sheet-answer-form/score-sheet-answer-form.component';
 import { StatusOrBlockedBannerComponent } from '../components/status-or-blocked-banner/status-or-blocked-banner.component';
-import { InitialReviewAction } from '../../../contract/http-contract.generated';
+import {
+  INITIAL_REVIEW_BLOCKED_REASON_VALUES,
+  InitialReviewAction,
+  InitialReviewBlockedReason
+} from '../../../contract/http-contract.generated';
 import { CaseDetailViewModel, CaseScoreSheetItem, CaseScoreSheetViewModel, CasesService } from '../services/cases.service';
 import { InitialReviewPageComponent } from './initial-review-page.component';
 
@@ -977,6 +981,52 @@ describe('InitialReviewPageComponent', () => {
       expect(casesService.getSubmissionDetail).not.toHaveBeenCalled();
       expect(testEl<HTMLInputElement>('initial-review-item-ITEM-1-input')?.value).toBe('');
       expect(testEl<HTMLInputElement>('initial-review-item-ITEM-1-input')?.disabled).toBeTrue();
+    });
+  });
+
+  describe('不可作業的原因都有自己的訊息（D-118 第 7 點）', () => {
+    const GENERIC = '案件目前不可執行初審作業。';
+    const EXPECTED: Record<InitialReviewBlockedReason, string> = {
+      ROLE_DENIED: '身分不能執行初審',
+      NOT_ASSIGNED_REVIEWER: '不是本案目前指派的初審醫師',
+      CASE_ALREADY_CLOSED: '案件已結案',
+      CASE_ALREADY_CANCELLED: '案件已取消',
+      INITIAL_REVIEW_FIXED: '初審已固定，不可再修改',
+      CASE_NOT_IN_INITIAL_REVIEW_STAGE: '不在初審階段'
+    };
+
+    function renderBlocked(blockedReason: InitialReviewBlockedReason | null): string {
+      render(buildDetail({
+        status: 'INITIAL_REVIEW_COMPLETED',
+        initialReviewContext: {
+          ...buildDetail().initialReviewContext!,
+          pageMode: 'READONLY_BLOCKED',
+          readonly: true,
+          blocked: true,
+          blockedReason,
+          allowedActions: []
+        }
+      }));
+      return component.bannerMessage;
+    }
+
+    INITIAL_REVIEW_BLOCKED_REASON_VALUES.forEach(reason => {
+      it(`shows its own message for ${reason}`, () => {
+        const message = renderBlocked(reason);
+
+        expect(message).toContain(EXPECTED[reason]);
+        expect(message).not.toBe(GENERIC);
+        expect(fixture.nativeElement.textContent).toContain(EXPECTED[reason]);
+        expect(fixture.nativeElement.textContent).not.toContain(reason);
+      });
+    });
+
+    it('falls back to the generic message when the backend gives no reason', () => {
+      expect(renderBlocked(null)).toBe(GENERIC);
+    });
+
+    it('falls back to the generic message for a value outside the contract', () => {
+      expect(renderBlocked('SOMETHING_NEW' as never)).toBe(GENERIC);
     });
   });
 
