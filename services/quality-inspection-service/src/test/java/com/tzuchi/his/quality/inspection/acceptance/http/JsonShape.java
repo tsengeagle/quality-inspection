@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
  *   <li>對應表：封閉的物件。列出的欄位都要有，沒列出的欄位不可以出現。</li>
  *   <li>只有一個元素的清單：陣列，元素都要符合那個形狀。</li>
  *   <li>字串：純量型別 {@code id}、{@code text}、{@code int}、{@code decimal}、{@code boolean}、
- *       {@code enum <名稱>}，結尾加 {@code ?} 表示可以是 null；字面值 {@code null}、{@code true}、{@code false}；
+ *       {@code datetime}（帶時區的 ISO 8601 時間，D-124）、{@code enum <名稱>}，結尾加 {@code ?} 表示可以是 null；字面值 {@code null}、{@code true}、{@code false}；
  *       {@code $data} 只能出現在共用層的外殼，代表端點的 data 形狀。</li>
  *   <li>對應表的鍵結尾加 {@code ?}：這個欄位的值可以是 null，值的形狀可以是對應表、清單或純量（D-088）。
  *       欄位名稱不含 {@code ?}。與純量的 {@code ?} 擇一，不可兩個都寫。</li>
@@ -28,12 +28,31 @@ import java.util.regex.Pattern;
 final class JsonShape {
 
     static final String DATA = "$data";
-    private static final Set<String> SCALARS = Set.of("id", "text", "int", "decimal", "boolean");
+    private static final Set<String> SCALARS = Set.of("id", "text", "int", "decimal", "boolean", "datetime");
     private static final Set<String> LITERALS = Set.of("null", "true", "false");
     /** {@code enum 名稱} 是同目錄的列舉；{@code enum 目錄.名稱} 是別的目錄的（D-115）。enums 的鍵就是這個寫法。 */
     private static final Pattern ENUM = Pattern.compile("^enum ((?:[a-z][a-z0-9-]*\\.)?\\w+)$");
 
+    /** D-124：看起來像時間的字串，與規格檢查（spec_lint 的 TIME_LIKE）相同。 */
+    private static final Pattern TIME_LIKE = Pattern.compile("^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d");
+    /** D-124：帶時區的 ISO 8601 時間，與規格檢查（spec_lint 的 ZONED_TIME）相同。 */
+    private static final Pattern ZONED_TIME =
+            Pattern.compile("^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d(:\\d\\d(\\.\\d+)?)?(Z|[+-]\\d\\d:\\d\\d)$");
+
     private JsonShape() {}
+
+    /** D-124：寫法帶時區，而且是存在的日期與時刻。 */
+    private static boolean isZonedTime(String value) {
+        if (!ZONED_TIME.matcher(value).matches()) {
+            return false;
+        }
+        try {
+            java.time.OffsetDateTime.parse(value);
+            return true;
+        } catch (java.time.DateTimeException e) {
+            return false;
+        }
+    }
 
     /**
      * 一個端點累積觀察到的東西（位置的索引寫成 []）：非空的陣列、出現過 null 的欄位、出現過非 null 值的欄位，
@@ -220,7 +239,17 @@ final class JsonShape {
         switch (base) {
             case "id":
             case "text":
-                if (!node.isTextual()) out.add(path + "：預期字串，實際是" + kind(node));
+                if (!node.isTextual()) {
+                    out.add(path + "：預期字串，實際是" + kind(node));
+                } else if (TIME_LIKE.matcher(node.textValue()).find()) {
+                    // D-124：時間寫成 text 的話，不帶時區的輸出就沒有東西擋得住
+                    out.add(path + "：看起來是時間（" + node.textValue() + "），契約的型別要寫 datetime，不是 " + base);
+                }
+                return;
+            case "datetime":
+                if (!node.isTextual() || !isZonedTime(node.textValue())) {
+                    out.add(path + "：預期帶時區的時間（ISO 8601，例如 2026-11-19T09:00:00Z），實際是 " + node);
+                }
                 return;
             case "int":
                 if (!node.isIntegralNumber()) out.add(path + "：預期整數，實際是 " + node);

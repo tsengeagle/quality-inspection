@@ -33,8 +33,8 @@ endpoints:
           title: text
           description: text
           batchId: id
-          startedAt: text
-          finishedAt: text
+          startedAt: datetime
+          finishedAt: datetime
 
   - usecase: PreviewSamplingPopulation
     method: POST
@@ -81,8 +81,8 @@ endpoints:
             projectVersionId: id
             projectVersionNumber: int
             retryOfBatchId: 'id?'
-            startedAt: text
-            finishedAt: 'text?'   # D-121：進行中的批次還沒有完成時間
+            startedAt: datetime
+            finishedAt: 'datetime?'   # D-121：進行中的批次還沒有完成時間
         page: int
         size: int
         totalElements: int
@@ -104,8 +104,8 @@ endpoints:
         selectedCount: int
         retryOfBatchId: 'id?'
         failureReason: 'text?'
-        startedAt: text
-        finishedAt: 'text?'   # D-121：進行中的批次還沒有完成時間
+        startedAt: datetime
+        finishedAt: 'datetime?'   # D-121：進行中的批次還沒有完成時間
         ruleSnapshot:
           projectVersionId: id
           projectVersionNumber: int
@@ -133,8 +133,8 @@ endpoints:
           selectedCount: int
           retryOfBatchId: 'id?'
           failureReason: 'text?'
-          startedAt: text
-          finishedAt: 'text?'   # D-121：進行中的批次還沒有完成時間
+          startedAt: datetime
+          finishedAt: 'datetime?'   # D-121：進行中的批次還沒有完成時間
           ruleSnapshot:
             projectVersionId: id
             projectVersionNumber: int

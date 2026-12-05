@@ -27,9 +27,9 @@ endpoints:
                 rereviewerId: 'id?'
                 medicalRecordType: text
                 sourceCaseKey: text
-                createdAt: 'text?'
-                assignedAt: 'text?'
-                dueAt: 'text?'
+                createdAt: 'datetime?'
+                assignedAt: 'datetime?'
+                dueAt: 'datetime?'
                 projectionType: enum ProjectionType
             page: int
             size: int
@@ -44,7 +44,7 @@ endpoints:
                 status: enum CaseStatus
                 reviewerId: 'id?'
                 rereviewerId: 'id?'
-                dueAt: 'text?'
+                dueAt: 'datetime?'
                 projectionType: enum ProjectionType
             page: int
             size: int
@@ -70,11 +70,11 @@ endpoints:
             sourceCaseKey: 'text?'
             initialReviewScore: 'decimal?'
             finalScore: 'decimal?'
-            createdAt: 'text?'
-            assignedAt: 'text?'
-            dueAt: 'text?'
-            closedAt: 'text?'
-            cancelledAt: 'text?'
+            createdAt: 'datetime?'
+            assignedAt: 'datetime?'
+            dueAt: 'datetime?'
+            closedAt: 'datetime?'
+            cancelledAt: 'datetime?'
             latestInitialSubmissionId: 'id?'
             scoreSheetVersionRef: 'text?'
             submissions:
@@ -84,7 +84,7 @@ endpoints:
                 revisionNo: int
                 status: enum review-submission.SubmissionStatus
                 totalScore: 'decimal?'
-                submittedAt: 'text?'
+                submittedAt: 'datetime?'
             latestRereviewSubmissionId: 'id?'
             projectionType: enum ProjectionType
             actorRole: enum CaseDetailActorRole
@@ -101,7 +101,7 @@ endpoints:
                 submissionId: id
                 revisionNo: int
                 status: enum review-submission.SubmissionStatus
-                submittedAt: 'text?'
+                submittedAt: 'datetime?'
               editableSubmission?:
                 submissionId: id
                 revisionNo: int
@@ -111,7 +111,7 @@ endpoints:
                 submissionId: id
                 revisionNo: int
                 status: enum review-submission.SubmissionStatus
-                submittedAt: text
+                submittedAt: datetime
             rereviewContext:
               pageMode: enum RereviewPageMode
               hasDraft: boolean
@@ -126,7 +126,7 @@ endpoints:
                 submissionId: id
                 revisionNo: int
                 status: enum review-submission.SubmissionStatus
-                submittedAt: 'text?'
+                submittedAt: 'datetime?'
               editableSubmission?:
                 submissionId: id
                 revisionNo: int
@@ -136,13 +136,13 @@ endpoints:
                 submissionId: id
                 revisionNo: int
                 status: enum review-submission.SubmissionStatus
-                submittedAt: text
+                submittedAt: datetime
               initialSubmissionId: 'id?'
               initialSubmissionRevisionNo: 'int?'
               initialReviewerId: 'id?'
               initialReviewerName: 'null'
               initialTotalScore: 'decimal?'
-              initialSubmittedAt: 'text?'
+              initialSubmittedAt: 'datetime?'
               finalScore: 'decimal?'
             owner: boolean
         # D-094 第 9 點：SYSTEM_ADMIN 的 metadata 是七欄（latestRevisionSummary 已移除）
@@ -154,7 +154,7 @@ endpoints:
             hospitalId: id
             reviewerId: 'id?'
             rereviewerId: 'id?'
-            updatedAt: 'text?'
+            updatedAt: 'datetime?'
 
   - usecase: GetReviewCaseScoreSheet
     method: GET
@@ -201,15 +201,15 @@ endpoints:
           userId: id
           displayName: text
           displayLabel: text
-          assignedAt: text
+          assignedAt: datetime
         currentRereviewer?:
           userId: id
           displayName: text
           displayLabel: text
-          assignedAt: text
-        reviewerDueAt: 'text?'
-        rereviewerDueAt: 'text?'
-        effectiveDueAt: 'text?'
+          assignedAt: datetime
+        reviewerDueAt: 'datetime?'
+        rereviewerDueAt: 'datetime?'
+        effectiveDueAt: 'datetime?'
 
   - usecase: ListCaseAssignmentCandidates
     method: GET
@@ -238,7 +238,7 @@ endpoints:
           actorUserId: id
           actorUserName: text
           hospitalId: id
-          occurredAt: text
+          occurredAt: datetime
           detail: 'text?'
 
   - usecase: AssignReviewCase
@@ -336,7 +336,7 @@ endpoints:
             revisionNo: int
             totalScore: 'decimal?'
             comment: 'text?'
-            submittedAt: text             # D-119：歷程只列送出過的提交，一定有送出時間
+            submittedAt: datetime             # D-119：歷程只列送出過的提交，一定有送出時間
             supersededBySubmissionId: 'id?'
 
   - usecase: CloseWithoutRereview
@@ -405,7 +405,7 @@ endpoints:
         caseId: id
         caseStatus: enum CaseStatus
         submissionId: id
-        fixedAt: text
+        fixedAt: datetime
 
   - usecase: CloseRereview
     method: POST
@@ -452,8 +452,8 @@ endpoints:
             comment: text
             attachmentRefsJson: 'text?'
             totalScore: decimal
-            createdAt: text
-            submittedAt: 'text?'
+            createdAt: datetime
+            submittedAt: 'datetime?'
             maskedFields: 'null'
         - name: masked             # RC-SBV-01：複審醫師讀初審
           data:
@@ -467,8 +467,8 @@ endpoints:
             comment: 'null'
             attachmentRefsJson: 'null'
             totalScore: 'null'
-            createdAt: text
-            submittedAt: text
+            createdAt: datetime
+            submittedAt: datetime
             maskedFields: [ text ]
         - name: whitelist          # RC-SBV-02：SYSTEM_ADMIN，只有白名單的欄位
           data:
@@ -478,7 +478,7 @@ endpoints:
             revisionNo: int
             status: enum review-submission.SubmissionStatus
             reviewerId: id
-            submittedAt: text
+            submittedAt: datetime
             maskedFields: [ text ]
 
   - usecase: ListAuditTrails
@@ -495,7 +495,7 @@ endpoints:
             actorUserId: id
             actorUserName: text
             hospitalId: id
-            occurredAt: text
+            occurredAt: datetime
             detail: 'text?'
         page: int
         size: int
@@ -535,8 +535,8 @@ endpoints:
                 rereviewerId: 'id?'
                 initialScore: 'decimal?'
                 finalScore: 'decimal?'
-                createdAt: text
-                closedAt: 'text?'
+                createdAt: datetime
+                closedAt: 'datetime?'
                 maskedFields: [ text ]
             summary:
               totalCases: int
@@ -559,8 +559,8 @@ endpoints:
                 status: enum CaseStatus
                 reviewerId: 'id?'
                 rereviewerId: 'id?'
-                createdAt: text
-                closedAt: 'text?'
+                createdAt: datetime
+                closedAt: 'datetime?'
             summary:
               totalCases: int
               closedCases: int

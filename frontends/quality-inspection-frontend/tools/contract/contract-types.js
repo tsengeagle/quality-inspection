@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const yaml = require('js-yaml');
 
-const SCALARS = { id: 'string', text: 'string', int: 'number', decimal: 'number', boolean: 'boolean' };
+const SCALARS = { id: 'string', text: 'string', int: 'number', decimal: 'number', boolean: 'boolean', datetime: 'string' };
 const LITERALS = { null: 'null', true: 'true', false: 'false' };
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
