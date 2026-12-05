@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d122-drafts-readable-by-author-only",
+  "decision": "D-122",
+  "reason": "D-122：還沒有送出的草稿，內容只有作者本人讀得到。新增 RC-SBD-04（提交明細擋下非作者）、RC-DTV-06（案件詳情遮掉別人草稿的分數），改寫 3 個範例、新增 8 個範例；其中 6 個在建構 PR 之前會失敗，登記為已知失敗",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}

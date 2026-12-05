@@ -1301,8 +1301,9 @@ examples:
         as: manager_h1
         input: { batchId: "${b}" }
         expect: { result: SUCCESS, output: { "content[caseId=${c}]": { status: REREVIEW_IN_PROGRESS } } }
+      # D-122：草稿只有作者本人讀得到。
       - run: GetSubmissionDetail
-        as: manager_h1
+        as: rereviewer_h1
         input: { submissionId: "${s2}" }
         expect:
           result: SUCCESS
@@ -1351,7 +1352,7 @@ examples:
     then: { result: SUCCESS }
     observe:
       - run: GetSubmissionDetail
-        as: manager_h1
+        as: rereviewer_h1
         input: { submissionId: "${s2}" }
         expect:
           result: SUCCESS
@@ -1938,14 +1939,16 @@ examples:
         comment: "改派後評語"
     then: { result: SUCCESS }
     observe:
-      - run: GetSubmissionDetail
+      # D-122：原本的草稿只有作者（u-r1）讀得到，但他被改派走之後進不了這個案件（RC-DET-02）。
+      # 所以只能從案件詳情確認那一筆還在、還是他的草稿；「內容沒有被動到」這裡不再斷言。
+      - run: GetReviewCaseDetail
         as: manager_h1
-        input: { submissionId: "${s1}" }
+        input: { caseId: "${c}" }
         expect:
           result: SUCCESS
-          output: { reviewerId: u-r1, status: DRAFT, comment: "初審評語" }
+          output: { "submissions[submissionId=${s1}]": { reviewerId: u-r1, status: DRAFT } }
       - run: GetSubmissionDetail
-        as: manager_h1
+        as: reviewer2_h1
         input: { submissionId: "${s2}" }
         expect:
           result: SUCCESS
@@ -2898,6 +2901,83 @@ examples:
     given: [{ use: rereview_submitted }]
     when: { run: GetSubmissionDetail, as: rereviewer2_h1, input: { submissionId: "${s2}" } }
     then: { result: REJECTED, code: ACCESS_DENIED }
+
+  # D-122：還沒有送出的草稿只有作者本人讀得到。
+  - name: rejects_submission_detail_of_another_users_draft_for_a_manager
+    basis: [RC-SBD-04]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: GetSubmissionDetail, as: manager_h1, input: { submissionId: "${s2}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+
+  - name: rejects_submission_detail_of_another_users_draft_for_an_auditor
+    basis: [RC-SBD-04]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: GetSubmissionDetail, as: auditor_h1, input: { submissionId: "${s2}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+
+  # 初審醫師看得到送出後的複審（D-084 第 2 點），複審的草稿不行。
+  - name: rejects_submission_detail_of_the_rereview_draft_for_the_initial_reviewer
+    basis: [RC-SBD-04]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: GetSubmissionDetail, as: reviewer_h1, input: { submissionId: "${s2}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+
+  # SYSTEM_ADMIN 的白名單欄位沒有內容，草稿也照給。
+  - name: admin_reads_draft_metadata_only
+    basis: [RC-SBD-04, RC-SBV-02]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: GetSubmissionDetail, as: admin, input: { submissionId: "${s2}" } }
+    then:
+      result: SUCCESS
+      output: { submissionId: "${s2}", stage: REREVIEW, status: DRAFT, reviewerId: u-rr1 }
+      absent: [answers, comment, totalScore, createdAt]
+
+  # 被擋下的讀取不留下讀取者紀錄：他之後仍然可以被指派為複審醫師。
+  - name: a_rejected_draft_read_leaves_no_reader_record
+    basis: [RC-SBD-04]
+    given: [{ use: answered_case }]
+    when: { run: GetSubmissionDetail, as: rr2_as_auditor_h1, input: { submissionId: "${s1}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+    observe:
+      - run: SubmitInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+        expect: { result: SUCCESS }
+      - run: FixInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}", submissionId: "${s1}" }
+        expect: { result: SUCCESS }
+      - run: AssignRereviewer
+        as: manager_h1
+        input: { caseId: "${c}", rereviewerId: u-rr2, dueAt: "2026-12-03T23:59:59Z" }
+        expect: { result: SUCCESS }
+
+  # D-122：案件詳情留著別人的草稿那一列，但沒有分數。
+  - name: case_detail_hides_the_score_of_another_users_draft_from_a_manager
+    basis: [RC-DTV-06]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { "submissions[stage=REREVIEW]": { submissionId: "${s2}", status: DRAFT, reviewerId: u-rr1 } }
+      absent: ["submissions[stage=REREVIEW].totalScore"]
+
+  - name: case_detail_hides_the_score_of_the_rereview_draft_from_the_initial_reviewer
+    basis: [RC-DTV-06]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: GetReviewCaseDetail, as: reviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { "submissions[stage=REREVIEW]": { submissionId: "${s2}", status: DRAFT } }
+      absent: ["submissions[stage=REREVIEW].totalScore"]
+
+  - name: case_detail_shows_the_author_the_score_of_the_own_draft
+    basis: [RC-DTV-06]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: GetReviewCaseDetail, as: rereviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { "submissions[stage=REREVIEW]": { submissionId: "${s2}", status: DRAFT, totalScore: "15" } }
 
   - name: rejects_submission_detail_of_a_missing_submission
     basis: [RC-G-04]

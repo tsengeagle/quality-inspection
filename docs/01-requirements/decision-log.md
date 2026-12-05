@@ -5136,3 +5136,51 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/sampling-batch/http.yaml`、`specs/enum-values-unobserved.txt`
 - `frontends/quality-inspection-frontend/contract-lag.txt`
 - 草稿 `docs/harness/70-sampling-batch-finished-at-and-project-status-draft.md`（隨建構 PR 帶入）
+
+---
+
+## D-122 — 還沒有送出的草稿，內容只有作者本人讀得到
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/71-submission-detail-drafts-draft.md` 裁決：K-1 只給作者本人，其餘照建議；另指示「被改派之後草稿也沒有意義了」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 K-n）。
+
+1. **提交明細：草稿的內容只有作者本人讀得到（K-1 選 A）**。`GetSubmissionDetail` 讀到的提交是 `DRAFT`、操作者不是這份提交的醫師、也不是 `SYSTEM_ADMIN` 時擋下（RC-SBD-04）。院區管理者、稽核都一樣。理由與 D-119 相同：沒有送出的內容不是正式的結果。
+2. **擋下時回 `ACCESS_DENIED`（K-2 選 A）**，比照 RC-SBD-02。被擋下的讀取不寫入讀取者紀錄。
+3. **案件詳情的 `submissions`：別人的草稿那一列留著，`totalScore` 是 null（K-3 選 A）**（RC-DTV-06）。看得到有人已經開始、還沒送出，看不到還沒定案的分數。契約的形狀不變。
+4. **`SYSTEM_ADMIN` 維持白名單欄位（K-4 選 A）**：白名單裡沒有內容。
+5. **另一個階段的醫師也擋下（K-5 選 A）**：初審醫師讀複審的草稿、複審醫師讀初審的草稿，都不是作者。
+6. **稽核軌跡不動（K-6 選 A）**：`DRAFT_SAVED` 仍帶分數；要動牽涉 D-078，另外立題。
+7. **分批（K-7）**：本修法 PR（本裁決、規則、範例、新範例登記已知失敗）；建構 PR（後端，清已知失敗）。契約的形狀不變，不需要過渡標記與收尾的修法 PR。
+8. **醫師被改派之後，他留下的草稿沒有人讀得到內容**：作者已經不能進入案件（RC-DET-02），其他人照第 1 點擋下。負責人指示這份草稿已經沒有意義，不另開讀取的途徑。那一列仍照第 3 點留在案件詳情裡。
+
+### Relationship / Evidence
+
+- **起因**：D-119 留下的題目（草稿 69 的更正：`GetSubmissionDetail` 仍然把草稿回給管理者）。
+- **RC-SBD-04 與 RC-SBD-01、RC-SBD-02 的先後**：三條的結果都是 `ACCESS_DENIED`，先後不影響回應。規則只要求被擋下的讀取不留讀取者紀錄；有範例守著（`a_rejected_draft_read_leaves_no_reader_record`）。
+- **改寫的既有範例（3 個）**：
+  - `starts_the_rereview`、`saves_the_rereview_draft`：觀察草稿的人由院區管理者改成複審醫師本人。
+  - `restarts_with_a_new_draft_after_reopen_and_reassign`：原本由管理者讀舊草稿的內容。照第 8 點已經沒有人讀得到，改成在案件詳情確認那一列還在、狀態是 `DRAFT`。**舊草稿的內容沒有被改動這件事，不再有範例守著**。
+- **新範例（8 個）**：非作者讀草稿被擋（管理者、稽核、初審醫師讀複審的草稿）；系統管理者只有白名單欄位；被擋下的讀取不留讀取者紀錄；案件詳情對管理者、對初審醫師遮掉別人草稿的分數；作者看得到自己草稿的分數。
+- **驗證**（本機，JDK 17）：
+
+  | 項目 | 結果 |
+  |---|---|
+  | 本修法 PR 的 `./gradlew cleanTest test` | 2035 個測試，失敗 6 筆，與已知失敗清單登記的 6 筆完全一致；`enforced-problems: 0` |
+  | 預先在本機做的後端實作 | 全量測試 0 失敗、`enforced-problems: 0`；6 個範例轉為通過 |
+  | `spec_lint` | 通過 |
+
+- **沒有驗證的**：
+  - 報表與匯出會不會帶出草稿的分數：只搜尋過程式（報表側沒有讀取草稿的地方），沒有測試證明。
+  - 前端是否不受影響：案件詳情頁只讀「目前有效」的提交，預期不用改；建構時跑前端測試確認。
+- **與既有裁決的關係**：D-119（修訂歷程不列草稿）——同一個理由延伸到提交明細與案件詳情。D-033（複審醫師的遮罩）、D-055、D-084（讀取者紀錄）、D-107（雙重身分）不變。D-078（稽核軌跡）不動。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（RC-SBD-04、RC-DTV-01、RC-DTV-06）、`specs/review-case/examples.yaml`
+- `services/quality-inspection-service/known-test-failures.txt`
+- 草稿 `docs/harness/71-submission-detail-drafts-draft.md`
