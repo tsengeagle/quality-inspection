@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d116-conflict-markers",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:791190a68be024c3c86efdc2c2820725d91eabd0233e6fcc349383fe5a00b713",
+  "reviewed_commit": "1700aeafc8f3cc326e659549790551c9c0d115af",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAG0h6iG8olnOfCvcCdmJ8C3hlVUk1yN7rzNwNPaPmlWjQI0Z+RoOMz\nCUSIM7QZ67C8qv9SF0lZ6ghQpugLSqAOAQAAAYU=\n-----END SSH SIGNATURE-----\n"
+}
