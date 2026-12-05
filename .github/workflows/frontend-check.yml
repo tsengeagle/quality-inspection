@@ -63,6 +63,11 @@ jobs:
       - name: contract generator tests
         run: npm run test:contract
 
+      # D-099 批 4（D-113）：型別檔與現行契約不同的地方要與 contract-lag.txt 相同；
+      # 前端呼叫的端點裡沒有假回應的形狀要與 contract-coverage-gaps.txt 相同
+      - name: contract check
+        run: npm run contract:check
+
       # karma.conf.js 預設 browsers 是 Chrome（有畫面）；CI 沒有顯示器，改用 ChromeHeadless
       - name: unit
         run: npm run test:unit:ci -- --browsers=ChromeHeadless

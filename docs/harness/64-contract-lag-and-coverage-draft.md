@@ -1,6 +1,6 @@
 # 草稿 64：D-099 批 4 的做法（落後清單的比對、假回應的涵蓋）
 
-狀態：**待裁決**（2026-12-05 寫成）。本文件不是律法；題號只在本文件使用。D-099 第 4、6 點已經裁決「要做什麼」；這份草稿是「怎麼做」裡 D-099 沒有寫到、做的時候一定要決定的部分。批 4 是修法 PR（`tools/contract/`、`package.json`、`frontend-check.yml`、`law/manifest.txt` 都是律法路徑）。
+狀態：**已裁決**（2026-12-05，負責人指示 Z-1～Z-10 全部照建議；條文是 D-113，由修法 PR 帶入）。第二節有一格寫錯，更正見該格與 D-113 的 Evidence。本文件不是律法；題號只在本文件使用。D-099 第 4、6 點已經裁決「要做什麼」；這份草稿是「怎麼做」裡 D-099 沒有寫到、做的時候一定要決定的部分。批 4 是修法 PR（`tools/contract/`、`package.json`、`frontend-check.yml`、`law/manifest.txt` 都是律法路徑）。
 
 ## 一、D-099 已經定的
 
@@ -18,7 +18,7 @@
 | 前端呼叫的端點 | 28 個（讀 `*.service.ts` 的 `http.get/post` 數的）；其中 4 個有多種形狀，合計 33 種形狀 |
 | 有型別的假回應 | 批 3 之後，測試裡的假回應都寫成 `contractResponse('方法 路徑', …)` 或 `contractVariantResponse('方法 路徑', '形狀', …)`，端點與形狀是字串字面值 |
 | 還沒有假回應的形狀 | 寫這份草稿時有 4 個（`GET /review-cases` 的 `metadata`；抽樣的 `preview`、`execute`、`retry`），**同一天已在 #260 補上**（`cases.service.spec.ts` 加一個測試；新增 `sampling.service.spec.ts`）。所以現在是 0 個 |
-| 批 3 之後 service 怎麼用型別 | 四個 service 都引用產生的 `<Usecase>Data` 型別；沒有引用產生型別就呼叫後端的地方，目前沒有（讀程式確認，沒有工具守著） |
+| 批 3 之後 service 怎麼用型別 | 四個 service 都引用產生的 `<Usecase>Data` 型別；~~沒有引用產生型別就呼叫後端的地方，目前沒有~~ **更正（做批 4 時發現）**：`cases.service.ts` 有 5 個呼叫的回應寫成 `ApiResponse<unknown>`（`start-rereview` 與四個指派端點），檢查程式因此只認到 23 個端點，不是 28 個 |
 
 上面的數字是用 `grep` 數的，不是之後那支檢查程式的輸出。
 
