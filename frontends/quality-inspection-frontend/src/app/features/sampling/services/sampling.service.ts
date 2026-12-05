@@ -7,8 +7,10 @@ import {
   ExecuteSamplingData,
   GetSamplingExecuteContextData,
   ListSamplingBatchesData,
+  PostExecuteTone,
   PreviewSamplingPopulationData,
-  RetrySamplingBatchData
+  RetrySamplingBatchData,
+  SamplingBlockedReason
 } from '../../../contract/http-contract.generated';
 
 // ── 回應的型別由 HTTP 契約產生（D-099）：src/app/contract/http-contract.generated.ts ──
@@ -16,13 +18,11 @@ type ApiResponse<T> = ApiSuccess<T>;
 type SamplingBatchSummaryDto = ListSamplingBatchesData['content'][number];
 type SamplingExecuteContextDto = GetSamplingExecuteContextData;
 
-export type SamplingExecuteBlockedReason =
-  | 'PROJECT_NOT_ACTIVE'
-  | 'PROJECT_VERSION_NOT_PUBLISHED'
-  | null;
+/** 值的範圍由契約的列舉決定（D-118 第 4 點）。 */
+export type SamplingExecuteBlockedReason = SamplingBlockedReason | null;
 
 export interface SamplingPostExecuteSummary {
-  tone: 'success' | 'failed';
+  tone: PostExecuteTone;
   title: string;
   description: string;
   batchId: string | null;
@@ -172,15 +172,7 @@ export class SamplingService {
     return this.http
       .get<ApiResponse<SamplingExecuteContextDto>>(`${this.projectBaseUrl}/${projectId}/sampling/execute-context`)
       .pipe(
-        map(res => ({
-          ...res.data,
-          // 契約把這兩欄寫成 text，值的範圍沒有立法；維持原本的行為（不檢查）。
-          blockedReason: res.data.blockedReason as SamplingExecuteBlockedReason,
-          postExecuteSummary: res.data.postExecuteSummary === null ? null : {
-            ...res.data.postExecuteSummary,
-            tone: res.data.postExecuteSummary.tone as SamplingPostExecuteSummary['tone']
-          }
-        }))
+        map(res => res.data)
       );
   }
 

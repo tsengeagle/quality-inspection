@@ -6,6 +6,13 @@ import { environment } from '@env/environment';
 
 import {
   ApiSuccess,
+  AssignmentAction,
+  AssignmentBlockedReason,
+  AssignmentCandidateBlockedReason,
+  InitialReviewAction,
+  InitialReviewBlockedReason,
+  RereviewAction,
+  RereviewBlockedReason,
   AssignRereviewerData,
   AssignReviewCaseData,
   CloseRereviewData,
@@ -136,7 +143,7 @@ export interface AssignmentCandidateViewModel {
   role: 'REVIEWER' | 'REREVIEWER';
   active: boolean;
   selectable: boolean;
-  blockedReason?: string | null;
+  blockedReason?: AssignmentCandidateBlockedReason | null;
 }
 
 export interface AssignmentContextViewModel {
@@ -150,8 +157,8 @@ export interface AssignmentContextViewModel {
   status: string;
   pageMode: 'ASSIGN_INITIAL' | 'REASSIGN_INITIAL' | 'MIXED_ASSIGNMENT' | 'READONLY_BLOCKED';
   blocked: boolean;
-  blockedReason?: string | null;
-  allowedActions: string[];
+  blockedReason?: AssignmentBlockedReason | null;
+  allowedActions: AssignmentAction[];
   currentReviewer?: AssignmentAssigneeSummaryViewModel;
   currentRereviewer?: AssignmentAssigneeSummaryViewModel;
   reviewerDueAt?: string;
@@ -175,9 +182,9 @@ export interface InitialReviewBootstrapViewModel {
   hasSubmittedBase: boolean;
   readonly: boolean;
   blocked: boolean;
-  blockedReason?: string | null;
+  blockedReason?: InitialReviewBlockedReason | null;
   scoreSheetVersionId?: string | null;
-  allowedActions: string[];
+  allowedActions: InitialReviewAction[];
   currentSubmission?: ReviewSubmissionRef;
   editableSubmission?: ReviewSubmissionRef;
   basedOnVersion?: ReviewSubmissionRef;
@@ -197,9 +204,9 @@ export interface RereviewBootstrapViewModel {
   hasSubmittedBase: boolean;
   readonly: boolean;
   blocked: boolean;
-  blockedReason?: string | null;
+  blockedReason?: RereviewBlockedReason | null;
   scoreSheetVersionId?: string | null;
-  allowedActions: string[];
+  allowedActions: RereviewAction[];
   currentSubmission?: ReviewSubmissionRef;
   editableSubmission?: ReviewSubmissionRef;
   basedOnVersion?: ReviewSubmissionRef;

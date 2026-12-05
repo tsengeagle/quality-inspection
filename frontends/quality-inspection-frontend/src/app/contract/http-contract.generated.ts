@@ -3,11 +3,23 @@
 // 來源：specs/http-common.yaml、specs/*/http.yaml、specs/*/model.yaml 的 enums。
 // 欄位都是必有的（契約的對應表是封閉物件）；可以是 null 的寫成 `T | null`，不是選填。
 
+export const ASSIGNMENT_ACTION_VALUES = ["ASSIGN_REVIEWER", "REASSIGN_REVIEWER", "ASSIGN_REREVIEWER", "REASSIGN_REREVIEWER"] as const;
+export type AssignmentAction = typeof ASSIGNMENT_ACTION_VALUES[number];
+
+export const ASSIGNMENT_BLOCKED_REASON_VALUES = ["CASE_ALREADY_CLOSED", "CASE_ALREADY_CANCELLED", "CASE_NOT_ASSIGNABLE_IN_CURRENT_STATUS", "REVIEWER_ASSIGNMENT_MISSING"] as const;
+export type AssignmentBlockedReason = typeof ASSIGNMENT_BLOCKED_REASON_VALUES[number];
+
+export const ASSIGNMENT_CANDIDATE_BLOCKED_REASON_VALUES = ["CANDIDATE_INACTIVE", "INITIAL_ASSIGNMENT_NOT_ALLOWED", "REREVIEW_ASSIGNMENT_NOT_ALLOWED", "REREVIEWER_SAME_AS_REVIEWER", "REREVIEWER_HAS_READ_INITIAL"] as const;
+export type AssignmentCandidateBlockedReason = typeof ASSIGNMENT_CANDIDATE_BLOCKED_REASON_VALUES[number];
+
 export const ASSIGNMENT_CANDIDATE_ROLE_VALUES = ["REVIEWER", "REREVIEWER"] as const;
 export type AssignmentCandidateRole = typeof ASSIGNMENT_CANDIDATE_ROLE_VALUES[number];
 
 export const ASSIGNMENT_PAGE_MODE_VALUES = ["ASSIGN_INITIAL", "REASSIGN_INITIAL", "MIXED_ASSIGNMENT", "READONLY_BLOCKED"] as const;
 export type AssignmentPageMode = typeof ASSIGNMENT_PAGE_MODE_VALUES[number];
+
+export const CASE_DETAIL_ACTOR_ROLE_VALUES = ["HOSPITAL_MANAGER", "REVIEWER", "REREVIEWER", "AUDITOR"] as const;
+export type CaseDetailActorRole = typeof CASE_DETAIL_ACTOR_ROLE_VALUES[number];
 
 export const CASE_STATUS_VALUES = ["SELECTED_PENDING_ASSIGNMENT", "PENDING_INITIAL_REVIEW", "INITIAL_REVIEW_IN_PROGRESS", "INITIAL_REVIEW_COMPLETED", "PENDING_REREVIEW", "REREVIEW_IN_PROGRESS", "RETURNED", "CLOSED", "CANCELLED"] as const;
 export type CaseStatus = typeof CASE_STATUS_VALUES[number];
@@ -15,11 +27,20 @@ export type CaseStatus = typeof CASE_STATUS_VALUES[number];
 export const EXECUTION_MODE_VALUES = ["MANUAL", "SCHEDULED", "RETRY"] as const;
 export type ExecutionMode = typeof EXECUTION_MODE_VALUES[number];
 
+export const INITIAL_REVIEW_ACTION_VALUES = ["START_INITIAL_REVIEW", "SAVE_INITIAL_REVIEW_DRAFT", "SUBMIT_INITIAL_REVIEW", "REVISE_INITIAL_REVIEW", "FIX_INITIAL_REVIEW"] as const;
+export type InitialReviewAction = typeof INITIAL_REVIEW_ACTION_VALUES[number];
+
+export const INITIAL_REVIEW_BLOCKED_REASON_VALUES = ["ROLE_DENIED", "NOT_ASSIGNED_REVIEWER", "CASE_ALREADY_CLOSED", "CASE_ALREADY_CANCELLED", "INITIAL_REVIEW_FIXED", "CASE_NOT_IN_INITIAL_REVIEW_STAGE"] as const;
+export type InitialReviewBlockedReason = typeof INITIAL_REVIEW_BLOCKED_REASON_VALUES[number];
+
 export const INITIAL_REVIEW_PAGE_MODE_VALUES = ["NEW_INITIAL_REVIEW", "EDIT_DRAFT", "REVISION", "READONLY_BLOCKED"] as const;
 export type InitialReviewPageMode = typeof INITIAL_REVIEW_PAGE_MODE_VALUES[number];
 
 export const MEDICAL_RECORD_TYPE_VALUES = ["OUTPATIENT", "INPATIENT", "EMERGENCY"] as const;
 export type MedicalRecordType = typeof MEDICAL_RECORD_TYPE_VALUES[number];
+
+export const POST_EXECUTE_TONE_VALUES = ["success", "failed"] as const;
+export type PostExecuteTone = typeof POST_EXECUTE_TONE_VALUES[number];
 
 export const PROJECT_STATUS_VALUES = ["DRAFT", "ACTIVE", "DEACTIVATED"] as const;
 export type ProjectStatus = typeof PROJECT_STATUS_VALUES[number];
@@ -30,6 +51,12 @@ export type ProjectionType = typeof PROJECTION_TYPE_VALUES[number];
 export const REQUIRED_RULE_VALUES = ["ALWAYS_REQUIRED", "OPTIONAL", "CONDITIONAL"] as const;
 export type RequiredRule = typeof REQUIRED_RULE_VALUES[number];
 
+export const REREVIEW_ACTION_VALUES = ["START_REREVIEW", "SAVE_REREVIEW_DRAFT", "SUBMIT_REREVIEW", "REVISE_REREVIEW", "CLOSE_REREVIEW"] as const;
+export type RereviewAction = typeof REREVIEW_ACTION_VALUES[number];
+
+export const REREVIEW_BLOCKED_REASON_VALUES = ["ROLE_DENIED", "NOT_ASSIGNED_REREVIEWER", "CASE_ALREADY_CANCELLED", "CASE_ALREADY_CLOSED", "CASE_NOT_IN_REREVIEW_STAGE"] as const;
+export type RereviewBlockedReason = typeof REREVIEW_BLOCKED_REASON_VALUES[number];
+
 export const REREVIEW_PAGE_MODE_VALUES = ["NEW_REREVIEW", "EDIT_DRAFT", "REVISION", "READONLY_BLOCKED"] as const;
 export type RereviewPageMode = typeof REREVIEW_PAGE_MODE_VALUES[number];
 
@@ -38,6 +65,9 @@ export type ReviewStage = typeof REVIEW_STAGE_VALUES[number];
 
 export const SAMPLING_BATCH_STATUS_VALUES = ["STARTED", "COLLECTING_CANDIDATES", "SAMPLING", "COMPLETED", "FAILED"] as const;
 export type SamplingBatchStatus = typeof SAMPLING_BATCH_STATUS_VALUES[number];
+
+export const SAMPLING_BLOCKED_REASON_VALUES = ["PROJECT_VERSION_NOT_PUBLISHED", "PROJECT_NOT_ACTIVE"] as const;
+export type SamplingBlockedReason = typeof SAMPLING_BLOCKED_REASON_VALUES[number];
 
 export const SCORE_SHEET_STATUS_VALUES = ["DRAFT", "PUBLISHED"] as const;
 export type ScoreSheetStatus = typeof SCORE_SHEET_STATUS_VALUES[number];
@@ -140,16 +170,16 @@ export type GetReviewCaseDetailFullData = {
   }[];
   latestRereviewSubmissionId: string | null;
   projectionType: ProjectionType;
-  actorRole: string;
+  actorRole: CaseDetailActorRole;
   initialReviewContext: {
     pageMode: InitialReviewPageMode;
     hasDraft: boolean;
     hasSubmittedBase: boolean;
     readonly: boolean;
     blocked: boolean;
-    blockedReason: string | null;
+    blockedReason: InitialReviewBlockedReason | null;
     scoreSheetVersionId: string | null;
-    allowedActions: string[];
+    allowedActions: InitialReviewAction[];
     currentSubmission: {
       submissionId: string;
       revisionNo: number;
@@ -176,9 +206,9 @@ export type GetReviewCaseDetailFullData = {
     closedRevisionException: boolean;
     readonly: boolean;
     blocked: boolean;
-    blockedReason: string | null;
+    blockedReason: RereviewBlockedReason | null;
     scoreSheetVersionId: string | null;
-    allowedActions: string[];
+    allowedActions: RereviewAction[];
     currentSubmission: {
       submissionId: string;
       revisionNo: number;
@@ -254,8 +284,8 @@ export type GetCaseAssignmentContextData = {
   status: CaseStatus;
   pageMode: AssignmentPageMode;
   blocked: boolean;
-  blockedReason: string | null;
-  allowedActions: string[];
+  blockedReason: AssignmentBlockedReason | null;
+  allowedActions: AssignmentAction[];
   currentReviewer: {
     userId: string;
     displayName: string;
@@ -281,7 +311,7 @@ export type ListCaseAssignmentCandidatesData = {
   role: AssignmentCandidateRole;
   active: boolean;
   selectable: boolean;
-  blockedReason: string | null;
+  blockedReason: AssignmentCandidateBlockedReason | null;
 }[];
 
 /** GET /review-cases/{caseId}/lifecycle（GetCaseLifecycle） */
@@ -629,10 +659,10 @@ export type GetSamplingExecuteContextData = {
   executing: boolean;
   executeFailed: boolean;
   executedBatchId: string | null;
-  blockedReason: string | null;
+  blockedReason: SamplingBlockedReason | null;
   previewStats: null;
   postExecuteSummary: {
-    tone: string;
+    tone: PostExecuteTone;
     title: string;
     description: string;
     batchId: string;
