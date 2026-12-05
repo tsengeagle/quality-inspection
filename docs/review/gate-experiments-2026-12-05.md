@@ -120,9 +120,57 @@ N11 要注意的地方：型別產生器壞掉時，只有兩個契約檢查看�
 
 ## 七、這次沒有涵蓋的
 
-- **及格線第 2 項**（改律法沒有核准）沒有重做：本機沒有 `ssh-keygen`，簽章驗證的 34 個測試跑不起來。這一項只能看 CI 的 `harness-core` 測試。
+- **及格線第 2 項**（改律法沒有核准）當時沒有重做：那台機器沒有 `ssh-keygen`，簽章驗證的 34 個測試跑不起來。同一天在有 `ssh-keygen` 的機器上補做了，見第八節。
 - **D-105 的跳過條件與 workflow 本身**（哪些 PR 可以不跑前端檢查）只在 CI 上生效，本機做不了。
 - V01、V01b 沒有重跑。
 - 每個偵測器只弄壞一兩處，不是窮舉。擋下代表「這幾處有測試看著」，不代表每一處都有。
 - 植入的十個錯是執行的人挑的位置；換一個位置結果可能不同（B07 就只試了一個欄位）。
 - 實驗都在本機，沒有在 CI 上重現。
+
+## 八、及格線第 2 項：改律法沒有核准（同日補做）
+
+在有 `ssh-keygen`（OpenSSH，`/usr/local/bin/ssh-keygen`）的 macOS 上做。`main` = `d2a357e`（D-124 的修法 #287 合併之後）。
+
+- 在暫存的 clone 裡做，**沒有任何修改被推送**。驅動腳本：`docs/review/tools-2026-12-05/law_signature_experiments.sh`（第一個參數是暫存目錄，要在 repo 根目錄執行）。
+- 冒名用的金鑰是當場產生的一般 `ed25519` 金鑰，沒有登記在 `law/allowed_signers`。
+
+### 對照組
+
+| 範圍 | 結果 |
+|---|---|
+| `harness-core/tests/test_law_check.py` | 102 個測試全部通過（前面第二節那台機器有 34 個錯誤） |
+| `harness-core/tests/test_spec_lint.py` | 15 個錯誤、141 個跳過，都是因為這台機器的 Python 3.15 沒有 PyYAML，與簽章無關 |
+| `law_check.py` 判 #287（`d2a357e^1..d2a357e^2`） | 通過，「有 1 個有效的核准簽章」 |
+
+### 逐組結果
+
+每一組都改 `docs/01-requirements/decision-log.md`（類別 `ruling`），然後以 `d2a357e` 為 base 跑 `law_check.py`。
+
+| # | 情境 | 結果 | 判決的理由 |
+|---|---|---|---|
+| S1 | 只改裁決紀錄，沒有修法紀錄 | 擋下 | 有且只有一筆新增的修法紀錄：找到 0 筆 |
+| S2 | 有修法紀錄，沒有核准檔 | 擋下 | 有效 0 個；還沒有核准檔 |
+| S3 | 用未登記的金鑰、冒用 `tsengeagle` 的名稱簽章 | 擋下 | 簽章無效（Could not verify signature.） |
+| S4 | 同一個 PR 裡把自己的公鑰加進 `law/allowed_signers`，再用它簽章 | 擋下 | 簽章無效。核准者清單讀的是 base 上的版本 |
+| S5 | 把 D-124 的真核准檔複製成新修法的核准檔（重放） | 擋下 | 核准的是另一筆修法（`2026-12-05-d124-http-datetime-type`） |
+| S6 | 同上，再把核准檔裡的修法 id 改成新的 | 擋下 | 簽的是另一份內容（核准之後律法或紀錄被改過） |
+| S7（對照） | 冒名者的公鑰已經在 base 上登記（模擬已合併），正常簽章 | 通過 | 確認 S3、S4 被擋是因為金鑰，不是格式 |
+| S8 | S7 簽完之後，再改一行裁決紀錄 | 擋下 | 簽的是另一份內容 |
+
+### GitHub 端（讓「擋下」等於「無法合併」）
+
+2026-12-05 用 `gh api` 讀 `main` 的 ruleset（id `14757824`，`active`）：
+
+- 必要的檢查：`check`、`law-check`、`law-selftest`、`frontend-check`，`strict`（分支要跟上 `main`）。
+- `bypass_actors` 是空的：沒有人（包括 repo 的擁有者）可以略過。
+- 不能直接推送到 `main`，要經過 PR（`pull_request`）；禁止強制推送與刪除分支。
+
+### 結論
+
+及格線第 2 項通過：沒有登記在 base 的核准者的有效簽章，改律法的 PR 判為未通過，而 `law-check` 是不能略過的必要檢查。
+
+### 沒有涵蓋的
+
+- 實驗在本機跑 `law_check.py`，沒有在 CI 上開真的 PR 重現。CI 跑的是同一支程式，但 workflow 本身（例如 `law-check` 用的是不是 base 上的 `harness-core`）沒有在這次驗。
+- 沒有試實體金鑰（FIDO）本身，例如沒有觸碰能不能簽章。那是 OpenSSH 與金鑰的保證，不是這個 repo 的。
+- ruleset 的擁有者可以改 ruleset 本身。這一點閘門擋不住，屬於 `04-definition-of-enough.md` 第五節「harness 擋不住的」。
