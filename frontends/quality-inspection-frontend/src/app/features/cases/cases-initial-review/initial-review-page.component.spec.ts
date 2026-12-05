@@ -988,7 +988,7 @@ describe('InitialReviewPageComponent', () => {
     const GENERIC = '案件目前不可執行初審作業。';
     const EXPECTED: Record<InitialReviewBlockedReason, string> = {
       ROLE_DENIED: '身分不能執行初審',
-      NOT_ASSIGNED_REVIEWER: '不是本案目前指派的初審醫師',
+      NOT_ASSIGNED_REVIEWER: '您不是此案件目前指派的初審醫師',
       CASE_ALREADY_CLOSED: '案件已結案',
       CASE_ALREADY_CANCELLED: '案件已取消',
       INITIAL_REVIEW_FIXED: '初審已固定，不可再修改',

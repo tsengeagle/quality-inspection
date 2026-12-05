@@ -271,8 +271,8 @@ describe('CaseAssignmentPageComponent', () => {
     }
 
     it('says the reviewer assignment is missing for REVIEWER_ASSIGNMENT_MISSING', () => {
-      expect(renderBlocked('REVIEWER_ASSIGNMENT_MISSING')).toContain('查無初審醫師的指派資料');
-      expect(fixture.nativeElement.textContent).toContain('查無初審醫師的指派資料');
+      expect(renderBlocked('REVIEWER_ASSIGNMENT_MISSING')).toContain('初審指派資料不完整，請聯絡系統管理員');
+      expect(fixture.nativeElement.textContent).toContain('初審指派資料不完整，請聯絡系統管理員');
     });
 
     ASSIGNMENT_BLOCKED_REASON_VALUES.forEach(reason => {
@@ -319,7 +319,7 @@ describe('CaseAssignmentPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.textContent).toContain('已讀過本案的初審內容');
+      expect(fixture.nativeElement.textContent).toContain('此候選人已讀過此案件的初審內容，不能擔任複審醫師。');
       expect(fixture.nativeElement.textContent).not.toContain('REREVIEWER_HAS_READ_INITIAL');
     });
 

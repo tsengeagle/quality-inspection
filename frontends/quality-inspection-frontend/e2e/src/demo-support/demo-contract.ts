@@ -6,6 +6,7 @@ export const DEMO_CONTRACT = {
   caseId: 'CASE-011',
   projectName: '2026 Q2 門診品質抽選專案',
   projectStatus: 'ACTIVE',
+  projectStatusLabel: '啟用中',
   versionNo: 1,
   versionLabel: 'v1',
   scoreSheetId: 'SS-PROJECT-001-V1',

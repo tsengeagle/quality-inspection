@@ -35,7 +35,7 @@ export type InitialReviewMode = 'NEW' | 'EDIT_DRAFT' | 'REVISION' | 'READONLY_BL
 /** 不可作業原因的訊息（D-118 第 7 點）。用契約的列舉當鍵：契約多一個值而這裡沒有補，編譯就失敗。 */
 const INITIAL_BLOCKED_MESSAGES: Record<InitialReviewBlockedReason, string> = {
   ROLE_DENIED: '您目前的身分不能執行初審作業。',
-  NOT_ASSIGNED_REVIEWER: '您不是本案目前指派的初審醫師，不能執行初審作業。',
+  NOT_ASSIGNED_REVIEWER: '您不是此案件目前指派的初審醫師，不能執行初審作業。',
   CASE_ALREADY_CLOSED: '案件已結案，不能再執行初審作業。',
   CASE_ALREADY_CANCELLED: '案件已取消，不能執行初審作業。',
   INITIAL_REVIEW_FIXED: '初審已固定，不可再修改。',

@@ -6,7 +6,7 @@ import { BlockedReason } from '../../sampling-execute-page.component';
  *  tone: blocked（符合 HR 規則，outlined warning tone） */
 // 用契約的列舉當鍵（D-118 第 7 點）：契約多一個值而這裡沒有補，編譯就失敗。
 const BLOCKED_MESSAGES: Record<SamplingBlockedReason, string> = {
-  PROJECT_NOT_ACTIVE: '專案尚未啟用，無法執行抽選。',
+  PROJECT_NOT_ACTIVE: '專案不是啟用中，無法執行抽選。',
   PROJECT_VERSION_NOT_PUBLISHED: '尚無正式版本，不可執行抽選。'
 };
 
@@ -55,6 +55,6 @@ export class SamplingBlockedBannerComponent {
     }
 
     // 型別上不會缺；執行時後端送了契約以外的值，仍然給一句話，不留空白
-    return BLOCKED_MESSAGES[this.reason] ?? '目前無法執行此批次，請聯絡系統管理員。';
+    return BLOCKED_MESSAGES[this.reason] ?? '目前無法執行抽選，請聯絡系統管理員。';
   }
 }

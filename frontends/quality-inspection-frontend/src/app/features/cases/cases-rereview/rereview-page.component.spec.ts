@@ -1004,7 +1004,7 @@ describe('RereviewPageComponent', () => {
     const GENERIC = '案件目前不可執行複審作業。';
     const EXPECTED: Record<RereviewBlockedReason, string> = {
       ROLE_DENIED: '身分不能執行複審',
-      NOT_ASSIGNED_REREVIEWER: '不是本案目前指派的複審醫師',
+      NOT_ASSIGNED_REREVIEWER: '您不是此案件目前指派的複審醫師',
       CASE_ALREADY_CANCELLED: '案件已取消',
       CASE_ALREADY_CLOSED: '案件已結案',
       CASE_NOT_IN_REREVIEW_STAGE: '不在複審階段'

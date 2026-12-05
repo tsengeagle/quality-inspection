@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '@env/environment';
 import {
+  ProjectStatus,
   ApiSuccess,
   ExecuteSamplingData,
   GetSamplingExecuteContextData,
@@ -66,7 +67,7 @@ export interface SamplingExecuteContext {
   projectId: string;
   projectName: string;
   hospitalId: string;
-  projectStatus?: string;
+  projectStatus?: ProjectStatus;
   versionNo?: number;
   scoreSheetId?: string | null;
   qualityThreshold?: string | null;

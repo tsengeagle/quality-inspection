@@ -1,5 +1,7 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ProjectStatus } from '../../../contract/http-contract.generated';
+import { SamplingBlockedBannerComponent } from './components/sampling-blocked-banner/sampling-blocked-banner.component';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
@@ -89,6 +91,21 @@ describe('SamplingExecutePageComponent', () => {
       expect(component.mode).toBe('READONLY_BLOCKED');
       expect(component.blockedReason).toBe(reason);
     }
+  });
+
+  // D-121 第 5 點：專案狀態顯示中文，不直接顯示契約的代碼
+  it('shows the project status in Chinese, one label per ProjectStatus value', () => {
+    fixture.detectChanges();
+    const labels: Record<ProjectStatus, string> = { DRAFT: '草稿', ACTIVE: '啟用中', DEACTIVATED: '已停用' };
+
+    for (const status of Object.keys(labels) as ProjectStatus[]) {
+      component.context = buildContext({ projectStatus: status });
+      const item = component.projectSummaryItems.find(i => i.label === '專案狀態');
+      expect(item?.value).toBe(labels[status]);
+    }
+
+    component.context = buildContext({ projectStatus: undefined });
+    expect(component.projectSummaryItems.find(i => i.label === '專案狀態')?.value).toBe('尚未提供');
   });
 
   it('shows preview stats and confirm zone in PREVIEW_COMPLETED', () => {
@@ -230,6 +247,22 @@ describe('SamplingExecutePageComponent', () => {
       title: '抽選失敗',
       description: '抽選執行失敗，請重新預估後再試。',
       batchId: null
+    });
+  });
+
+  describe('擋下的訊息（文件 72）', () => {
+    function message(reason: string): string {
+      const banner = new SamplingBlockedBannerComponent();
+      banner.reason = reason as SamplingBlockedBannerComponent['reason'];
+      return banner.messageText;
+    }
+
+    it('does not call a deactivated project "not yet activated"', () => {
+      expect(message('PROJECT_NOT_ACTIVE')).toBe('專案不是啟用中，無法執行抽選。');
+    });
+
+    it('talks about sampling, not a batch, for a value outside the contract', () => {
+      expect(message('SOMETHING_ELSE')).toBe('目前無法執行抽選，請聯絡系統管理員。');
     });
   });
 });

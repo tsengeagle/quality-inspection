@@ -650,7 +650,7 @@ export type GetSamplingExecuteContextData = {
   projectId: string;
   projectName: string;
   hospitalId: string;
-  projectStatus: string;
+  projectStatus: ProjectStatus;
   versionNo: number;
   scoreSheetId: string | null;
   qualityThreshold: string;
@@ -704,7 +704,7 @@ export type ListSamplingBatchesData = {
     projectVersionNumber: number;
     retryOfBatchId: string | null;
     startedAt: string;
-    finishedAt: string;
+    finishedAt: string | null;
   }[];
   page: number;
   size: number;
@@ -725,7 +725,7 @@ export type GetSamplingBatchDetailData = {
   retryOfBatchId: string | null;
   failureReason: string | null;
   startedAt: string;
-  finishedAt: string;
+  finishedAt: string | null;
   ruleSnapshot: {
     projectVersionId: string;
     projectVersionNumber: number;
@@ -753,7 +753,7 @@ export type ExportSamplingBatchResultData = {
     retryOfBatchId: string | null;
     failureReason: string | null;
     startedAt: string;
-    finishedAt: string;
+    finishedAt: string | null;
     ruleSnapshot: {
       projectVersionId: string;
       projectVersionNumber: number;
