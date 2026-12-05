@@ -297,7 +297,7 @@ tab_filters:
 | ------ | --------------------- | ---------------------------------- |
 | 關鍵字    | text                  | caseId / 病歷 key / project 名稱       |
 | 院區     | select                | 依角色 scope 控制                       |
-| 專案     | select                | 可搜尋                                |
+| 專案     | select                | D-117：見下面「專案的篩選」。可搜尋是之後的方向 |
 | 批次     | select / autocomplete | 可選                                 |
 | 案件狀態   | multi-select          | 支援多選                               |
 | 病歷類型   | multi-select          | OUTPATIENT / INPATIENT / EMERGENCY |
@@ -306,9 +306,25 @@ tab_filters:
 | 到期日區間  | date range            | dueAt                              |
 | 建立時間區間 | date range            | createdAt                          |
 
+### 專案的篩選（D-117）
+
+本版實作的篩選。用名稱選專案，送出的是 `projectId`（`ListReviewCases` 的選填參數）；選「全部專案」時不送。三個頁籤都適用，換頁籤時保留所選的專案。
+
+| 項目 | 規則 |
+|---|---|
+| 選項的來源 | 進入頁面時呼叫一次 `GET /review-projects`（`ListReviewProjects`），不帶參數；一次回全部，沒有分頁 |
+| 選項 | 第一項是「全部專案」（預設），接著是回應的每一個專案，順序照回應 |
+| 顯示的字 | 專案的 `name`。清單裡有兩個以上同名時，那幾項後面加代碼：`名稱（projectId）`。`status` 是 `DEACTIVATED` 的後面加「（已停用）」，照樣可以選 |
+| 送出的值 | 選了專案時送它的 `projectId`；選「全部專案」時不送 |
+| 清單還沒回來 | 選單只有「全部專案」，頁面其他功能照常 |
+| 清單載入失敗 | 選單只有「全部專案」，旁邊顯示「專案清單載入失敗」；頁面其他功能照常。不退回文字框，不自動重試 |
+| 誰看得到 | 持有 `SYSTEM_ADMIN`、`HOSPITAL_MANAGER`、`AUDITOR` 任何一個角色的帳號（看所有角色的聯集）。實際能不能列出由後端決定（D-107）；被拒絕時照「清單載入失敗」處理 |
+
+**醫師看不到這個篩選**：只持有 `REVIEWER`、`REREVIEWER` 的帳號不能列出專案（RP-G-01，D-051），列表不顯示專案的篩選，也不呼叫 `GET /review-projects`。不從目前這一頁的案件湊出專案清單（那只是這一頁出現的專案，會讓人以為是全部）。
+
 ### 角色差異
 
-* reviewer / rereviewer 不一定需要全部篩選欄位
+* reviewer / rereviewer 不一定需要全部篩選欄位；專案的篩選不顯示（見上）
 * system admin 不應顯示內容導向篩選，只保留 metadata 導向欄位即可。病歷類型是內容導向的：後端對 `SYSTEM_ADMIN` 不採用這個條件（D-100，RC-LST-05），畫面不顯示它
 
 ### 篩選區操作
