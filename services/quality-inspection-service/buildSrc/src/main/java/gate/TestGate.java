@@ -45,6 +45,15 @@ public final class TestGate {
         public String contractReportPath = "";
         /** 本次執行的識別碼；報告的第一行必須是它。 */
         public String runId = "";
+
+        /** 驗收範例的測試類別（D-126）；空字串表示不檢查範例有沒有執行。 */
+        public String acceptanceClass = "";
+        /** 規格裡的範例：「目錄/名稱」→ 矩陣的列數，不是矩陣的是 0（{@link SpecExamples}）。 */
+        public final Map<String, Integer> expectedExamples = new TreeMap<>();
+        /** 執行器的執行紀錄；檔案不存在時是 null。第一行是識別碼，之後一行一個「目錄/名稱」。 */
+        public String examplesReportText;
+        /** 執行紀錄的路徑，只用在訊息裡。 */
+        public String examplesReportPath = "";
     }
 
     public static final class Result {
@@ -137,7 +146,55 @@ public final class TestGate {
                         + "\n  報告：" + in.contractReportPath);
             }
         }
+        examples(in, problems);
         return result;
+    }
+
+    /**
+     * D-126：被列為測試的範例，必須真的交給了執行器；完整執行時，規格裡的每個範例都要執行過。
+     * 測試框架只知道「這個測試沒有丟例外」，範例有沒有被執行要看執行器自己留下的紀錄。
+     */
+    private static void examples(Input in, List<String> problems) {
+        if (in.acceptanceClass.isEmpty()) {
+            return;
+        }
+        String prefix = in.acceptanceClass + "#";
+        List<String> listed = in.executed.stream().filter(id -> id.startsWith(prefix))
+                .map(id -> id.substring(prefix.length())).collect(Collectors.toList());
+        if (listed.isEmpty() && !in.fullRun) {
+            return;
+        }
+        Set<String> ran = new TreeSet<>();
+        String text = in.examplesReportText == null ? "" : in.examplesReportText;
+        if (text.startsWith("run-id: " + in.runId + "\n")) {
+            text.lines().skip(1).map(String::trim).filter(l -> !l.isEmpty()).forEach(ran::add);
+        } else {
+            problems.add("驗收範例的執行紀錄不存在，或不是本次執行產生的（" + in.examplesReportPath
+                    + "）：無法確認範例有沒有執行");
+        }
+        List<String> notRun = listed.stream().filter(id -> !ran.contains(id)).collect(Collectors.toList());
+        if (!notRun.isEmpty()) {
+            problems.add("驗收範例被列為測試，卻沒有交給執行器（" + notRun.size() + "）：\n  " + String.join("\n  ", notRun));
+        }
+        if (!in.fullRun) {
+            return;
+        }
+        List<String> missing = new ArrayList<>();
+        in.expectedExamples.forEach((id, rows) -> {
+            if (rows == 0) {
+                if (!ran.contains(id)) {
+                    missing.add(id);
+                }
+            } else {
+                long count = ran.stream().filter(r -> r.startsWith(id + ".")).count();
+                if (count < rows) {
+                    missing.add(id + "（矩陣 " + rows + " 列，執行 " + count + " 列）");
+                }
+            }
+        });
+        if (!missing.isEmpty()) {
+            problems.add("規格裡的範例沒有執行（" + missing.size() + "）：\n  " + String.join("\n  ", missing));
+        }
     }
 
     private static String format(String id, int n) {

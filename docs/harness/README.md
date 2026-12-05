@@ -101,6 +101,7 @@
 | `73-system-admin-closed-examples-draft.md` | `SYSTEM_ADMIN` 讀得到的 17 支查詢必須有用 `only` 封閉的範例（題目清單第 11 題；S-1～S-7 全部照建議裁決，條文是 D-123） |
 | `74-http-datetime-type-draft.md` | HTTP 契約新增時間型別 `datetime`（題目清單第 5 題的植入測試找到的缺口；條文是 D-124） |
 | `75-test-gate-selftest-draft.md` | 建置的測試閘門要有自己的測試（實驗 G01；條文是 D-125） |
+| `76-examples-actually-executed-draft.md` | 列出的驗收範例必須真的執行（實驗 J14、J12；條文是 D-126） |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
 

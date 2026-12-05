@@ -60,6 +60,8 @@ public final class ExampleRunner {
     private final Map<String, Object> httpCommon;
     /** 這個規格目錄的錯誤代碼 → 分類（usecases.yaml 的 error_codes）。 */
     private final Map<String, String> errorCategories;
+    /** D-126：見 {@link #onExecuted}。 */
+    private java.util.function.Consumer<String> executedListener = name -> { };
 
     /**
      * 只有一份 spec_version 1 的 examples.yaml 時用。
@@ -133,12 +135,22 @@ public final class ExampleRunner {
         return new ArrayList<>(examples.keySet());
     }
 
+    /**
+     * D-126：每接到一個要執行的範例就通知一次（名稱是展開後的範例名稱），在執行之前。
+     * 驗收測試用它留下執行紀錄，讓建置的閘門確認列出的範例真的交給了執行器。
+     */
+    public ExampleRunner onExecuted(java.util.function.Consumer<String> listener) {
+        this.executedListener = java.util.Objects.requireNonNull(listener);
+        return this;
+    }
+
     /** 執行一個範例。通過則返回；未通過丟 AssertionError。 */
     public void run(String exampleName) {
         Map<String, Object> example = examples.get(exampleName);
         if (example == null) {
             throw new AssertionError("沒有這個範例：" + exampleName);
         }
+        executedListener.accept(exampleName);
         try {
             if (version2) {
                 runExampleV2(example);

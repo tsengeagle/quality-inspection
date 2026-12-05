@@ -5329,3 +5329,49 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/src/test/java/.../acceptance/gate/GateSelfTestSample.java`
 - `.github/workflows/backend-check.yml`
 - 草稿 `docs/harness/75-test-gate-selftest-draft.md`
+
+---
+
+## D-126 — 列出的驗收範例必須真的執行
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/review/gate-experiments-2026-12-05.md` 第六節的建議裁決同意；做法的細節在 `docs/harness/76-examples-actually-executed-draft.md`）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 X-n）。
+
+1. **執行器留下執行紀錄**：`ExampleRunner.run` 接到範例時通知一次，驗收測試把「目錄/名稱」記下來，測試 JVM 結束時寫成 `build/reports/acceptance/executed-examples.txt`，第一行是本次執行的識別碼。
+2. **列出的都要執行**：`AcceptanceExamplesTest` 的每個測試都要在紀錄裡；有篩選條件時也核對。
+3. **規格裡的都要執行**：建置的閘門另外讀一次 `specs/*/examples.yaml`，完整執行時每個範例都要在紀錄裡，矩陣的範例每一列都要。這一份讀法不共用驗收測試的程式。
+4. **紀錄必須是本次的**：不存在或識別碼不符，列出的範例一個都不算執行過。
+5. **接線的自我測試**：`GATE_SELFTEST=skip-example` 時第一個範例只列出、不執行；`backend-check` 帶著它只跑 `AcceptanceExamplesTest`，建置必須失敗，原因要是「沒有交給執行器（1）」。
+6. **一張修法 PR，沒有建構 PR**。
+
+### Relationship / Evidence
+
+- **起因**：實驗 J14（`rejects` 開頭的範例列出但不執行，建置通過）、J12（全部不執行，只被 HTTP 契約的涵蓋要求間接擋下）。2026-11-27 發現，2026-12-05 重跑相同（`docs/harness/03-harness-plan.md`「閘門實驗（2026-12-05）與沒有擋下的四項」）。
+- **驗證**（本機，JDK 17）：
+
+  | 項目 | 結果 |
+  |---|---|
+  | `./gradlew cleanTest check` | 2069 個測試，0 失敗；`enforced-problems: 0`；已知失敗 0 筆；紀錄裡 564 個範例 |
+  | `buildSrc` 的測試 | 35 個通過 |
+  | J14 重做 | 擋下，「沒有交給執行器」244 個 |
+  | J12 重做 | 擋下，執行紀錄不存在 |
+  | 驗收測試不列 `rejects` 開頭的範例 | 擋下，「規格裡的範例沒有執行」238 個 |
+  | 執行紀錄不記 | 擋下，564 個 |
+  | 閘門沒有拿到驗收範例的類別（檢查等於關掉） | 自我測試發現 |
+
+- **守不到的**：紀錄的時間點是執行器接到範例、執行之前，之後的步驟由執行器自己的測試守；故意同時改兩邊擋不下；自我測試只在 CI 的 Linux job；矩陣只比數目；別的測試類別不在這一題。
+- **與既有裁決的關係**：D-125（建置的測試閘門要有自己的測試）——判定加在同一個 `gate.TestGate`，自我測試用同一個環境變數。D-061（HTTP 契約的報告）——執行紀錄用同一個識別碼、同樣在測試 JVM 結束時寫出。
+- **閘門弱點的紀錄**（`03-harness-plan.md`）：J14、J12 的回應由本裁決完成。
+
+### Mapping
+
+- `services/quality-inspection-service/buildSrc/`（`gate/TestGate.java`、`gate/SpecExamples.java` 與測試、`build.gradle`）
+- `services/quality-inspection-service/build.gradle`
+- `services/quality-inspection-service/src/test/java/.../acceptance/`（`ExecutedExamples.java`、`ExampleRunner.java`、`AcceptanceExamplesTest.java`、`ExampleRunnerTest.java`）
+- `.github/workflows/backend-check.yml`
+- 草稿 `docs/harness/76-examples-actually-executed-draft.md`
