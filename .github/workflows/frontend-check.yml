@@ -67,15 +67,18 @@ jobs:
       - name: unit
         run: npm run test:unit:ci -- --browsers=ChromeHeadless
 
-      # Playwright 版本由 lockfile 決定，安裝對應版本的 Chromium 與系統相依套件
-
+      # Playwright 版本由 lockfile 決定，安裝對應版本的 Chromium。
+      # D-112：不加 --with-deps（不用 apt 裝系統套件）。runner 的映像（ubuntu-24.04）已有 Chromium 需要的函式庫；
+      # 省下的是 apt 裝字型的時間。現在的 E2E 只讀文字、屬性與請求，沒有畫面比對。
+      # 之後要加畫面比對（toHaveScreenshot），或在 CI 產生給人看的截圖，要先把字型裝回來（--with-deps 或 fonts-noto-cjk）。
+      # 換 runner 的映像或升級 Playwright 時，要重新確認瀏覽器起得來。
       # D-104：每次嘗試最多 180 秒，失敗或逾時重試一次，不讓卡住的安裝吃滿整個 job 的上限。
       - name: install playwright chromium
         if: steps.scope.outputs.e2e == 'true'
         timeout-minutes: 7
         run: |
-          timeout 180 ./node_modules/.bin/playwright install --with-deps chromium \
-            || timeout 180 ./node_modules/.bin/playwright install --with-deps chromium
+          timeout 180 ./node_modules/.bin/playwright install chromium \
+            || timeout 180 ./node_modules/.bin/playwright install chromium
 
       # demo／preflight／live 流程需要 QI_PLAYWRIGHT_FLOW 與真實後端，未設定時會自行 skip
       - name: e2e
