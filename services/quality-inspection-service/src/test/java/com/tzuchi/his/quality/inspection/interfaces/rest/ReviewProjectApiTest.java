@@ -465,6 +465,24 @@ class ReviewProjectApiTest {
         return (String) data.get("projectId");
     }
 
+    // E-12：契約列舉的每個值都要有 HTTP 測試觀察到
+    @Test
+    void getProject_reportsActiveThenDeactivatedStatus() throws Exception {
+        String projectId = createActiveProject();
+
+        mockMvc.perform(get(BASE + "/" + projectId).header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("ACTIVE"));
+
+        mockMvc.perform(post(BASE + "/" + projectId + "/deactivate")
+                        .header("api-key", hmToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get(BASE + "/" + projectId).header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("DEACTIVATED"));
+    }
+
     private String createActiveProject() throws Exception {
         String projectId = createProjectAndGetId("Active Project");
         bindScoreSheet(projectId);
