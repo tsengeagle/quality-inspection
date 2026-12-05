@@ -155,7 +155,7 @@ public class ReviewCaseQueryAdapter implements ReviewCaseQueryPort, ReviewCaseAs
     }
 
     /**
-     * 列表的 dueAt 是目前階段的期限（D-110，RC-LST-08）：待複審、複審中是複審期限，
+     * 列表與詳情的 dueAt 是目前階段的期限（D-110 的 RC-LST-08、D-111 的 RC-DTV-05）：待複審、複審中是複審期限，
      * 還沒有指派複審醫師時是 null；其他狀態是初審期限。
      */
     private static Instant currentStageDueAt(ReviewCaseEntity e) {
@@ -175,7 +175,7 @@ public class ReviewCaseQueryAdapter implements ReviewCaseQueryPort, ReviewCaseAs
                 e.getStatus().name(), e.getReviewerId(), e.getRereviewerId(),
                 e.getMedicalRecordType(), e.getSourceCaseKey(),
                 e.getInitialReviewScore(), e.getFinalScore(),
-                e.getCreatedAt(), e.getReviewerAssignedAt(), e.getDueAt(),
+                e.getCreatedAt(), e.getReviewerAssignedAt(), currentStageDueAt(e),
             e.getClosedAt(), e.getCancelledAt(),
             e.getLatestInitialSubmissionId(), e.getScoreSheetVersionRef(), submissions,
             e.getLatestRereviewSubmissionId(), null, null, false, null, null)
