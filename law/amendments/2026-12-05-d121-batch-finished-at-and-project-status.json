@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d121-batch-finished-at-and-project-status",
+  "decision": "D-121",
+  "reason": "D-121：抽選批次的列表、明細、匯出三處 finishedAt 改成可為 null（進行中的批次沒有完成時間），三個端點標 transition: D-121，等建構 PR 補測試；執行脈絡的 projectStatus 改成 enum review-project.ProjectStatus；觀察不到的列舉值清單刪掉三行（過渡期間不在檢查範圍）；前端落後清單登記四個端點",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
+  ]
+}
