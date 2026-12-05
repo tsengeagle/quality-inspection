@@ -14,6 +14,8 @@
 				[attr.data-testid]="testId(item, 'condition')">條件必答：{{ item.conditionExpression }}</span>
 			<span class="score-sheet-item-max">滿分 {{ item.maxScore }}</span>
 			<span class="score-sheet-item-weight">權重 {{ item.weight }}</span>
+			<span *ngIf="scoreOf(item) !== null" class="score-sheet-item-score"
+				[attr.data-testid]="testId(item, 'score')">得分 {{ scoreOf(item) }}</span>
 		</div>
 
 		<div class="score-sheet-item-input" [ngSwitch]="item.scoreType">

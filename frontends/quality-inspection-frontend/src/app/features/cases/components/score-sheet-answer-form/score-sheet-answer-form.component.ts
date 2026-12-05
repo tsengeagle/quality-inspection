@@ -9,6 +9,11 @@ export interface ItemAnswerChange {
   value: string | null;
 }
 
+export interface ItemScore {
+  itemId: string;
+  derivedScore?: number | null;
+}
+
 /**
  * 評分表作答區（UI-012 §5.3、UI-013 §5.4，D-101）。
  * 題目來自 GET /review-cases/{caseId}/score-sheet；本元件只呈現與回報作答，不計分、不存狀態。
@@ -24,10 +29,17 @@ export class ScoreSheetAnswerFormComponent {
   @Input() disabled = false;
   /** data-testid 的字首，例如 initial-review。 */
   @Input() testIdPrefix = 'review';
+  /** 每一題的得分（後端算好的 derivedScore）。只有唯讀檢視才給（UI-010 §4.5.1）；作業頁不給，不顯示。 */
+  @Input() itemScores: readonly ItemScore[] | null = null;
   @Output() answerChange = new EventEmitter<ItemAnswerChange>();
 
   valueOf(item: CaseScoreSheetItem): string {
     return this.answers.find(answer => answer.itemId === item.itemId)?.answerValue ?? '';
+  }
+
+  /** 這一題的得分；沒有給 itemScores、這一題沒有作答或後端沒有算出分數時是 null。 */
+  scoreOf(item: CaseScoreSheetItem): number | null {
+    return this.itemScores?.find(score => score.itemId === item.itemId)?.derivedScore ?? null;
   }
 
   isAnswered(item: CaseScoreSheetItem): boolean {
