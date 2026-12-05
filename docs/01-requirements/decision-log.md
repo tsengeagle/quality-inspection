@@ -5127,7 +5127,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
   | 前端 `npm run test:contract` | 65 通過 |
   | `spec_lint` | 通過 |
 
-- **沒有驗證的**：進行中的批次在列表與匯出會不會有 `finishedAt` 以外的欄位也是 null。先前的實驗只讀了明細（3 個問題都是 `finishedAt`）。建構 PR 補測試時三個端點各跑一次；有別的欄位就回來修法。
+- **進度（2026-12-05）**：建構 PR #282 已合併（三個進行中的狀態各讀列表、明細、匯出；`finishedAt` 以外沒有欄位是 null）。收尾的修法 PR 拿掉三個 `transition: D-121`；拿掉之後全量後端測試 `enforced-problems: 0`、過渡中的形狀 0 個，`SamplingBatchStatus` 的五個值都被觀察到，`specs/enum-values-unobserved.txt` 維持空的。
+- **立法時沒有驗證的（建構時已確認，見上）**：進行中的批次在列表與匯出會不會有 `finishedAt` 以外的欄位也是 null。先前的實驗只讀了明細（3 個問題都是 `finishedAt`）。建構 PR 補測試時三個端點各跑一次；有別的欄位就回來修法。
 - **與既有裁決的關係**：D-088（契約照程式現況）——這三個狀態當時沒有被經過 HTTP 的測試涵蓋，與 D-114 是同一類。D-086 第 1、7 點（`FAILED`、排程抽選等母體來源的介接）不變：本裁決沒有讓任何行為產生進行中的批次。D-115（跨目錄的列舉寫法）用在第 4 點。D-120 的清單清空。
 
 ### Mapping

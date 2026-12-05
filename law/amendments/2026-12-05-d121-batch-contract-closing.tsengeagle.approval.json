@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d121-batch-contract-closing",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:04490ff6461cfab4dda91e9ed3d069a86c75e619759549779ae12bdc4024cd32",
+  "reviewed_commit": "84e71c77fd3aa11c608a4e974f9a75f4c69dfc30",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBP/k+LhRgj1WhGZqOl38VF1YFI5Vx2O8BG82zeHinpg44aGCsMDEf1\n38/zEXCqPMHRZ0JPfT029H9Zn26cWe4BAQAAAak=\n-----END SSH SIGNATURE-----\n"
+}

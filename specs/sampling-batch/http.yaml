@@ -67,7 +67,6 @@ endpoints:
     path: /sampling-batches
     success:
       status: 200
-      transition: D-121
       data:
         content:
           - batchId: id
@@ -94,7 +93,6 @@ endpoints:
     path: /sampling-batches/{batchId}
     success:
       status: 200
-      transition: D-121
       data:
         batchId: id
         projectId: id
@@ -123,7 +121,6 @@ endpoints:
     path: /sampling-batches/{batchId}/export
     success:
       status: 200
-      transition: D-121
       data:
         detail:
           batchId: id
