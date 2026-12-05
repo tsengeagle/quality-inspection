@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d114-draft-has-no-submitted-at",
+  "decision": "D-114",
+  "reason": "D-114：草稿沒有送出時間。案件詳情的複審脈絡 currentSubmission.submittedAt 改成可為 null、editableSubmission.submittedAt 改成 null；修訂歷程的 submittedAt 改成可為 null；加三個經過 HTTP 的範例；案件詳情多一種過渡中的形狀（既有測試的假資料替草稿填了送出時間，建構 PR 修掉之後由收尾的修法 PR 刪除）；前端落後清單登記四項。不改程式的行為",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
+  ]
+}

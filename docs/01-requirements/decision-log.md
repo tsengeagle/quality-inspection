@@ -4755,3 +4755,49 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `.github/workflows/frontend-check.yml`
 - `law/manifest.txt`
 - 草稿 `docs/harness/64-contract-lag-and-coverage-draft.md`
+
+---
+
+## D-114 — 草稿沒有送出時間：案件詳情的複審脈絡與修訂歷程的契約
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/62-rereview-context-submitted-at-draft.md` 的 W-1～W-5 全部照建議裁決；做修法 PR 時發現的兩件事，同一天指示照建議處理，見第 3、5 點）
+
+### Decision
+
+只改 HTTP 契約與範例，不改程式的行為（W-5）。
+
+1. **案件詳情的複審脈絡（W-1 選 A）**：`GET /review-cases/{caseId}` 完整形狀的 `rereviewContext`，`currentSubmission.submittedAt` 改成 `'text?'`，`editableSubmission.submittedAt` 改成 `'null'`，`basedOnVersion.submittedAt` 不動。與 `initialReviewContext` 相同。理由：有草稿時這兩個參照指到草稿，草稿沒有送出時間（只有提交會寫入）。
+2. **加經過 HTTP 的範例（W-2、W-3 都選 A）**：初審醫師、複審醫師有草稿時讀案件詳情，各一個。要寫成 `when.http`：回應的契約比對只看得到經過 HTTP 的回應，寫成 `run` 的範例比對不到。
+3. **修訂歷程（做修法 PR 時發現，負責人指示一起改）**：`GET /review-cases/{caseId}/revision-history` 的 `submissions[].submittedAt` 改成 `'text?'`，並加一個經過 HTTP 的範例（複審醫師有草稿時讀修訂歷程）。理由相同：歷程會列出草稿，草稿沒有送出時間。**修訂歷程該不該列出草稿是行為的問題，本裁決不處理**，另立一題。
+4. **前端（W-4）**：本修法 PR 在 `contract-lag.txt` 登記受影響的四項。前端的建構 PR 等第 5 點收尾之後重新產生型別檔、刪掉 `contract-samples.ts` 的 `REREVIEW_DRAFT_SUBMITTED_AT`，並刪掉清單裡的行。
+5. **過渡中的形狀（D-094 第 10 點的機制）**：既有測試 `PermanentBlindReviewReadApiTest` 的假資料直接往資料庫寫入複審草稿，並替草稿填了送出時間。正式的程式做不出這種資料。第 1 點改完之後，這筆假資料造成的回應不符合契約，而測試檔不是律法，不能在修法 PR 修；先修假資料則會讓現在的契約不符。所以分三步：
+   1. **本修法 PR**：案件詳情多一種形狀 `full-rereview-draft-with-time`，標 `transition: D-114`。它與 `full` 只差在 `rereviewContext.editableSubmission` 必有、它的 `submittedAt` 是文字，所以每筆回應仍然剛好符合一種形狀。
+   2. **建構 PR**：修掉假資料（草稿不填送出時間）。
+   3. **收尾的修法 PR**：刪掉這一種形狀與 `contract-lag.txt` 對應的那一行。
+   負責人原本同意的做法是把測試登記進已知失敗清單；做的時候發現行不通（契約問題由建置的閘門直接判決，不是某一個測試失敗），改用這個既有的機制，效果相同，多一個收尾的修法 PR。
+
+### Relationship / Evidence
+
+- **起因**：D-099 批 3（#260）把前端的假回應改成經過契約產生的型別，編譯器指出複審草稿的 `submittedAt` 是 null，契約卻寫必有。
+- **先紅後綠**（本機，JDK 17，`./gradlew cleanTest test`）：
+
+  | 步驟 | 結果 |
+  |---|---|
+  | 只加第 2 點的範例，不改契約 | 建置失敗，契約問題 3 個：`rereviewContext.currentSubmission.submittedAt`、`editableSubmission.submittedAt` 不可為 null（另一個是「不符合任何一種形狀」） |
+  | 再改第 1 點的契約 | 建置失敗，契約問題 2 個：`GET /review-cases/c1` 的 `rereviewContext.editableSubmission.submittedAt` 預期 null、實際是字串（3 次）。來源是第 5 點的假資料 |
+  | 暫時修掉假資料（沒有提交） | 建置失敗，契約問題 1 個：`GET /review-cases/c1/revision-history` 的 `submissions[2].submittedAt` 不可為 null。這是第 3 點 |
+  | 本修法 PR 的內容（第 1～3、5 點，假資料不動） | 建置成功，契約問題 0；過渡中 1 項：`full-rereview-draft-with-time` 觀察到 3 次 |
+  | 本修法 PR 的內容，再暫時修掉假資料（沒有提交） | 建置成功，契約問題 0；過渡中的形狀觀察到 0 次。第 5 點之 2 的建構走得通 |
+
+- **程式的依據**：`ReviewSubmission` 只有 `submit()` 會寫入 `submittedAt`；`GetReviewCaseDetailUseCase` 兩個脈絡的寫法相同（有草稿時 `currentSubmission`、`editableSubmission` 都是草稿）；`GetRevisionHistoryUseCase` 沒有過濾草稿。
+- **前端的契約檢查**（`npm run contract:check`）：改完契約後列出四項落後，登記進清單之後通過。
+- **沒有驗證的**：對 Oracle 的行為；其他端點有沒有同一類問題（契約寫必有、沒有被經過 HTTP 的測試涵蓋的情境實際是 null），只處理了這次碰到的；修訂歷程列出草稿是不是符合權威文件，沒有查。
+- **與既有裁決的關係**：用 D-094 第 10 點的過渡機制、D-113 的落後清單；不改任何行為的裁決。
+
+### Mapping
+
+- `specs/review-case/http.yaml`、`specs/review-case/examples.yaml`
+- `frontends/quality-inspection-frontend/contract-lag.txt`
+- 草稿 `docs/harness/62-rereview-context-submitted-at-draft.md`
