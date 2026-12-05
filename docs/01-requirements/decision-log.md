@@ -5375,3 +5375,49 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/src/test/java/.../acceptance/`（`ExecutedExamples.java`、`ExampleRunner.java`、`AcceptanceExamplesTest.java`、`ExampleRunnerTest.java`）
 - `.github/workflows/backend-check.yml`
 - 草稿 `docs/harness/76-examples-actually-executed-draft.md`
+
+---
+
+## D-127 — 涵蓋清單全部逐檔登記
+
+### Status
+
+`accepted`（2026-12-05，負責人在兩個做法裡選 A：逐檔登記）
+
+### Decision
+
+1. **涵蓋清單裡以整個目錄登記的六個範圍改成一個檔案一行**：`domain/project/`、`application/project/`、`domain/scoresheet/`、`application/scoresheet/`、`application/audit/`、`interfaces/config/`，共 62 個檔案。對應的規格不變。
+2. **整份清單不再有目錄的列**。問題側（`domain`、`application`、`interfaces`、`reporting`）新增任何檔案，都要先修法把它列進清單。
+3. **判決程式不改**：目錄的樣式仍然是合法的寫法，本專案不用。
+4. **一張修法 PR，沒有建構 PR**。
+
+### Relationship / Evidence
+
+- **起因**：實驗 V01b（2026-11-27）：在以整個目錄登記的範圍新增檔案，`law_check` 通過。例如在 `application/project/` 新增一支沒有規格、沒有範例的 use case：範例不會執行它，規格檢查不知道它存在，`law-check` 也不擋。
+- **修法之前的清單**：逐檔登記的 198 個檔案（案件、抽選、共用元件、HTTP 介面、報表），以整個目錄登記的 6 行。逐檔登記早就是多數（D-089 第 6 點把 `interfaces/rest` 的目錄列刪掉時寫明「不在清單內的新檔案由 law-check 擋下」）；這六個目錄是最早立法的專案與評分表留下的例外。
+- **兩個做法**：
+
+  | 選項 | 內容 | 代價 |
+  |---|---|---|
+  | A（採用） | 六個目錄改成逐檔 | 這些範圍之後每加一個檔案都要先修法與簽章，與案件、抽選相同 |
+  | B | 維持整個目錄，寫明不另外登記 | 專案與評分表比其他範圍寬鬆；沒有規格的新 use case 不會被機械擋下 |
+
+  過程：負責人先選 B，草擬成 PR #291。起草時查證發現先前對 B 的說明太寬（規格與範例只約束它們點名的 use case，新增的 use case 不受約束），而且清單的多數本來就是逐檔。負責人改選 A，#291 關閉、沒有合併。
+- **驗證**（本機）：
+
+  | 項目 | 結果 |
+  |---|---|
+  | 問題側的檔案與清單 | 260 個檔案，清單 260 行，一一對應：沒有檔案沒登記，也沒有登記了卻不存在的檔案 |
+  | V01b 重做：六個範圍各新增一個檔案 | `law_check` 六個都擋下（「不在涵蓋清單內」） |
+  | 修改這六個範圍裡既有的檔案 | 通過 |
+  | `spec_lint` | 通過 |
+
+- **守不到的**：逐檔登記擋的是「新增檔案」，不是行為。在既有的檔案裡加一段沒有規格的邏輯，清單看不出來；那由範例、契約與審查守。檔案改名等於刪除加新增，新的名稱要先登記。
+- **與既有裁決的關係**：D-060（問題側涵蓋清單）；D-089 第 6 點（`interfaces/rest` 逐檔登記）——本裁決把同樣的做法用到剩下的範圍。
+- **閘門弱點的紀錄**（`03-harness-plan.md`）：V01b 的回應由本裁決完成。
+
+### Mapping
+
+- `law/coverage.txt`
+- `harness-core/README.md`「問題側涵蓋清單」
+- `docs/harness/03-harness-plan.md`「閘門實驗（2026-12-05）與沒有擋下的四項」

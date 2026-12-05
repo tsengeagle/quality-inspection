@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d127-coverage-per-file",
+  "decision": "D-127",
+  "reason": "D-127：涵蓋清單全部逐檔登記。原本以整個目錄登記的六個範圍（專案、評分表、稽核查詢、interfaces/config）展開成 62 個檔案各一行，對應的規格不變；之後問題側新增任何檔案都要先修法。判決程式不改，harness-core/README.md 補一句說明",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "law/coverage.txt",
+    "harness-core/README.md"
+  ]
+}

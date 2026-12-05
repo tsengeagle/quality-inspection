@@ -18,13 +18,72 @@
 @problem-side services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/reporting/
 
 # ---- 已立法 ----
-services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/                  legislated  specs/review-project/
-services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/             legislated  specs/review-project/
-services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/               legislated  specs/score-sheet/
-services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/          legislated  specs/score-sheet/
+# 逐一列出檔案（D-127）：原本以整個目錄登記的六個範圍（domain/project、application/project、domain/scoresheet、
+# application/scoresheet、application/audit、interfaces/config）改成一個檔案一行。整份清單不再有目錄的列；
+# 問題側新增任何檔案都要先修法把它列進來。
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/ProjectStatus.java                             legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/ProjectVersion.java                            legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/ReviewProject.java                             legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/ReviewProjectRepository.java                   legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/event/ReviewProjectActivatedEvent.java         legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/event/ReviewProjectCreatedEvent.java           legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/event/ReviewProjectDeactivatedEvent.java       legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/event/ReviewProjectDraftUpdatedEvent.java      legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/event/ReviewProjectVersionPublishedEvent.java  legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/project/event/ScoreSheetBoundToProjectEvent.java       legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/ActivateReviewProjectUseCase.java        legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/BindScoreSheetToProjectUseCase.java      legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/CreateReviewProjectUseCase.java          legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/DeactivateReviewProjectUseCase.java      legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/GetReviewProjectDetailUseCase.java       legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/GetReviewProjectVersionUseCase.java      legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/ListReviewProjectsUseCase.java           legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/PublishReviewProjectVersionUseCase.java  legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/ReviewProjectVersionView.java            legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/UpdateReviewProjectDraftUseCase.java     legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/query/ReviewProjectQueryPort.java        legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/query/ReviewProjectSummary.java          legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/project/query/ReviewProjectSummaryList.java      legislated  specs/review-project/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/RequiredRule.java                           legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/ScoreItem.java                              legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/ScoreSheetDefinition.java                   legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/ScoreSheetRepository.java                   legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/ScoreSheetSection.java                      legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/ScoreSheetStatus.java                       legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/ScoreSheetVersionId.java                    legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/ScoreType.java                              legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/UpdateDraftCommand.java                     legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/event/ScoreSheetDraftCreatedEvent.java      legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/event/ScoreSheetDraftUpdatedEvent.java      legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/scoresheet/event/ScoreSheetVersionPublishedEvent.java  legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/CreateScoreSheetDraftUseCase.java     legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/GetScoreSheetDetailUseCase.java       legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/GetScoreSheetSectionsUseCase.java     legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/GetScoreSheetVersionUseCase.java      legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/ListScoreSheetSummariesUseCase.java   legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/PublishScoreSheetVersionResult.java   legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/PublishScoreSheetVersionUseCase.java  legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/ScoreSheetQueryPort.java              legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/ScoreSheetSectionsView.java           legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/ScoreSheetSummary.java                legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/ScoreSheetSummaryList.java            legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/ScoreSheetVersionInfo.java            legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/UpdateScoreSheetDraftUseCase.java     legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/input/ItemInput.java                  legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/input/ItemToSectionInput.java         legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/input/SectionInput.java               legislated  specs/score-sheet/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/scoresheet/input/SectionTitleInput.java          legislated  specs/score-sheet/
 
 # ---- 已立法：稽核查詢 ----
-services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/audit/               legislated     specs/review-case/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/audit/AuditCaseStateQuery.java      legislated  specs/review-case/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/audit/AuditTrailEntry.java          legislated  specs/review-case/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/audit/AuditTrailQueryCriteria.java  legislated  specs/review-case/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/audit/AuditTrailQueryPort.java      legislated  specs/review-case/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/audit/CaseLifecycle.java            legislated  specs/review-case/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/audit/GetCaseLifecycleUseCase.java  legislated  specs/review-case/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/audit/ListAuditTrailsUseCase.java   legislated  specs/review-case/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/audit/ScoredDetailMask.java         legislated  specs/review-case/
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/audit/SubmissionCaseQuery.java      legislated  specs/review-case/
 
 # ---- HTTP 介面。逐一列出檔案；不在清單內的新檔案（含新的 controller）會被擋下（D-089 第 6 點） ----
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/interfaces/rest/GlobalExceptionHandler.java legislated     specs/http-common.yaml
@@ -224,7 +283,7 @@ services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspect
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/interfaces/rest/ActorContextArgumentResolver.java  legislated  specs/http-common.yaml
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/interfaces/rest/CurrentActor.java  legislated  specs/http-common.yaml
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/interfaces/package-info.java  legislated  specs/http-common.yaml
-services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/interfaces/config/  legislated  specs/http-common.yaml
+services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/interfaces/config/WebMvcConfig.java  legislated  specs/http-common.yaml
 
 # ---- 已立法：共用元件（D-088 第 11 點，H-10）。寫在目錄那幾列之後，以最後一行為準 ----
 # 行為已寫在各規格的 guards、error_codes 與 http-common.yaml 的 status_by_category，不另立規則。
