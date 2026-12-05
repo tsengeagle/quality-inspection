@@ -112,7 +112,7 @@
 1. 在本 repo 的根目錄開 Claude Code session，不要在參考 repo 開。
 2. 第一句話請 AI 讀 `docs/harness/README.md` 和 `docs/handoffs/` 裡最新的一份交接文件。
 3. 下一步：立法題目的順序與進度見 `25-topic-backlog.md`。現況只寫在交接文件與題目清單（D-116 第 6 點）；`03-harness-plan.md` 是計畫的結構，`05-current-state.md` 是歷史快照，都不是現況。
-4. 找到缺陷時記漏網（負責人 2026-11-27 裁決，細節在 `12-escaped-defects.md`「之後怎麼記」）：
+4. 找到缺陷時記漏網（D-128，條文在 `AGENTS.md` §5.0.2，細節在 `12-escaped-defects.md`「之後怎麼記」）：
    - 起草時，「查到的事實」裡每一個缺陷都註明當時是否已立法。
    - 修缺陷的建構 PR，說明裡回答「閘門為什麼沒擋到」。
    - 已立法的範圍裡找到的，在 `12-escaped-defects.md` 記一筆，並寫明回應（還沒決定就寫「待裁決」）。
