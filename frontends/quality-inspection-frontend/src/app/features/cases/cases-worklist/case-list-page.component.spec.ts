@@ -1,7 +1,7 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { CasesService } from '../services/cases.service';
@@ -37,6 +37,10 @@ class ActorContextServiceStub {
       currentRole: role,
       hospitalId: 'H-001'
     });
+  }
+
+  setContext(patch: { userId?: string; hospitalId?: string }): void {
+    this.subject.next({ ...this.subject.getValue(), ...patch });
   }
 
   setRoles(currentRole: string, roles: string[]): void {
@@ -221,6 +225,124 @@ describe('CaseListPageComponent', () => {
       const extras = router.navigate.calls.mostRecent().args[1];
       expect(extras?.queryParamsHandling).toBe('merge');
       expect(Object.keys(extras?.queryParams ?? {})).not.toContain('projectId');
+    });
+  });
+
+  // 頁面開著時身分改變（hosted 模式下 shell 換了使用者、院區或角色）：整頁照新的身分重新載入
+  describe('actor context change', () => {
+    const listResult = (caseId: string) => ({
+      items: [{ caseId } as never], page: 0, size: 20, totalElements: 1, totalPages: 1, projectionType: 'FULL' as const
+    });
+
+    it('reloads the cases with the new role and its default tab when the role changes', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+      expect(component.uiState.tab).toBe('MY_MANAGED_PROJECTS');
+      casesService.getCases.calls.reset();
+
+      actorContextService.setRole('AUDITOR');
+      fixture.detectChanges();
+
+      expect(component.role).toBe('AUDITOR');
+      expect(component.uiState.tab).toBe('ALL_CASES');
+      expect(component.uiState.status).toBeUndefined();
+      expect(casesService.getCases).toHaveBeenCalledTimes(1);
+      expect(casesService.getCases.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ role: 'AUDITOR' }));
+    });
+
+    it('reloads when the user or the hospital changes even if the role stays the same', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+      casesService.getCases.calls.reset();
+
+      actorContextService.setContext({ userId: 'U-OTHER', hospitalId: 'H-002' });
+      fixture.detectChanges();
+      expect(casesService.getCases).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not reload when the context is re-emitted unchanged', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+      casesService.getCases.calls.reset();
+
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      fixture.detectChanges();
+      expect(casesService.getCases).not.toHaveBeenCalled();
+    });
+
+    it('clears the listed cases at once and drops the in-flight response of the previous identity', () => {
+      const previous = new Subject<ReturnType<typeof listResult>>();
+      casesService.getCases.and.returnValue(previous as never);
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+
+      const next = new Subject<ReturnType<typeof listResult>>();
+      casesService.getCases.and.returnValue(next as never);
+      actorContextService.setContext({ userId: 'U-OTHER' });
+      fixture.detectChanges();
+      expect(component.cases).toEqual([]);
+
+      previous.next(listResult('CASE-OLD'));
+      expect(component.cases).toEqual([]);
+      next.next(listResult('CASE-NEW'));
+      expect(component.cases.map(c => c.caseId)).toEqual(['CASE-NEW']);
+    });
+
+    it('goes back to all projects and the first page: the previous identity\'s project is removed from the URL', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({ projectId: 'PRJ-001', page: '2' });
+      fixture.detectChanges();
+      casesService.getCases.calls.reset();
+
+      actorContextService.setContext({ userId: 'U-OTHER', hospitalId: 'H-002' });
+      fixture.detectChanges();
+
+      expect(component.uiState.projectId).toBeUndefined();
+      expect(component.uiState.page).toBe(0);
+      expect(casesService.getCases.calls.mostRecent().args[0].projectId).toBeUndefined();
+      expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({
+        queryParams: jasmine.objectContaining({ projectId: null, page: null }),
+        queryParamsHandling: 'merge'
+      }));
+    });
+
+    it('falls back to the default tab when the new identity cannot see the tab in the URL', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({ tab: 'MY_MANAGED_PROJECTS', status: 'SELECTED_PENDING_ASSIGNMENT' });
+      fixture.detectChanges();
+
+      actorContextService.setRole('REVIEWER');
+      fixture.detectChanges();
+      expect(component.uiState.tab).toBe('MY_QUEUE');
+      expect(component.uiState.status).toBeUndefined();
+      expect(casesService.getCases.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ awaitingMyAction: true }));
+    });
+
+    it('gives the project select a key that changes with the identity, so its options reload (D-117)', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+      const before = component.contextKey;
+      expect(before).toBeTruthy();
+
+      actorContextService.setContext({ hospitalId: 'H-002' });
+      fixture.detectChanges();
+      expect(component.contextKey).not.toBe(before);
+    });
+
+    it('stops reacting after the page is destroyed', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+      casesService.getCases.calls.reset();
+      fixture.destroy();
+
+      actorContextService.setRole('AUDITOR');
+      expect(casesService.getCases).not.toHaveBeenCalled();
     });
   });
 

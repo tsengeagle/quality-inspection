@@ -48,7 +48,7 @@
 <!-- 專案的篩選（UI-009 §4.3，D-117）：醫師不顯示 -->
 <div *ngIf="showProjectFilter" class="case-list-project-filter" data-testid="case-list-project-filter">
   <label for="case-list-project">專案</label>
-  <app-project-select selectId="case-list-project" [value]="uiState.projectId || ''"
+  <app-project-select selectId="case-list-project" [value]="uiState.projectId || ''" [reloadKey]="contextKey"
                       (selectionChange)="onProjectChange($event.projectId)"></app-project-select>
 </div>
 
