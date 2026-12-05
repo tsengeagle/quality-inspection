@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import javax.persistence.EntityManager;
 import javax.persistence.TypedQuery;
 import javax.persistence.criteria.*;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -150,7 +151,21 @@ public class ReviewCaseQueryAdapter implements ReviewCaseQueryPort, ReviewCaseAs
                 e.getCaseId(), e.getProjectId(), e.getBatchId(), e.getHospitalId(),
                 e.getStatus().name(), e.getReviewerId(), e.getRereviewerId(),
                 e.getMedicalRecordType(), e.getSourceCaseKey(),
-                e.getCreatedAt(), e.getReviewerAssignedAt(), e.getDueAt(), null);
+                e.getCreatedAt(), e.getReviewerAssignedAt(), currentStageDueAt(e), null);
+    }
+
+    /**
+     * 列表的 dueAt 是目前階段的期限（D-110，RC-LST-08）：待複審、複審中是複審期限，
+     * 還沒有指派複審醫師時是 null；其他狀態是初審期限。
+     */
+    private static Instant currentStageDueAt(ReviewCaseEntity e) {
+        switch (e.getStatus()) {
+            case PENDING_REREVIEW:
+            case REREVIEW_IN_PROGRESS:
+                return e.getRereviewerId() == null ? null : e.getRereviewerDueAt();
+            default:
+                return e.getDueAt();
+        }
     }
 
     private ReviewCaseDetailView toDetailView(ReviewCaseEntity e,
