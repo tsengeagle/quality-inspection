@@ -26,10 +26,10 @@ endpoints:
         executing: boolean
         executeFailed: boolean
         executedBatchId: 'id?'
-        blockedReason: 'text?'
+        blockedReason: 'enum SamplingBlockedReason?'
         previewStats: 'null'
         postExecuteSummary?:
-          tone: text
+          tone: enum PostExecuteTone
           title: text
           description: text
           batchId: id

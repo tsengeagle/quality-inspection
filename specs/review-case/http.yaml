@@ -87,16 +87,16 @@ endpoints:
                 submittedAt: 'text?'
             latestRereviewSubmissionId: 'id?'
             projectionType: enum ProjectionType
-            actorRole: text
+            actorRole: enum CaseDetailActorRole
             initialReviewContext:
               pageMode: enum InitialReviewPageMode
               hasDraft: boolean
               hasSubmittedBase: boolean
               readonly: boolean
               blocked: boolean
-              blockedReason: 'text?'
+              blockedReason: 'enum InitialReviewBlockedReason?'
               scoreSheetVersionId: 'id?'
-              allowedActions: [ text ]
+              allowedActions: [ enum InitialReviewAction ]
               currentSubmission?:
                 submissionId: id
                 revisionNo: int
@@ -119,9 +119,9 @@ endpoints:
               closedRevisionException: boolean
               readonly: boolean
               blocked: boolean
-              blockedReason: 'text?'
+              blockedReason: 'enum RereviewBlockedReason?'
               scoreSheetVersionId: 'id?'
-              allowedActions: [ text ]
+              allowedActions: [ enum RereviewAction ]
               currentSubmission?:
                 submissionId: id
                 revisionNo: int
@@ -195,8 +195,8 @@ endpoints:
         status: enum CaseStatus
         pageMode: enum AssignmentPageMode
         blocked: boolean
-        blockedReason: 'text?'
-        allowedActions: [ text ]
+        blockedReason: 'enum AssignmentBlockedReason?'
+        allowedActions: [ enum AssignmentAction ]
         currentReviewer?:
           userId: id
           displayName: text
@@ -223,7 +223,7 @@ endpoints:
           role: enum AssignmentCandidateRole
           active: boolean
           selectable: boolean
-          blockedReason: 'text?'
+          blockedReason: 'enum AssignmentCandidateBlockedReason?'
 
   - usecase: GetCaseLifecycle
     method: GET
