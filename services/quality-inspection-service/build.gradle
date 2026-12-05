@@ -70,11 +70,15 @@ tasks.named('test') {
     // 識別碼不是 test 的輸入（不影響 up-to-date 判斷），在 doFirst 才交給測試 JVM。
     def httpContractReport = layout.buildDirectory.file('reports/http-contract/report.txt').get().asFile
     def httpContractRunId = UUID.randomUUID().toString()
+    // 驗收範例的執行紀錄（D-126）：執行器每接到一個範例記一筆，測試 JVM 結束時寫到這裡，第一行是同一個識別碼。
+    def executedExamplesReport = layout.buildDirectory.file('reports/acceptance/executed-examples.txt').get().asFile
     doFirst {
         def full = filter.includePatterns.isEmpty() && filter.commandLineIncludePatterns.isEmpty()
         systemProperty 'http.contract.runId', httpContractRunId
         systemProperty 'http.contract.fullRun', full.toString()
         systemProperty 'http.contract.report', httpContractReport.absolutePath
+        systemProperty 'acceptance.executed.runId', httpContractRunId
+        systemProperty 'acceptance.executed.report', executedExamplesReport.absolutePath
     }
 
     // 判定在 buildSrc 的 gate.TestGate（D-125），那裡有測試。這裡只蒐集結果，並把問題變成建置失敗。
@@ -82,6 +86,8 @@ tasks.named('test') {
     gateInput.knownFileName = knownFailuresFile.name
     gateInput.contractReportPath = httpContractReport.toString()
     gateInput.runId = httpContractRunId
+    gateInput.acceptanceClass = 'com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest'
+    gateInput.examplesReportPath = executedExamplesReport.toString()
 
     afterSuite { desc, result ->
         if (!result.exceptions.isEmpty()) {
@@ -112,6 +118,8 @@ tasks.named('test') {
         gateInput.knownLines = knownFailuresFile.readLines('UTF-8')
         gateInput.fullRun = filter.includePatterns.isEmpty() && filter.commandLineIncludePatterns.isEmpty()
         gateInput.contractText = httpContractReport.exists() ? httpContractReport.getText('UTF-8') : null
+        gateInput.examplesReportText = executedExamplesReport.exists() ? executedExamplesReport.getText('UTF-8') : null
+        gateInput.expectedExamples.putAll(gate.SpecExamples.expected(file('../../specs').toPath()))
 
         def result
         try {

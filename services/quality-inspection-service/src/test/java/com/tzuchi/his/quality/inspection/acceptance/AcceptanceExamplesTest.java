@@ -23,6 +23,9 @@ import java.util.stream.Stream;
  * <p>一個範例一個測試，名稱是 {@code <目錄>/<範例名稱>}；未通過的範例由 known-test-failures.txt 的閘門核對。
  * 每個範例在一個交易裡執行，結束後還原，範例之間互不影響。</p>
  *
+ * <p>執行器每接到一個範例就在 {@link ExecutedExamples} 記一筆（D-126）。建置的閘門拿這份紀錄核對：
+ * 這裡列出的每個測試都要在紀錄裡，規格裡的每個範例也都要在紀錄裡。</p>
+ *
  * <p>規格目錄預設是 repo 根目錄的 specs/（相對於後端模組為 ../../specs），可用系統屬性 acceptance.specs.dir 指定。
  * 找不到任何範例時測試失敗：沒有評估不能算通過。</p>
  *
@@ -66,10 +69,16 @@ class AcceptanceExamplesTest {
         for (String directory : documents.keySet()) {
             ExampleRunner runner = new ExampleRunner(directory, documents, profile, specified, invoker, world,
                     http, httpCommon, specs.errorCategories(directory));
+            // D-126：執行器接到範例時留下紀錄，建置的閘門用它核對列出的範例真的有執行。
+            runner.onExecuted(name -> ExecutedExamples.record(directory + "/" + name));
             for (String name : runner.exampleNames()) {
+                // 閘門的自我測試（D-126）：GATE_SELFTEST=skip-example 時，第一個範例只列出、不執行，建置必須因此失敗。
+                boolean skipped = tests.isEmpty() && "skip-example".equals(System.getenv("GATE_SELFTEST"));
                 tests.add(DynamicTest.dynamicTest(directory + "/" + name, () -> transaction.executeWithoutResult(status -> {
                     status.setRollbackOnly();
-                    runner.run(name);
+                    if (!skipped) {
+                        runner.run(name);
+                    }
                 })));
             }
         }
