@@ -95,6 +95,9 @@
 | `67-contract-remaining-text-fields-draft.md` | D-115 沒有立的四個欄位：`allowedActions`、`actorRole`、`blockedReason`、`tone`（已裁決，C-1～C-9 全部照建議；條文是 D-118，修法 PR 與前端的建構 PR 都已做，2026-12-05）。每個脈絡各立列舉，共 10 個；查的時候發現分派候選人有三個被擋的原因前端沒有訊息、直接顯示英文代碼 |
 | `68-enum-values-observed-gate-draft.md` | 契約列舉的每個值都要被 HTTP 測試觀察到（閘門；已裁決，G-1～G-7 全部照建議，D-120）。比對器已有涵蓋檢查，這是同一類；量過現在 24 個列舉 91 個值裡有 8 個沒被觀察到 |
 | `69-revision-history-without-drafts-draft.md` | 修訂歷程不列出草稿（已裁決，H-1～H-7 全部照建議，還沒有做）。最大的牽連是 10 個驗收範例靠歷程觀察草稿，要改用別的查詢 |
+| `70-sampling-batch-finished-at-and-project-status-draft.md` | 抽選批次的 `finishedAt` 改成可為 null、執行脈絡的 `projectStatus` 立成列舉（題目清單第 20 題；已裁決，D-121） |
+| `71-submission-detail-drafts-draft.md` | 別人的草稿誰讀得到：提交明細、案件詳情的提交清單、稽核軌跡（D-119 留下的題目；已裁決，K-1 只給作者本人，其餘照建議；條文未寫） |
+| `72-blocked-message-wording-review.md` | D-118 的擋下訊息用詞，列出原有與新擬的文字（已審，照第六節改，第 5 項保留；不是律法） |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
 

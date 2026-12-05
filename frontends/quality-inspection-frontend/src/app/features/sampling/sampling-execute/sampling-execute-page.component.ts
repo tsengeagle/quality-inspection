@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ProjectStatus } from '../../../contract/http-contract.generated';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   SamplingExecuteBlockedReason,
@@ -15,6 +16,13 @@ export type SamplingExecuteMode =
   | 'READONLY_BLOCKED';
 
 export type BlockedReason = SamplingExecuteBlockedReason;
+
+/** 專案狀態的顯示文字（D-121 第 5 點）。用契約的列舉當鍵：契約多一個值而這裡沒有補，編譯就失敗。 */
+const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  DRAFT: '草稿',
+  ACTIVE: '啟用中',
+  DEACTIVATED: '已停用'
+};
 
 @Component({
   selector: 'app-sampling-execute-page',
@@ -91,7 +99,7 @@ export class SamplingExecutePageComponent implements OnInit {
       { label: '專案編號', value: this.projectId },
       { label: '專案名稱', value: this.context.projectName || '尚未提供' , emphasis: true},
       { label: '院區', value: this.context.hospitalId || '尚未提供' },
-      { label: '專案狀態', value: this.context.projectStatus || '尚未提供' },
+      { label: '專案狀態', value: (this.context.projectStatus && PROJECT_STATUS_LABELS[this.context.projectStatus]) || '尚未提供' },
       { label: '版本', value: this.context.versionNo != null ? `v${this.context.versionNo}` : '尚未提供' },
       { label: '評分表', value: this.context.scoreSheetId || '尚未提供' },
       { label: '品質門檻', value: this.context.qualityThreshold || '尚未提供' },

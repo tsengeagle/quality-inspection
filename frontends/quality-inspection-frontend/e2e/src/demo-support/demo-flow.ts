@@ -129,7 +129,7 @@ async function verifySamplingExecutePage(page: Page, payload: JsonObject, mode: 
 
   await expect(summaryGrid).toBeVisible();
   await expect(summaryGrid.getByText(DEMO_CONTRACT.projectName)).toBeVisible();
-  await expect(summaryGrid.getByText(DEMO_CONTRACT.projectStatus)).toBeVisible();
+  await expect(summaryGrid.getByText(DEMO_CONTRACT.projectStatusLabel)).toBeVisible();
   await expect(summaryGrid.getByText(DEMO_CONTRACT.versionLabel, { exact: true })).toBeVisible();
   await expect(summaryGrid.getByText(DEMO_CONTRACT.scoreSheetId)).toBeVisible();
   await expect(summaryGrid.getByText(DEMO_CONTRACT.qualityThreshold, { exact: true })).toBeVisible();

@@ -316,8 +316,6 @@ class SamplingControllerApiTest {
     }
 
     // E-12：契約列舉的每個值都要有 HTTP 測試觀察到。排程的批次沒有經過 HTTP 的入口，直接存一筆已完成的再讀。
-    // 執行中的三個狀態（STARTED、COLLECTING_CANDIDATES、SAMPLING）這裡沒有測：執行中的批次 finishedAt 是 null，
-    // 契約寫必有，要先修契約（修法題目）。
     @Test
     void getBatchDetail_completedScheduledBatch_reportsScheduledMode() throws Exception {
         String projectId = createAndActivateProject("Scheduled Batch Test");
@@ -334,6 +332,43 @@ class SamplingControllerApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.data.executionMode").value("SCHEDULED"));
+    }
+
+    // D-121：進行中的批次沒有完成時間，列表、明細、匯出的 finishedAt 都是 null。
+    // 現在沒有任何行為會留下進行中的批次（執行與重跑都在一個交易內跑完），所以直接存一筆再讀（D-121 第 2 點）。
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"STARTED", "COLLECTING_CANDIDATES", "SAMPLING"})
+    void inProgressBatch_hasNoFinishedAt_inListDetailAndExport(String status) throws Exception {
+        String projectId = createAndActivateProject("In Progress Batch " + status);
+        String batchId = "batch-in-progress-" + status.toLowerCase();
+        SamplingBatch batch = SamplingBatch.start(batchId, projectId, ExecutionMode.MANUAL,
+                new RuleSnapshot("PV-" + projectId + "-v1", 1, "SS-001-v1", "MANUAL", null), Instant.now());
+        if (!"STARTED".equals(status)) {
+            batch.recordCandidateCount(10, 8, 2);
+        }
+        if ("SAMPLING".equals(status)) {
+            batch.selectCases(java.util.List.of(new com.tzuchi.his.quality.inspection.domain.sampling.SelectedCaseRef(
+                    "MR-IP-001", "H001", com.tzuchi.his.quality.inspection.domain.common.MedicalRecordType.OUTPATIENT)));
+        }
+        batchRepository.save(batch);
+        String manager = TestTokenFactory.hospitalManagerToken();
+
+        mockMvc.perform(get("/sampling-batches/" + batchId).header("api-key", manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value(status))
+                .andExpect(jsonPath("$.data.startedAt").isNotEmpty())
+                .andExpect(jsonPath("$.data.finishedAt").value(org.hamcrest.Matchers.nullValue()));
+
+        mockMvc.perform(get("/sampling-batches").param("projectId", projectId).header("api-key", manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].batchId").value(batchId))
+                .andExpect(jsonPath("$.data.content[0].status").value(status))
+                .andExpect(jsonPath("$.data.content[0].finishedAt").value(org.hamcrest.Matchers.nullValue()));
+
+        mockMvc.perform(get("/sampling-batches/" + batchId + "/export").header("api-key", manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.detail.status").value(status))
+                .andExpect(jsonPath("$.data.detail.finishedAt").value(org.hamcrest.Matchers.nullValue()));
     }
 
     @Test

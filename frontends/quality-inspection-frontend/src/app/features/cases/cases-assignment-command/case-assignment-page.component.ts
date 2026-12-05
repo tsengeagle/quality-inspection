@@ -31,7 +31,7 @@ const ASSIGNMENT_BLOCKED_MESSAGES: Record<AssignmentBlockedReason, string> = {
   CASE_ALREADY_CLOSED: '此案件已結案，不能進行分派或改派。',
   CASE_ALREADY_CANCELLED: '此案件已取消，不能進行分派或改派。',
   CASE_NOT_ASSIGNABLE_IN_CURRENT_STATUS: '此案件目前狀態不允許分派或改派。',
-  REVIEWER_ASSIGNMENT_MISSING: '此案件狀態為待初審，但查無初審醫師的指派資料，暫時不能改派。'
+  REVIEWER_ASSIGNMENT_MISSING: '此案件的初審指派資料不完整，請聯絡系統管理員。'
 };
 
 /** 候選人不可選的原因的訊息（D-118 第 7 點），同樣用契約的列舉當鍵。 */
@@ -40,7 +40,7 @@ const CANDIDATE_BLOCKED_MESSAGES: Record<AssignmentCandidateBlockedReason, strin
   INITIAL_ASSIGNMENT_NOT_ALLOWED: '此案件目前不能指派或改派初審醫師。',
   REREVIEW_ASSIGNMENT_NOT_ALLOWED: '此案件目前不能指派或改派複審醫師。',
   REREVIEWER_SAME_AS_REVIEWER: '複審醫師不可與目前初審醫師相同。',
-  REREVIEWER_HAS_READ_INITIAL: '此人已讀過本案的初審內容，不能擔任複審醫師。'
+  REREVIEWER_HAS_READ_INITIAL: '此候選人已讀過此案件的初審內容，不能擔任複審醫師。'
 };
 
 export interface CaseAssignmentContext {
