@@ -4921,3 +4921,66 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - `docs/05-ui/ui-page-spec-ui015儀表板頁.md`、`docs/05-ui/ui-page-spec-ui009案件列表頁.md`
 - 草稿 `docs/harness/66-project-selector-draft.md`
+
+## D-118 — D-115 沒有立的四個欄位立成列舉：`allowedActions`、`actorRole`、`blockedReason`、`tone`
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/67-contract-remaining-text-fields-draft.md` 的 C-1～C-9 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 C-n）。只改契約與列舉，不改程式的行為；兩個工具（後端的比對器、前端的產生器）不用改。
+
+1. **`allowedActions` 每個脈絡一個列舉（C-1 選 A）**，在 `specs/review-case/model.yaml`，契約寫成 `[ enum X ]`：
+   - `InitialReviewAction`：`START_INITIAL_REVIEW`、`SAVE_INITIAL_REVIEW_DRAFT`、`SUBMIT_INITIAL_REVIEW`、`REVISE_INITIAL_REVIEW`、`FIX_INITIAL_REVIEW`
+   - `RereviewAction`：`START_REREVIEW`、`SAVE_REREVIEW_DRAFT`、`SUBMIT_REREVIEW`、`REVISE_REREVIEW`、`CLOSE_REREVIEW`
+   - `AssignmentAction`：`ASSIGN_REVIEWER`、`REASSIGN_REVIEWER`、`ASSIGN_REREVIEWER`、`REASSIGN_REREVIEWER`
+2. **值與 use case 的對應只給人看（C-2 選 A）**：寫在 `model.yaml` 的 `note`，不做機械的檢查。分派的四個值不是一個值對一個 use case。
+3. **`actorRole`（C-3 選 A）**：`CaseDetailActorRole`，值是 `HOSPITAL_MANAGER`、`REVIEWER`、`REREVIEWER`、`AUDITOR`。意思是這次讀取採用的身分（D-107）；`SYSTEM_ADMIN` 的回應是 metadata 的形狀，沒有這個欄位，所以不在列舉裡。
+4. **`blockedReason` 每個脈絡一個列舉（C-4 選 A）**，重複的值各自列；契約寫成 `'enum X?'`：
+   - `InitialReviewBlockedReason`：`ROLE_DENIED`、`NOT_ASSIGNED_REVIEWER`、`CASE_ALREADY_CLOSED`、`CASE_ALREADY_CANCELLED`、`INITIAL_REVIEW_FIXED`、`CASE_NOT_IN_INITIAL_REVIEW_STAGE`
+   - `RereviewBlockedReason`：`ROLE_DENIED`、`NOT_ASSIGNED_REREVIEWER`、`CASE_ALREADY_CANCELLED`、`CASE_ALREADY_CLOSED`、`CASE_NOT_IN_REREVIEW_STAGE`
+   - `AssignmentBlockedReason`：`CASE_ALREADY_CLOSED`、`CASE_ALREADY_CANCELLED`、`CASE_NOT_ASSIGNABLE_IN_CURRENT_STATUS`、`REVIEWER_ASSIGNMENT_MISSING`
+   - `AssignmentCandidateBlockedReason`：`CANDIDATE_INACTIVE`、`INITIAL_ASSIGNMENT_NOT_ALLOWED`、`REREVIEW_ASSIGNMENT_NOT_ALLOWED`、`REREVIEWER_SAME_AS_REVIEWER`、`REREVIEWER_HAS_READ_INITIAL`
+   - `SamplingBlockedReason`（`specs/sampling-batch/model.yaml`）：`PROJECT_VERSION_NOT_PUBLISHED`、`PROJECT_NOT_ACTIVE`
+5. **`tone`（C-5 選 A）**：`PostExecuteTone`（`specs/sampling-batch/model.yaml`），值照程式現況是小寫的 `success`、`failed`。不改成大寫。
+6. **前端自己造的值不進契約（C-6 選 A）**：`ASSIGNMENT_CONTEXT_LOAD_FAILED`、`CASE_DETAIL_LOAD_FAILED` 是前端在載入失敗時自己設的。前端改成用另外的欄位或型別表示「載入失敗」，不與後端的 `blockedReason` 混在一起。做法在建構 PR 決定。
+7. **前端每一個值都要有訊息（C-7 選 A）**：建構 PR 補上現在沒有訊息的值，拿掉後端不會送的 `HOSPITAL_SCOPE_MISMATCH`；訊息的對照表用列舉當鍵，之後少一個編譯就失敗。訊息的文字由負責人在建構 PR 看過。
+8. **記一筆漏網（C-8 選 A）**：`docs/harness/12-escaped-defects.md` 的 E-12。
+9. **分批（C-9）**：本修法 PR 是契約 10 處、新立 10 個列舉、落後清單 14 項。之後是前端的建構 PR：重新產生型別、三個頁面改用列舉、第 6、7 點、清掉落後清單。後端不用改。
+
+### Relationship / Evidence
+
+- **起因**：D-115 第 4、5 點留下的四個欄位。草稿 67 清點了後端實際會送的值（讀程式）與前端的用法。
+- **值的依據（讀程式）**：`GetReviewCaseDetailUseCase`（`actorRole`、初審與複審脈絡的 `allowedActions`、`blockedReason`）、`GetCaseAssignmentContextUseCase`（分派脈絡）、`ListCaseAssignmentCandidatesUseCase`（候選人）、`GetSamplingExecuteContextUseCase`（抽選的 `blockedReason`、`tone`）。這些值在程式裡是字串字面值，不是 Java 的列舉。
+- **`[ enum X ]` 與 `'enum X?'` 兩個工具都能直接用**（草稿第四節說沒有試過的那一項）：前端的產生器產生出 `InitialReviewAction[]`、`InitialReviewBlockedReason | null` 等型別（試產生後還原，型別檔沒有進本 PR）；後端的比對器照列舉比對陣列的每一項。兩個工具都沒有改。
+- **整體的結果**（本機，JDK 17，`./gradlew cleanTest test`）：建置成功，HTTP 契約報告觀察到 750 筆交換，強制的問題 0。既有測試觀察到的值都在列舉裡，不需要過渡中的形狀。
+- **哪些值有被測試觀察到**（草稿第四節說沒有查的那一項）：暫時把十個列舉的值都換成一個不存在的值（沒有提交），建置失敗，契約問題 43 個；報告列出的「不是某列舉的值」就是測試實際觀察到的值。十個列舉共 42 個值，觀察到 23 個：
+
+  | 列舉 | 觀察到 | 沒有觀察到 |
+  |---|---|---|
+  | `CaseDetailActorRole` | 4 個全部 | — |
+  | `InitialReviewAction` | `SAVE_…DRAFT`、`SUBMIT_…`、`REVISE_…` | `START_INITIAL_REVIEW`、`FIX_INITIAL_REVIEW` |
+  | `RereviewAction` | 5 個全部 | — |
+  | `AssignmentAction` | `ASSIGN_REREVIEWER`、`REASSIGN_REREVIEWER` | `ASSIGN_REVIEWER`、`REASSIGN_REVIEWER` |
+  | `InitialReviewBlockedReason` | `ROLE_DENIED` | 其餘 5 個 |
+  | `RereviewBlockedReason` | `ROLE_DENIED`、`NOT_ASSIGNED_REREVIEWER`、`CASE_ALREADY_CLOSED` | `CASE_ALREADY_CANCELLED`、`CASE_NOT_IN_REREVIEW_STAGE` |
+  | `AssignmentBlockedReason` | `CASE_ALREADY_CLOSED` | 其餘 3 個 |
+  | `AssignmentCandidateBlockedReason` | `REREVIEWER_SAME_AS_REVIEWER` | 其餘 4 個 |
+  | `SamplingBlockedReason` | `PROJECT_VERSION_NOT_PUBLISHED` | `PROJECT_NOT_ACTIVE` |
+  | `PostExecuteTone` | 2 個全部 | — |
+
+  同一次實驗也確認比對器真的在擋。**沒有被觀察到的 19 個值，列舉是照程式讀出來的，沒有任何經過 HTTP 的測試會驗證它們**：後端把其中一個改名，契約比對不會發現（前端的型別仍然是舊的）。要不要補測試沒有裁決，留在題目清單。
+- **前端的契約檢查**：改完契約後 `npm run contract:check` 列出 14 項落後（4 個端點或形狀、10 個新的列舉），登記進 `contract-lag.txt` 之後通過；`npm run test:contract` 65 個全過。
+- **`spec_lint`**：通過；對列舉的值沒有大小寫的限制（小寫的 `success`、`failed` 沒有被指出）。
+- **沒有驗證的**：值是讀程式整理的，沒有窮舉的證明；上表「沒有觀察到」的 19 個值。其他目錄的契約還有沒有同樣的 `text` 欄位，沒有查。對 Oracle 的行為。
+- **與既有裁決的關係**：D-115 第 4、5 點留下的項目做完；D-107（`actorRole` 的意思）；D-113 的落後清單。草稿 67 在分支 `claude/sharp-volta-hndq5p` 上，隨前端的建構 PR 進 `main`（負責人 2026-12-05 指示）。
+
+### Mapping
+
+- `specs/review-case/http.yaml`、`specs/review-case/model.yaml`
+- `specs/sampling-batch/http.yaml`、`specs/sampling-batch/model.yaml`
+- `frontends/quality-inspection-frontend/contract-lag.txt`
+- `docs/harness/12-escaped-defects.md`（E-12）
+- 草稿 `docs/harness/67-contract-remaining-text-fields-draft.md`（隨建構 PR 帶入）

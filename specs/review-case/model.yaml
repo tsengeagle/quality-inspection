@@ -65,6 +65,48 @@ enums:
     status: decided
     source: [{ decision: D-115 }]
     note: 分派候選人（ListCaseAssignmentCandidates）的 role
+  # D-118：下面八個列舉的值是照現在的程式立的（GetReviewCaseDetailUseCase、GetCaseAssignmentContextUseCase、
+  # ListCaseAssignmentCandidatesUseCase），不是從權威文件推得的。每個脈絡各自一個，重複的值各自列。
+  - name: CaseDetailActorRole
+    values: [HOSPITAL_MANAGER, REVIEWER, REREVIEWER, AUDITOR]
+    status: decided
+    source: [{ decision: D-118 }]
+    note: 案件詳情（GetReviewCaseDetail）的 actorRole：這次讀取採用的身分（D-107）。SYSTEM_ADMIN 的回應是 metadata 的形狀，沒有這個欄位
+  - name: InitialReviewAction
+    values: [START_INITIAL_REVIEW, SAVE_INITIAL_REVIEW_DRAFT, SUBMIT_INITIAL_REVIEW, REVISE_INITIAL_REVIEW, FIX_INITIAL_REVIEW]
+    status: decided
+    source: [{ decision: D-118 }]
+    note: 初審脈絡的 allowedActions。依序對應 StartInitialReview、SaveInitialReviewDraft、SubmitInitialReview、ReviseInitialReview、FixInitialReview；對應只給人看，不做機械的檢查
+  - name: RereviewAction
+    values: [START_REREVIEW, SAVE_REREVIEW_DRAFT, SUBMIT_REREVIEW, REVISE_REREVIEW, CLOSE_REREVIEW]
+    status: decided
+    source: [{ decision: D-118 }]
+    note: 複審脈絡的 allowedActions。依序對應 StartRereview、SaveRereviewDraft、SubmitRereview、ReviseRereview、CloseRereview；對應只給人看
+  - name: AssignmentAction
+    values: [ASSIGN_REVIEWER, REASSIGN_REVIEWER, ASSIGN_REREVIEWER, REASSIGN_REREVIEWER]
+    status: decided
+    source: [{ decision: D-118 }]
+    note: 分派脈絡（GetCaseAssignmentContext）的 allowedActions。指派與改派各含初審與複審，不是一個值對一個 use case
+  - name: InitialReviewBlockedReason
+    values: [ROLE_DENIED, NOT_ASSIGNED_REVIEWER, CASE_ALREADY_CLOSED, CASE_ALREADY_CANCELLED, INITIAL_REVIEW_FIXED, CASE_NOT_IN_INITIAL_REVIEW_STAGE]
+    status: decided
+    source: [{ decision: D-118 }]
+    note: 初審脈絡的 blockedReason
+  - name: RereviewBlockedReason
+    values: [ROLE_DENIED, NOT_ASSIGNED_REREVIEWER, CASE_ALREADY_CANCELLED, CASE_ALREADY_CLOSED, CASE_NOT_IN_REREVIEW_STAGE]
+    status: decided
+    source: [{ decision: D-118 }]
+    note: 複審脈絡的 blockedReason
+  - name: AssignmentBlockedReason
+    values: [CASE_ALREADY_CLOSED, CASE_ALREADY_CANCELLED, CASE_NOT_ASSIGNABLE_IN_CURRENT_STATUS, REVIEWER_ASSIGNMENT_MISSING]
+    status: decided
+    source: [{ decision: D-118 }]
+    note: 分派脈絡的 blockedReason
+  - name: AssignmentCandidateBlockedReason
+    values: [CANDIDATE_INACTIVE, INITIAL_ASSIGNMENT_NOT_ALLOWED, REREVIEW_ASSIGNMENT_NOT_ALLOWED, REREVIEWER_SAME_AS_REVIEWER, REREVIEWER_HAS_READ_INITIAL]
+    status: decided
+    source: [{ decision: D-118 }]
+    note: 分派候選人（ListCaseAssignmentCandidates）每一項的 blockedReason
 
 attributes:
   - { name: hospitalId, type: id,              required: true,  mutable: false }
