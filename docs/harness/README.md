@@ -93,6 +93,8 @@
 | `65-doc-conflict-markers-and-stale-status-draft.md`（條文是 D-116） | 文件裡的合併衝突標記沒有檢查會擋、現況文件過期沒人發現（已裁決，A-1～A-8 全部照建議；衝突標記的檢查是修法 PR #270；現況文件的文件 PR 在分支 `claude/sharp-volta-hndq5p`）。題目清單待辦第 6 題。建議：衝突標記的檢查放進 `spec_lint.py`；現況只留在交接文件與題目清單 |
 | `66-project-selector-draft.md`（條文是 D-117） | 專案的選擇器：儀表板與案件列表用下拉選單選專案（已裁決，B-1～B-8 全部照建議；修法 PR 是 #272；前端的建構 PR 在分支 `claude/sharp-volta-hndq5p`）。題目清單待辦第 9 題。後端已有 `GET /review-projects`，不用修法；醫師不能列出專案 |
 | `67-contract-remaining-text-fields-draft.md` | D-115 沒有立的四個欄位：`allowedActions`、`actorRole`、`blockedReason`、`tone`（已裁決，C-1～C-9 全部照建議；條文是 D-118，修法 PR 與前端的建構 PR 都已做，2026-12-05）。每個脈絡各立列舉，共 10 個；查的時候發現分派候選人有三個被擋的原因前端沒有訊息、直接顯示英文代碼 |
+| `68-enum-values-observed-gate-draft.md` | 契約列舉的每個值都要被 HTTP 測試觀察到（閘門；草稿，待裁決，G-1～G-7）。比對器已有涵蓋檢查，這是同一類；量過現在 24 個列舉 91 個值裡有 8 個沒被觀察到 |
+| `69-revision-history-without-drafts-draft.md` | 修訂歷程不列出草稿（方向負責人已定；草稿，待裁決，H-1～H-7）。最大的牽連是 10 個驗收範例靠歷程觀察草稿，要改用別的查詢 |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
 
