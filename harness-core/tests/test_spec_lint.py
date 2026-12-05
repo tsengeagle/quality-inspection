@@ -7,6 +7,7 @@ import copy
 import importlib.util
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -772,6 +773,142 @@ class SpecLintTest(unittest.TestCase):
         passed, report = self.run_lint()
         self.assertTrue(passed, report)
         self.assertIn("規則 5 條，問題 0 個", report)
+
+
+@unittest.skipIf(yaml is None, "需要 PyYAML")
+class ConflictMarkerTest(unittest.TestCase):
+    """合併衝突的標記不得留在文字檔裡（D-116）。
+    標記用乘法組出來，這個檔案本身才不會被判成有標記。"""
+
+    OURS = "<" * 7 + " HEAD"
+    MIDDLE = "=" * 7
+    THEIRS = ">" * 7 + " branch"
+    EXTENSIONS = ("md", "yaml", "yml", "json", "txt", "java", "ts", "html", "scss", "gradle", "py")
+
+    # 與 SpecLintTest 用同一份最小的專案，不繼承它（繼承會把它的測試再跑一次）
+    setUp = SpecLintTest.setUp
+    tearDown = SpecLintTest.tearDown
+    write = SpecLintTest.write
+    run_lint = SpecLintTest.run_lint
+    lint_only = SpecLintTest.lint_only
+
+    def write_bytes(self, rel, data):
+        path = os.path.join(self.tmp, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(data)
+
+    def conflicted(self, rel):
+        self.write(rel, "前文\n%s\n我方\n%s\n對方\n%s\n後文\n" % (self.OURS, self.MIDDLE, self.THEIRS))
+
+    def test_clean_files_pass(self):
+        self.write("notes/plain.md", "# 標題\n\n內文\n")
+        passed, report = self.run_lint()
+        self.assertTrue(passed, report)
+        self.assertNotIn("[問題]", report)
+
+    def test_markers_in_markdown_block_with_file_and_line(self):
+        self.conflicted("notes/merged.md")
+        passed, report = self.run_lint()
+        self.assertFalse(passed, report)
+        for line in (2, 4, 6):
+            self.assertIn("[問題] notes/merged.md:%d 合併衝突的標記" % line, report)
+        self.assertIn("結果：未通過", report)
+
+    def test_each_listed_extension_is_scanned(self):
+        for ext in self.EXTENSIONS:
+            self.write("src/file.%s" % ext, "%s\n" % self.THEIRS)
+        passed, report = self.run_lint()
+        self.assertFalse(passed, report)
+        for ext in self.EXTENSIONS:
+            self.assertIn("src/file.%s:1 " % ext, report)
+
+    def test_other_extensions_are_not_scanned(self):
+        self.conflicted("assets/picture.png")
+        self.conflicted("assets/noext")
+        passed, report = self.run_lint()
+        self.assertTrue(passed, report)
+
+    def test_marker_inside_a_line_does_not_count(self):
+        self.write("notes/explain.md", "衝突標記長這樣：`%s`、`%s`、`%s`\n| %s | 表格 |\n  %s 縮排\n"
+                   % (self.OURS, self.MIDDLE, self.THEIRS, self.OURS, self.THEIRS))
+        passed, report = self.run_lint()
+        self.assertTrue(passed, report)
+
+    def test_marker_needs_exactly_seven_and_the_following_space(self):
+        self.write("notes/arrows.md", "%s\n%sHEAD\n%s x\n%s x\n" % ("<" * 7, "<" * 7, ">" * 8, "<" * 6))
+        passed, report = self.run_lint()
+        self.assertTrue(passed, report)
+
+    def test_seven_equals_alone_does_not_count(self):
+        self.write("notes/underline.md", "標題\n%s\n\n內文\n" % self.MIDDLE)
+        passed, report = self.run_lint()
+        self.assertTrue(passed, report)
+
+    def test_seven_equals_counts_only_as_a_whole_line(self):
+        self.write("notes/long.md", "%s\n%s\n%s 後面有字\n" % (self.OURS, "=" * 8, self.MIDDLE))
+        passed, report = self.run_lint()
+        self.assertFalse(passed, report)
+        self.assertIn("notes/long.md:1 ", report)
+        self.assertNotIn("notes/long.md:2 ", report)
+        self.assertNotIn("notes/long.md:3 ", report)
+
+    def test_crlf_line_endings_are_recognised(self):
+        self.write_bytes("notes/windows.md",
+                         ("%s\r\n%s\r\n%s\r\n" % (self.OURS, self.MIDDLE, self.THEIRS)).encode("utf-8"))
+        passed, report = self.run_lint()
+        self.assertFalse(passed, report)
+        self.assertIn("notes/windows.md:2 ", report)
+
+    def test_file_that_is_not_utf8_is_still_scanned(self):
+        self.write_bytes("notes/big5.txt", b"\xa4\xa4\xa4\xe5\n" + self.THEIRS.encode("ascii") + b"\n")
+        passed, report = self.run_lint()
+        self.assertFalse(passed, report)
+        self.assertIn("notes/big5.txt:2 ", report)
+
+    def test_only_tracked_files_are_scanned_in_a_git_checkout(self):
+        self.conflicted("notes/tracked.md")
+        self.conflicted("node_modules/pkg/untracked.md")
+        self.write(".gitignore", "node_modules/\n")
+        self.run_lint()  # 先把規格寫出來，一起加入追蹤
+        subprocess.run(["git", "-C", self.tmp, "init", "-q"], check=True)
+        subprocess.run(["git", "-C", self.tmp, "add", "-A"], check=True)
+        passed, report = self.run_lint()
+        self.assertFalse(passed, report)
+        self.assertIn("notes/tracked.md:2 ", report)
+        self.assertNotIn("untracked.md", report)
+
+    def test_tracked_file_missing_from_disk_is_skipped(self):
+        self.write("notes/gone.md", "內文\n")
+        self.run_lint()
+        subprocess.run(["git", "-C", self.tmp, "init", "-q"], check=True)
+        subprocess.run(["git", "-C", self.tmp, "add", "-A"], check=True)
+        os.remove(os.path.join(self.tmp, "notes/gone.md"))
+        passed, report = self.run_lint()
+        self.assertTrue(passed, report)
+
+    def test_without_git_hidden_and_dependency_folders_are_skipped(self):
+        self.conflicted("notes/any.md")
+        self.conflicted("node_modules/pkg/dep.md")
+        self.conflicted(".cache/hidden.md")
+        passed, report = self.run_lint()
+        self.assertFalse(passed, report)
+        self.assertIn("notes/any.md:2 ", report)
+        self.assertNotIn("dep.md", report)
+        self.assertNotIn("hidden.md", report)
+
+    def test_markers_block_even_when_no_aggregate_has_problems(self):
+        self.write("records/decisions.md", "# 決策\n\n## D-001 — 第一條\n%s\n" % self.THEIRS)
+        passed, report = self.run_lint()
+        self.assertFalse(passed, report)
+        self.assertIn("問題 0 個", report)
+        self.assertIn("records/decisions.md:4 ", report)
+
+    def test_report_says_how_many_files_were_scanned(self):
+        self.write("notes/plain.md", "內文\n")
+        passed, report = self.run_lint()
+        self.assertTrue(passed, report)
+        self.assertRegex(report, r"合併衝突的標記：掃了 \d+ 個檔案，問題 0 個")
 
 
 @unittest.skipIf(yaml is None, "需要 PyYAML")

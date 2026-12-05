@@ -43,6 +43,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 
 try:
@@ -1265,6 +1266,53 @@ class Aggregate:
             walk(name, doc, [])
 
 
+# D-116：合併衝突的標記。標記用乘法組出來，這個檔案本身才不會被判成有標記。
+CONFLICT_EXTENSIONS = (".md", ".yaml", ".yml", ".json", ".txt", ".java", ".ts", ".html", ".scss", ".gradle", ".py")
+CONFLICT_SIDES = (b"<" * 7 + b" ", b">" * 7 + b" ")
+CONFLICT_MIDDLE = b"=" * 7
+CONFLICT_SKIPPED_DIRS = ("node_modules",)
+
+
+def conflict_scan_files(repo):
+    """要掃的檔案（相對路徑）與來源的說明。git 的工作目錄只掃追蹤的檔案；
+    不是的話掃整個目錄，跳過隱藏的資料夾與 node_modules。"""
+    try:
+        done = subprocess.run(["git", "-C", repo, "ls-files", "-z"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        inside = subprocess.run(["git", "-C", repo, "rev-parse", "--show-toplevel"],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    except OSError:
+        done = inside = None
+    if done is not None and done.returncode == 0 and inside.returncode == 0:
+        names = [n.decode("utf-8", "surrogateescape") for n in done.stdout.split(b"\0") if n]
+        source = "git 追蹤的檔案"
+    else:
+        names = []
+        for base, dirs, files in os.walk(repo):
+            dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in CONFLICT_SKIPPED_DIRS)
+            names += [os.path.relpath(os.path.join(base, f), repo).replace(os.sep, "/") for f in files]
+        source = "不是 git 的工作目錄，掃整個目錄"
+    return sorted(n for n in names if n.lower().endswith(CONFLICT_EXTENSIONS)), source
+
+
+def conflict_markers(repo):
+    """回傳（掃了幾個檔案、來源的說明、[(相對路徑, 行號)]）。
+    行首七個小於或七個大於加一個空白算標記；整行剛好七個等號，只有同一個檔案也有前兩者之一時才算。"""
+    names, source = conflict_scan_files(repo)
+    found, scanned = [], 0
+    for name in names:
+        try:
+            with open(os.path.join(repo, name), "rb") as f:
+                lines = f.read().split(b"\n")
+        except OSError:
+            continue  # 追蹤中但工作目錄沒有的檔案（刪除還沒提交、稀疏簽出）
+        scanned += 1
+        sides = [i for i, line in enumerate(lines, 1) if line.startswith(CONFLICT_SIDES)]
+        if sides:
+            middles = [i for i, line in enumerate(lines, 1) if line.rstrip(b"\r") == CONFLICT_MIDDLE]
+            found += [(name, i) for i in sorted(sides + middles)]
+    return scanned, source, found
+
+
 def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design_rel=None, testing_rel=None):
     if yaml is None:
         raise NotEvaluated("需要 PyYAML（pip install PyYAML）")
@@ -1367,6 +1415,12 @@ def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design
         report.append("%s（%s）：規則 %d 條，問題 %d 個" % (agg.label, mode, len(agg.rules), len(agg.errors)))
         report.extend("  [問題] %s" % e for e in agg.errors)
         report.extend("  [列出] %s" % n for n in agg.notes)
+    # D-116：合併衝突的標記，範圍是整個專案，不只規格
+    scanned, source, markers = conflict_markers(repo)
+    failed = failed or bool(markers)
+    report.append("")
+    report.append("合併衝突的標記：掃了 %d 個檔案，問題 %d 個（%s）" % (scanned, len(markers), source))
+    report.extend("  [問題] %s:%d 合併衝突的標記" % marker for marker in markers)
     header = ["規格檢查（格式 v1：含 v1.1、v1.2 的檢查；格式 v2.0：spec_version 2 的目錄）",
               "評估的 aggregate：%d 個要擋下、%d 個只列出" % (strict_count, len(aggregates) - strict_count)]
     if not strict_count:
