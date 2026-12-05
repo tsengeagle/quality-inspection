@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d128-escaped-defects-maintenance",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:ea19b2735fa2ae2d2573eaff50547832ef2d456493cab52b3255d24c17b4018e",
+  "reviewed_commit": "3606bb6e1922aa3787f8b79ae7b7a4463cfddf8e",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAZGn2LHeNZijULoUKchmOdbabnsTA+KPjnknmQmQ72d4sEeojye8qH\nBtdm1RKJMoGQEqlh+1B/UW3y0E+txZAPAQAAAcE=\n-----END SSH SIGNATURE-----\n"
+}

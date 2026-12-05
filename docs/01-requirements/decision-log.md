@@ -5375,3 +5375,36 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/src/test/java/.../acceptance/`（`ExecutedExamples.java`、`ExampleRunner.java`、`AcceptanceExamplesTest.java`、`ExampleRunnerTest.java`）
 - `.github/workflows/backend-check.yml`
 - 草稿 `docs/harness/76-examples-actually-executed-draft.md`
+
+---
+
+## D-128 — 漏網紀錄的維護：什麼時候記寫進給 AI 的指示，E-06～E-10 的回應
+
+### Status
+
+`accepted`（2026-12-05，負責人對 `docs/harness/77-escaped-defects-maintenance-draft.md` 的 K-1～K-6 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 K-n）。
+
+1. **什麼時候記漏網寫進給 AI 的指示**：`AGENTS.md` 新增 §5.0.2（起草時註明缺陷當時是否已立法；修缺陷的建構 PR 回答「閘門為什麼沒擋到」；已立法範圍的缺陷記進 `docs/harness/12-escaped-defects.md` 並寫明回應；照程式現況立法時，草稿要有「對照權威文件」一節）。`CLAUDE.md` 的 Key rules 加一行指過去。
+2. **E-06 放在清單之外**：跨切片的流程改由對執行中的後端實測（`live-run.js`）涵蓋，不要求每個切片都有跨切片的流程範例。
+3. **E-07 新增偵測器**：一個測試列出領域事件的每一種稽核 action，要求每一種都被分類成「帶分數」或「不帶分數」；新增一種 action 卻沒有分類時失敗。`ScoredDetailMask` 的白名單與遮罩行為不變。由建構 PR 實作，測試放在 `application/audit/`。
+4. **E-08 由 D-123 部分回應**，其餘併入題目清單「還沒有立題」第 13 項（封閉的範例只有一個情境、只到第一層）。
+5. **E-09 放在清單之外**：宣告（`build.gradle` 的 `sourceCompatibility`）與 CI（`backend-check.yml`）都是 17，兩者都是律法，落差只會由修法 PR 造成。
+6. **E-10 第一項**：之後照程式立法時要對照權威文件（第 1 點的條文）；D-088 照程式立法的 36 個端點不全面回頭核對。`SYSTEM_ADMIN` 的部分已由 D-100、D-123 處理，其他角色等發現時再記漏網。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 4 題。「什麼時候記」由負責人 2026-11-27 裁決（草稿 48 的 L-3、L-4），之前只寫在不是律法的 `docs/harness/README.md` 與 `12-escaped-defects.md`。E-06～E-10 的偵測器回應一直是「待裁決」。
+- **查到的事實**（2026-12-05）：`ScoredDetailMask` 仍用白名單（`SCORED_ACTIONS` 5 個、`SCORED_SUBMISSION_ACTIONS` 2 個），測試只核對清單等於 D-071、D-078 列的值，沒有核對每一種 action 都被分類。細節見草稿 77「查到的事實」。
+- **守不到的**：第 1 點是給 AI 的指示，不是閘門，沒有照做不會被擋；第 3 點只保證每一種 action 都被分類，不保證分類正確；第 2、5 點是接受風險。
+- **與既有裁決的關係**：D-071、D-078（遮罩）不變；D-123 不變；D-060（涵蓋清單）是第 1 點判斷「當時是否已立法」的依據。
+
+### Mapping
+
+- `AGENTS.md` §5.0.2、`CLAUDE.md` Key rules
+- `docs/harness/12-escaped-defects.md`（E-06～E-10 的回應狀態）、`docs/harness/README.md`「接續工作的方式」第 4 點
+- 建構 PR：`services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/audit/`（第 3 點的測試）
+- 草稿 `docs/harness/77-escaped-defects-maintenance-draft.md`

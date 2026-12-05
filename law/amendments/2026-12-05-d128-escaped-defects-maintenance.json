@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-05-d128-escaped-defects-maintenance",
+  "decision": "D-128",
+  "reason": "D-128：把「什麼時候記漏網」與「照程式立法時要對照權威文件」寫進 AGENTS.md §5.0.2，CLAUDE.md 加一行指過去；E-06～E-10 的偵測器回應逐項裁決（E-07 由建構 PR 補分類檢查的測試，其餘放在清單之外或併入既有題目）",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ]
+}
