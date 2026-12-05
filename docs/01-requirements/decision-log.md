@@ -4794,6 +4794,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **程式的依據**：`ReviewSubmission` 只有 `submit()` 會寫入 `submittedAt`；`GetReviewCaseDetailUseCase` 兩個脈絡的寫法相同（有草稿時 `currentSubmission`、`editableSubmission` 都是草稿）；`GetRevisionHistoryUseCase` 沒有過濾草稿。
 - **前端的契約檢查**（`npm run contract:check`）：改完契約後列出四項落後，登記進清單之後通過。
 - **沒有驗證的**：對 Oracle 的行為；其他端點有沒有同一類問題（契約寫必有、沒有被經過 HTTP 的測試涵蓋的情境實際是 null），只處理了這次碰到的；修訂歷程列出草稿是不是符合權威文件，沒有查。
+- **進度（2026-12-05）**：第 5 點之 1 是修法 PR #264；之 2 是建構 PR #265（假資料修掉之後，過渡中的形狀觀察到 0 次）；之 3 的收尾修法 PR 刪除 `full-rereview-draft-with-time` 與 `contract-lag.txt` 對應的兩行（那一種形狀，以及端點的聯集：形狀刪掉之後聯集與提交的型別檔相同），`http.yaml` 不再有 D-114 過渡中的形狀。前端落後清單剩兩項（`GET /review-cases/{caseId} full`、修訂歷程），等第 4 點的建構 PR。
 - **與既有裁決的關係**：用 D-094 第 10 點的過渡機制、D-113 的落後清單；不改任何行為的裁決。
 
 ### Mapping
