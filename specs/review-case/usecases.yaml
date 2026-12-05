@@ -1844,6 +1844,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-055 }, { decision: D-087 }]
+      - id: RC-RPT-14
+        when: 任何匯出
+        text: initialScore 是已送出的初審結果，finalScore 是案件結算的結果；保存中的草稿（初審或複審）不影響這兩個欄位
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-130 }, { decision: D-122 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§15.2" }, { decision: D-057 }]
