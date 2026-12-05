@@ -17,7 +17,7 @@ endpoints:
         projectId: id
         projectName: text
         hospitalId: id
-        projectStatus: text
+        projectStatus: enum review-project.ProjectStatus   # D-121
         versionNo: int
         scoreSheetId: 'id?'
         qualityThreshold: text
@@ -67,6 +67,7 @@ endpoints:
     path: /sampling-batches
     success:
       status: 200
+      transition: D-121
       data:
         content:
           - batchId: id
@@ -82,7 +83,7 @@ endpoints:
             projectVersionNumber: int
             retryOfBatchId: 'id?'
             startedAt: text
-            finishedAt: text
+            finishedAt: 'text?'   # D-121：進行中的批次還沒有完成時間
         page: int
         size: int
         totalElements: int
@@ -93,6 +94,7 @@ endpoints:
     path: /sampling-batches/{batchId}
     success:
       status: 200
+      transition: D-121
       data:
         batchId: id
         projectId: id
@@ -105,7 +107,7 @@ endpoints:
         retryOfBatchId: 'id?'
         failureReason: 'text?'
         startedAt: text
-        finishedAt: text
+        finishedAt: 'text?'   # D-121：進行中的批次還沒有完成時間
         ruleSnapshot:
           projectVersionId: id
           projectVersionNumber: int
@@ -121,6 +123,7 @@ endpoints:
     path: /sampling-batches/{batchId}/export
     success:
       status: 200
+      transition: D-121
       data:
         detail:
           batchId: id
@@ -134,7 +137,7 @@ endpoints:
           retryOfBatchId: 'id?'
           failureReason: 'text?'
           startedAt: text
-          finishedAt: text
+          finishedAt: 'text?'   # D-121：進行中的批次還沒有完成時間
           ruleSnapshot:
             projectVersionId: id
             projectVersionNumber: int

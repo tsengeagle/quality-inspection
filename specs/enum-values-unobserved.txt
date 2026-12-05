@@ -5,9 +5,3 @@
 #
 # 新增或改寫一行要修法紀錄；刪除一行不用。
 # 已經觀察到的值、沒有成功回應的形狀用到的列舉，留在這裡會被判為問題（要刪掉）。
-
-# 抽樣批次進行中的三個狀態：批次在同一個請求裡跑完，回應出去時已經是 COMPLETED 或 FAILED。
-# 用測試資料硬造進行中的批次時，回應的 finishedAt 是 null，不符合契約（題目清單第 20 題）。
-sampling-batch.SamplingBatchStatus.STARTED                D-120
-sampling-batch.SamplingBatchStatus.COLLECTING_CANDIDATES  D-120
-sampling-batch.SamplingBatchStatus.SAMPLING               D-120

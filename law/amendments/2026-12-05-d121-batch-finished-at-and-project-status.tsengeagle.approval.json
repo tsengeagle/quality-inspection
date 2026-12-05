@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-05-d121-batch-finished-at-and-project-status",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:63cf9015393c574dd5a1e07a1a0fbb9c3de13de644d6d286618e68268ac08c0d",
+  "reviewed_commit": "babf7df2c2ae7d96074431a0a5d5268dea4bda4b",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEArt6YaKirn/R+7pTNyuMcbFWPncJEsq3+lytxvef0pkTra0kD0wN+j\nrJWQzS4WVrt9llEJ5s3w7sXx5MqYE9EAAQAAAaI=\n-----END SSH SIGNATURE-----\n"
+}
