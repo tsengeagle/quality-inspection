@@ -43,6 +43,14 @@
 >
 > **重複跑的限制**：同一個後端連續跑到第 6 次時，「所有案件」的第一頁被前幾次建立的案件擠滿，「別人的 C 沒有動作按鈕」那一項找不到 C 而不符。開頭說的「可以重複跑」只在資料不多時成立；要看結果時重啟後端（H2 會清空）。
 
+> **2026-12-06 第七次補記**（題目清單「還沒有立題的事項」第 10 項的前半，Oracle）：對 `main`（`e6f5724`）的後端改連本機的 Oracle 容器跑過：**138 項檢查，0 項不符**。
+>
+> - 資料庫：Docker 的 `gvenzl/oracle-free:23-slim-faststart`（Oracle Database 23 Free，x86_64，Docker Desktop 8 GB），`FREEPDB1`、使用者 `qi`。
+> - 後端：`local` profile，以環境變數 `SPRING_DATASOURCE_URL=jdbc:oracle:thin:@localhost:1521/FREEPDB1`、帳號、`SPRING_DATASOURCE_DRIVER_CLASS_NAME=oracle.jdbc.OracleDriver` 蓋掉 H2；`build.gradle` **暫時**加 `runtimeOnly 'com.oracle.database.jdbc:ojdbc11'`（專案沒有 Oracle 驅動），測完還原，沒有提交。JDK 17。
+> - Flyway 8.5.13 從空的 schema 套用 V1～V8 全部成功（約 9 秒）；警告「Oracle 23.0 比這版 Flyway 新、沒有測過，支援到 19.0」。後端啟動約 42 秒，種子資料寫入成功。
+> - 前端：`standalone-actor-switch.patch` 之後 `npm run start:standalone`，測完 `git apply -R`。
+> - **守不到的**：正式環境是 Oracle 19c 以上（D-045），這次是 23 Free；Java 的自動測試仍然只對 H2（Oracle 相容模式）；驅動不在專案的相依裡，正式部署由誰提供沒有查。
+
 ## 一、做了什麼
 
 把 `main`（`52c35d8`，#246）的後端與前端在本機跑起來，用瀏覽器（Playwright）操作，確認三件只在測試裡驗證過的事：
