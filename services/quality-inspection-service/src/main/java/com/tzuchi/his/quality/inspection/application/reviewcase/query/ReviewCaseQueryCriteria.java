@@ -2,6 +2,8 @@ package com.tzuchi.his.quality.inspection.application.reviewcase.query;
 
 import com.tzuchi.his.quality.inspection.domain.reviewcase.CaseStatus;
 
+import java.time.Instant;
+
 public class ReviewCaseQueryCriteria {
 
     private final String hospitalId;
@@ -19,6 +21,9 @@ public class ReviewCaseQueryCriteria {
     private final int size;
     /** D-135（RC-LST-10）：每一筆的 awaitingMyAction 對這個人計算；null 時一律是 false。不篩選。 */
     private String viewerUserId;
+    /** D-138（RC-LST-11）：目前階段的期限的區間，dueFrom 含、dueTo 不含；null 表示那一端不限。 */
+    private Instant dueFrom;
+    private Instant dueTo;
 
     public ReviewCaseQueryCriteria(String hospitalId, String projectId, String batchId,
                                     CaseStatus status, String reviewerId, String rereviewerId,
@@ -46,10 +51,24 @@ public class ReviewCaseQueryCriteria {
     public ReviewCaseQueryCriteria withHospitalId(String hospitalId) {
         return new ReviewCaseQueryCriteria(hospitalId, projectId, batchId, status,
                 reviewerId, rereviewerId, medicalRecordType, assignedToUserId, awaitingActionOfUserId, page, size)
-                .withViewerUserId(viewerUserId);
+                .withViewerUserId(viewerUserId).withDueRange(dueFrom, dueTo);
+    }
+
+    public ReviewCaseQueryCriteria withDueRange(Instant dueFrom, Instant dueTo) {
+        ReviewCaseQueryCriteria c = withViewerUserIdOnly(viewerUserId);
+        c.dueFrom = dueFrom;
+        c.dueTo = dueTo;
+        return c;
     }
 
     public ReviewCaseQueryCriteria withViewerUserId(String viewerUserId) {
+        ReviewCaseQueryCriteria c = withViewerUserIdOnly(viewerUserId);
+        c.dueFrom = dueFrom;
+        c.dueTo = dueTo;
+        return c;
+    }
+
+    private ReviewCaseQueryCriteria withViewerUserIdOnly(String viewerUserId) {
         ReviewCaseQueryCriteria c = new ReviewCaseQueryCriteria(hospitalId, projectId, batchId, status,
                 reviewerId, rereviewerId, medicalRecordType, assignedToUserId, awaitingActionOfUserId, page, size);
         c.viewerUserId = viewerUserId;
@@ -66,6 +85,8 @@ public class ReviewCaseQueryCriteria {
     public String getAssignedToUserId() { return assignedToUserId; }
     public String getAwaitingActionOfUserId() { return awaitingActionOfUserId; }
     public String getViewerUserId() { return viewerUserId; }
+    public Instant getDueFrom() { return dueFrom; }
+    public Instant getDueTo() { return dueTo; }
     public int getPage() { return page; }
     public int getSize() { return size; }
 }
