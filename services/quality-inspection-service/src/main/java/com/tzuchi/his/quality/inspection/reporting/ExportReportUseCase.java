@@ -56,7 +56,8 @@ public class ExportReportUseCase {
     // 計數、逐案資料列與 summary 是多次查詢；SERIALIZABLE 讓整次匯出讀同一個快照（Oracle 的 SERIALIZABLE 為
     // 交易層級的一致讀取），查詢之間提交的案件不會只算進其中一部分。匯出只讀不寫，不會有序列化衝突。
     @Transactional(readOnly = true, isolation = Isolation.SERIALIZABLE)
-    public ExportResult execute(ActorContext actor, String reportType, String hospitalId,
+    // D-139（RC-RPT-15）：projectId 有給時，資料列、筆數與摘要都只算這個專案的案件；不存在的專案得到空的結果。
+    public ExportResult execute(ActorContext actor, String reportType, String hospitalId, String projectId,
                                 Instant from, Instant to, Integer page, Integer size) {
         actor.requireAnyRole(DomainRole.HOSPITAL_MANAGER, DomainRole.AUDITOR, DomainRole.SYSTEM_ADMIN);
 
@@ -75,7 +76,7 @@ public class ExportReportUseCase {
         // D-042、D-047：院區取自登入者，請求帶的院區只有 SYSTEM_ADMIN 能用來縮小範圍
         String scopedHospitalId = actor.readScopeHospitalId(hospitalId);
 
-        Page<ExportCaseRecord> found = caseQuery.findCases(scopedHospitalId, from, to, pageNo, pageSize);
+        Page<ExportCaseRecord> found = caseQuery.findCases(scopedHospitalId, projectId, from, to, pageNo, pageSize);
         List<ExportRow> fullRows = found.getContent().stream()
                 .map(ExportReportUseCase::toRow)
                 .collect(Collectors.toList());
@@ -84,8 +85,8 @@ public class ExportReportUseCase {
                 ? fullRows.stream().map(ExportMetadataRow::new).collect(Collectors.toList())
                 : maskScores(actor, fullRows);
 
-        // RC-RPT-12：同一個院區範圍與時間區間的摘要
-        DashboardSummary summary = dashboardSummary.summarize(scopedHospitalId, null, from, to);
+        // RC-RPT-12、RC-RPT-15：同一個院區範圍、專案與時間區間的摘要
+        DashboardSummary summary = dashboardSummary.summarize(scopedHospitalId, projectId, from, to);
 
         return new ExportResult(reportType, rows, summary,
                 found.getPage(), found.getSize(), found.getTotalElements(), found.getTotalPages());

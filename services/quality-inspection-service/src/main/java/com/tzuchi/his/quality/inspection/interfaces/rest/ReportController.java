@@ -44,7 +44,7 @@ public class ReportController {
             @CurrentActor ActorContext actor,
             @Valid @RequestBody ExportRequest request) {
         ExportResult result = exportReportUseCase.execute(actor,
-                request.getReportType(), request.getHospitalId(),
+                request.getReportType(), request.getHospitalId(), request.getProjectId(),
                 request.getFrom(), request.getTo(), request.getPage(), request.getSize());
         return ResponseEntity.ok(ApiResponse.ok(result));
     }

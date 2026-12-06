@@ -64,7 +64,7 @@ class ExportScoreMaskingIntegrationTest {
         // D-057：逐案資料列分頁；逐頁取完所有列（每頁上限 1,000）
         Map<String, ExportRow> all = new java.util.LinkedHashMap<>();
         for (int page = 0; ; page++) {
-            ExportResult result = export.execute(actor, "REVIEW_COMPLETION", null,
+            ExportResult result = export.execute(actor, "REVIEW_COMPLETION", null, null,
                     java.time.Instant.parse("2026-04-01T00:00:00Z"), java.time.Instant.parse("2026-05-01T00:00:00Z"), page, 1000);
             // 非 SYSTEM_ADMIN 的列是 full 形狀（D-100 第 10 點）
             result.getRows().forEach(r -> all.put(r.getCaseId(), (ExportRow) r));
@@ -128,7 +128,7 @@ class ExportScoreMaskingIntegrationTest {
     void systemAdmin_neverGetsPerCaseScores() {
         save("c", CaseStatus.CLOSED, "rr");
         ActorContext admin = new ActorContext("admin", "admin", EnumSet.of(DomainRole.SYSTEM_ADMIN), Optional.of("H001"));
-        ExportResult result = export.execute(admin, "REVIEW_COMPLETION", null,
+        ExportResult result = export.execute(admin, "REVIEW_COMPLETION", null, null,
                 java.time.Instant.parse("2026-04-01T00:00:00Z"), java.time.Instant.parse("2026-05-01T00:00:00Z"), 0, 1000);
         // D-100 第 7 點（RC-RPT-07）：SYSTEM_ADMIN 的列是 metadata 形狀，沒有分數、maskedFields、projectId 這些欄位
         assertThat(result.getRows()).isNotEmpty().allSatisfy(r -> assertThat(r).isExactlyInstanceOf(ExportMetadataRow.class));
