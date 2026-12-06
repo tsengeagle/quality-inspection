@@ -22,7 +22,7 @@ describe('SamplingExecutePageComponent', () => {
       projectStatus: 'ACTIVE',
       versionNo: 1,
       scoreSheetId: 'SS-001',
-      qualityThreshold: '85.00',
+      qualityThreshold: 5,
       ruleSummary: '抽樣方式：STRATIFIED',
       previewReady: false,
       executing: false,
@@ -106,6 +106,16 @@ describe('SamplingExecutePageComponent', () => {
 
     component.context = buildContext({ projectStatus: undefined });
     expect(component.projectSummaryItems.find(i => i.label === '專案狀態')?.value).toBe('尚未提供');
+  });
+
+  // D-136 第 8 點：品質線是整數，沒有品質線時顯示「尚未提供」
+  it('shows the quality threshold as an integer, or a placeholder when it is null', () => {
+    fixture.detectChanges();
+    component.context = buildContext({ qualityThreshold: 5 });
+    expect(component.projectSummaryItems.find(i => i.label === '品質門檻')?.value).toBe('5');
+
+    component.context = buildContext({ qualityThreshold: null });
+    expect(component.projectSummaryItems.find(i => i.label === '品質門檻')?.value).toBe('尚未提供');
   });
 
   it('shows preview stats and confirm zone in PREVIEW_COMPLETED', () => {

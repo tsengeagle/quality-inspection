@@ -87,7 +87,7 @@ describe('SamplingService', () => {
     http.expectOne(`${PROJECTS}/PROJECT-001/sampling/execute-context`)
       .flush(contractResponse('GET /review-projects/{projectId}/sampling/execute-context', {
         projectId: 'PROJECT-001', projectName: '品質審查專案', hospitalId: 'H001', projectStatus: 'ACTIVE', versionNo: 1,
-        scoreSheetId: 'ss-test', qualityThreshold: '未設定', ruleSummary: '專案版本：v1',
+        scoreSheetId: 'ss-test', qualityThreshold: null, ruleSummary: '專案版本：v1',
         previewReady: false, executing: false, executeFailed: false, executedBatchId: null,
         blockedReason: null, previewStats: null, postExecuteSummary: null
       }));

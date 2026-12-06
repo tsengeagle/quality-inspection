@@ -102,7 +102,7 @@ export class SamplingExecutePageComponent implements OnInit {
       { label: '專案狀態', value: (this.context.projectStatus && PROJECT_STATUS_LABELS[this.context.projectStatus]) || '尚未提供' },
       { label: '版本', value: this.context.versionNo != null ? `v${this.context.versionNo}` : '尚未提供' },
       { label: '評分表', value: this.context.scoreSheetId || '尚未提供' },
-      { label: '品質門檻', value: this.context.qualityThreshold || '尚未提供' },
+      { label: '品質門檻', value: this.context.qualityThreshold != null ? String(this.context.qualityThreshold) : '尚未提供' },
       { label: '目前階段', value: this.modeLabel }
     ];
   }

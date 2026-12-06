@@ -70,7 +70,7 @@ export interface SamplingExecuteContext {
   projectStatus?: ProjectStatus;
   versionNo?: number;
   scoreSheetId?: string | null;
-  qualityThreshold?: string | null;
+  qualityThreshold?: number | null;
   ruleSummary: string;
   previewReady: boolean;
   executing: boolean;
