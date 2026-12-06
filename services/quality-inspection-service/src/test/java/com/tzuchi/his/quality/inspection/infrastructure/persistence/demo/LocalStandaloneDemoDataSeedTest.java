@@ -15,6 +15,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -54,6 +55,22 @@ class LocalStandaloneDemoDataSeedTest {
         assertEquals(sheet.getValue().getVersionId(), project.getValue().getScoreSheetVersionRef());
         assertEquals(project.getValue().getProjectId(), sheet.getValue().getProjectId());
         assertFalse(sheet.getValue().getSections().isEmpty());
+    }
+
+    /** 種子用 reconstitute 建專案，繞過 RP-CRT-03；品質線要自己落在 1～10 的整數（D-046）。 */
+    @Test
+    void the_project_quality_threshold_is_an_integer_from_1_to_10() {
+        when(projects.findById(anyString())).thenReturn(Optional.empty());
+        when(batches.findById(anyString())).thenReturn(Optional.empty());
+        when(cases.findById(anyString())).thenReturn(Optional.empty());
+        when(scoreSheets.findById(anyString())).thenReturn(Optional.empty());
+
+        seed.run(null);
+
+        ArgumentCaptor<ReviewProject> project = ArgumentCaptor.forClass(ReviewProject.class);
+        verify(projects).save(project.capture());
+        int threshold = project.getValue().getCurrentVersion().getQualityThreshold().intValueExact();
+        assertTrue(threshold >= 1 && threshold <= 10, "qualityThreshold = " + threshold);
     }
 
     @Test

@@ -10,7 +10,7 @@ export const DEMO_CONTRACT = {
   versionNo: 1,
   versionLabel: 'v1',
   scoreSheetId: 'SS-PROJECT-001-V1',
-  qualityThreshold: 85,
+  qualityThreshold: 8,
   sourceCaseKey: 'MR-CASE-011',
   batchStatus: 'COMPLETED',
   excludedCount: 0,

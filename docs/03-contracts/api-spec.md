@@ -776,7 +776,7 @@ Accept: application/json
     "versionNo": 3,
     "scoreSheetId": "SS-001",
     "qualityThreshold": 8,
-    "ruleSummary": "專案版本：v3\n病歷類型：OUTPATIENT\n評分表：SS-001\n品質門檻：85",
+    "ruleSummary": "專案版本：v3\n病歷類型：OUTPATIENT\n評分表：SS-001\n品質門檻：8",
     "previewReady": false,
     "executing": false,
     "executeFailed": false,

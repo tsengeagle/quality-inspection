@@ -136,7 +136,7 @@ project_anchor_contract:
     required: true
 
   qualityThreshold:
-    value: 85.00
+    value: 8
     stability: fixed
     required: true
 ```
