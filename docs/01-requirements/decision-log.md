@@ -5761,3 +5761,40 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `frontends/quality-inspection-frontend/contract-lag.txt`
 - 草稿 `docs/harness/85-sampling-context-quality-threshold-type-draft.md`
 - 後續：後端（`SamplingExecuteContextView`、`SamplingExecuteContextResponse`、`GetSamplingExecuteContextUseCase`）；前端（`sampling.service.ts`、`sampling-execute-page.component.ts` 與兩支 spec）
+
+---
+
+## D-137 — `SYSTEM_ADMIN` 的白名單寫進規格，在每一個情境、每一層都檢查
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/86-closed-output-every-scenario-draft.md` 選 A：H-1～H-8 照建議；起草時對照 §5.1 的不一致照現況補進 §5.1）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 H-n）。補上 D-123 Evidence「守不到的」前兩項。
+
+1. **白名單寫成可執行的形式（H-1 選 A）**：`closed_output_roles` 的角色讀得到的每一支查詢，`usecases.yaml` 的 `output` 加 `visible_to: { 角色: { 路徑: [屬性…] } }`，寫法同範例的 `only`，每一層有物件的地方都要寫路徑。現在 17 支，照各自現有的封閉範例寫。
+2. **影子執行（H-2 選 A）**：範例執行器在每個範例的斷言全部做完之後，把這個範例裡任何操作者成功執行過的這些查詢，用同樣的輸入以這個角色再執行一次；成功時，輸出裡每一個不是 null 的屬性都必須在 `visible_to` 之內，沒有寫路徑的物件算違反。
+3. **影子執行的邊界（H-3）**：在斷言之後執行，不影響範例原本的結果；以這個角色執行被拒絕時略過；只對查詢。報告列出每支查詢被影子執行的次數。
+4. **`spec_lint`（H-4）**：沒有 `visible_to` 這個角色的清單、清單沒有 `.`、`.` 的欄位不在輸出欄位表、給了物件卻沒寫它的路徑，擋下；`visible_to` 的角色不在 `actor.roles` 也擋下。D-123 的封閉範例規則保留。
+5. **對照 §5.1（H-5）**：15 支一致。修訂歷程（RC-VIS-05）與提交明細（RC-SBV-02）多給的 `submissionId`、提交的 `status`、`supersededBySubmissionId` 照現況補進 `permission-matrix.md` §5.1 的 UI-014；`maskedFields` 比照 `projectionType` 是視角的標記。UI-014 原本寫的 `submittedBy`、`isCurrentEffective` 在規格裡是 `reviewerId` 與 `supersededBySubmissionId`。
+6. **格式（H-6）**：`visible_to` 是 `usecases.yaml` 的新欄位，寫進 `specs/README.md` 第九節與第十節的格式表；角色名稱不寫死在 `spec_lint`。
+7. **分批（H-7）**：本修法 PR（本裁決、`specs/README.md`、17 支的 `visible_to`、`spec_lint` 與測試、§5.1）→ 建構 PR（`ExampleRunner` 的影子執行與報告、`ExampleRunnerTest`）。影子執行找到超出清單的欄位時，是真的漏網：記進 `12-escaped-defects.md`，另立題目修，建構 PR 先凍結。
+8. **題目清單第 13 項（H-8）**：建構 PR 合併後標完成。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「還沒有立題」第 13 項（D-123 Evidence）。閘門的弱點，不是缺陷，不記漏網。
+- **事實**：17 支查詢每支剛好 1 個封閉範例；以 `SYSTEM_ADMIN` 成功執行的次數每支 1～3 次。查詢不寫讀取紀錄，影子執行沒有副作用。
+- **驗證**（本機）：`python -m unittest tests.test_spec_lint` 172 個通過（新增 6 個：沒有清單、沒有 `.`、欄位不在表、物件沒寫路徑、角色不在 `actor.roles`、沒有設定檔時不要求）；`spec_lint` 照 CI 的參數通過。
+- **守不到的**：範例沒走到的情境；`visible_to` 寫得太寬（靠審查與 §5.1 對照）；HTTP 層由 `http.yaml` 的契約守。影子執行在建構 PR 之前還沒有作用。
+- **與既有裁決的關係**：D-123（封閉的範例）保留；D-100（白名單是上限）不變；D-133（輸出欄位表）的檢查延伸到 `visible_to`。
+
+### Mapping
+
+- `specs/*/usecases.yaml`（17 支的 `output.visible_to`）、`specs/README.md` 第九節、第十節
+- `harness-core/spec_lint.py`、`harness-core/tests/test_spec_lint.py`、`harness-core/tests/fixtures/spec-format-v2-trial/review-case/usecases.yaml`
+- `docs/02-ddd/permission-matrix.md` §5.1
+- 草稿 `docs/harness/86-closed-output-every-scenario-draft.md`
+- 後續：`services/quality-inspection-service/src/test/java/.../acceptance/ExampleRunner.java`、`ExampleRunnerTest.java`

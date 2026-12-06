@@ -280,6 +280,10 @@ usecases:
         - { name: size,          type: int }
         - { name: totalElements, type: int }
         - { name: totalPages,    type: int }
+      visible_to:   # D-137：SYSTEM_ADMIN 看得到的輸出（permission-matrix.md §5.1）
+        SYSTEM_ADMIN:
+          ".": [content, page, size, totalElements, totalPages]
+          "content[*]": [batchId, projectId, projectName, executionMode, status, populationCount, eligibleCount, excludedCount, selectedCount, projectVersionId, projectVersionNumber, retryOfBatchId, startedAt, finishedAt]
 
   - name: GetSamplingBatchDetail
     kind: query
@@ -327,6 +331,10 @@ usecases:
         - { name: finishedAt,      type: datetime }
         - { name: ruleSnapshot,    type: RuleSnapshot }
         - { name: selectedCases,   type: "list<Candidate>" }
+      visible_to:   # D-137：SYSTEM_ADMIN 看得到的輸出（permission-matrix.md §5.1）
+        SYSTEM_ADMIN:
+          ".": [batchId, projectId, executionMode, status, populationCount, eligibleCount, excludedCount, selectedCount, retryOfBatchId, failureReason, startedAt, finishedAt, ruleSnapshot]
+          "ruleSnapshot": [projectVersionId, projectVersionNumber, scoreSheetVersionId, samplingPolicy]
 
   - name: ExportSamplingBatchResult
     kind: query

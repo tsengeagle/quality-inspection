@@ -281,6 +281,9 @@ usecases:
         - { name: versionNo,    type: int }
         - { name: sectionCount, type: int }
         - { name: itemCount,    type: int }
+      visible_to:   # D-137：SYSTEM_ADMIN 看得到的輸出（permission-matrix.md §5.1）
+        SYSTEM_ADMIN:
+          ".": [scoreSheetId, projectId, status, versionNo, sectionCount, itemCount]
 
   - name: GetScoreSheetSections
     kind: query
@@ -298,6 +301,11 @@ usecases:
       fields:
         - { name: scoreSheetId, type: id }
         - { name: sections,     type: list<Section>, note: 每個章節含 sectionId、title、items；題目含 model.yaml ScoreItem 的全部欄位 }
+      visible_to:   # D-137：SYSTEM_ADMIN 看得到的輸出（permission-matrix.md §5.1）
+        SYSTEM_ADMIN:
+          ".": [scoreSheetId, sections]
+          "sections[*]": [sectionId, title, items]
+          "sections[*].items[*]": [itemId, code, title, scoreType, maxScore, weight, requiredRule, conditionExpression]
 
   - name: GetScoreSheetVersion
     kind: query
@@ -316,6 +324,9 @@ usecases:
         - { name: versionNo, type: int }
         - { name: published, type: boolean }
         - { name: scoreSheetVersionId, type: id, note: 已發布時是發布產生的 id，未發布時是 null；讓發布的回應遺失後仍能綁定（D-050 第 1 點） }
+      visible_to:   # D-137：SYSTEM_ADMIN 看得到的輸出（permission-matrix.md §5.1）
+        SYSTEM_ADMIN:
+          ".": [versionNo, published, scoreSheetVersionId]
 
   - name: ListScoreSheetSummaries
     kind: query
@@ -343,3 +354,7 @@ usecases:
       source: [{ decision: D-050 }]
       fields:
         - { name: items, type: list<ScoreSheetSummary>, note: 每一項的欄位與 GetScoreSheetDetail 的輸出相同 }
+      visible_to:   # D-137：SYSTEM_ADMIN 看得到的輸出（permission-matrix.md §5.1）
+        SYSTEM_ADMIN:
+          ".": [items]
+          "items[*]": [scoreSheetId, projectId, status, versionNo, sectionCount, itemCount]

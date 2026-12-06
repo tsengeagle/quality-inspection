@@ -110,6 +110,9 @@ metadata_whitelist_strategy:
       - submittedAt
       - submittedBy
       - isCurrentEffective
+      - submissionId               # D-137：照現況補上（RC-VIS-05、RC-SBV-02）
+      - status                     # D-137：提交的狀態，不是案件的狀態
+      - supersededBySubmissionId   # D-137
     UI-017:          # D-100
       - createdAt
       - closedAt
@@ -132,6 +135,12 @@ metadata_whitelist_strategy:
   2. **統計數字**（儀表板、匯出的 `summary`）：七個件數與比率，沒有個別案件的欄位。
   3. **抽選批次**：批次的筆數、版本、規則快照。抽中的案件清單不給（SB-DET-02）。
 - **專案與評分表是設定**，`SYSTEM_ADMIN` 看得到全部欄位（題目定義見 §5 的補充）。
+補充（D-137）：
+
+- 每支查詢實際的清單寫在 `specs/*/usecases.yaml` 的 `output.visible_to`，範例執行器在每個範例走到的情境都以 `SYSTEM_ADMIN` 再查一次比對（`specs/README.md` 第九節）。
+- 提交明細的 `maskedFields`（列出被遮掉的欄位）與列表的 `projectionType` 一樣是視角的標記，不是案件的資料。
+- UI-014 的 `submittedBy`、`isCurrentEffective` 在規格裡的名稱是 `reviewerId`（`shared_base`）與 `supersededBySubmissionId`（是 null 就是目前有效）。
+
 - **哪些查詢要守住，由角色決定，不另外列清單**：規格裡 `SYSTEM_ADMIN` 讀得到的每一支查詢，都必須有以只有 `SYSTEM_ADMIN` 角色的操作者執行、用 `only` 封閉的範例；沒有的話 `spec_lint` 擋下（`specs/README.md` 第九節「封閉的範例」）。現在是 17 支。
 
 ## 6) Action Permission Matrix（主幹 + 最小 sampling）

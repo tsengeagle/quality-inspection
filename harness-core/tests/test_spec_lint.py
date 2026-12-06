@@ -1431,6 +1431,47 @@ class SpecLintV2Test(unittest.TestCase):
         passed, report = self.lint()
         self.assertTrue(passed, report)
 
+    # --- D-137：角色看得到的輸出寫在 output.visible_to ---
+
+    LIST_VISIBLE = ('      visible_to:\n'
+                    '        SYSTEM_ADMIN:\n'
+                    '          ".": [content]\n'
+                    '          "content[*]": [caseId]\n')
+
+    def test_closed_role_needs_visible_to(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.USECASES, self.LIST_VISIBLE, "")
+        self.assert_blocked("usecases.yaml ListReviewCases：SYSTEM_ADMIN 讀得到這支查詢，"
+                            "output.visible_to 卻沒有 SYSTEM_ADMIN 的清單")
+
+    def test_visible_to_needs_the_outermost_level(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.USECASES, '          ".": [content]\n', "")
+        self.assert_blocked("output.visible_to 卻沒有 SYSTEM_ADMIN 的清單（至少要有路徑 .）")
+
+    def test_visible_to_field_must_be_in_the_table(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.USECASES, '          ".": [content]\n', '          ".": [content, cases]\n')
+        self.assert_blocked("visible_to 的 cases 不在 ListReviewCases 的輸出欄位表")
+
+    def test_visible_to_must_open_each_object_it_gives(self):
+        self.write("specs/spec-profile.yaml", self.CLOSED)
+        self.close_the_list()
+        self.change(self.USECASES, '          "content[*]": [caseId]\n', "")
+        self.assert_blocked("visible_to 的 SYSTEM_ADMIN 給了物件的清單 content，要寫出它的路徑 content[*]")
+
+    def test_visible_to_role_must_be_an_actor_role(self):
+        self.change(self.USECASES, self.LIST_VISIBLE, self.LIST_VISIBLE.replace("SYSTEM_ADMIN", "GUEST"))
+        self.assert_blocked("visible_to 的 GUEST 不在這支查詢的 actor.roles")
+
+    def test_visible_to_is_not_required_without_the_profile_key(self):
+        self.change(self.USECASES, self.LIST_VISIBLE, "")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
     def test_closed_output_roles_must_be_a_list_of_text(self):
         self.write("specs/spec-profile.yaml", PROFILE_V2 + "closed_output_roles: SYSTEM_ADMIN\n")
         with self.assertRaises(lint_module.NotEvaluated):

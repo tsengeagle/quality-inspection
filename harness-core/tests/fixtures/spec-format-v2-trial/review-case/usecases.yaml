@@ -97,6 +97,10 @@ usecases:
       source: [{ doc: docs/03-contracts/api-spec.md }]
       fields:
         - { name: content, type: "list<CaseSummary>" }
+      visible_to:
+        SYSTEM_ADMIN:
+          ".": [content]
+          "content[*]": [caseId]
 
   # ---------- 分派 ----------
 
@@ -265,3 +269,7 @@ usecases:
       fields:
         - { name: caseId,  type: id }
         - { name: entries, type: "list<RevisionEntry>" }
+      visible_to:
+        SYSTEM_ADMIN:
+          ".": [caseId, entries]
+          "entries[*]": [submissionId, stage, revisionNo, status, submittedAt]
