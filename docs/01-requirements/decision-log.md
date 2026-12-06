@@ -5712,6 +5712,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **驗證**（本機，JDK 17）：凍結前 `./gradlew cleanTest test` 2097 個測試，失敗的就是這 7 個。先把欄位直接加進 `full` 試過：HTTP 契約報 12 個問題（每筆列表回應都缺這一欄），所以改用第 8 點的過渡形狀；之後 `./gradlew cleanTest check` 通過（失敗的 7 個與清單相同）。`spec_lint` 照 CI 的參數通過。前端 `contract:check` 報 2 項落後（端點、新的形狀），登記之後通過。
 - **守不到的**：前端怎麼用這個欄位只有前端的單元測試守；值是讀取當下的。
 
+- **收尾的修法 PR**（2026-12-06，建構 PR #317 之後）：`specs/review-case/http.yaml` 刪掉舊的 `full`，`full_with_awaiting_flag` 改名為 `full`、拿掉 `transition: D-135`，形狀從此受涵蓋檢查。前端跟著重新產生型別，單元測試與 E2E 的假回應改用 `full` 並帶 `awaitingMyAction`。
+
 ### Mapping
 
 - `specs/review-case/usecases.yaml`（`CaseSummary`、RC-LST-10）、`specs/review-case/http.yaml`（`GET /review-cases` 的過渡形狀）、`specs/review-case/examples.yaml`
