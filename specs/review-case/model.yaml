@@ -107,6 +107,17 @@ enums:
     status: decided
     source: [{ decision: D-118 }]
     note: 分派候選人（ListCaseAssignmentCandidates）每一項的 blockedReason
+  # D-134：下面兩個列舉的值是照現在的程式立的（事件類別寫死的 entityType、ExportReportUseCase），不是從權威文件推得的。
+  - name: AuditEntityType
+    values: [ReviewCase, ReviewProject, ReviewSubmission, SamplingBatch, ScoreSheetDefinition]
+    status: decided
+    source: [{ decision: D-134 }]
+    note: 稽核紀錄的 entityType（ListAuditTrails、GetCaseLifecycle）。ScoreSheetDefinition 與目錄名稱 score-sheet 不一致，照已寫入的紀錄不改名
+  - name: ReportType
+    values: [REVIEW_COMPLETION]
+    status: decided
+    source: [{ decision: D-134 }]
+    note: 匯出（ExportReport）輸出的 reportType。輸入仍是 text，其他值由 RC-RPT-01 擋下
 
 attributes:
   - { name: hospitalId, type: id,              required: true,  mutable: false }

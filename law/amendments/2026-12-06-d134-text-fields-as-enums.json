@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-06-d134-text-fields-as-enums",
+  "decision": "D-134",
+  "reason": "D-134：medicalRecordType（契約 7 處、輸出 2 處）改成 enum review-project.MedicalRecordType；新立 AuditEntityType（entityType）、ReportType（reportType）；觀察不到的列舉值清單登記 6 個值，等建構 PR 補測試；前端落後清單登記 11 項。程式不用改",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d134-text-fields-as-enums",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:1d63491bb9d32be7caec74f4a4d9677a059598dae3119dad17591bb9236b617c",
+  "reviewed_commit": "92174fcd84ecd28d6cd629507b75d1fbe8af7334",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDoC7QLvHKbtreEDpVoFa8g1K4qmktKOsRnSPA1gZ+LEccEeC0v+vWd\nMXlth+5LGlRJ42BGUiCH/DLo0/NIGYQLAQAAAeM=\n-----END SSH SIGNATURE-----\n"
+}

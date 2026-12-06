@@ -5638,3 +5638,44 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/usecases.yaml`（`GetReviewCaseDetail` 的 `variants.metadata`、`SaveInitialReviewDraft` 的輸出）
 - `specs/review-project/usecases.yaml`（`GetReviewProjectDetail` 的 `scoreSheetVersionRef`）
 - 草稿 `docs/harness/82-example-fields-in-output-table-draft.md`
+
+---
+
+## D-134 — `medicalRecordType`、`entityType`、`reportType` 立成列舉
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/83-remaining-text-fields-draft.md` 的 E-1～E-10 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 E-n）。只改契約、列舉與輸出型別，不改程式的行為。
+
+1. **`medicalRecordType`（E-1）**：HTTP 契約的 7 處（review-case 的案件列表、案件詳情、分派頁；sampling-batch 的批次明細與匯出的 `selectedCases`）與 review-case `usecases.yaml` 的兩處輸出，改成 `enum review-project.MedicalRecordType`（案件詳情的可為 null）。
+2. **`ListReviewCases` 的輸入 `medicalRecordType` 維持 `text`（E-2）**：錯誤的值照舊查不到，不變成 400。
+3. **`entityType`（E-3）**：新的列舉 `AuditEntityType`（`specs/review-case/model.yaml`），值是 `ReviewCase`、`ReviewProject`、`ReviewSubmission`、`SamplingBatch`、`ScoreSheetDefinition`，照程式現況，不改名。用在稽核軌跡與案件生命週期的契約，以及 `output_types` 的 `AuditEntry`。
+4. **`action` 這一輪不立（E-4）**。
+5. **`reportType`（E-5）**：新的列舉 `ReportType`（`REVIEW_COMPLETION`），用在匯出的兩種形狀與 `ExportReport` 的輸出。輸入維持 `text`，由 RC-RPT-01 擋下。
+6. **`samplingPolicy` 這一輪不立（E-6）**，等題目清單第 1 題。
+7. **`failureReason` 與自由文字的欄位維持 `text`（E-7）**。
+8. **`qualityThreshold` 的型別不在本裁決（E-8）**，加進題目清單「還沒有立題的事項」。
+9. **觀察不到的值（E-9）**：立法時 HTTP 測試沒有讀到 `AuditEntityType` 的 `ReviewProject`、`ReviewSubmission`、`SamplingBatch`、`ScoreSheetDefinition`，與 `MedicalRecordType` 的 `INPATIENT`、`EMERGENCY`，共 6 個，先登記在 `specs/enum-values-unobserved.txt`。建構 PR 補測試之後刪掉；確定到不了的才留著。
+10. **分批（E-10）**：
+    1. **本修法 PR**：本裁決、契約、兩個列舉、輸出型別、觀察不到的值 6 行、前端落後清單 11 項。
+    2. **建構 PR**：後端補讀到這 6 個值的 HTTP 測試，刪掉清單的行；前端重新產生型別、清掉落後清單。依據寫 D-134。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「還沒有立題」第 3 項（E-12 的第一項回應、D-121）。
+- **查到的事實**：契約裡 `text` 的欄位逐一看了程式送出的值，細節見草稿 83。review-project、score-sheet 兩份契約的 `text` 都是自由文字。契約寫得太寬不是程式的缺陷，不記漏網。
+- **驗證**（本機，JDK 17）：改完契約後 `./gradlew cleanTest check` 的測試 1790 個全過，HTTP 契約只報上面 6 個觀察不到的值；登記之後通過（見修法 PR）。前端 `contract:check` 報 11 項落後，登記之後通過。
+- **守不到的**：資料庫裡已經存著的值；`action`、`samplingPolicy` 仍是 `text`；輸入端錯誤的值照舊不是 400。
+- **與既有裁決的關係**：D-115、D-118、D-121 的做法；D-120（每個值都要觀察到）由第 9 點的登記與建構 PR 處理。
+
+### Mapping
+
+- `specs/review-case/model.yaml`（`AuditEntityType`、`ReportType`）、`specs/review-case/http.yaml`、`specs/review-case/usecases.yaml`
+- `specs/sampling-batch/http.yaml`
+- `specs/enum-values-unobserved.txt`
+- `frontends/quality-inspection-frontend/contract-lag.txt`
+- 草稿 `docs/harness/83-remaining-text-fields-draft.md`

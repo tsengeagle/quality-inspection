@@ -1,6 +1,6 @@
 # 草稿 83：其他仍是 `text` 的欄位要不要立列舉
 
-狀態：**待裁決**。本文件不是律法。
+狀態：**已裁決（D-134，2026-12-06）**。負責人對 E-1～E-10 全部照建議裁決。本文件不是律法。
 
 來源：題目清單「做完的題目留下、還沒有立題的事項」第 3 項（E-12 的第一項回應、D-121）：「`medicalRecordType`、`entityType`、`reportType`、`samplingPolicy`、`failureReason`；`review-project`、`score-sheet`、報表的契約沒有查過。」D-115、D-118、D-121 已經處理過一輪，這是剩下的。
 

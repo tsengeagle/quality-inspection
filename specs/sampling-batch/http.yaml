@@ -114,7 +114,7 @@ endpoints:
         selectedCases:
           - sourceCaseKey: text
             hospitalId: id
-            medicalRecordType: text
+            medicalRecordType: enum review-project.MedicalRecordType   # D-134
 
   - usecase: ExportSamplingBatchResult
     method: GET
@@ -143,4 +143,4 @@ endpoints:
           selectedCases:
             - sourceCaseKey: text
               hospitalId: id
-              medicalRecordType: text
+              medicalRecordType: enum review-project.MedicalRecordType   # D-134
