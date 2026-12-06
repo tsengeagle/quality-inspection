@@ -22,6 +22,7 @@ async function mockWave3CasesApi(page: Page): Promise<void> {
               createdAt: '2026-04-01T00:00:00Z',
               assignedAt: '2026-04-01T01:00:00Z',
               dueAt: '2026-04-03T15:59:00Z',
+              awaitingMyAction: false,
               projectionType: 'FULL'
             }
           ],
