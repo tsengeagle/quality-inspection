@@ -8,7 +8,7 @@ public class SamplingExecuteContextResponse {
     private String projectStatus;
     private int versionNo;
     private String scoreSheetId;
-    private String qualityThreshold;
+    private Integer qualityThreshold;
     private String ruleSummary;
     private boolean previewReady;
     private boolean executing;
@@ -22,7 +22,7 @@ public class SamplingExecuteContextResponse {
 
     public SamplingExecuteContextResponse(String projectId, String projectName, String hospitalId,
                                           String projectStatus, int versionNo, String scoreSheetId,
-                                          String qualityThreshold, String ruleSummary, boolean previewReady, boolean executing,
+                                          Integer qualityThreshold, String ruleSummary, boolean previewReady, boolean executing,
                                           boolean executeFailed, String executedBatchId,
                                           String blockedReason, PreviewStatsDto previewStats,
                                           PostExecuteSummaryDto postExecuteSummary) {
@@ -55,8 +55,8 @@ public class SamplingExecuteContextResponse {
     public void setVersionNo(int versionNo) { this.versionNo = versionNo; }
     public String getScoreSheetId() { return scoreSheetId; }
     public void setScoreSheetId(String scoreSheetId) { this.scoreSheetId = scoreSheetId; }
-    public String getQualityThreshold() { return qualityThreshold; }
-    public void setQualityThreshold(String qualityThreshold) { this.qualityThreshold = qualityThreshold; }
+    public Integer getQualityThreshold() { return qualityThreshold; }
+    public void setQualityThreshold(Integer qualityThreshold) { this.qualityThreshold = qualityThreshold; }
     public String getRuleSummary() { return ruleSummary; }
     public void setRuleSummary(String ruleSummary) { this.ruleSummary = ruleSummary; }
     public boolean isPreviewReady() { return previewReady; }
