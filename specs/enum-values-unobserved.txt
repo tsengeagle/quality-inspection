@@ -5,11 +5,3 @@
 #
 # 新增或改寫一行要修法紀錄；刪除一行不用。
 # 已經觀察到的值、沒有成功回應的形狀用到的列舉，留在這裡會被判為問題（要刪掉）。
-
-# D-134 立列舉時還沒有 HTTP 測試讀到的值。建構 PR 補測試之後刪掉。
-review-case.AuditEntityType.ReviewProject        D-134
-review-case.AuditEntityType.ReviewSubmission     D-134
-review-case.AuditEntityType.SamplingBatch        D-134
-review-case.AuditEntityType.ScoreSheetDefinition D-134
-review-project.MedicalRecordType.EMERGENCY       D-134
-review-project.MedicalRecordType.INPATIENT       D-134

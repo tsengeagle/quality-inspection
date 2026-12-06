@@ -4,6 +4,8 @@ import com.tzuchi.his.quality.inspection.TestTokenFactory;
 import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditTrailEntity;
 import com.tzuchi.his.quality.inspection.infrastructure.audit.AuditTrailJpaRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -50,6 +52,25 @@ class AuditApiTest {
                         .header("api-key", hmToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalElements").value(1));
+    }
+
+    /** D-134：entityType 的每一個值（AuditEntityType）在稽核軌跡的回應裡都讀得到；action 是該類紀錄實際會寫的值。 */
+    @ParameterizedTest
+    @CsvSource({
+            "ReviewProject, p1, CREATED",
+            "ReviewSubmission, s1, DRAFT_SAVED",
+            "SamplingBatch, b1, COMPLETED",
+            "ScoreSheetDefinition, ss1, DRAFT_CREATED"
+    })
+    void listAuditTrails_returnsEachEntityType(String entityType, String entityId, String action) throws Exception {
+        seedAudit("a1", entityType, entityId, action);
+
+        mockMvc.perform(get("/audit-trails")
+                        .header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].entityType").value(entityType))
+                .andExpect(jsonPath("$.data.content[0].action").value(action));
     }
 
     @Test

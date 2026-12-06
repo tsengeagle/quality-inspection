@@ -9,6 +9,8 @@ import com.tzuchi.his.quality.inspection.infrastructure.persistence.reviewcase.R
 import com.tzuchi.his.quality.inspection.infrastructure.persistence.submission.ReviewSubmissionEntity;
 import com.tzuchi.his.quality.inspection.infrastructure.persistence.submission.ReviewSubmissionJpaRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import com.tzuchi.his.quality.inspection.infrastructure.persistence.staffdirectory.HisStaffDirectoryEntity;
 import com.tzuchi.his.quality.inspection.infrastructure.persistence.staffdirectory.HisStaffDirectoryJpaRepository;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.AssignmentCandidateRole;
@@ -78,6 +80,27 @@ class ReviewCaseQueryApiTest {
         e.setTotalScore(totalScore);
         e.setSubmittedAt(submittedAt);
         submissionRepo.save(e);
+    }
+
+    /** D-134：medicalRecordType 的每一個值（MedicalRecordType）在案件列表的回應裡都讀得到。 */
+    @ParameterizedTest
+    @ValueSource(strings = {"OUTPATIENT", "INPATIENT", "EMERGENCY"})
+    void listCases_returnsEachMedicalRecordType(String medicalRecordType) throws Exception {
+        ReviewCaseEntity e = new ReviewCaseEntity();
+        e.setCaseId("c1");
+        e.setBatchId("b1");
+        e.setProjectId("p1");
+        e.setHospitalId("H001");
+        e.setSourceCaseKey("SK-001");
+        e.setMedicalRecordType(medicalRecordType);
+        e.setStatus(CaseStatus.PENDING_INITIAL_REVIEW);
+        caseRepo.save(e);
+
+        mockMvc.perform(get("/review-cases")
+                        .param("batchId", "b1")
+                        .header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].medicalRecordType").value(medicalRecordType));
     }
 
     @Test
