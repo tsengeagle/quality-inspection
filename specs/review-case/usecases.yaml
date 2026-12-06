@@ -409,6 +409,14 @@ usecases:
         - { id: RC-DRF-S3, text: 只改動這次保存的那一份草稿；案件裡其他提交（包括被改派走的醫師留下的草稿）的答案與評語不變, status: decided, source: [{ decision: D-131 }, { decision: D-122 }] }
       emits:
         - { event: ReviewDraftSaved, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§7.1" }] }
+    output:
+      status: decided
+      source: [{ doc: docs/03-contracts/api-spec.md, section: "§11.2" }, { decision: D-133 }]
+      fields:
+        - { name: submissionId, type: id }
+        - { name: status,       type: enum SubmissionStatus }
+        - { name: stage,        type: enum ReviewStage }
+        - { name: totalScore,   type: decimal(2) }
 
   - name: SubmitInitialReview
     kind: command
@@ -1362,6 +1370,20 @@ usecases:
         - { name: actorRole,                  type: text }
         - { name: initialReviewContext,       type: ReviewPageContext }
         - { name: rereviewContext,            type: ReviewPageContext }
+      # D-133：SYSTEM_ADMIN 拿到的是 metadata 的形狀（RC-DTV-04），只有這七欄
+      variants:
+        metadata:
+          rule: RC-DTV-04
+          status: decided
+          source: [{ doc: docs/02-ddd/permission-matrix.md, section: "§5.1" }, { decision: D-133 }]
+          fields:
+            - { name: caseId,       type: id }
+            - { name: caseStatus,   type: enum CaseStatus }
+            - { name: projectName,  type: text }
+            - { name: hospitalId,   type: id }
+            - { name: reviewerId,   type: id }
+            - { name: rereviewerId, type: id }
+            - { name: updatedAt,    type: datetime }
 
   - name: GetReviewCaseScoreSheet
     kind: query

@@ -310,6 +310,32 @@ use case：
 - **`only` 是上限**：清單可以列出這次沒有出現、但這個角色可以看的欄位。清單寫得太寬，檢查看不出來。
 - 沒有豁免的寫法：每一支都要有。
 
+### 斷言的輸出欄位要寫在輸出欄位表（D-133）
+
+範例執行一支 use case 而且結果是 `SUCCESS` 時（`when` 配 `then`，或 `observe` 的 `expect`），下面三處用到的**第一層**欄位，必須是那支 use case 的 `output.fields` 或 `output.variants` 裡的欄位：
+
+- `output` 的鍵（`a.b`、`a[*]`、`a[k=v]` 看 `a`）
+- `only` 的路徑，以及 `.` 列出的欄位
+- 步驟的 `save` 的路徑（不限結果）
+
+use case 沒有輸出欄位表、範例卻用到上面任何一處，也算問題。沒有斷言輸出的命令不要求補表。範圍是擋下的 `spec_version: 2` 目錄；經過 HTTP 的範例（`when.http`）由 `http.yaml` 的契約比對守，不在這條檢查裡。
+
+**`absent` 不檢查**：斷言「回應沒有這個欄位」本來就可以寫表外的欄位，例如命令的回應不帶出分數。
+
+一支查詢依角色有另一種形狀時（例如 `SYSTEM_ADMIN` 的 metadata），寫在 `output.variants`，名稱自訂，`rule` 指向決定這個形狀的規則（必須是這支 use case 自己的規則）：
+
+```yaml
+output:
+  fields: [ ... ]            # 主要的形狀
+  variants:
+    metadata:
+      rule: RC-DTV-04
+      fields:
+        - { name: caseStatus, type: enum CaseStatus }
+```
+
+這條檢查的限制：只看第一層；`absent` 寫錯欄位名稱時斷言永遠成立，看不出來；表上寫了、程式卻沒有回的欄位，這條檢查不知道。
+
 ## 十、格式 v2.0（D-065）
 
 寫 `spec_version: 2` 的目錄適用本節；沒有提到的部分與第一到九節相同。`spec_version: 1` 的目錄不受影響。
@@ -328,7 +354,7 @@ use case：
 | 檔案 | 加入 | 拿掉 |
 |---|---|---|
 | `model.yaml` | `transitions[].when`、`deferred_transitions[]`（`from`、`to`、`by`、`when`）、`ports[]`（`name`、`term`、`operations[]`：`name`、`returns`） | `attributes[].range`、`invariants[].enforced_by` |
-| `usecases.yaml` | `output_types`（名稱 → `name`、`type` 的清單）。命令與查詢的輸出都寫 `output.fields` | `input_note`、`success.output` |
+| `usecases.yaml` | `output_types`（名稱 → `name`、`type` 的清單）。命令與查詢的輸出都寫 `output.fields`；另一種形狀寫 `output.variants`（D-133，第九節） | `input_note`、`success.output` |
 | `examples.yaml` | `expectations`（名稱 → 斷言）；範例的 `clock`（`start`）、`matrix`（`columns`、`key`、`rows`）；步驟的 `advance`、`port`、`returns`；`then` 與 `expect` 的斷言欄位（見下） | |
 
 `not_covered[].rules` 只能放規則 id，可以是另一個目錄的規則（D-103）。不寫範例的規則要列在這裡，不能只寫在 `item` 的文字裡（第六節）。

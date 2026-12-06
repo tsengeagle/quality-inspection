@@ -289,7 +289,7 @@ usecases:
       - { guard: RP-G-03, text: SYSTEM_ADMIN 不受院區限制, status: decided, source: [{ decision: D-047 }] }
     output:
       status: decided
-      source: [{ decision: D-043 }]
+      source: [{ decision: D-043 }, { decision: D-133 }]
       fields:
         - { name: projectId,          type: id }
         - { name: hospitalId,         type: ref Hospital }
@@ -297,6 +297,7 @@ usecases:
         - { name: description,        type: text }
         - { name: medicalRecordTypes, type: "set<enum MedicalRecordType>" }
         - { name: status,             type: enum ProjectStatus }
+        - { name: scoreSheetVersionRef, type: id }   # D-133：綁定的評分表版本（RP-BND-S1），還沒綁定時是 null
         - { name: versionNo,          type: int }
         - { name: versionPublished,   type: boolean }
         - { name: qualityThreshold,   type: int }
