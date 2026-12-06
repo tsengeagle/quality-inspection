@@ -6,12 +6,3 @@
 # 本清單只能縮短。測試變綠後，在同一個修改裡把它從清單移除。
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
-# ---- D-135：案件列表每一筆的 awaitingMyAction（RC-LST-10）。規格先立法，程式由建構 PR 配合（D-135 第 8 點）----
-# 現在的列表每一筆沒有 awaitingMyAction 這一欄
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/awaiting_me_lists_a_submitted_initial_review_that_is_not_fixed
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/list_flags_an_unfixed_completed_initial_review_for_its_reviewer
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/list_does_not_flag_a_fixed_initial_review
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/list_does_not_flag_another_doctors_case
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/list_does_not_flag_cases_for_the_manager
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/list_flags_a_case_in_rereview_for_its_rereviewer
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/list_flag_over_http

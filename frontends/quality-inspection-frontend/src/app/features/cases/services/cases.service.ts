@@ -99,6 +99,8 @@ export interface CaseSummaryItem {
   createdAt?: string | null;
   assignedAt?: string | null;
   dueAt?: string | null;
+  /** 這一筆是否等登入者處理（D-135、RC-LST-10）；metadata 形狀沒有（undefined），不顯示作業按鈕。 */
+  awaitingMyAction?: boolean;
 }
 
 export interface CaseListResult {
@@ -671,7 +673,8 @@ export class CasesService {
       rereviewerId: item.rereviewerId,
       createdAt: 'createdAt' in item ? item.createdAt : undefined,
       assignedAt: 'assignedAt' in item ? item.assignedAt : undefined,
-      dueAt: item.dueAt
+      dueAt: item.dueAt,
+      awaitingMyAction: 'awaitingMyAction' in item ? item.awaitingMyAction : undefined
     };
   }
 

@@ -47,7 +47,7 @@ public class ReviewCaseQueryAdapter implements ReviewCaseQueryPort, ReviewCaseAs
         typedQuery.setMaxResults(criteria.getSize());
 
         List<ReviewCaseSummary> content = typedQuery.getResultList().stream()
-                .map(this::toSummary)
+                .map(e -> toSummary(e, criteria.getViewerUserId()))
                 .collect(Collectors.toList());
 
         return new Page<>(content, criteria.getPage(), criteria.getSize(), total);
@@ -146,12 +146,29 @@ public class ReviewCaseQueryAdapter implements ReviewCaseQueryPort, ReviewCaseAs
                 .collect(Collectors.toList());
     }
 
-    private ReviewCaseSummary toSummary(ReviewCaseEntity e) {
+    private ReviewCaseSummary toSummary(ReviewCaseEntity e, String viewerUserId) {
         return new ReviewCaseSummary(
                 e.getCaseId(), e.getProjectId(), e.getBatchId(), e.getHospitalId(),
                 e.getStatus().name(), e.getReviewerId(), e.getRereviewerId(),
                 e.getMedicalRecordType(), e.getSourceCaseKey(),
-                e.getCreatedAt(), e.getReviewerAssignedAt(), currentStageDueAt(e), null);
+                e.getCreatedAt(), e.getReviewerAssignedAt(), currentStageDueAt(e), null,
+                isAwaiting(e, viewerUserId));
+    }
+
+    /**
+     * RC-LST-10（D-135）：這一筆是否等這個人處理，條件與 RC-LST-07 的篩選（buildPredicates）相同。
+     * 不回「初審是否已固定」本身，免得同院的人推出分數落在品質線哪一邊。
+     */
+    static boolean isAwaiting(ReviewCaseEntity e, String me) {
+        if (me == null) return false;
+        CaseStatus s = e.getStatus();
+        if (me.equals(e.getReviewerId())
+                && (s == CaseStatus.PENDING_INITIAL_REVIEW || s == CaseStatus.INITIAL_REVIEW_IN_PROGRESS
+                    || (s == CaseStatus.INITIAL_REVIEW_COMPLETED && e.getInitialFixedAt() == null))) {
+            return true;
+        }
+        return me.equals(e.getRereviewerId())
+                && (s == CaseStatus.PENDING_REREVIEW || s == CaseStatus.REREVIEW_IN_PROGRESS);
     }
 
     /**

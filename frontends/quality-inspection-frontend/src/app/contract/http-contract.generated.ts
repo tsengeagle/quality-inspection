@@ -124,6 +124,30 @@ export type ListReviewCasesFullData = {
   totalPages: number;
 };
 
+/** GET /review-cases（ListReviewCases，形狀 full_with_awaiting_flag） */
+export type ListReviewCasesFullWithAwaitingFlagData = {
+  content: {
+    caseId: string;
+    projectId: string;
+    batchId: string;
+    hospitalId: string;
+    status: CaseStatus;
+    reviewerId: string | null;
+    rereviewerId: string | null;
+    medicalRecordType: MedicalRecordType;
+    sourceCaseKey: string;
+    createdAt: string | null;
+    assignedAt: string | null;
+    dueAt: string | null;
+    awaitingMyAction: boolean;
+    projectionType: ProjectionType;
+  }[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
 /** GET /review-cases（ListReviewCases，形狀 metadata） */
 export type ListReviewCasesMetadataData = {
   content: {
@@ -143,7 +167,7 @@ export type ListReviewCasesMetadataData = {
 };
 
 /** GET /review-cases（ListReviewCases）：每一筆回應剛好是其中一種形狀 */
-export type ListReviewCasesData = ListReviewCasesFullData | ListReviewCasesMetadataData;
+export type ListReviewCasesData = ListReviewCasesFullData | ListReviewCasesFullWithAwaitingFlagData | ListReviewCasesMetadataData;
 
 /** GET /review-cases/{caseId}（GetReviewCaseDetail，形狀 full） */
 export type GetReviewCaseDetailFullData = {
@@ -837,7 +861,7 @@ export type GetScoreSheetVersionData = {
 
 /** 契約裡的每一個端點：鍵是「方法 路徑」，路徑照契約的寫法（不含 base path）。 */
 export interface HttpContract {
-  "GET /review-cases": { usecase: 'ListReviewCases'; status: 200; data: ListReviewCasesData; variants: { full: ListReviewCasesFullData; metadata: ListReviewCasesMetadataData } };
+  "GET /review-cases": { usecase: 'ListReviewCases'; status: 200; data: ListReviewCasesData; variants: { full: ListReviewCasesFullData; full_with_awaiting_flag: ListReviewCasesFullWithAwaitingFlagData; metadata: ListReviewCasesMetadataData } };
   "GET /review-cases/{caseId}": { usecase: 'GetReviewCaseDetail'; status: 200; data: GetReviewCaseDetailData; variants: { full: GetReviewCaseDetailFullData; metadata: GetReviewCaseDetailMetadataData } };
   "GET /review-cases/{caseId}/score-sheet": { usecase: 'GetReviewCaseScoreSheet'; status: 200; data: GetReviewCaseScoreSheetData };
   "GET /review-cases/{caseId}/assignment-context": { usecase: 'GetCaseAssignmentContext'; status: 200; data: GetCaseAssignmentContextData };

@@ -66,7 +66,7 @@ describe('CasesService', () => {
     const request = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('status')).toBe('PENDING_INITIAL_REVIEW');
-    request.flush(contractVariantResponse('GET /review-cases', 'full', {
+    request.flush(contractVariantResponse('GET /review-cases', 'full_with_awaiting_flag', {
         content: [
           {
             caseId: 'CASE-009',
@@ -81,6 +81,7 @@ describe('CasesService', () => {
             createdAt: '2026-04-01T00:00:00Z',
             assignedAt: '2026-04-01T01:00:00Z',
             dueAt: '2026-04-03T15:59:00Z',
+            awaitingMyAction: true,
             projectionType: 'FULL'
           }
         ],
@@ -104,7 +105,8 @@ describe('CasesService', () => {
           rereviewerId: 'rereviewer-1',
           createdAt: '2026-04-01T00:00:00Z',
           assignedAt: '2026-04-01T01:00:00Z',
-          dueAt: '2026-04-03T15:59:00Z'
+          dueAt: '2026-04-03T15:59:00Z',
+          awaitingMyAction: true
         }
       ],
       page: 0,
@@ -116,7 +118,7 @@ describe('CasesService', () => {
   });
 
   // D-100（RC-LST-05）：SYSTEM_ADMIN 的列表每一列只有八欄
-  it('maps the metadata list shape and leaves the four missing fields undefined', () => {
+  it('maps the metadata list shape and leaves the missing fields undefined', () => {
     let actual: { items: unknown[]; projectionType?: string } | undefined;
     service.getCases({ page: 0, size: 20 }).subscribe(result => (actual = result));
 
@@ -133,7 +135,7 @@ describe('CasesService', () => {
     expect(actual?.items).toEqual([{
       caseId: 'CASE-030', status: 'PENDING_REREVIEW', projectionType: 'METADATA_ONLY', batchId: 'BATCH-001', hospitalId: 'H001',
       medicalRecordType: undefined, sourceCaseKey: undefined, reviewerId: 'reviewer-1', rereviewerId: null,
-      createdAt: undefined, assignedAt: undefined, dueAt: null
+      createdAt: undefined, assignedAt: undefined, dueAt: null, awaitingMyAction: undefined
     }]);
   });
 

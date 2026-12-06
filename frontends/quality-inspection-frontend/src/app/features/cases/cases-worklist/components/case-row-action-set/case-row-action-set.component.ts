@@ -10,13 +10,12 @@ export interface CaseRowWorkAction {
 /**
  * 這一列是不是輪到登入者，輪到的話按鈕寫什麼（UI-009 §4.2.2，D-109 第 7 點）。
  *
- * 列表沒有回「初審是否已固定」，所以「初審完成」只在 listedAsAwaitingActor 是 true 時才算輪到初審醫師：
- * 那一份列表是後端用 awaitingMyAction 篩過的（RC-LST-07），列出來的就是還沒固定的。
+ * 「初審完成」看列表每一筆的 awaitingMyAction（D-135、RC-LST-10）：後端對登入者算出初審是否還沒固定，
+ * 不回固定與否本身。所以每個頁籤都一樣。
  */
 export function resolveCaseRowWorkAction(
-  row: { status: string; reviewerId?: string | null; rereviewerId?: string | null },
-  actorUserId: string | null | undefined,
-  listedAsAwaitingActor: boolean
+  row: { status: string; reviewerId?: string | null; rereviewerId?: string | null; awaitingMyAction?: boolean },
+  actorUserId: string | null | undefined
 ): CaseRowWorkAction | null {
   if (!actorUserId) {
     return null;
@@ -26,7 +25,7 @@ export function resolveCaseRowWorkAction(
       return { label: '開始初審', page: 'initial-review' };
     }
     if (row.status === 'INITIAL_REVIEW_IN_PROGRESS'
-      || (row.status === 'INITIAL_REVIEW_COMPLETED' && listedAsAwaitingActor)) {
+      || (row.status === 'INITIAL_REVIEW_COMPLETED' && row.awaitingMyAction === true)) {
       return { label: '繼續初審', page: 'initial-review' };
     }
   }
@@ -83,15 +82,15 @@ export class CaseRowActionSetComponent {
   @Input() rereviewerId: string | null | undefined;
   /** 登入者的 id；沒有時不顯示動作按鈕 */
   @Input() actorUserId: string | null | undefined;
-  /** 這份列表是不是後端用 awaitingMyAction 篩出來的 */
-  @Input() listedAsAwaitingActor = false;
+  /** 這一筆是否等登入者處理（列表每一筆的 awaitingMyAction，D-135） */
+  @Input() awaitingMyAction = false;
   /** 登入者是不是管理者 */
   @Input() canAssign = false;
   /** metadata-only 時 false → business commands hidden */
   @Input() showBusinessCommands = true;
 
   get workAction(): CaseRowWorkAction | null {
-    return resolveCaseRowWorkAction(this, this.actorUserId, this.listedAsAwaitingActor);
+    return resolveCaseRowWorkAction(this, this.actorUserId);
   }
 
   get showAssign(): boolean {

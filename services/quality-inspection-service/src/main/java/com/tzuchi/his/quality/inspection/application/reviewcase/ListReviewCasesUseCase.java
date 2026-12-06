@@ -48,7 +48,9 @@ public class ListReviewCasesUseCase {
                 Boolean.TRUE.equals(assignedToMe) ? actor.getUserId() : null,
                 // RC-LST-07（D-109）：等登入者本人處理的案件，同樣不能指定別人
                 Boolean.TRUE.equals(awaitingMyAction) ? actor.getUserId() : null,
-                page == null ? 0 : page, size == null ? 0 : size);
+                page == null ? 0 : page, size == null ? 0 : size)
+                // RC-LST-10（D-135）：每一筆的 awaitingMyAction 對登入者本人計算
+                .withViewerUserId(actor.getUserId());
         Page<ReviewCaseSummary> raw = queryPort.findCases(criteria);
         // RC-LST-03（D-100 第 2、4 點）：SYSTEM_ADMIN 的每一筆只有白名單的欄位；兩種形狀都帶 projectionType
         List<ReviewCaseListItem> enriched = raw.getContent().stream()

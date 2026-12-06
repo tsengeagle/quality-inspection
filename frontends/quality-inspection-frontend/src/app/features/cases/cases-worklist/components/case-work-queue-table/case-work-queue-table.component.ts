@@ -41,7 +41,7 @@ import { caseStatusLabel } from '../../../models/case-status';
                 [reviewerId]="c.reviewerId"
                 [rereviewerId]="c.rereviewerId"
                 [actorUserId]="actorUserId"
-                [listedAsAwaitingActor]="listedAsAwaitingActor"
+                [awaitingMyAction]="c.awaitingMyAction === true"
                 [canAssign]="canAssign"
                 [showBusinessCommands]="showBusinessCommands">
               </app-case-row-action-set>
@@ -67,8 +67,6 @@ export class CaseWorkQueueTableComponent {
   @Input() metadataOnly = false;
   /** 登入者的 id，用來判斷每一列是不是輪到他（D-109 第 7 點） */
   @Input() actorUserId: string | null | undefined;
-  /** 這份列表是不是後端用 awaitingMyAction 篩出來的 */
-  @Input() listedAsAwaitingActor = false;
   /** 登入者是不是管理者（「指派」只給管理者，D-109 第 8 點） */
   @Input() canAssign = false;
 
