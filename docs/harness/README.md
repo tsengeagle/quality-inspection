@@ -113,6 +113,7 @@
 | `86-closed-output-every-scenario-draft.md` | `SYSTEM_ADMIN` 的白名單在每一個情境、每一層都檢查（還沒有立題的事項第 13 項；負責人選 A，條文是 D-137）：`visible_to` 寫進 `usecases.yaml`，範例執行器做影子執行 |
 | `87-case-list-due-range-draft.md` | 案件列表的「到期日區間」篩選（還沒有立題的事項第 6 項；V-1～V-9 全部照建議裁決，條文是 D-138）：比對目前階段的期限，`dueFrom` 含、`dueTo` 不含 |
 | `88-project-selector-leftovers-draft.md` | 專案選擇器留下的四件事（還沒有立題的事項第 7 項；W-1～W-7 全部照建議裁決，條文是 D-139）：匯出加 `projectId`、`SYSTEM_ADMIN` 選院區時清單縮小；可搜尋與醫師列出專案結案 |
+| `89-case-list-created-range-draft.md` | 案件列表的「建立時間區間」篩選（還沒有立題的事項第 18 項；等裁決）：含起不含迄；`SYSTEM_ADMIN` 當成沒有給 |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
 
