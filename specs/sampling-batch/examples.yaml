@@ -270,12 +270,12 @@ examples:
   # ---------- 執行頁（D-086 第 10 點） ----------
 
   - name: context_of_an_active_project_without_batches
-    basis: [SB-CTX-03, SB-CTX-04]
+    basis: [SB-CTX-03, SB-CTX-04, SB-CTX-05]
     given: [{ use: review-project.active_project }]
     when: { run: GetSamplingExecuteContext, as: manager_h1, input: { projectId: "${p}" } }
     then:
       result: SUCCESS
-      output: { projectId: "${p}", hospitalId: H-01, projectStatus: ACTIVE, scoreSheetId: "${sv}" }
+      output: { projectId: "${p}", hospitalId: H-01, projectStatus: ACTIVE, scoreSheetId: "${sv}", qualityThreshold: 5 }
       absent: [blockedReason, executedBatchId]
 
   - name: context_shows_the_latest_completed_batch
@@ -298,6 +298,16 @@ examples:
     given: [{ use: review-project.draft_project }]
     when: { run: GetSamplingExecuteContext, as: manager_h1, input: { projectId: "${p}" } }
     then: { result: SUCCESS, output: { blockedReason: PROJECT_VERSION_NOT_PUBLISHED } }
+
+  - name: context_of_a_project_without_a_quality_threshold
+    basis: [SB-CTX-05]
+    given:
+      - run: review-project.CreateReviewProject
+        as: manager_h1
+        input: { name: "門診品質審查", medicalRecordTypes: [OUTPATIENT] }
+        save: { p: projectId }
+    when: { run: GetSamplingExecuteContext, as: manager_h1, input: { projectId: "${p}" } }
+    then: { result: SUCCESS, output: { qualityThreshold: null } }
 
   - name: rejects_context_by_a_non_manager
     basis: [SB-G-01]
@@ -522,6 +532,19 @@ examples:
       http: { method: GET, path: "/review-projects/${p}/sampling/execute-context" }
       as: manager_h1
     then: { result: SUCCESS, output: { projectId: "${p}", blockedReason: PROJECT_VERSION_NOT_PUBLISHED } }
+
+  # D-136 第 5 點：沒有品質線的專案經過 HTTP，讓 'int?' 的 null 被觀察到
+  - name: reads_a_context_without_a_quality_threshold_over_http
+    basis: [SB-CTX-05]
+    given:
+      - run: review-project.CreateReviewProject
+        as: manager_h1
+        input: { name: "門診品質審查", medicalRecordTypes: [OUTPATIENT] }
+        save: { p: projectId }
+    when:
+      http: { method: GET, path: "/review-projects/${p}/sampling/execute-context" }
+      as: manager_h1
+    then: { result: SUCCESS, output: { projectId: "${p}", qualityThreshold: null } }
 
   # ---------- 請求端：查詢參數（D-088 第 11 點；H-5、H-8） ----------
 

@@ -207,6 +207,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ doc: docs/03-contracts/api-spec.md, section: "§9.1" }, { decision: D-086 }]
+      - id: SB-CTX-05
+        when: 任何時候
+        text: qualityThreshold 是專案目前版本的品質線（整數）；沒有品質線時是 null
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-136 }, { decision: D-046 }, { decision: D-019 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§9.1" }, { decision: D-086 }]
@@ -217,7 +223,7 @@ usecases:
         - { name: projectStatus,    type: enum review-project.ProjectStatus }
         - { name: versionNo,        type: int }
         - { name: scoreSheetId,     type: id }
-        - { name: qualityThreshold, type: text }
+        - { name: qualityThreshold, type: int }
         - { name: blockedReason,    type: text }
         - { name: executedBatchId,  type: id }
 

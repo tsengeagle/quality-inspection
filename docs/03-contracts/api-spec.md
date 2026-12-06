@@ -772,6 +772,10 @@ Accept: application/json
     "projectId": "RP-001",
     "projectName": "2026 門診病歷品質審查",
     "hospitalId": "H001",
+    "projectStatus": "ACTIVE",
+    "versionNo": 3,
+    "scoreSheetId": "SS-001",
+    "qualityThreshold": 8,
     "ruleSummary": "專案版本：v3\n病歷類型：OUTPATIENT\n評分表：SS-001\n品質門檻：85",
     "previewReady": false,
     "executing": false,
@@ -783,6 +787,8 @@ Accept: application/json
   }
 }
 ```
+
+`qualityThreshold` 是專案目前版本的品質線（1～10 的整數），沒有品質線時是 `null`（D-136）。
 
 `previewReady` 一律是 `false`、`previewStats` 一律是 `null`（D-093 第 5 點）：預覽的結果是頁面自己的狀態（`docs/05-ui/ui-page-spec-ui006抽選執行頁.md` 第三節：`previewStats` 是 page-local session state），本端點不保存預覽。預覽狀態要不要由後端保存，等 UI-006 的狀態歸屬定案。
 

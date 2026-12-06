@@ -13,28 +13,55 @@ endpoints:
     path: /review-projects/{projectId}/sampling/execute-context
     success:
       status: 200
-      data:
-        projectId: id
-        projectName: text
-        hospitalId: id
-        projectStatus: enum review-project.ProjectStatus   # D-121
-        versionNo: int
-        scoreSheetId: 'id?'
-        qualityThreshold: text
-        ruleSummary: text
-        previewReady: boolean
-        executing: boolean
-        executeFailed: boolean
-        executedBatchId: 'id?'
-        blockedReason: 'enum SamplingBlockedReason?'
-        previewStats: 'null'
-        postExecuteSummary?:
-          tone: enum PostExecuteTone
-          title: text
-          description: text
-          batchId: id
-          startedAt: datetime
-          finishedAt: datetime
+      variants:
+        - name: context
+          transition: D-136   # 舊的形狀：建構 PR 之後由收尾的修法 PR 刪掉
+          data:
+            projectId: id
+            projectName: text
+            hospitalId: id
+            projectStatus: enum review-project.ProjectStatus   # D-121
+            versionNo: int
+            scoreSheetId: 'id?'
+            qualityThreshold: text
+            ruleSummary: text
+            previewReady: boolean
+            executing: boolean
+            executeFailed: boolean
+            executedBatchId: 'id?'
+            blockedReason: 'enum SamplingBlockedReason?'
+            previewStats: 'null'
+            postExecuteSummary?:
+              tone: enum PostExecuteTone
+              title: text
+              description: text
+              batchId: id
+              startedAt: datetime
+              finishedAt: datetime
+        - name: context_with_int_threshold
+          transition: D-136   # 新的形狀：收尾的修法 PR 改回單一形狀、拿掉標記
+          data:
+            projectId: id
+            projectName: text
+            hospitalId: id
+            projectStatus: enum review-project.ProjectStatus   # D-121
+            versionNo: int
+            scoreSheetId: 'id?'
+            qualityThreshold: 'int?'   # D-136、SB-CTX-05
+            ruleSummary: text
+            previewReady: boolean
+            executing: boolean
+            executeFailed: boolean
+            executedBatchId: 'id?'
+            blockedReason: 'enum SamplingBlockedReason?'
+            previewStats: 'null'
+            postExecuteSummary?:
+              tone: enum PostExecuteTone
+              title: text
+              description: text
+              batchId: id
+              startedAt: datetime
+              finishedAt: datetime
 
   - usecase: PreviewSamplingPopulation
     method: POST
