@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d141-ui-rules-case-list",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:a9421fc995abf8cceee5c4d6bd87364a0b42b6ade09b8262b34b0f02d4d5377f",
+  "reviewed_commit": "2c4ba4855ecec6c0f6d6cd6cd1dc88f68f797ac0",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBmEQIeT60y1wxph2R7PY0Zr0M5IKwU3rj1OZUTExZ5SU8ZZn+7PI+3\nl5fo6qxlAjH85jlNeXJtMF8cc17wKlMNAQAAAhs=\n-----END SSH SIGNATURE-----\n"
+}
