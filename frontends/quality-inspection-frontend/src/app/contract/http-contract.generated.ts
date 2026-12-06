@@ -660,7 +660,7 @@ export type GetSamplingExecuteContextData = {
   projectStatus: ProjectStatus;
   versionNo: number;
   scoreSheetId: string | null;
-  qualityThreshold: string;
+  qualityThreshold: number | null;
   ruleSummary: string;
   previewReady: boolean;
   executing: boolean;
