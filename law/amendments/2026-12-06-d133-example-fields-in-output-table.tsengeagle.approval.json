@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d133-example-fields-in-output-table",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:2bca8b00049ee9aa757e66a6f35bd9087ee4f09afdb4b29b3e2aa8693c0a37c7",
+  "reviewed_commit": "2eba19f43a8f0c8c97e043f31adbd24c485eca43",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBtCwQPQtO5VH89JndRGsF+RP8rS/pAeJpRBZzi7DnMCgUCnxH+s4R/\nRYc6yQYNmbwgOFFA70f9Sx4ac3flnK0OAQAAAd8=\n-----END SSH SIGNATURE-----\n"
+}
