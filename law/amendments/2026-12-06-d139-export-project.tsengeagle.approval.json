@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d139-export-project",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:9f97e382622a74455afc8cb13b94a51d17d00bb241539cbd484a394c5603f23f",
+  "reviewed_commit": "b65f0788b95ac617c6c7cf21a31a4ba83a45f8b3",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBUYiyUMsmFDCcYLQRCLQaPgSgPLCSqodLmAdpGJAYG+wAt1b94TpxE\ncLbdd213abvoPRuf5zw4/pJhUq+g43YHAQAAAgs=\n-----END SSH SIGNATURE-----\n"
+}
