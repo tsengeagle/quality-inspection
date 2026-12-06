@@ -5934,6 +5934,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **守不到的**：15 個檔案以外的前端可見性判斷；暫准範圍只提醒；`specs-ui/` 在建構 PR 之前沒有被執行，只是文件。
 - **與既有裁決的關係**：修訂 D-060 第 2 點；D-127（逐檔登記）照用；D-099、D-113（前端的契約閘門）不變。
 
+- **修法 PR 2**（2026-12-06，#347 之後）：加入 `specs-ui/case-list/rules.yaml`（內容即草稿 90 附錄）。在建構 PR 之前沒有被執行。
+
 ### Mapping
 
 - `law/coverage.txt`、`law/manifest.txt`
