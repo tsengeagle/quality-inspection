@@ -5679,3 +5679,44 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/enum-values-unobserved.txt`
 - `frontends/quality-inspection-frontend/contract-lag.txt`
 - 草稿 `docs/harness/83-remaining-text-fields-draft.md`
+
+---
+
+## D-135 — 案件列表的每一筆標出是否輪到操作者（`awaitingMyAction`）
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/84-continue-initial-review-everywhere-draft.md` 的 F-1～F-8 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 F-n）。補上 D-109 第 11 點留下的欄位。
+
+1. **每個頁籤都照 UI-009 §4.2.2 顯示按鈕（F-1）**：「初審完成、還沒固定」的案件，對它的初審醫師在任何頁籤都顯示「繼續初審」，拿掉「只在我的佇列」的限制。
+2. **列表每一筆多一個布林 `awaitingMyAction`（F-2）**，值是這一筆是否符合 RC-LST-07 的條件，對登入者本人計算。**不回「初審是否已固定」**：列表本院的人都看得到（RC-LST-01），固定之後還停在初審完成就表示分數沒有超過品質線（D-054 第 3 點），回這一欄會讓同院的人推出別人案件的分數落在品質線哪一邊。
+3. **`SYSTEM_ADMIN` 的 metadata 形狀不加（F-3）**，白名單不變（RC-LST-03）。
+4. **規則 RC-LST-10（F-4）**：每一筆的 `awaitingMyAction` 是這一筆是否符合 RC-LST-07 的條件，與輸入有沒有給 `awaitingMyAction` 無關；不是本案目前醫師的人一律是 `false`。
+5. **範例（F-5）**：新增 6 個（沒固定是 `true`、已固定是 `false`、同院別的醫師與管理者是 `false`、複審中的複審醫師是 `true`、經過 HTTP 一個）；既有的 `awaiting_me_lists_a_submitted_initial_review_that_is_not_fixed` 多斷言 `awaitingMyAction: true`（`awaitingMyAction=true` 列出的就是 `true`）。
+6. **前端（F-6）**：建構時改用每一筆的 `awaitingMyAction` 決定「繼續初審」，拿掉 `listedAsAwaitingActor`；UI-009 §4.2.2 同步改。
+7. **案件詳情不在本裁決（F-7）**。
+8. **分批（F-8）**：契約是封閉的，程式還沒回這一欄時直接加會被 HTTP 契約的閘門擋下，所以照 D-094 第 10 點用過渡形狀，分三步。
+    1. **本修法 PR**：本裁決、`usecases.yaml`（`CaseSummary`、RC-LST-10）、範例、`api-spec.md` §10.1、凍結 7 個範例、前端落後清單 2 項。`http.yaml` 的 `GET /review-cases` 加一種形狀 `full_with_awaiting_flag`（有 `awaitingMyAction`），它與原本的 `full` 都標 `transition: D-135`。
+    2. **建構 PR**：後端算出欄位、解凍範例；前端重新產生型別、改按鈕與 UI-009、清掉落後清單。依據寫 D-135。
+    3. **收尾的修法 PR**：刪掉舊的 `full`，`full_with_awaiting_flag` 改名為 `full`、拿掉 `transition`。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「還沒有立題」第 5 項（D-109 第 11 點）。
+- **不是缺陷**：程式照 D-109 第 11 點做，不記漏網。
+- **凍結 7 個範例**（`known-test-failures.txt`），現在的程式每一筆沒有這一欄：`awaiting_me_lists_a_submitted_initial_review_that_is_not_fixed`、`list_flags_an_unfixed_completed_initial_review_for_its_reviewer`、`list_does_not_flag_a_fixed_initial_review`、`list_does_not_flag_another_doctors_case`、`list_does_not_flag_cases_for_the_manager`、`list_flags_a_case_in_rereview_for_its_rereviewer`、`list_flag_over_http`。
+- **驗證**（本機，JDK 17）：凍結前 `./gradlew cleanTest test` 2097 個測試，失敗的就是這 7 個。先把欄位直接加進 `full` 試過：HTTP 契約報 12 個問題（每筆列表回應都缺這一欄），所以改用第 8 點的過渡形狀；之後 `./gradlew cleanTest check` 通過（失敗的 7 個與清單相同）。`spec_lint` 照 CI 的參數通過。前端 `contract:check` 報 2 項落後（端點、新的形狀），登記之後通過。
+- **守不到的**：前端怎麼用這個欄位只有前端的單元測試守；值是讀取當下的。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`CaseSummary`、RC-LST-10）、`specs/review-case/http.yaml`（`GET /review-cases` 的過渡形狀）、`specs/review-case/examples.yaml`
+- `services/quality-inspection-service/known-test-failures.txt`
+- `docs/03-contracts/api-spec.md` §10.1
+- `frontends/quality-inspection-frontend/contract-lag.txt`
+- 草稿 `docs/harness/84-continue-initial-review-everywhere-draft.md`
+- 後續：後端（`ReviewCaseSummary`、`ReviewCaseQueryAdapter` 或 `ListReviewCasesUseCase`）；前端（`case-row-action-set`、`case-work-queue-table`、`case-list-page`、UI-009）

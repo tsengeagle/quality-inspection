@@ -527,14 +527,14 @@ examples:
           - { caseId: "${c}", status: INITIAL_REVIEW_IN_PROGRESS, reviewerId: u-r1 }
 
   - name: awaiting_me_lists_a_submitted_initial_review_that_is_not_fixed
-    basis: [RC-LST-07]
+    basis: [RC-LST-07, RC-LST-10]
     given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
     when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}", awaitingMyAction: true } }
     then:
       result: SUCCESS
       output:
         content:
-          - { caseId: "${c}", status: INITIAL_REVIEW_COMPLETED, reviewerId: u-r1 }
+          - { caseId: "${c}", status: INITIAL_REVIEW_COMPLETED, reviewerId: u-r1, awaitingMyAction: true }   # RC-LST-10
 
   # 固定之後分數沒有超過品質線：案件停在初審完成，下一步是管理者的（D-109 第 4 點）。
   - name: awaiting_me_leaves_out_a_fixed_initial_review_waiting_for_the_manager
@@ -750,6 +750,62 @@ examples:
       http: { method: GET, path: /review-cases, query: { batchId: "${b}", awaitingMyAction: true } }
       as: reviewer_h1
     then: { result: SUCCESS, output: { content: [] } }
+
+  # ---------- ListReviewCases：每一筆標出是否輪到操作者（D-135） ----------
+
+  - name: list_flags_an_unfixed_completed_initial_review_for_its_reviewer
+    basis: [RC-LST-10]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: INITIAL_REVIEW_COMPLETED, awaitingMyAction: true } }
+
+  # 固定之後停在初審完成，下一步是管理者的。
+  - name: list_does_not_flag_a_fixed_initial_review
+    basis: [RC-LST-10]
+    given: [{ use: low_score_fixed_case }]
+    when: { run: ListReviewCases, as: reviewer_h1, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: INITIAL_REVIEW_COMPLETED, awaitingMyAction: false } }
+
+  # 同院別的醫師看得到這一筆（RC-LST-01），但不是他的：看不出固定了沒有（草稿 84）。
+  - name: list_does_not_flag_another_doctors_case
+    basis: [RC-LST-10]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: ListReviewCases, as: reviewer2_h1, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { awaitingMyAction: false } }
+
+  - name: list_does_not_flag_cases_for_the_manager
+    basis: [RC-LST-10]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { awaitingMyAction: false } }
+
+  - name: list_flags_a_case_in_rereview_for_its_rereviewer
+    basis: [RC-LST-10]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: rereviewer_h1, input: { batchId: "${b}" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: REREVIEW_IN_PROGRESS, awaitingMyAction: true } }
+
+  - name: list_flag_over_http
+    basis: [RC-LST-10]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when:
+      http: { method: GET, path: /review-cases, query: { batchId: "${b}" } }
+      as: reviewer_h1
+    then:
+      result: SUCCESS
+      output:
+        content:
+          - { caseId: "${c}", awaitingMyAction: true }
 
   # ---------- ListReviewCases：截止日是目前階段的期限（D-110） ----------
   # 準備步驟給的期限：初審 2026-11-26，複審 2026-12-03。

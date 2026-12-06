@@ -166,6 +166,7 @@ output_types:
     - { name: createdAt,     type: datetime }   # D-088 第 3 點
     - { name: assignedAt,    type: datetime }
     - { name: dueAt,         type: datetime }
+    - { name: awaitingMyAction, type: boolean }   # D-135、RC-LST-10
   RevisionEntry:
     - { name: submissionId, type: id }
     - { name: stage,        type: enum ReviewStage }
@@ -298,9 +299,15 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-066 }, { decision: D-132 }]
+      - id: RC-LST-10
+        when: 操作者不是 SYSTEM_ADMIN
+        text: 每一筆的 awaitingMyAction 是這一筆是否符合 RC-LST-07 的條件（等操作者本人處理），用登入者的身分判斷，與輸入有沒有給 awaitingMyAction 無關。不是本案目前的初審醫師或複審醫師的人一律是 false。SYSTEM_ADMIN 的 metadata 形狀沒有這一欄（RC-LST-03）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-109 }, { decision: D-135 }]
     output:
       status: decided
-      source: [{ doc: docs/03-contracts/api-spec.md }, { decision: D-132 }]
+      source: [{ doc: docs/03-contracts/api-spec.md }, { decision: D-132 }, { decision: D-135 }]
       fields:
         # 操作者是 SYSTEM_ADMIN 時每一項是 CaseSummaryMetadata（RC-LST-03）。
         - { name: content, type: "list<CaseSummary>" }

@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-06-d135-awaiting-flag-per-row",
+  "decision": "D-135",
+  "reason": "D-135：案件列表每一筆加 awaitingMyAction（RC-LST-10）；usecases、範例、http 契約加過渡形狀 full_with_awaiting_flag（新舊都標 transition: D-135）， 6 個新增 1 個加斷言；凍結 7 個範例等建構 PR；前端落後清單登記 2 項",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "services/quality-inspection-service/known-test-failures.txt",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
+  ]
+}

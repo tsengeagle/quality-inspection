@@ -1015,9 +1015,11 @@ Accept: application/json
 
 階段的分法與儀表板的逾期相同（D-095）。
 
+每一筆的 `awaitingMyAction`（布林，D-135、RC-LST-10）：這一筆是否等登入者本人處理，條件與查詢參數 `awaitingMyAction` 相同，與有沒有帶這個參數無關。不是本案目前的初審醫師或複審醫師的人一律是 `false`（不回「初審是否已固定」，避免同院的人推出分數落在品質線哪一邊）。前端用它決定每一列的「繼續初審」等按鈕。
+
 #### `SYSTEM_ADMIN`（D-100）
 
-* 每一筆只有 `caseId`、`batchId`、`hospitalId`、`status`、`reviewerId`、`rereviewerId`、`dueAt` 與 `projectionType`（`METADATA_ONLY`）。沒有 `projectId`、`medicalRecordType`、`sourceCaseKey`、`createdAt`、`assignedAt`。
+* 每一筆只有 `caseId`、`batchId`、`hospitalId`、`status`、`reviewerId`、`rereviewerId`、`dueAt` 與 `projectionType`（`METADATA_ONLY`）。沒有 `projectId`、`medicalRecordType`、`sourceCaseKey`、`createdAt`、`assignedAt`、`awaitingMyAction`。
 * 列出所有院區的案件；帶 `hospitalId` 時只列出那個院區的。
 * `medicalRecordType` 不採用（當成沒有給）。`projectId` 照常採用。
 * 規格：`specs/review-case/`（`ListReviewCases` 的 RC-LST-03～05）；HTTP 契約的 `metadata` 形狀。
