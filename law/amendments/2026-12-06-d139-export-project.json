@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-06-d139-export-project",
+  "decision": "D-139",
+  "reason": "D-139：ExportReport 新增 projectId（RC-RPT-15），rows、totalElements、summary 只算該專案；範例 4 個，在現在的程式上是紅的，凍結等建構 PR；api-spec 匯出",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}

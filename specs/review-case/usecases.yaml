@@ -1855,6 +1855,8 @@ usecases:
       - { name: hospitalId, type: id,       required: false }
       - { name: from,       type: datetime, required: true }
       - { name: to,         type: datetime, required: true }
+      # D-139：只匯出這個專案的案件（RC-RPT-15）。
+      - { name: projectId,  type: id,       required: false }
       - { name: page,       type: int,      required: false }
       - { name: size,       type: int,      required: false }
     guards: [RC-G-01]
@@ -1940,6 +1942,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-130 }, { decision: D-122 }]
+      - id: RC-RPT-15
+        when: projectId 有給
+        text: rows、totalElements 與 summary 都只算這個專案的案件（與其他條件同時成立）；不存在或不在範圍內的專案得到空的結果，不報錯。SYSTEM_ADMIN 也可以用（projectId 是參照，permission-matrix.md §5.1），它的每一列照舊沒有 projectId（RC-RPT-07）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-139 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§15.2" }, { decision: D-057 }]

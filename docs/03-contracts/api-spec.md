@@ -1918,6 +1918,10 @@ SYSTEM_ADMIN 也遮罩這四個欄位，且只輸出 permission-matrix §5.1 白
 
 檢查的順序是角色 → `reportType` → `from`、`to`（D-087 第 2 點）。規格：`specs/review-case/`（`ExportReport`）。
 
+#### 專案的條件（D-139、RC-RPT-15）
+
+請求本文可以帶選填的 `projectId`：`rows`、`totalElements` 與 `summary` 都只算這個專案的案件。不存在或不在範圍內的專案得到空的結果，不報錯。`SYSTEM_ADMIN` 也可以用（`projectId` 是參照），它的每一列照舊沒有 `projectId`。
+
 ```json
 {
   "success": true,
