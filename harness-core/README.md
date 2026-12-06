@@ -53,6 +53,8 @@ GitLab CI 的範本尚未實作。
 
 `spec-profile.yaml` 有 `closed_output_roles` 時，`spec_lint.py` 要求這些角色讀得到的每一支查詢都有封閉的範例（`only` 封閉輸出的最外層與第一層的物件欄位）。沒有寫這一項就不檢查。規則與限制見所在專案的 `specs/README.md`。
 
+範例斷言的 `output`、`only` 與步驟的 `save` 用到的第一層欄位，必須寫在那支 use case 的 `output.fields` 或 `output.variants`；`absent` 不檢查（D-133）。規則與限制見所在專案的 `specs/README.md`。
+
 ## 合併衝突的標記
 
 `spec_lint.py` 每次都會另外掃一次整個專案（不只規格目錄），文字檔裡留著合併衝突的標記時判定未通過，報告列出檔案與行號。

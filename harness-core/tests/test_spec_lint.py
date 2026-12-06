@@ -1245,6 +1245,73 @@ class SpecLintV2Test(unittest.TestCase):
                     "      - port: CandidateSource.queryCandidates\n")
         self.assert_blocked("port 必須設定 returns")
 
+    # --- D-133：範例斷言的輸出欄位必須寫在輸出欄位表（第一層） ---
+
+    USECASES = "specs/review-case/usecases.yaml"
+    SUBMIT_OUTPUT = 'output: { submissionId: "${s1}", caseStatus: INITIAL_REVIEW_COMPLETED, totalScore: "20" }'
+    HISTORY_FIELDS = ("      fields:\n"
+                      "        - { name: caseId,  type: id }\n"
+                      "        - { name: entries, type: \"list<RevisionEntry>\" }\n")
+
+    def test_output_key_outside_the_table_is_blocked(self):
+        self.change("specs/review-case/examples.yaml", self.SUBMIT_OUTPUT,
+                    'output: { submissionId: "${s1}", caseStatus: INITIAL_REVIEW_COMPLETED, finalScore: "20" }')
+        self.assert_blocked("output 的 finalScore 不在 SubmitInitialReview 的輸出欄位表")
+
+    def test_output_path_is_checked_by_its_first_level(self):
+        self.change("specs/review-case/examples.yaml", "output: { content: [] }", 'output: { "items[*].caseId": x }')
+        self.assert_blocked("output 的 items 不在 ListReviewCases 的輸出欄位表")
+
+    def test_only_outside_the_table_is_blocked(self):
+        self.change("specs/review-case/examples.yaml", '        ".": [caseId, entries]\n',
+                    '        ".": [caseId, entries, updatedAt]\n')
+        self.assert_blocked("only 的 updatedAt 不在 GetRevisionHistory 的輸出欄位表")
+
+    def test_only_path_key_outside_the_table_is_blocked(self):
+        self.change("specs/review-case/examples.yaml", '        "entries[*]": [submissionId',
+                    '        "rows[*]": [submissionId')
+        self.assert_blocked("only 的 rows 不在 GetRevisionHistory 的輸出欄位表")
+
+    def test_observe_expectation_is_checked_against_its_own_usecase(self):
+        self.change("specs/review-case/examples.yaml", "          output:\n            entries:\n",
+                    "          output:\n            history:\n")
+        self.assert_blocked("output 的 history 不在 GetRevisionHistory 的輸出欄位表")
+
+    def test_save_outside_the_table_is_blocked(self):
+        self.change("specs/review-case/examples.yaml", 'save: { c: "content[0].caseId" }', 'save: { c: "cases[0].caseId" }')
+        self.assert_blocked("save 的 cases 不在 ListReviewCases 的輸出欄位表")
+
+    def test_absent_may_name_a_field_outside_the_table(self):
+        self.change("specs/review-case/examples.yaml", self.SUBMIT_OUTPUT,
+                    self.SUBMIT_OUTPUT + "\n      absent: [finalScore]")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_asserting_output_without_a_table_is_blocked(self):
+        self.change(self.USECASES, self.HISTORY_FIELDS, "      fields: []\n")
+        self.assert_blocked("GetRevisionHistory 沒有輸出欄位表，範例卻斷言了輸出")
+
+    def test_a_field_of_a_variant_counts_as_declared(self):
+        self.change("specs/review-case/examples.yaml", '        ".": [caseId, entries]\n',
+                    '        ".": [caseId, entries, updatedAt]\n')
+        self.change(self.USECASES, self.HISTORY_FIELDS, self.HISTORY_FIELDS +
+                    "      variants:\n"
+                    "        metadata:\n"
+                    "          rule: RC-VIS-05\n"
+                    "          fields:\n"
+                    "            - { name: updatedAt, type: datetime }\n")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_a_variant_must_name_a_rule_of_its_usecase(self):
+        self.change(self.USECASES, self.HISTORY_FIELDS, self.HISTORY_FIELDS +
+                    "      variants:\n"
+                    "        metadata:\n"
+                    "          rule: RC-NOPE-01\n"
+                    "          fields:\n"
+                    "            - { name: updatedAt, type: datetime }\n")
+        self.assert_blocked("variants 的 metadata 引用的 RC-NOPE-01 不是 GetRevisionHistory 的規則")
+
     # --- D-123：設定檔列出的角色讀得到的查詢，必須有封閉的範例 ---
 
     CLOSED = PROFILE_V2 + "closed_output_roles: [SYSTEM_ADMIN]\n"

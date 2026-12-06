@@ -26,6 +26,8 @@ v2.0（D-065）：寫 spec_version: 2 的目錄才適用，spec_version: 1 的�
     情境相同的範例：result 或 code 不同才擋下。
     只有 model.yaml 是必要的檔案。
 
+D-133：斷言的 output、only 與 save 用到的第一層欄位，必須在 use case 的 output.fields 或 output.variants；absent 不檢查。
+
 用法：
     python3 spec_lint.py [--repo .] [--specs specs] [--manifest law/manifest.txt]
                          [--design-docs DIR] [--testing-docs DIR] [--report-only DIR ...]
@@ -194,7 +196,9 @@ USECASE_V2 = _map({
         "state": _list(_ruled({"id": "str", "text": "str"})),
         "emits": _list(_ruled({"event": "str"})),
     }),
-    "output": _ruled({"fields": _list(TYPE_FIELD)}),
+    # D-133：variants 是另一種輸出的形狀（例如 SYSTEM_ADMIN 的 metadata），rule 指向決定它的規則
+    "output": _ruled({"fields": _list(TYPE_FIELD),
+                      "variants": ("named", _ruled({"rule": "str", "fields": _list(TYPE_FIELD)}))}),
 })
 USECASES_SCHEMA_V2 = _map({
     "spec_version": "int", "kind": "str", "aggregate": "str",
@@ -698,6 +702,14 @@ class Aggregate:
                 continue
             name = usecase["name"]
             self.usecases[name] = usecase
+            # D-133：variants 的 rule 必須是這支 use case 自己的規則
+            output = usecase.get("output") if isinstance(usecase.get("output"), dict) else {}
+            own_rules = {r.get("id") for r in usecase.get("rules") or [] if isinstance(r, dict)}
+            for vname, variant in (output.get("variants") or {}).items() if isinstance(output.get("variants"), dict) else []:
+                rule = variant.get("rule") if isinstance(variant, dict) else None
+                if rule not in own_rules:
+                    self.error("usecases.yaml %s output" % name,
+                               "variants 的 %s 引用的 %s 不是 %s 的規則" % (vname, rule, name))
             own_guards = []
             for guard in self.as_list("usecases.yaml %s guards" % name, usecase.get("guards")):
                 if not isinstance(guard, str) or guard not in self.guards:
@@ -906,6 +918,8 @@ class Aggregate:
             if not fields:
                 self.error(where, "only 的 %s 沒有列出任何欄位" % path)
         self.check_times(where, output)
+        if target is not None and result == "SUCCESS":
+            self.check_output_fields(where, merged, target)
         declared = None
         if target is not None:
             usecase = target[0].usecases.get(target[1]) or {}
@@ -978,6 +992,8 @@ class Aggregate:
         save = step.get("save")
         for path in save.values() if isinstance(save, dict) else []:
             self.check_path(where, "save", path, allow_index=True)
+        if target is not None and isinstance(save, dict):
+            self.check_declared_fields(where, target, [("save", p) for p in save.values()])
         self.check_times(where, step.get("input"))
         if "expect" in step:
             self.check_assertion(where + " expect", step["expect"], target, expectations)
@@ -1053,6 +1069,39 @@ class Aggregate:
         if isinstance(code, str) and code not in self.error_codes and code not in self.ctx.transport_codes:
             self.error(where, "code %s 不在 %s 的 error_codes，也不在 http-common.yaml 的 transport_codes"
                        % (code, self.dirname))
+
+    def check_output_fields(self, where, merged, target):
+        """D-133：斷言的 output 的鍵、only 的路徑（含 . 列出的欄位）只能用輸出欄位表的欄位（第一層）。
+
+        absent 不檢查：斷言「沒有這個欄位」本來就可以是表外的欄位。
+        """
+        used = []
+        output = merged.get("output")
+        for key in output if isinstance(output, dict) else []:
+            used.append(("output", key))
+        only = merged.get("only")
+        for path, fields in (only.items() if isinstance(only, dict) else []):
+            if path == ".":
+                used += [("only", f) for f in fields if isinstance(fields, list)] if isinstance(fields, list) else []
+            else:
+                used.append(("only", path))
+        self.check_declared_fields(where, target, used)
+
+    def check_declared_fields(self, where, target, used):
+        used = [(what, first) for what, path in used for first in [first_level_field(path)] if first]
+        if not used:
+            return
+        declared = declared_output_fields(target[0].usecases.get(target[1]) or {})
+        if declared is None:
+            self.error(where, "%s 沒有輸出欄位表，範例卻斷言了輸出（%s）"
+                              % (target[1], "、".join(sorted({f for _, f in used}))))
+            return
+        reported = set()
+        for what, field in used:
+            if field not in declared and (what, field) not in reported:
+                reported.add((what, field))
+                self.error(where, "%s 的 %s 不在 %s 的輸出欄位表（usecases.yaml 的 output.fields 或 output.variants）"
+                                  % (what, field, target[1]))
 
     def note_single_role_run(self, name, step, target, assertion, actors, expectations):
         """D-123：記下「只有一個角色的操作者成功執行某支 use case」的斷言，供封閉範例的檢查使用。
@@ -1304,6 +1353,25 @@ CONFLICT_SKIPPED_DIRS = ("node_modules",)
 # 不看它有沒有寫在 output_types，沒有宣告的型別不會因此逃過檢查。
 SCALAR_TYPE = re.compile(r"^(id|text|int|bool|boolean|datetime|date|decimal(\(\d+\))?|enum\s+\S+|ref\s+\S+)$")
 BRACKETED = re.compile(r"\[[^\]]*\]")
+
+
+def first_level_field(path):
+    """路徑的第一層欄位名稱：a.b → a；a[k=1.5].b → a；. 或不是字串時回傳 None。"""
+    if not isinstance(path, str) or path == ".":
+        return None
+    match = re.match(r"^[A-Za-z_]\w*", path)
+    return match.group(0) if match else None
+
+
+def declared_output_fields(usecase):
+    """D-133：輸出欄位表（output.fields 加上每一種 variants）的欄位名稱；沒有表時回傳 None。"""
+    output = usecase.get("output") if isinstance(usecase.get("output"), dict) else {}
+    tables = [output.get("fields")]
+    variants = output.get("variants") if isinstance(output.get("variants"), dict) else {}
+    tables += [v.get("fields") for v in variants.values() if isinstance(v, dict)]
+    names = {f["name"] for table in tables if isinstance(table, list)
+             for f in table if isinstance(f, dict) and isinstance(f.get("name"), str)}
+    return names or None
 
 
 def structured_output_fields(usecase):

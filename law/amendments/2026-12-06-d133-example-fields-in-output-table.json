@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-06-d133-example-fields-in-output-table",
+  "decision": "D-133",
+  "reason": "D-133：spec_lint 新增檢查，範例斷言的 output、only 與 save 用到的第一層欄位必須在 use case 的 output.fields 或 output.variants（absent 不檢查）；格式加 output.variants；補齊三處缺漏（GetReviewCaseDetail 的 metadata 形狀、GetReviewProjectDetail 的 scoreSheetVersionRef、SaveInitialReviewDraft 的輸出）。程式不用改",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "harness-core/"
+  ]
+}

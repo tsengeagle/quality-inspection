@@ -5599,3 +5599,42 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/sampling-batch/usecases.yaml`（`ListSamplingBatches` 的輸出與 SB-LST-04）
 - `specs/review-case/examples.yaml`、`specs/sampling-batch/examples.yaml`（9 個範例；`not_covered` 刪一項）
 - 草稿 `docs/harness/81-page-fields-in-output-draft.md`
+
+---
+
+## D-133 — 範例斷言的輸出欄位必須寫在輸出欄位表
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/82-example-fields-in-output-table-draft.md` 的 K-1～K-7 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 K-n）。
+
+1. **檢查什麼（K-1）**：範例執行一支 use case、結果是 `SUCCESS` 時，斷言的 `output` 的鍵、`only` 的路徑與 `.` 列出的欄位，以及步驟 `save` 的路徑，取第一層，必須是那支 use case 輸出欄位表的欄位。`absent` 不檢查。
+2. **只檢查第一層（K-2）**，與 D-123 相同。
+3. **另一種形狀寫成 `output.variants`（K-3 選 A）**：名稱自訂，每一種有 `rule`（必須是這支 use case 自己的規則）與 `fields`。檢查時欄位在 `fields` 或任何一種 variant 裡就算有。
+4. **沒有輸出欄位表、範例卻用到輸出，算問題（K-4）**；沒有斷言輸出的命令不要求補表。
+5. **補齊現有的三處（K-5）**：
+   - `GetReviewCaseDetail` 加 `variants.metadata`（RC-DTV-04 的七欄）。
+   - `GetReviewProjectDetail` 加 `scoreSheetVersionRef`（`ListReviewProjects` 的 `items` 註明與它相同，一起補上）。
+   - `SaveInitialReviewDraft` 加輸出欄位表：`submissionId`、`status`、`stage`、`totalScore`，與 HTTP 契約和程式相同。
+6. **放在 `spec_lint`（K-6）**：擋下的目錄算問題，`spec-draft/` 只列出。工具的修改先寫測試；格式寫進 `specs/README.md` 第九節。
+7. **一張修法 PR，沒有建構 PR（K-7）**：執行器看的是實際的輸出，不用改；程式不用改。
+
+### Relationship / Evidence
+
+- **起因**：D-132 第 4 點（題目清單「還沒有立題」第 14 項）。分頁的四個欄位，範例早就在斷言，輸出欄位表卻沒有，沒有檢查發現。
+- **查到的事實**：274 個斷言裡 14 處用到表外的欄位：9 處是刻意的 `absent`（複審命令的回應不帶出分數），另外三處是第 5 點的缺漏。都是規格沒寫齊，程式的行為沒有錯，不記漏網。細節見草稿 82。
+- **先紅後綠**：`harness-core/tests/test_spec_lint.py` 新增 10 個案例（`output`、`only`、`only` 的路徑鍵、`observe`、`save` 用到表外的欄位，沒有表卻斷言輸出，`variants` 的欄位算有、`rule` 必須存在，`absent` 不擋）；實作前 9 個失敗（`absent` 那個本來就會過），實作後全部通過。打開檢查之後對 `specs/` 跑，報的正好是第 5 點的三處；補齊之後通過。
+- **守不到的**：第二層以下；`absent` 寫錯欄位名稱；表上寫了、程式卻沒回的欄位；經過 HTTP 的範例（由 `http.yaml` 的契約比對守）。
+- **與既有裁決的關係**：D-123（封閉的範例）的「物件欄位」仍只看 `output.fields`，不看 `variants`；D-132 第 4 點留下的事項由本裁決完成。
+
+### Mapping
+
+- `harness-core/spec_lint.py`、`harness-core/tests/test_spec_lint.py`、`harness-core/README.md`
+- `specs/README.md` 第九節
+- `specs/review-case/usecases.yaml`（`GetReviewCaseDetail` 的 `variants.metadata`、`SaveInitialReviewDraft` 的輸出）
+- `specs/review-project/usecases.yaml`（`GetReviewProjectDetail` 的 `scoreSheetVersionRef`）
+- 草稿 `docs/harness/82-example-fields-in-output-table-draft.md`
