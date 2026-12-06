@@ -109,6 +109,7 @@
 | `81-page-fields-in-output-draft.md` | 分頁的四個欄位寫進三支查詢的輸出欄位表，兩支補預設值的規則（還沒有立題的事項第 12 項；P-1～P-5 全部照建議裁決，條文是 D-132） |
 | `82-example-fields-in-output-table-draft.md` | 範例斷言的輸出欄位必須寫在輸出欄位表（還沒有立題的事項第 14 項；K-1～K-7 全部照建議裁決，條文是 D-133）。現況 14 處：9 處是刻意的 `absent`，另有三處真的缺漏 |
 | `83-remaining-text-fields-draft.md` | 其他仍是 `text` 的欄位要不要立列舉（還沒有立題的事項第 3 項；E-1～E-10 全部照建議裁決，條文是 D-134）：建議立 `medicalRecordType`、`entityType`、`reportType`，`action`、`samplingPolicy` 這一輪不立 |
+| `85-sampling-context-quality-threshold-type-draft.md` | 抽選執行脈絡的 `qualityThreshold` 改成整數（還沒有立題的事項第 15 項；等裁決）：`int`、可為 null，新規則 SB-CTX-05，走過渡形狀 |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
 
