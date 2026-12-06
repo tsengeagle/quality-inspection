@@ -1,10 +1,11 @@
 {
   "id": "2026-12-06-d135-close-transition",
   "decision": "D-135",
-  "reason": "D-135 第 8 點第 3 步：建構 PR #317 已合併，GET /review-cases 刪掉舊的 full 形狀，full_with_awaiting_flag 改名為 full、拿掉 transition: D-135",
+  "reason": "D-135 第 8 點第 3 步：建構 PR #317 已合併，GET /review-cases 刪掉舊的 full 形狀，full_with_awaiting_flag 改名為 full、拿掉 transition: D-135；前端型別要重新產生，修法 PR 不能夾帶（P4），先在前端落後清單登記 3 項，由前端的建構 PR 清掉",
   "drafted_by": "claude-code",
   "paths": [
     "docs/01-requirements/decision-log.md",
-    "specs/"
+    "specs/",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
   ]
 }

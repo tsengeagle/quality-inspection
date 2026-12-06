@@ -66,7 +66,7 @@ describe('CasesService', () => {
     const request = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('status')).toBe('PENDING_INITIAL_REVIEW');
-    request.flush(contractVariantResponse('GET /review-cases', 'full', {
+    request.flush(contractVariantResponse('GET /review-cases', 'full_with_awaiting_flag', {
         content: [
           {
             caseId: 'CASE-009',
