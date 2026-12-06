@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d137-shadow-run",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:cd18c184de74ef2c2e5baedc83a894d3a1e9cd7d1075fc03c5ff84d5b5931f60",
+  "reviewed_commit": "aabbd7c44e0060c363fa418fdb9f01a4f8bf984e",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDn2ZzregZ9U2bdLioOIyPUAILeWc9rM95VEglrZNnATpyJ/JYpp8I0\nQWQyGrUR/0/EkN6lq1EwZCg7kLgejWEKAQAAAgU=\n-----END SSH SIGNATURE-----\n"
+}
