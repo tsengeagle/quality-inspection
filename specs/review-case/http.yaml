@@ -16,6 +16,7 @@ endpoints:
       status: 200
       variants:
         - name: full
+          transition: D-135   # 舊的形狀：建構 PR 之後由收尾的修法 PR 刪掉
           data:
             content:
               - caseId: id
@@ -30,6 +31,28 @@ endpoints:
                 createdAt: 'datetime?'
                 assignedAt: 'datetime?'
                 dueAt: 'datetime?'
+                projectionType: enum ProjectionType
+            page: int
+            size: int
+            totalElements: int
+            totalPages: int
+        - name: full_with_awaiting_flag
+          transition: D-135   # 新的形狀：收尾的修法 PR 改名為 full、拿掉標記
+          data:
+            content:
+              - caseId: id
+                projectId: id
+                batchId: id
+                hospitalId: id
+                status: enum CaseStatus
+                reviewerId: 'id?'
+                rereviewerId: 'id?'
+                medicalRecordType: enum review-project.MedicalRecordType   # D-134
+                sourceCaseKey: text
+                createdAt: 'datetime?'
+                assignedAt: 'datetime?'
+                dueAt: 'datetime?'
+                awaitingMyAction: boolean   # D-135、RC-LST-10
                 projectionType: enum ProjectionType
             page: int
             size: int
