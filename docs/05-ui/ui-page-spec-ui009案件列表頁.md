@@ -304,7 +304,7 @@ tab_filters:
 | 初審醫師   | select                | manager / auditor 可用               |
 | 複審醫師   | select                | manager / auditor 可用               |
 | 到期日區間  | date range            | dueAt。D-138：比對列表的截止日（目前階段的期限）；選的是台北的日期，兩端都含（送 `dueFrom` 當天 00:00、`dueTo` 結束日隔天 00:00）；開始晚於結束時不套用並提示 |
-| 建立時間區間 | date range            | createdAt                          |
+| 建立時間區間 | date range            | createdAt。D-140：寫法同到期日區間（台北的日期，兩端都含；送 `createdFrom` 當天 00:00、`createdTo` 結束日隔天 00:00）；持有 `SYSTEM_ADMIN` 的帳號不顯示（RC-LST-15） |
 
 ### 專案的篩選（D-117）
 

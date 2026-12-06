@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CaseListResult, CasesService, CaseSummaryItem, CasesQueryCriteria } from '../services/cases.service';
-import { dueRangeInvalid, dueRangeQuery } from '../models/case-due-date';
+import { createdRangeQuery, dueRangeInvalid, dueRangeQuery } from '../models/case-due-date';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { ActorContext, CanonicalActorRole } from '@core/actor-context/actor-context.model';
@@ -22,6 +22,9 @@ export interface CaseListUIState {
   /** 到期日區間（網址的 dueFrom、dueTo，台北的日期 YYYY-MM-DD，兩端都含；D-138） */
   dueFromDate?: string;
   dueToDate?: string;
+  /** 建立時間區間（網址的 createdFrom、createdTo，台北的日期；D-140） */
+  createdFromDate?: string;
+  createdToDate?: string;
   page: number;
   size: number;
 }
@@ -152,6 +155,8 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
       projectId: this.showProjectFilter ? params['projectId'] || undefined : undefined,
       dueFromDate: params['dueFrom'] || undefined,
       dueToDate: params['dueTo'] || undefined,
+      createdFromDate: params['createdFrom'] || undefined,
+      createdToDate: params['createdTo'] || undefined,
       page: parseInt(params['page'] ?? '0', 10),
       size: parseInt(params['size'] ?? '20', 10)
     };
@@ -242,6 +247,8 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
       // 按了狀態之後是我的案件裡那個狀態的（RC-LST-06）。都由後端依登入者篩選
       awaitingMyAction: this.isAwaitingQueue ? true : undefined,
       ...dueRangeQuery(this.uiState.dueFromDate, this.uiState.dueToDate),
+      // RC-LST-15（D-140）：SYSTEM_ADMIN 不用建立時間篩選
+      ...(this.showCreatedFilter ? createdRangeQuery(this.uiState.createdFromDate, this.uiState.createdToDate) : {}),
       assignedToMe: this.uiState.tab === 'MY_QUEUE' && !this.isAwaitingQueue ? true : undefined,
       page: this.uiState.page,
       size: this.uiState.size
@@ -278,6 +285,24 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { projectId: projectId || null, page: null },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  /** 建立時間的篩選：持有 SYSTEM_ADMIN 的帳號不顯示（D-140 第 3 點；後端依是否持有這個角色判斷）。 */
+  get showCreatedFilter(): boolean {
+    return !this.actorRoles.includes('SYSTEM_ADMIN');
+  }
+
+  get createdRangeInvalid(): boolean {
+    return dueRangeInvalid(this.uiState.createdFromDate, this.uiState.createdToDate);
+  }
+
+  /** 改了建立時間區間 → query params 持久化；回到第一頁。 */
+  onCreatedRangeChange(fromDate: string, toDate: string): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { createdFrom: fromDate || null, createdTo: toDate || null, page: null },
       queryParamsHandling: 'merge'
     });
   }

@@ -1,4 +1,13 @@
-import { dueAtText, dueAtTextInStage, dueRangeInvalid, dueRangeQuery, INITIAL_STAGE_STATUSES, REREVIEW_STAGE_STATUSES } from './case-due-date';
+import { createdRangeQuery, dueAtText, dueAtTextInStage, dueRangeInvalid, dueRangeQuery, INITIAL_STAGE_STATUSES, REREVIEW_STAGE_STATUSES } from './case-due-date';
+
+// D-140
+describe('created range query', () => {
+  it('uses the same day boundaries as the due range under createdFrom and createdTo', () => {
+    expect(createdRangeQuery('2026-12-01', '2026-12-10')).toEqual({ createdFrom: '2026-12-01T00:00:00+08:00', createdTo: '2026-12-11T00:00:00+08:00' });
+    expect(createdRangeQuery('2026-12-10', '2026-12-01')).toEqual({});
+    expect(createdRangeQuery(undefined, undefined)).toEqual({});
+  });
+});
 
 // D-138
 describe('due range query', () => {
