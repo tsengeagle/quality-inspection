@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d135-awaiting-flag-per-row",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:5f2b6615e0133776f544c5b33a998f48b97a78dd3d409eb43c06f0f11524a26c",
+  "reviewed_commit": "7bcbec58f0446c7cdef903260702780eaf9ec496",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDOBzRqqbR+72RetBcy7Suqipbs4LHVv8UzXWE9j42uPIc8ESbbJSgd\n11nBtJj2mi4E2RtY5HDPd/+thAuc6fwMAQAAAec=\n-----END SSH SIGNATURE-----\n"
+}
