@@ -85,6 +85,9 @@ export interface CasesQueryCriteria {
   /** D-138（RC-LST-11）：目前階段的期限的區間，帶時區的時間；dueFrom 含、dueTo 不含。 */
   dueFrom?: string;
   dueTo?: string;
+  /** D-140（RC-LST-13）：建立時間的區間；SYSTEM_ADMIN 不送（RC-LST-15）。 */
+  createdFrom?: string;
+  createdTo?: string;
 }
 
 /** 案件摘要（列表用） */
@@ -414,6 +417,12 @@ export class CasesService {
     }
     if (criteria.dueTo) {
       params = params.set('dueTo', criteria.dueTo);
+    }
+    if (criteria.createdFrom) {
+      params = params.set('createdFrom', criteria.createdFrom);
+    }
+    if (criteria.createdTo) {
+      params = params.set('createdTo', criteria.createdTo);
     }
 
     return this.http.get<ApiResponse<ListReviewCasesData>>(this.baseUrl, { params }).pipe(

@@ -63,6 +63,17 @@
   <span *ngIf="dueRangeInvalid" class="case-list-due-invalid" data-testid="case-list-due-invalid">開始日期晚於結束日期，未套用</span>
 </div>
 
+<!-- 建立時間區間（UI-009 §4.3，D-140）：兩端都含；SYSTEM_ADMIN 不顯示（RC-LST-15） -->
+<div *ngIf="showCreatedFilter" class="case-list-due-filter" data-testid="case-list-created-filter">
+  <label for="case-list-created-from">建立日期</label>
+  <input #createdFrom id="case-list-created-from" type="date" data-testid="case-list-created-from"
+         [value]="uiState.createdFromDate || ''" (change)="onCreatedRangeChange(createdFrom.value, createdTo.value)">
+  <span>～</span>
+  <input #createdTo id="case-list-created-to" type="date" data-testid="case-list-created-to" aria-label="建立日期（結束）"
+         [value]="uiState.createdToDate || ''" (change)="onCreatedRangeChange(createdFrom.value, createdTo.value)">
+  <span *ngIf="createdRangeInvalid" class="case-list-due-invalid" data-testid="case-list-created-invalid">開始日期晚於結束日期，未套用</span>
+</div>
+
 <!-- 套用中的批次篩選（UI-009 §4.3：顯示目前套用中的 filter） -->
 <div *ngIf="uiState.batchId" class="case-list-applied-filters">
   <span class="applied-filter" data-testid="case-list-batch-filter">批次：{{ uiState.batchId }}</span>

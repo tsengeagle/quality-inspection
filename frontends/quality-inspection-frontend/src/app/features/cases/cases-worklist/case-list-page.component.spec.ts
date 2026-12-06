@@ -181,6 +181,24 @@ describe('CaseListPageComponent', () => {
       expect(casesService.getCases).toHaveBeenCalledWith(jasmine.objectContaining({ projectId: 'PRJ-001' }));
     });
 
+    // D-140
+    it('turns the created-date range in the URL into createdFrom and createdTo', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({ createdFrom: '2026-12-01', createdTo: '2026-12-10' });
+      fixture.detectChanges();
+      expect(casesService.getCases.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({
+        createdFrom: '2026-12-01T00:00:00+08:00', createdTo: '2026-12-11T00:00:00+08:00'
+      }));
+    });
+
+    it('hides the created-date filter and sends no created range for SYSTEM_ADMIN', () => {
+      actorContextService.setRole('SYSTEM_ADMIN');
+      activatedRoute.setQueryParams({ createdFrom: '2026-12-01' });
+      fixture.detectChanges();
+      expect(casesService.getCases.calls.mostRecent().args[0].createdFrom).toBeUndefined();
+      expect(fixture.nativeElement.querySelector('[data-testid="case-list-created-filter"]')).toBeNull();
+    });
+
     // D-138
     it('turns the due-date range in the URL into dueFrom and dueTo', () => {
       actorContextService.setRole('HOSPITAL_MANAGER');

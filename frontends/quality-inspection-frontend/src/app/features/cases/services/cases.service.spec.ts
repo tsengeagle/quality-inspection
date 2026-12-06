@@ -40,6 +40,22 @@ describe('CasesService', () => {
     all.flush(empty);
   });
 
+  // D-140（RC-LST-13）
+  it('sends createdFrom and createdTo only when given', () => {
+    const empty = contractResponse('GET /review-cases', { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
+
+    service.getCases({ createdFrom: '2026-12-01T00:00:00+08:00', createdTo: '2026-12-11T00:00:00+08:00', page: 0, size: 20 }).subscribe();
+    const ranged = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
+    expect(ranged.request.params.get('createdFrom')).toBe('2026-12-01T00:00:00+08:00');
+    expect(ranged.request.params.get('createdTo')).toBe('2026-12-11T00:00:00+08:00');
+    ranged.flush(empty);
+
+    service.getCases({ page: 0, size: 20 }).subscribe();
+    const all = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
+    expect(all.request.params.has('createdFrom')).toBeFalse();
+    all.flush(empty);
+  });
+
   // D-138（RC-LST-11）
   it('sends dueFrom and dueTo only when given', () => {
     const empty = contractResponse('GET /review-cases', { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
