@@ -6,3 +6,6 @@
 #   envelope、header     回應的外殼、檔頭
 # 項目後面可以接造成落後的裁決（例如 D-100），不影響比對。# 開頭是註解。
 # 修法 PR 改契約時加上受影響的項目；建構 PR 重新產生型別檔、修好前端之後刪掉。
+GET /review-cases D-135
+GET /review-cases full D-135
+GET /review-cases full_with_awaiting_flag D-135
