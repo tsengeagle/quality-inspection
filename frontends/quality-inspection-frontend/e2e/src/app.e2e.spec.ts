@@ -180,7 +180,7 @@ async function mockSamplingApi(page: Page): Promise<void> {
           projectStatus: 'ACTIVE',
           versionNo: 1,
           scoreSheetId: 'ss-test',
-          qualityThreshold: '未設定',
+          qualityThreshold: null,
           ruleSummary: '專案版本：v1\n病歷類型：OUTPATIENT\n評分表：ss-test\n品質門檻：未設定',
           previewReady: false,
           executing: false,
