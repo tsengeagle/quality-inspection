@@ -1007,6 +1007,7 @@ Accept: application/json
 * `medicalRecordType`
 * `assignedToMe`（布林，D-108、RC-LST-06）：`true` 時只列出目前的初審醫師或複審醫師是登入者本人的案件；與其他條件同時成立；不限角色。`false` 或沒有給時不篩選
 * `awaitingMyAction`（布林，D-109、RC-LST-07）：`true` 時只列出等登入者本人處理的案件：他是目前的初審醫師而案件是待初審、初審中或初審完成但還沒固定；或他是目前的複審醫師而案件是待複審、複審中。與其他條件同時成立；不限角色。`false` 或沒有給時不篩選
+* `dueFrom`、`dueTo`（帶時區的時間，D-138、RC-LST-11）：只列出每一筆的 `dueAt`（目前階段的期限，見下）落在區間內的案件，`dueFrom` 含、`dueTo` 不含；只給一端時另一端不限；`dueAt` 是 `null` 的案件不列出。兩個都給而且 `dueFrom` 不早於 `dueTo` 時回 `400 BAD_REQUEST`（RC-LST-12）。五個角色都可以用
 * `page`
 * `size`
 

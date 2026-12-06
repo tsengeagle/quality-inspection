@@ -242,6 +242,9 @@ usecases:
       - { name: assignedToMe,      type: boolean,         required: false }
       # D-109：只列出等操作者本人處理的案件（RC-LST-07）。
       - { name: awaitingMyAction,  type: boolean,         required: false }
+      # D-138：到期日區間（RC-LST-11、RC-LST-12）。
+      - { name: dueFrom,           type: datetime,        required: false }
+      - { name: dueTo,             type: datetime,        required: false }
       - { name: page,              type: int,             required: false }
       - { name: size,              type: int,             required: false }
     guards: [RC-G-01]
@@ -305,6 +308,17 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-109 }, { decision: D-135 }]
+      - id: RC-LST-11
+        when: dueFrom 或 dueTo 有給
+        text: 只列出目前階段的期限（每一筆的 dueAt，RC-LST-08）落在區間內的案件：dueFrom 含、dueTo 不含（dueFrom <= dueAt < dueTo），只給一端時另一端不限。dueAt 是 null 的案件（還沒有指派、待複審但還沒有指派複審醫師）不列出。與其他條件同時成立；五個角色都可以用
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-138 }, { decision: D-110 }]
+      - id: RC-LST-12
+        when: dueFrom 與 dueTo 都有給，而且 dueFrom 不早於 dueTo（在角色檢查之後）
+        outcome: { result: REJECTED, code: BAD_REQUEST }
+        status: decided
+        source: [{ decision: D-138 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md }, { decision: D-132 }, { decision: D-135 }]

@@ -5798,3 +5798,40 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/02-ddd/permission-matrix.md` §5.1
 - 草稿 `docs/harness/86-closed-output-every-scenario-draft.md`
 - 後續：`services/quality-inspection-service/src/test/java/.../acceptance/ExampleRunner.java`、`ExampleRunnerTest.java`
+
+---
+
+## D-138 — 案件列表的到期日區間篩選
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/87-case-list-due-range-draft.md` 的 V-1～V-9 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 V-n）。補上 D-110 Evidence 留下的「到期日區間」。
+
+1. **比對目前階段的期限（V-1 選 A）**：也就是列表每一筆的 `dueAt`（RC-LST-08）。待複審、複審中比對複審期限，其他狀態比對初審期限。
+2. **參數（V-2）**：`ListReviewCases` 新增選填的 `dueFrom`、`dueTo`（`datetime`，帶時區），可以只給一端。
+3. **邊界（V-3 選 A）**：`dueFrom` 含、`dueTo` 不含（`dueFrom <= dueAt < dueTo`）。前端選「到某一天」時送隔天 00:00（台北時間）。
+4. **沒有期限的案件（V-4）**：給了任一端時，`dueAt` 是 null 的案件不列出。
+5. **不合理的輸入（V-5）**：兩端都給而且 `dueFrom` 不早於 `dueTo`：`BAD_REQUEST`，在角色檢查之後（RC-LST-12）。不帶時區照 D-075。
+6. **角色（V-6）**：五個角色都可以用；`dueAt` 在 `SYSTEM_ADMIN` 的白名單內（RC-LST-03）。
+7. **建立時間區間不在本裁決（V-7）**，加進題目清單「還沒有立題」第 18 項。
+8. **規則與範例（V-8）**：RC-LST-11（第 1、3、4 點）、RC-LST-12（第 5 點）。範例 10 個。
+9. **分批（V-9）**：本修法 PR（本裁決、`usecases.yaml` 的輸入與規則、範例、`api-spec.md` §10.1）→ 後端建構 PR（查詢條件、controller 的 query 參數、解凍範例）→ 前端建構 PR（UI-009 的日期區間）。HTTP 契約不涵蓋 query 參數，不用過渡形狀，前端型別不會落後。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「還沒有立題」第 6 項（D-110 Evidence）。律法沒有說，不是缺陷，不記漏網。
+- **凍結 9 個範例**（`known-test-failures.txt`）：用例層的 9 個在現在的程式上是紅的（沒有 `dueFrom`、`dueTo` 的輸入）。經過 HTTP 的 `due_range_over_http` 現在是綠的：程式忽略不認得的 query 參數，而這個案件本來就在區間內；建構之後它守的是參數真的被採用時結果不變。
+- **驗證**（本機，JDK 17）：凍結前 `./gradlew cleanTest test` 2115 個測試，失敗的就是這 9 個；`spec_lint` 照 CI 的參數通過。
+- **守不到的**：前端把日期換成時間點只有前端單元測試守；規格的範例不管畫面上的日期選擇器；HTTP 範例不能證明參數被採用（見上）。
+
+### Mapping
+
+- `services/quality-inspection-service/known-test-failures.txt`
+- `specs/review-case/usecases.yaml`（`ListReviewCases` 的 `dueFrom`、`dueTo`，RC-LST-11、RC-LST-12）、`specs/review-case/examples.yaml`
+- `docs/03-contracts/api-spec.md` §10.1
+- 草稿 `docs/harness/87-case-list-due-range-draft.md`
+- 後續：後端（`ReviewCaseQueryCriteria`、`ReviewCaseQueryAdapter.buildPredicates`、`ListReviewCasesUseCase`、`ReviewCaseController`）；前端（案件列表的篩選列、UI-009）

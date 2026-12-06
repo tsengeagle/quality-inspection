@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-06-d138-due-range",
+  "decision": "D-138",
+  "reason": "D-138：ListReviewCases 新增 dueFrom、dueTo（RC-LST-11、RC-LST-12），比對目前階段的期限，dueFrom 含、dueTo 不含；範例 10 個，用例層 9 個在現在的程式上是紅的，凍結等建構 PR；api-spec §10.1",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}
