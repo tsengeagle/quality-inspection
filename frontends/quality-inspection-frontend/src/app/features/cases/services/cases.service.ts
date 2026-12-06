@@ -82,6 +82,9 @@ export interface CasesQueryCriteria {
   assignedToMe?: boolean;
   /** D-109（RC-LST-07）：只列出等登入者本人處理的案件。 */
   awaitingMyAction?: boolean;
+  /** D-138（RC-LST-11）：目前階段的期限的區間，帶時區的時間；dueFrom 含、dueTo 不含。 */
+  dueFrom?: string;
+  dueTo?: string;
 }
 
 /** 案件摘要（列表用） */
@@ -405,6 +408,12 @@ export class CasesService {
     }
     if (criteria.awaitingMyAction) {
       params = params.set('awaitingMyAction', 'true');
+    }
+    if (criteria.dueFrom) {
+      params = params.set('dueFrom', criteria.dueFrom);
+    }
+    if (criteria.dueTo) {
+      params = params.set('dueTo', criteria.dueTo);
     }
 
     return this.http.get<ApiResponse<ListReviewCasesData>>(this.baseUrl, { params }).pipe(

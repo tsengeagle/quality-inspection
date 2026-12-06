@@ -24,6 +24,15 @@
 }
 
 // 專案的篩選（D-117）
+.case-list-due-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px 8px;
+
+  .case-list-due-invalid { color: #c62828; }
+}
+
 .case-list-project-filter {
   display: flex;
   align-items: center;

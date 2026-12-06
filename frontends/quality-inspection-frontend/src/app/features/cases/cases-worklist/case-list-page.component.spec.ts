@@ -181,6 +181,26 @@ describe('CaseListPageComponent', () => {
       expect(casesService.getCases).toHaveBeenCalledWith(jasmine.objectContaining({ projectId: 'PRJ-001' }));
     });
 
+    // D-138
+    it('turns the due-date range in the URL into dueFrom and dueTo', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({ dueFrom: '2026-12-01', dueTo: '2026-12-10' });
+      fixture.detectChanges();
+      expect(casesService.getCases.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({
+        dueFrom: '2026-12-01T00:00:00+08:00', dueTo: '2026-12-11T00:00:00+08:00'
+      }));
+    });
+
+    it('sends no due-date range and shows a hint when the start is after the end', () => {
+      actorContextService.setRole('HOSPITAL_MANAGER');
+      activatedRoute.setQueryParams({ dueFrom: '2026-12-10', dueTo: '2026-12-01' });
+      fixture.detectChanges();
+      const criteria = casesService.getCases.calls.mostRecent().args[0];
+      expect(criteria.dueFrom).toBeUndefined();
+      expect(criteria.dueTo).toBeUndefined();
+      expect(fixture.nativeElement.querySelector('[data-testid="case-list-due-invalid"]')).not.toBeNull();
+    });
+
     it('sends no projectId when the query param is absent (全部專案)', () => {
       actorContextService.setRole('HOSPITAL_MANAGER');
       activatedRoute.setQueryParams({});

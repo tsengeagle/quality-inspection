@@ -16,3 +16,33 @@ export function dueAtText(dueAt: string | null | undefined): string {
 export function dueAtTextInStage(status: string, dueAt: string | null | undefined, stageStatuses: readonly string[]): string {
   return stageStatuses.includes(status) ? dueAtText(dueAt) : '—';
 }
+
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * 到期日區間的查詢參數（D-138）。畫面選的是台北的日期（YYYY-MM-DD），兩端都含；
+ * 後端是 dueFrom 含、dueTo 不含（RC-LST-11），所以 dueTo 送結束日的隔天 00:00（台北時間）。
+ * 格式不對的一端不送；開始晚於結束時整個區間不送（避免 RC-LST-12 的 BAD_REQUEST）。
+ */
+export function dueRangeQuery(fromDate?: string, toDate?: string): { dueFrom?: string; dueTo?: string } {
+  const from = fromDate && DATE.test(fromDate) ? fromDate : undefined;
+  const to = toDate && DATE.test(toDate) ? toDate : undefined;
+  if (from && to && from > to) {
+    return {};
+  }
+  const out: { dueFrom?: string; dueTo?: string } = {};
+  if (from) {
+    out.dueFrom = `${from}T00:00:00+08:00`;
+  }
+  if (to) {
+    const [, y, m, d] = DATE.exec(to)!;
+    const next = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d) + 1));
+    out.dueTo = `${next.toISOString().slice(0, 10)}T00:00:00+08:00`;
+  }
+  return out;
+}
+
+/** 開始日期晚於結束日期（畫面提示用；這時不送區間）。 */
+export function dueRangeInvalid(fromDate?: string, toDate?: string): boolean {
+  return !!fromDate && !!toDate && DATE.test(fromDate) && DATE.test(toDate) && fromDate > toDate;
+}

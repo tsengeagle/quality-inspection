@@ -52,6 +52,17 @@
                       (selectionChange)="onProjectChange($event.projectId)"></app-project-select>
 </div>
 
+<!-- 到期日區間（UI-009 §4.3，D-138）：比對列表上的截止日（目前階段的期限），兩端都含 -->
+<div class="case-list-due-filter" data-testid="case-list-due-filter">
+  <label for="case-list-due-from">到期日</label>
+  <input #dueFrom id="case-list-due-from" type="date" data-testid="case-list-due-from"
+         [value]="uiState.dueFromDate || ''" (change)="onDueRangeChange(dueFrom.value, dueTo.value)">
+  <span>～</span>
+  <input #dueTo id="case-list-due-to" type="date" data-testid="case-list-due-to" aria-label="到期日（結束）"
+         [value]="uiState.dueToDate || ''" (change)="onDueRangeChange(dueFrom.value, dueTo.value)">
+  <span *ngIf="dueRangeInvalid" class="case-list-due-invalid" data-testid="case-list-due-invalid">開始日期晚於結束日期，未套用</span>
+</div>
+
 <!-- 套用中的批次篩選（UI-009 §4.3：顯示目前套用中的 filter） -->
 <div *ngIf="uiState.batchId" class="case-list-applied-filters">
   <span class="applied-filter" data-testid="case-list-batch-filter">批次：{{ uiState.batchId }}</span>
