@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
@@ -123,12 +124,16 @@ public class ReviewCaseController {
             @RequestParam(required = false) String medicalRecordType,
             @RequestParam(required = false) Boolean assignedToMe,
             @RequestParam(required = false) Boolean awaitingMyAction,
+            // D-138（RC-LST-11）：帶時區的時間（D-073、D-075）
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime dueFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime dueTo,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         // RC-LST-02（D-088 第 13 點）：status 由 use case 檢查，角色在前
         Page<ReviewCaseListItem> result = listReviewCasesUseCase.execute(actor,
                 hospitalId, projectId, batchId, status,
-                reviewerId, rereviewerId, medicalRecordType, assignedToMe, awaitingMyAction, page, size);
+                reviewerId, rereviewerId, medicalRecordType, assignedToMe, awaitingMyAction,
+                toInstant(dueFrom), toInstant(dueTo), page, size);
         return ResponseEntity.ok(ApiResponse.ok(result));
     }
 
