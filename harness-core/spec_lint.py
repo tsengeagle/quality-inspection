@@ -198,7 +198,9 @@ USECASE_V2 = _map({
     }),
     # D-133：variants 是另一種輸出的形狀（例如 SYSTEM_ADMIN 的 metadata），rule 指向決定它的規則
     "output": _ruled({"fields": _list(TYPE_FIELD),
-                      "variants": ("named", _ruled({"rule": "str", "fields": _list(TYPE_FIELD)}))}),
+                      "variants": ("named", _ruled({"rule": "str", "fields": _list(TYPE_FIELD)})),
+                      # D-137：角色看得到的輸出，寫法同範例的 only（路徑 → 屬性清單），每一層都要寫
+                      "visible_to": ("named", ("named", _list("str")))}),
 })
 USECASES_SCHEMA_V2 = _map({
     "spec_version": "int", "kind": "str", "aggregate": "str",
@@ -1414,6 +1416,45 @@ def closed_output_problems(usecase, assertion):
     return problems
 
 
+def check_visible_to(aggregates, roles):
+    """D-137：設定檔 closed_output_roles 列出的角色讀得到的查詢，output.visible_to 要寫出這個角色的清單。
+
+    清單的寫法同 only：路徑 "." 是最外層；第一層的欄位要在輸出欄位表；第一層裡型別是物件或物件清單、
+    而且列在 "." 的欄位，要有自己的路徑（x 或 x[*]）。更深的層由範例執行器的影子執行檢查。
+    """
+    first_level = lambda path: (isinstance(path, str) and "." not in BRACKETED.sub("", path)
+                                and re.match(r"^[A-Za-z_]\w*", path))
+    for agg in aggregates:
+        if agg.lenient or agg.version != 2:
+            continue
+        for name, usecase in sorted(agg.usecases.items()):
+            if usecase.get("kind") != "query":
+                continue
+            actor = usecase.get("actor") if isinstance(usecase.get("actor"), dict) else {}
+            allowed = actor.get("roles") if isinstance(actor.get("roles"), list) else []
+            output = usecase.get("output") if isinstance(usecase.get("output"), dict) else {}
+            visible = output.get("visible_to") if isinstance(output.get("visible_to"), dict) else {}
+            where = "usecases.yaml %s" % name
+            for role in sorted(r for r in visible if r not in allowed):
+                agg.error(where, "visible_to 的 %s 不在這支查詢的 actor.roles" % role)
+            for role in [r for r in roles if r in allowed]:
+                paths = visible.get(role)
+                if not isinstance(paths, dict) or "." not in paths:
+                    agg.error(where, "%s 讀得到這支查詢，output.visible_to 卻沒有 %s 的清單（至少要有路徑 .）"
+                                     % (role, role))
+                    continue
+                declared = declared_output_fields(usecase)
+                top = [f for f in paths["."] if isinstance(f, str)]
+                if declared is not None:
+                    for field in [f for f in top if f not in declared]:
+                        agg.error(where, "visible_to 的 %s 不在 %s 的輸出欄位表" % (field, name))
+                closed = {first_level(p).group(0) for p in paths if p != "." and first_level(p)}
+                for field, many in structured_output_fields(usecase):
+                    if field in top and field not in closed:
+                        agg.error(where, "visible_to 的 %s 給了物件%s %s，要寫出它的路徑 %s"
+                                         % (role, "的清單" if many else "", field, field + "[*]" if many else field))
+
+
 def check_closed_outputs(aggregates, roles):
     """D-123：設定檔 closed_output_roles 列出的角色讀得到的查詢，必須有封閉的範例。
 
@@ -1565,6 +1606,7 @@ def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design
     closed_roles = [r for r in ctx.profile.get("closed_output_roles") or [] if isinstance(r, str)]
     if closed_roles:
         check_closed_outputs(aggregates, closed_roles)
+    check_visible_to(aggregates, closed_roles)
     report, failed = [], False
     strict_count = 0
     for agg in aggregates:

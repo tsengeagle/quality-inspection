@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-06-d137-visible-to",
+  "decision": "D-137",
+  "reason": "D-137：SYSTEM_ADMIN 讀得到的 17 支查詢在 usecases.yaml 寫 output.visible_to（照現有封閉範例）；spec_lint 檢查 visible_to 並加 6 個測試；specs/README 第九、十節；permission-matrix §5.1 照現況補 UI-014 三欄。影子執行由建構 PR 做",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "harness-core/"
+  ]
+}

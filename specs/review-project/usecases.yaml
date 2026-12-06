@@ -303,6 +303,9 @@ usecases:
         - { name: qualityThreshold,   type: int }
         - { name: initialReviewWeight, type: decimal(2) }
         - { name: rereviewWeight,     type: decimal(2) }
+      visible_to:   # D-137：SYSTEM_ADMIN 看得到的輸出（permission-matrix.md §5.1）
+        SYSTEM_ADMIN:
+          ".": [projectId, hospitalId, name, description, medicalRecordTypes, status, scoreSheetVersionRef, versionNo, versionPublished, qualityThreshold, initialReviewWeight, rereviewWeight]
 
   - name: ListReviewProjects
     kind: query
@@ -331,6 +334,10 @@ usecases:
       source: [{ decision: D-062 }]
       fields:
         - { name: items, type: list<ReviewProjectSummary>, note: 每一項的欄位與 GetReviewProjectDetail 的輸出相同 }
+      visible_to:   # D-137：SYSTEM_ADMIN 看得到的輸出（permission-matrix.md §5.1）
+        SYSTEM_ADMIN:
+          ".": [items]
+          "items[*]": [projectId, hospitalId, name, description, medicalRecordTypes, status, scoreSheetVersionRef, versionNo, versionPublished, qualityThreshold, initialReviewWeight, rereviewWeight]
 
   - name: GetReviewProjectVersion
     kind: query
@@ -349,3 +356,6 @@ usecases:
       fields:
         - { name: versionNo, type: int }
         - { name: published, type: boolean }
+      visible_to:   # D-137：SYSTEM_ADMIN 看得到的輸出（permission-matrix.md §5.1）
+        SYSTEM_ADMIN:
+          ".": [versionNo, published]

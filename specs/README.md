@@ -310,6 +310,27 @@ use case：
 - **`only` 是上限**：清單可以列出這次沒有出現、但這個角色可以看的欄位。清單寫得太寬，檢查看不出來。
 - 沒有豁免的寫法：每一支都要有。
 
+### 角色看得到的輸出：`output.visible_to`（D-137）
+
+同一批查詢（`closed_output_roles` 的角色讀得到的查詢）的 `output` 要有 `visible_to`，寫出這個角色看得到的輸出。寫法同範例的 `only`：路徑對應到屬性清單，`.` 是最外層，每一層有物件的地方都要寫路徑。它是 `docs/02-ddd/permission-matrix.md` §5.1 在這支查詢的樣子，兩者要一致。
+
+```yaml
+output:
+  fields: [...]
+  visible_to:
+    SYSTEM_ADMIN:
+      ".": [content, page, size, totalElements, totalPages]
+      "content[*]": [caseId, batchId, hospitalId, status]
+```
+
+`spec_lint` 擋下：
+1. 這個角色讀得到的查詢沒有 `visible_to` 這個角色的清單，或清單沒有路徑 `.`。
+2. `.` 列出的欄位不在輸出欄位表（`output.fields`、`output.variants`）。
+3. `.` 列出的欄位是物件或物件的清單（判斷同上一節第 4 點），卻沒有自己的路徑（`x` 或 `x[*]`）。
+4. `visible_to` 的角色不在這支查詢的 `actor.roles`（不論設定檔有沒有 `closed_output_roles`）。
+
+更深的層與每一個情境由範例執行器檢查（影子執行，D-137 第 2 點）：每個範例的斷言做完之後，範例裡任何操作者成功執行過的這些查詢，用同樣的輸入以這個角色再執行一次；成功時，輸出裡每一個不是 null 的屬性都必須在 `visible_to` 之內，沒有寫路徑的物件算違反；被拒絕時略過。限制：只守範例走到的情境；清單寫得太寬看不出來（與 `only` 相同）。上一節的封閉範例照舊要有。
+
 ### 斷言的輸出欄位要寫在輸出欄位表（D-133）
 
 範例執行一支 use case 而且結果是 `SUCCESS` 時（`when` 配 `then`，或 `observe` 的 `expect`），下面三處用到的**第一層**欄位，必須是那支 use case 的 `output.fields` 或 `output.variants` 裡的欄位：
@@ -354,7 +375,7 @@ output:
 | 檔案 | 加入 | 拿掉 |
 |---|---|---|
 | `model.yaml` | `transitions[].when`、`deferred_transitions[]`（`from`、`to`、`by`、`when`）、`ports[]`（`name`、`term`、`operations[]`：`name`、`returns`） | `attributes[].range`、`invariants[].enforced_by` |
-| `usecases.yaml` | `output_types`（名稱 → `name`、`type` 的清單）。命令與查詢的輸出都寫 `output.fields`；另一種形狀寫 `output.variants`（D-133，第九節） | `input_note`、`success.output` |
+| `usecases.yaml` | `output_types`（名稱 → `name`、`type` 的清單）。命令與查詢的輸出都寫 `output.fields`；另一種形狀寫 `output.variants`（D-133，第九節）；角色看得到的輸出寫 `output.visible_to`（D-137，第九節） | `input_note`、`success.output` |
 | `examples.yaml` | `expectations`（名稱 → 斷言）；範例的 `clock`（`start`）、`matrix`（`columns`、`key`、`rows`）；步驟的 `advance`、`port`、`returns`；`then` 與 `expect` 的斷言欄位（見下） | |
 
 `not_covered[].rules` 只能放規則 id，可以是另一個目錄的規則（D-103）。不寫範例的規則要列在這裡，不能只寫在 `item` 的文字裡（第六節）。
