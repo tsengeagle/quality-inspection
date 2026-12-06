@@ -10,41 +10,43 @@ describe('CaseRowActionSetComponent', () => {
     const myRereview = { reviewerId: 'someone', rereviewerId: 'me' };
 
     it('names the action of the reviewer', () => {
-      expect(resolveCaseRowWorkAction({ ...mine, status: 'PENDING_INITIAL_REVIEW' }, 'me', false))
+      expect(resolveCaseRowWorkAction({ ...mine, status: 'PENDING_INITIAL_REVIEW' }, 'me'))
         .toEqual({ label: '開始初審', page: 'initial-review' });
-      expect(resolveCaseRowWorkAction({ ...mine, status: 'INITIAL_REVIEW_IN_PROGRESS' }, 'me', false))
+      expect(resolveCaseRowWorkAction({ ...mine, status: 'INITIAL_REVIEW_IN_PROGRESS' }, 'me'))
         .toEqual({ label: '繼續初審', page: 'initial-review' });
     });
 
-    it('treats a completed initial review as the reviewer\'s turn only in the awaiting list', () => {
-      expect(resolveCaseRowWorkAction({ ...mine, status: 'INITIAL_REVIEW_COMPLETED' }, 'me', true))
+    // D-135：初審完成看每一筆的 awaitingMyAction（還沒固定），不看是哪一個頁籤
+    it('treats a completed initial review as the reviewer\'s turn when the row says it awaits him', () => {
+      expect(resolveCaseRowWorkAction({ ...mine, status: 'INITIAL_REVIEW_COMPLETED', awaitingMyAction: true }, 'me'))
         .toEqual({ label: '繼續初審', page: 'initial-review' });
-      expect(resolveCaseRowWorkAction({ ...mine, status: 'INITIAL_REVIEW_COMPLETED' }, 'me', false)).toBeNull();
+      expect(resolveCaseRowWorkAction({ ...mine, status: 'INITIAL_REVIEW_COMPLETED', awaitingMyAction: false }, 'me')).toBeNull();
+      expect(resolveCaseRowWorkAction({ ...mine, status: 'INITIAL_REVIEW_COMPLETED' }, 'me')).toBeNull();
     });
 
     it('names the action of the rereviewer', () => {
-      expect(resolveCaseRowWorkAction({ ...myRereview, status: 'PENDING_REREVIEW' }, 'me', false))
+      expect(resolveCaseRowWorkAction({ ...myRereview, status: 'PENDING_REREVIEW' }, 'me'))
         .toEqual({ label: '開始複審', page: 'rereview' });
-      expect(resolveCaseRowWorkAction({ ...myRereview, status: 'REREVIEW_IN_PROGRESS' }, 'me', false))
+      expect(resolveCaseRowWorkAction({ ...myRereview, status: 'REREVIEW_IN_PROGRESS' }, 'me'))
         .toEqual({ label: '繼續複審', page: 'rereview' });
     });
 
     it('offers nothing when it is not the actor\'s turn', () => {
       // 實測的 Y-02：案件進入待複審之後，對它的初審醫師不再顯示動作
-      expect(resolveCaseRowWorkAction({ ...mine, status: 'PENDING_REREVIEW' }, 'me', false)).toBeNull();
-      expect(resolveCaseRowWorkAction({ ...mine, status: 'REREVIEW_IN_PROGRESS' }, 'me', false)).toBeNull();
-      expect(resolveCaseRowWorkAction({ ...myRereview, status: 'PENDING_INITIAL_REVIEW' }, 'me', false)).toBeNull();
+      expect(resolveCaseRowWorkAction({ ...mine, status: 'PENDING_REREVIEW' }, 'me')).toBeNull();
+      expect(resolveCaseRowWorkAction({ ...mine, status: 'REREVIEW_IN_PROGRESS' }, 'me')).toBeNull();
+      expect(resolveCaseRowWorkAction({ ...myRereview, status: 'PENDING_INITIAL_REVIEW' }, 'me')).toBeNull();
       for (const status of ['SELECTED_PENDING_ASSIGNMENT', 'RETURNED', 'CLOSED', 'CANCELLED']) {
-        expect(resolveCaseRowWorkAction({ ...mine, status }, 'me', true)).withContext(status).toBeNull();
-        expect(resolveCaseRowWorkAction({ ...myRereview, status }, 'me', true)).withContext(status).toBeNull();
+        expect(resolveCaseRowWorkAction({ ...mine, status }, 'me')).withContext(status).toBeNull();
+        expect(resolveCaseRowWorkAction({ ...myRereview, status }, 'me')).withContext(status).toBeNull();
       }
     });
 
     it('offers nothing on another doctor\'s case or without a known actor', () => {
       const others = { reviewerId: 'a', rereviewerId: 'b', status: 'PENDING_INITIAL_REVIEW' };
-      expect(resolveCaseRowWorkAction(others, 'me', true)).toBeNull();
-      expect(resolveCaseRowWorkAction({ ...mine, status: 'PENDING_INITIAL_REVIEW' }, null, true)).toBeNull();
-      expect(resolveCaseRowWorkAction({ reviewerId: null, rereviewerId: null, status: 'PENDING_REREVIEW' }, null, true)).toBeNull();
+      expect(resolveCaseRowWorkAction(others, 'me')).toBeNull();
+      expect(resolveCaseRowWorkAction({ ...mine, status: 'PENDING_INITIAL_REVIEW' }, null)).toBeNull();
+      expect(resolveCaseRowWorkAction({ reviewerId: null, rereviewerId: null, status: 'PENDING_REREVIEW' }, null)).toBeNull();
     });
   });
 

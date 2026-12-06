@@ -17,6 +17,8 @@ public class ReviewCaseSummary implements ReviewCaseListItem {
     private final Instant assignedAt;
     private final Instant dueAt;
     private final String projectionType;
+    /** D-135（RC-LST-10）：這一筆是否等登入者本人處理。 */
+    private final boolean awaitingMyAction;
 
     public ReviewCaseSummary(String caseId, String projectId, String batchId,
                               String hospitalId, String status, String reviewerId,
@@ -24,6 +26,16 @@ public class ReviewCaseSummary implements ReviewCaseListItem {
                               String sourceCaseKey, Instant createdAt,
                               Instant assignedAt, Instant dueAt,
                               String projectionType) {
+        this(caseId, projectId, batchId, hospitalId, status, reviewerId, rereviewerId,
+                medicalRecordType, sourceCaseKey, createdAt, assignedAt, dueAt, projectionType, false);
+    }
+
+    public ReviewCaseSummary(String caseId, String projectId, String batchId,
+                              String hospitalId, String status, String reviewerId,
+                              String rereviewerId, String medicalRecordType,
+                              String sourceCaseKey, Instant createdAt,
+                              Instant assignedAt, Instant dueAt,
+                              String projectionType, boolean awaitingMyAction) {
         this.caseId = caseId;
         this.projectId = projectId;
         this.batchId = batchId;
@@ -37,6 +49,7 @@ public class ReviewCaseSummary implements ReviewCaseListItem {
         this.assignedAt = assignedAt;
         this.dueAt = dueAt;
         this.projectionType = projectionType;
+        this.awaitingMyAction = awaitingMyAction;
     }
 
     public String getCaseId() { return caseId; }
@@ -52,6 +65,7 @@ public class ReviewCaseSummary implements ReviewCaseListItem {
     public Instant getAssignedAt() { return assignedAt; }
     public Instant getDueAt() { return dueAt; }
     public String getProjectionType() { return projectionType; }
+    public boolean isAwaitingMyAction() { return awaitingMyAction; }
 
     public ReviewCaseSummary withProjectionType(String projectionType) {
         return new ReviewCaseSummary(
@@ -59,6 +73,6 @@ public class ReviewCaseSummary implements ReviewCaseListItem {
                 this.status, this.reviewerId, this.rereviewerId,
                 this.medicalRecordType, this.sourceCaseKey,
                 this.createdAt, this.assignedAt, this.dueAt,
-                projectionType);
+                projectionType, this.awaitingMyAction);
     }
 }

@@ -17,6 +17,8 @@ public class ReviewCaseQueryCriteria {
     private final String awaitingActionOfUserId;
     private final int page;
     private final int size;
+    /** D-135（RC-LST-10）：每一筆的 awaitingMyAction 對這個人計算；null 時一律是 false。不篩選。 */
+    private String viewerUserId;
 
     public ReviewCaseQueryCriteria(String hospitalId, String projectId, String batchId,
                                     CaseStatus status, String reviewerId, String rereviewerId,
@@ -43,7 +45,15 @@ public class ReviewCaseQueryCriteria {
 
     public ReviewCaseQueryCriteria withHospitalId(String hospitalId) {
         return new ReviewCaseQueryCriteria(hospitalId, projectId, batchId, status,
+                reviewerId, rereviewerId, medicalRecordType, assignedToUserId, awaitingActionOfUserId, page, size)
+                .withViewerUserId(viewerUserId);
+    }
+
+    public ReviewCaseQueryCriteria withViewerUserId(String viewerUserId) {
+        ReviewCaseQueryCriteria c = new ReviewCaseQueryCriteria(hospitalId, projectId, batchId, status,
                 reviewerId, rereviewerId, medicalRecordType, assignedToUserId, awaitingActionOfUserId, page, size);
+        c.viewerUserId = viewerUserId;
+        return c;
     }
 
     public String getHospitalId() { return hospitalId; }
@@ -55,6 +65,7 @@ public class ReviewCaseQueryCriteria {
     public String getMedicalRecordType() { return medicalRecordType; }
     public String getAssignedToUserId() { return assignedToUserId; }
     public String getAwaitingActionOfUserId() { return awaitingActionOfUserId; }
+    public String getViewerUserId() { return viewerUserId; }
     public int getPage() { return page; }
     public int getSize() { return size; }
 }
