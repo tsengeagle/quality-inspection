@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d141-frontend-problem-side",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:f09f3fe111ee0bd36a4d32866c089b3893afabe6107874ed730ebc475f125f6e",
+  "reviewed_commit": "833381f1b892f23941038f3d3aa353b831ad656d",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEC7SP8PLMY3pjdouVkfnPzrmMiUlI/pcn7xD8oBJyzA1alSJQy2REmc\n+FPU7bmKtfaCMRFlOmAm77mmXErim64HAQAAAhM=\n-----END SSH SIGNATURE-----\n"
+}
