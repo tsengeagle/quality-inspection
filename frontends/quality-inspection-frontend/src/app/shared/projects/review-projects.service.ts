@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
@@ -43,9 +43,11 @@ export class ReviewProjectsService {
    * GET /review-projects（ListReviewProjects）。一次回全部，沒有分頁。
    * 只有 SYSTEM_ADMIN、HOSPITAL_MANAGER、AUDITOR 可以呼叫（RP-G-01）；錯誤交給呼叫的人處理。
    */
-  listOptions(): Observable<ProjectOption[]> {
+  listOptions(hospitalId?: string): Observable<ProjectOption[]> {
+    // D-139 第 2 點：只有 SYSTEM_ADMIN 的 hospitalId 會被後端採用（RP-LST-02）；其他角色本來就只有本院
+    const params = hospitalId ? new HttpParams().set('hospitalId', hospitalId) : undefined;
     return this.http
-      .get<ApiSuccess<ListReviewProjectsData>>(this.listUrl)
+      .get<ApiSuccess<ListReviewProjectsData>>(this.listUrl, { params })
       .pipe(map(res => toProjectOptions(res.data.items)));
   }
 }

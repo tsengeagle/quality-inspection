@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { ALL_PROJECTS_LABEL, ProjectSelection } from '@shared/projects/project-select.component';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, finalize, merge, takeUntil } from 'rxjs';
 
@@ -28,6 +29,9 @@ export interface ExportForm {
   startDate: string;
   endDate: string;
   hospitalId: string;
+  /** D-139：空字串是全部專案 */
+  projectId: string;
+  projectLabel: string;
 }
 
 /** 已送出的查詢條件；換頁沿用，不受表單後續修改影響。 */
@@ -35,6 +39,8 @@ interface AppliedQuery {
   startDate: string;
   endDate: string;
   hospitalId: string;
+  projectId: string;
+  projectLabel: string;
   criteria: ExportCriteria;
 }
 
@@ -54,7 +60,10 @@ export class ReportExportPageComponent implements OnInit, OnDestroy {
   }
   readonly reportTypes = [{ value: REVIEW_COMPLETION, label: '審查完成' }];
 
-  form: ExportForm = { reportType: REVIEW_COMPLETION, startDate: '', endDate: '', hospitalId: '' };
+  form: ExportForm = { reportType: REVIEW_COMPLETION, startDate: '', endDate: '', hospitalId: '', projectId: '', projectLabel: '' };
+  readonly allProjectsLabel = ALL_PROJECTS_LABEL;
+  /** D-139 第 2 點：SYSTEM_ADMIN 填完院區後，專案清單只列那個院區的。 */
+  projectHospitalId = '';
 
   isSystemAdmin = false;
   status: ExportPageStatus = 'initial';
@@ -70,7 +79,8 @@ export class ReportExportPageComponent implements OnInit, OnDestroy {
   /** 身分或授權範圍改變時發出，用來取消上一個身分發出的查詢與下載（D-033）。 */
   private readonly contextReset$ = new Subject<void>();
   private readonly cancel$ = merge(this.destroy$, this.contextReset$);
-  private contextKey: string | null = null;
+  /** 身分的識別；交給專案的選單，身分改變時重新載入選項（D-117）。 */
+  contextKey: string | null = null;
 
   constructor(
     private readonly exportService: ReportExportService,
@@ -115,7 +125,19 @@ export class ReportExportPageComponent implements OnInit, OnDestroy {
     this.downloadError = '';
     if (!this.isSystemAdmin) {
       this.form.hospitalId = '';
+      this.projectHospitalId = '';
     }
+    this.form.projectId = '';
+    this.form.projectLabel = '';
+  }
+
+  onHospitalChange(): void {
+    this.projectHospitalId = this.isSystemAdmin ? this.form.hospitalId.trim() : '';
+  }
+
+  onProjectChange(selection: ProjectSelection): void {
+    this.form.projectId = selection.projectId;
+    this.form.projectLabel = selection.label;
   }
 
   ngOnDestroy(): void {
@@ -170,6 +192,8 @@ export class ReportExportPageComponent implements OnInit, OnDestroy {
       startDate: this.form.startDate,
       endDate: this.form.endDate,
       hospitalId,
+      projectId: this.form.projectId,
+      projectLabel: this.form.projectLabel,
       criteria: this.buildCriteria(hospitalId)
     };
     this.loadPage(0);
@@ -256,12 +280,14 @@ export class ReportExportPageComponent implements OnInit, OnDestroy {
     return !!this.applied
       && this.applied.startDate === this.form.startDate
       && this.applied.endDate === this.form.endDate
-      && this.applied.hospitalId === this.currentHospitalId();
+      && this.applied.hospitalId === this.currentHospitalId()
+      && this.applied.projectId === this.form.projectId;
   }
 
   private buildCriteria(hospitalId: string): ExportCriteria {
     const range = toExportRange(this.form.startDate, this.form.endDate);
-    return hospitalId ? { ...range, hospitalId } : range;
+    const scoped: ExportCriteria = hospitalId ? { ...range, hospitalId } : range;
+    return this.form.projectId ? { ...scoped, projectId: this.form.projectId } : scoped;
   }
 
   private loadPage(page: number): void {

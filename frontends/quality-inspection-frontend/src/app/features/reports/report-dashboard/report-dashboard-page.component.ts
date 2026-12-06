@@ -152,6 +152,13 @@ export class ReportDashboardPageComponent implements OnInit, OnDestroy {
     return this.reportAuthorized ? this.contextKey : null;
   }
 
+  /** D-139 第 2 點：SYSTEM_ADMIN 填完院區（離開欄位）後，專案清單只列那個院區的。 */
+  projectHospitalId = '';
+
+  onHospitalChange(): void {
+    this.projectHospitalId = this.isSystemAdmin ? this.form.hospitalId.trim() : '';
+  }
+
   onProjectChange(selection: ProjectSelection): void {
     this.form.projectId = selection.projectId;
     this.form.projectLabel = selection.label;

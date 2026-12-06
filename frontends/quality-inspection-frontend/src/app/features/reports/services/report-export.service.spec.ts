@@ -90,6 +90,15 @@ describe('ReportExportService', () => {
       expect('hospitalId' in http.expectOne(URL).request.body).toBeFalse();
     });
 
+    // D-139（RC-RPT-15）
+    it('sends projectId only when one is given', () => {
+      service.fetchPage({ ...CRITERIA, projectId: 'PRJ-001', page: 0, size: 100 }).subscribe();
+      expect(http.expectOne(URL).request.body.projectId).toBe('PRJ-001');
+
+      service.fetchPage({ ...CRITERIA, page: 0, size: 100 }).subscribe();
+      expect('projectId' in http.expectOne(URL).request.body).toBeFalse();
+    });
+
     // UI-017 §3.4（D-100）：資料列沒有 maskedFields 這個欄位就是 metadata 形狀
     it('marks rows with maskedFields as the full shape', () => {
       let result: ExportPageResult | undefined;

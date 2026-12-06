@@ -8,12 +8,13 @@ import { ProjectOption, ReviewProjectsService } from './review-projects.service'
 @Component({
   template: `
     <app-project-select selectId="host-project" [value]="value" [disabled]="disabled" [reloadKey]="reloadKey"
-                        (selectionChange)="onSelection($event)"></app-project-select>`
+                        [hospitalId]="hospitalId" (selectionChange)="onSelection($event)"></app-project-select>`
 })
 class HostComponent {
   value = '';
   disabled = false;
   reloadKey: string | null = 'U-1';
+  hospitalId = '';
   selections: ProjectSelection[] = [];
 
   onSelection(selection: ProjectSelection): void {
@@ -165,5 +166,39 @@ describe('ProjectSelectComponent', () => {
     fixture.detectChanges();
     expect(failure()).toBeNull();
     expect(labels().length).toBe(3);
+  });
+
+  // D-139 第 2 點：SYSTEM_ADMIN 填了院區時清單縮小
+  describe('hospital narrowing', () => {
+    it('loads without a hospital at first and reloads with the hospital when it changes', () => {
+      create();
+      expect(projects.listOptions).toHaveBeenCalledWith(undefined);
+      projects.listOptions.and.returnValue(of([OPTIONS[1]]));
+      host.hospitalId = 'H002';
+      fixture.detectChanges();
+      expect(projects.listOptions.calls.mostRecent().args).toEqual(['H002']);
+      expect(labels()).toEqual(['全部專案', '住院病歷審查（已停用）']);
+    });
+
+    it('goes back to all projects when the chosen one is not in the narrowed list', async () => {
+      create();
+      choose('PRJ-001');
+      projects.listOptions.and.returnValue(of([OPTIONS[1]]));
+      host.hospitalId = 'H002';
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(host.selections[host.selections.length - 1]).toEqual({ projectId: '', label: '全部專案' });
+    });
+
+    it('keeps the chosen project when it is still in the narrowed list', async () => {
+      create();
+      choose('PRJ-002');
+      const before = host.selections.length;
+      projects.listOptions.and.returnValue(of([OPTIONS[1]]));
+      host.hospitalId = 'H002';
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(host.selections.length).toBe(before);
+    });
   });
 });
