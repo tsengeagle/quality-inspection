@@ -65,12 +65,15 @@ class AcceptanceExamplesTest {
         HttpInvoker http = new SpringHttpInvoker(mockMvc, context.getEnvironment());
         Map<String, Object> httpCommon = specs.httpCommon();
         TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+        Map<String, Map<String, Map<String, List<String>>>> visibleTo = specs.visibleTo();
         List<DynamicTest> tests = new ArrayList<>();
         for (String directory : documents.keySet()) {
             ExampleRunner runner = new ExampleRunner(directory, documents, profile, specified, invoker, world,
                     http, httpCommon, specs.errorCategories(directory));
             // D-126：執行器接到範例時留下紀錄，建置的閘門用它核對列出的範例真的有執行。
             runner.onExecuted(name -> ExecutedExamples.record(directory + "/" + name));
+            // D-137：每個範例走到的情境，都以 visible_to 的角色再查一次
+            runner.withVisibleTo(visibleTo, ShadowRuns::record);
             for (String name : runner.exampleNames()) {
                 // 閘門的自我測試（D-126）：GATE_SELFTEST=skip-example 時，第一個範例只列出、不執行，建置必須因此失敗。
                 boolean skipped = tests.isEmpty() && "skip-example".equals(System.getenv("GATE_SELFTEST"));

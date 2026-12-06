@@ -67,6 +67,42 @@ final class SpecFiles {
         return names("usecases.yaml", "usecases");
     }
 
+    /** D-137：查詢的 output.visible_to。use case 名稱 → 角色 → 路徑 → 看得到的屬性。 */
+    Map<String, Map<String, Map<String, List<String>>>> visibleTo() {
+        Map<String, Map<String, Map<String, List<String>>>> out = new LinkedHashMap<>();
+        for (Path directory : directories()) {
+            Path file = directory.resolve("usecases.yaml");
+            if (!Files.isRegularFile(file)) {
+                continue;
+            }
+            Object items = load(file).get("usecases");
+            for (Object item : items instanceof List ? (List<?>) items : new ArrayList<>()) {
+                if (!(item instanceof Map) || !"query".equals(((Map<?, ?>) item).get("kind"))) {
+                    continue;
+                }
+                Object output = ((Map<?, ?>) item).get("output");
+                Object visible = output instanceof Map ? ((Map<?, ?>) output).get("visible_to") : null;
+                if (!(visible instanceof Map)) {
+                    continue;
+                }
+                Map<String, Map<String, List<String>>> roles = new LinkedHashMap<>();
+                for (Map.Entry<?, ?> role : ((Map<?, ?>) visible).entrySet()) {
+                    Map<String, List<String>> paths = new LinkedHashMap<>();
+                    for (Map.Entry<?, ?> path : ((Map<?, ?>) role.getValue()).entrySet()) {
+                        List<String> keys = new ArrayList<>();
+                        for (Object key : (List<?>) path.getValue()) {
+                            keys.add(String.valueOf(key));
+                        }
+                        paths.put(String.valueOf(path.getKey()), keys);
+                    }
+                    roles.put(String.valueOf(role.getKey()), paths);
+                }
+                out.put((String) ((Map<?, ?>) item).get("name"), roles);
+            }
+        }
+        return out;
+    }
+
     /** 所有 model.yaml 宣告的埠（D-065 第 11 點）：只有這些可以被替換。 */
     Set<String> declaredPorts() {
         return names("model.yaml", "ports");
