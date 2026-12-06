@@ -51,7 +51,7 @@ public class GetSamplingExecuteContextUseCase {
             project.getCurrentVersion().getVersionNumber(),
             project.getScoreSheetVersionRef(),
             project.getCurrentVersion().getQualityThreshold() != null
-                ? project.getCurrentVersion().getQualityThreshold().toPlainString()
+                ? project.getCurrentVersion().getQualityThreshold().intValueExact()
                 : null,
                 buildRuleSummary(project),
                 false,

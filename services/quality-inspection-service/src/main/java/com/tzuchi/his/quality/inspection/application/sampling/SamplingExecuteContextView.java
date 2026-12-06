@@ -14,7 +14,7 @@ public class SamplingExecuteContextView {
     private final String projectStatus;
     private final int versionNo;
     private final String scoreSheetId;
-    private final String qualityThreshold;
+    private final Integer qualityThreshold;
     private final String ruleSummary;
     private final boolean previewReady;
     private final boolean executing;
@@ -26,7 +26,7 @@ public class SamplingExecuteContextView {
 
     public SamplingExecuteContextView(String projectId, String projectName, String hospitalId,
                                       String projectStatus, int versionNo, String scoreSheetId,
-                                      String qualityThreshold, String ruleSummary, boolean previewReady, boolean executing,
+                                      Integer qualityThreshold, String ruleSummary, boolean previewReady, boolean executing,
                                       boolean executeFailed, String executedBatchId, String blockedReason,
                                       SamplingPreviewResult previewStats,
                                       PostExecuteSummary postExecuteSummary) {
@@ -53,7 +53,7 @@ public class SamplingExecuteContextView {
     public String getProjectStatus() { return projectStatus; }
     public int getVersionNo() { return versionNo; }
     public String getScoreSheetId() { return scoreSheetId; }
-    public String getQualityThreshold() { return qualityThreshold; }
+    public Integer getQualityThreshold() { return qualityThreshold; }
     public String getRuleSummary() { return ruleSummary; }
     public boolean isPreviewReady() { return previewReady; }
     public boolean isExecuting() { return executing; }
