@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -121,7 +122,7 @@ class ExampleRunnerV2Test {
                     if (thing == null) {
                         return Outcome.rejected("NOT_FOUND", "none");
                     }
-                    if ("u-9".equals(actor.get("user"))) {
+                    if ("u-9".equals(actor.get("user")) || "shadow-NOBODY".equals(actor.get("user"))) {
                         return Outcome.rejected("ACCESS_DENIED", "stranger");
                     }
                     return Outcome.success(owner ? thing : masked(thing));
@@ -443,6 +444,79 @@ class ExampleRunnerV2Test {
         String message = failure(fail);
         assertTrue(message.contains(". 有清單以外的屬性 secret"), message);
         assertTrue(message.contains("parts[*] 有清單以外的屬性 note"), message);
+    }
+
+    // --- 影子執行（D-137） ---
+
+    private static Map<String, Map<String, Map<String, List<String>>>> visibleToReader(boolean withParts, String... top) {
+        Map<String, List<String>> paths = new LinkedHashMap<>();
+        paths.put(".", Arrays.asList(top));
+        if (withParts) {
+            paths.put("parts[*]", Arrays.asList("kind", "size"));
+        }
+        Map<String, Map<String, List<String>>> roles = new LinkedHashMap<>();
+        roles.put("READER", paths);
+        Map<String, Map<String, Map<String, List<String>>>> out = new LinkedHashMap<>();
+        out.put("GetThing", roles);
+        return out;
+    }
+
+    private static final String[] OWNER_READS = {
+            "  - name: e",
+            "    given: [{ use: thing }]",
+            "    when: { run: GetThing, as: owner, input: { id: \"${t}\" } }",
+            "    then: { result: SUCCESS }"};
+
+    @Test
+    void shadowRunReadsAsTheListedRoleAndPassesWhenTheOutputIsWithinTheList() {
+        List<String> seen = new ArrayList<>();
+        ExampleRunner r = runner(OWNER_READS).withVisibleTo(
+                visibleToReader(true, "id", "name", "dueAt", "createdAt", "parts"),
+                (useCase, role, ran) -> seen.add(useCase + " " + role + " " + ran));
+        assertDoesNotThrow(() -> r.run("e"));
+        assertEquals(Collections.singletonList("GetThing READER true"), seen);
+        assertTrue(invoker.calls.contains("GetThing as u-2"), invoker.calls.toString());
+    }
+
+    @Test
+    void shadowRunFailsOnAPropertyOutsideTheList() {
+        ExampleRunner r = runner(OWNER_READS).withVisibleTo(
+                visibleToReader(true, "id", "name", "dueAt", "parts"), (u, role, ran) -> { });
+        String message = failure(r);
+        assertTrue(message.contains("影子執行（D-137）"), message);
+        assertTrue(message.contains(". 有清單以外的屬性 createdAt"), message);
+    }
+
+    @Test
+    void shadowRunFailsOnANestedObjectWithoutAPath() {
+        ExampleRunner r = runner(OWNER_READS).withVisibleTo(
+                visibleToReader(false, "id", "name", "dueAt", "createdAt", "parts"), (u, role, ran) -> { });
+        String message = failure(r);
+        assertTrue(message.contains("parts[*] 是物件，visible_to 沒有寫這個路徑"), message);
+    }
+
+    @Test
+    void shadowRunSkipsWhenTheRoleIsRejected() {
+        Map<String, Map<String, Map<String, List<String>>>> visible = new LinkedHashMap<>();
+        visible.put("GetThing", Collections.singletonMap("NOBODY",
+                Collections.singletonMap(".", Collections.singletonList("id"))));
+        List<String> seen = new ArrayList<>();
+        ExampleRunner r = runner(OWNER_READS).withVisibleTo(visible, (u, role, ran) -> seen.add(role + " " + ran));
+        assertDoesNotThrow(() -> r.run("e"));
+        assertEquals(Collections.singletonList("NOBODY false"), seen);
+    }
+
+    @Test
+    void shadowRunDoesNotRunForAFailedStepOrAQueryWithoutAList() {
+        List<String> seen = new ArrayList<>();
+        ExampleRunner r = runner(
+                "  - name: e",
+                "    given: [{ use: thing }]",
+                "    when: { run: ListThings, as: owner }",
+                "    then: { result: SUCCESS }").withVisibleTo(
+                visibleToReader(true, "id"), (u, role, ran) -> seen.add(u));
+        assertDoesNotThrow(() -> r.run("e"));
+        assertTrue(seen.isEmpty(), seen.toString());
     }
 
     // --- 具名斷言與矩陣 ---

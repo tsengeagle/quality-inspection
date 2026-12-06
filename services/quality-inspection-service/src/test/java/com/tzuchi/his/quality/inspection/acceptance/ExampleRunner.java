@@ -63,6 +63,19 @@ public final class ExampleRunner {
     /** D-126：見 {@link #onExecuted}。 */
     private java.util.function.Consumer<String> executedListener = name -> { };
 
+    // ---- 影子執行（D-137）----
+    /** use case 名稱 → 角色 → 路徑 → 看得到的屬性（usecases.yaml 的 output.visible_to）。 */
+    private Map<String, Map<String, Map<String, List<String>>>> visibleTo = Collections.emptyMap();
+    /** 這個範例裡成功執行過、有 visible_to 的查詢：要在斷言之後以那個角色再執行一次。 */
+    private final List<Object[]> shadowCalls = new ArrayList<>();
+    /** 每次影子執行（use case、角色、成功與否）通知一次，供報告計數。 */
+    private ShadowListener shadowListener = (useCase, role, ran) -> { };
+
+    /** 影子執行的紀錄。ran 是 false 表示以那個角色執行被拒絕、略過。 */
+    public interface ShadowListener {
+        void shadowed(String useCase, String role, boolean ran);
+    }
+
     /**
      * 只有一份 spec_version 1 的 examples.yaml 時用。
      *
@@ -125,6 +138,17 @@ public final class ExampleRunner {
                 examples.put((String) name, example);
             }
         }
+    }
+
+    /**
+     * D-137：各查詢的 output.visible_to。每個範例的斷言做完之後，範例裡成功執行過的這些查詢，
+     * 用同樣的輸入以清單上的角色再執行一次；成功時輸出必須在清單之內（specs/README.md 第九節）。
+     */
+    public ExampleRunner withVisibleTo(Map<String, Map<String, Map<String, List<String>>>> visibleTo,
+                                       ShadowListener listener) {
+        this.visibleTo = visibleTo;
+        this.shadowListener = listener;
+        return this;
     }
 
     private static boolean isVersion2(Map<String, Object> doc) {
@@ -577,6 +601,7 @@ public final class ExampleRunner {
             throw new RunnerProblem("spec_version 2 的範例需要時鐘、事件與埠的環境（ExampleWorld）");
         }
         Map<String, Object> vars = new LinkedHashMap<>();
+        shadowCalls.clear();
         Set<String> needs = new LinkedHashSet<>(names(example.get("needs")));
         List<Step> given = expandV2(list(example.get("given"), "given"), home, new LinkedHashSet<>(), needs);
         if (!(example.get("when") instanceof Map)) {
@@ -649,6 +674,7 @@ public final class ExampleRunner {
                 checkBareReply(then, reply);
                 checkEvents(then, outcome, events, vars, zone);
                 observeV2(observe, vars, zone);
+                runShadows();
                 return;
             }
             if (isHttp) {
@@ -665,8 +691,88 @@ public final class ExampleRunner {
             checkAssertion("then", then, outcome, vars, zone);
             checkEvents(then, outcome, events, vars, zone);
             observeV2(observe, vars, zone);
+            runShadows();
         } finally {
             world.end();
+        }
+    }
+
+    // ---------- 影子執行（D-137）----------
+
+    private void runShadows() {
+        List<String> problems = new ArrayList<>();
+        for (Object[] call : shadowCalls) {
+            String useCase = (String) call[0];
+            String directory = (String) call[1];
+            @SuppressWarnings("unchecked")
+            Map<String, Object> input = (Map<String, Object>) call[2];
+            for (Map.Entry<String, Map<String, List<String>>> entry : visibleTo.get(useCase).entrySet()) {
+                String role = entry.getKey();
+                Outcome shadow = invoker.invoke(useCase, shadowActor(directory, role), input);
+                world.takeEvents();
+                world.takeUnconfiguredPortCalls();
+                shadowListener.shadowed(useCase, role, shadow.isSuccess());
+                if (!shadow.isSuccess()) {
+                    continue;
+                }
+                List<String> found = new ArrayList<>();
+                visible(world.tree(shadow.getValue()), ".", entry.getValue(), found);
+                for (String problem : found) {
+                    problems.add(useCase + "（" + role + "，輸入 " + input + "）：" + problem);
+                }
+            }
+        }
+        shadowCalls.clear();
+        if (!problems.isEmpty()) {
+            throw new AssertionError("影子執行（D-137）：輸出超出 visible_to：" + String.join("；", problems));
+        }
+    }
+
+    /** 同目錄的 actors 裡只有這個角色的第一個；沒有就用一個只有這個角色的操作者。 */
+    private Map<String, Object> shadowActor(String directory, String role) {
+        Map<String, Object> declared = map(documents.get(directory).get("actors"), directory + " 的 actors");
+        for (Object item : declared.values()) {
+            if (item instanceof Map && Collections.singletonList(role).equals(((Map<?, ?>) item).get("roles"))) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> actor = (Map<String, Object>) item;
+                return actor;
+            }
+        }
+        Map<String, Object> actor = new LinkedHashMap<>();
+        actor.put("user", "shadow-" + role);
+        actor.put("roles", Collections.singletonList(role));
+        actor.put("hospital", "H-SHADOW");
+        return actor;
+    }
+
+    /** 從路徑 path 的物件往下走：不是 null 的屬性要在清單裡；物件與物件的清單要有自己的路徑。 */
+    private static void visible(Object node, String path, Map<String, List<String>> allowed, List<String> problems) {
+        if (!(node instanceof Map)) {
+            return;
+        }
+        List<String> keys = allowed.get(path);
+        if (keys == null) {
+            problems.add(path + " 是物件，visible_to 沒有寫這個路徑");
+            return;
+        }
+        for (Map.Entry<?, ?> property : ((Map<?, ?>) node).entrySet()) {
+            Object value = property.getValue();
+            if (value == null) {
+                continue;
+            }
+            String name = String.valueOf(property.getKey());
+            if (!keys.contains(name)) {
+                problems.add(path + " 有清單以外的屬性 " + name);
+                continue;
+            }
+            String child = ".".equals(path) ? name : path + "." + name;
+            if (value instanceof Map) {
+                visible(value, child, allowed, problems);
+            } else if (value instanceof List) {
+                for (Object element : (List<?>) value) {
+                    visible(element, child + "[*]", allowed, problems);
+                }
+            }
         }
     }
 
@@ -893,7 +999,12 @@ public final class ExampleRunner {
         Map<String, Object> actor = map(declared.get(String.valueOf(as)), "actor " + as);
         @SuppressWarnings("unchecked")
         Map<String, Object> input = (Map<String, Object>) substitute(map(step.node.get("input"), run + " 的 input"), vars);
-        return invoker.invoke(useCaseName((String) run), actor, input);
+        String useCase = useCaseName((String) run);
+        Outcome outcome = invoker.invoke(useCase, actor, input);
+        if (outcome.isSuccess() && visibleTo.containsKey(useCase)) {
+            shadowCalls.add(new Object[] {useCase, step.directory, input});
+        }
+        return outcome;
     }
 
     /** {@code <目錄>.<名稱>} 的名稱。執行器依名稱找類別，目錄只給檢查程式用。 */
