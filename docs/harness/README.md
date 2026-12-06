@@ -102,7 +102,10 @@
 | `74-http-datetime-type-draft.md` | HTTP 契約新增時間型別 `datetime`（題目清單第 5 題的植入測試找到的缺口；條文是 D-124） |
 | `75-test-gate-selftest-draft.md` | 建置的測試閘門要有自己的測試（實驗 G01；條文是 D-125） |
 | `76-examples-actually-executed-draft.md` | 列出的驗收範例必須真的執行（實驗 J14、J12；條文是 D-126） |
+| `77-escaped-defects-maintenance-draft.md` | 漏網紀錄的維護（題目清單第 4 題；K-1～K-6 全部照建議裁決，條文是 D-128） |
 | `78-frontend-scope-detection-draft.md` | `frontend-check` 判斷 PR 有沒有動到前端的那一段：兩種判錯的情況與沒有測試（實驗 S12、S13；條文是 D-129） |
+| `79-export-without-draft-scores-draft.md` | 報表與匯出不帶出草稿的分數（還沒有立題的事項第 1 項；R-1～R-5 全部照建議裁決，條文是 D-130） |
+| `80-reassigned-draft-unchanged-draft.md` | 改派之後舊草稿的內容不被改動（還沒有立題的事項第 2 項；Q-1～Q-4 全部照建議裁決，條文是 D-131） |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
 
