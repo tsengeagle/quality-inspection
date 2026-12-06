@@ -23,12 +23,15 @@ public class ExportCaseQueryAdapter implements ExportCaseQuery {
     private EntityManager entityManager;
 
     @Override
-    public Page<ExportCaseRecord> findCases(String hospitalId, Instant from, Instant to, int page, int size) {
+    public Page<ExportCaseRecord> findCases(String hospitalId, String projectId, Instant from, Instant to,
+                                            int page, int size) {
         Objects.requireNonNull(from, "from");
         Objects.requireNonNull(to, "to");
 
         // hospitalId 為 null 時不加院區條件（不綁定 null 參數，避免各資料庫對 null 型別推斷不同）
-        String where = RANGE + (hospitalId == null ? "" : " and e.hospitalId = :hospitalId");
+        String where = RANGE + (hospitalId == null ? "" : " and e.hospitalId = :hospitalId")
+                // D-139（RC-RPT-15）：只算這個專案的案件
+                + (projectId == null ? "" : " and e.projectId = :projectId");
 
         TypedQuery<Long> count = entityManager.createQuery("select count(e) from ReviewCaseEntity e" + where, Long.class);
         TypedQuery<ReviewCaseEntity> q = entityManager.createQuery(
@@ -36,6 +39,7 @@ public class ExportCaseQueryAdapter implements ExportCaseQuery {
         for (TypedQuery<?> query : List.of(count, q)) {
             query.setParameter("from", from).setParameter("to", to);
             if (hospitalId != null) query.setParameter("hospitalId", hospitalId);
+            if (projectId != null) query.setParameter("projectId", projectId);
         }
         long total = count.getSingleResult();
         long offset = (long) page * size;

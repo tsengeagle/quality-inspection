@@ -8,5 +8,6 @@ import java.time.Instant;
  */
 public interface ExportCaseQuery {
 
-    Page<ExportCaseRecord> findCases(String hospitalId, Instant from, Instant to, int page, int size);
+    /** projectId 為 null 表示不限專案（D-139、RC-RPT-15）。 */
+    Page<ExportCaseRecord> findCases(String hospitalId, String projectId, Instant from, Instant to, int page, int size);
 }

@@ -22,13 +22,13 @@ class ExportReportUseCaseTest {
 
         // RC-RPT-01～03：都是 BAD_REQUEST，由問題側的例外丟出（D-087 第 2 點）
         assertEquals("BAD_REQUEST", assertThrows(DomainValidationException.class,
-                () -> service.execute(actor, "INVALID", null, from, to, 0, 1000)).getErrorCode());
+                () -> service.execute(actor, "INVALID", null, null, from, to, 0, 1000)).getErrorCode());
         assertEquals("BAD_REQUEST", assertThrows(DomainValidationException.class,
-                () -> service.execute(actor, "REVIEW_COMPLETION", null, from, null, 0, 1000)).getErrorCode());
+                () -> service.execute(actor, "REVIEW_COMPLETION", null, null, from, null, 0, 1000)).getErrorCode());
         assertEquals("BAD_REQUEST", assertThrows(DomainValidationException.class,
-                () -> service.execute(actor, "REVIEW_COMPLETION", null, null, to, 0, 1000)).getErrorCode());
+                () -> service.execute(actor, "REVIEW_COMPLETION", null, null, null, to, 0, 1000)).getErrorCode());
         assertEquals("BAD_REQUEST", assertThrows(DomainValidationException.class,
-                () -> service.execute(actor, "REVIEW_COMPLETION", null, to, from, 0, 1000)).getErrorCode());
+                () -> service.execute(actor, "REVIEW_COMPLETION", null, null, to, from, 0, 1000)).getErrorCode());
     }
 
     @Test
@@ -37,6 +37,6 @@ class ExportReportUseCaseTest {
         ActorContext actor = new ActorContext("r1", "Reviewer", EnumSet.of(DomainRole.REVIEWER), Optional.of("H001"));
 
         // D-087 第 2 點：角色的檢查在輸入的檢查之前
-        assertThrows(RoleDeniedException.class, () -> service.execute(actor, "INVALID", null, null, null, null, null));
+        assertThrows(RoleDeniedException.class, () -> service.execute(actor, "INVALID", null, null, null, null, null, null));
     }
 }
