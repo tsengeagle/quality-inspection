@@ -356,6 +356,33 @@ examples:
       result: SUCCESS
       output: { content: [] }
 
+  # ---------- ListReviewCases：分頁（D-132，RC-LST-09） ----------
+
+  # 兩個案件、一頁一筆、第二頁：拿到一筆，共兩頁。
+  - name: lists_cases_by_page
+    basis: [RC-LST-09]
+    given: [{ use: two_cases_selected }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", page: 1, size: 1 } }
+    then:
+      result: SUCCESS
+      output: { page: 1, size: 1, totalElements: 2, totalPages: 2, content: [{}] }
+
+  - name: case_list_page_defaults_when_size_is_not_positive_and_page_is_negative
+    basis: [RC-LST-09]
+    given: [{ use: two_cases_selected }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", page: -1, size: 0 } }
+    then:
+      result: SUCCESS
+      output: { page: 0, size: 20, totalElements: 2, totalPages: 1 }
+
+  - name: case_list_size_is_capped_at_100
+    basis: [RC-LST-09]
+    given: [{ use: two_cases_selected }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", size: 500 } }
+    then:
+      result: SUCCESS
+      output: { page: 0, size: 100, totalElements: 2, totalPages: 1 }
+
   # ---------- ListReviewCases：只列本人的案件（D-108） ----------
 
   - name: my_queue_lists_only_the_cases_assigned_to_the_reviewer
@@ -1756,6 +1783,33 @@ examples:
       only:
         ".": [content, page, size, totalElements, totalPages]
         "content[*]": [id, entityType, entityId, action, actorUserId, actorUserName, hospitalId, occurredAt]
+
+  # ---------- ListAuditTrails：分頁（D-132，RC-AUD-05） ----------
+
+  # case_in_CLOSED 的案件有 9 筆稽核紀錄；每頁 2 筆是 5 頁（無條件進位）。
+  - name: lists_audit_trails_by_page
+    basis: [RC-AUD-05]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewCase, aggregateId: "${c}", page: 1, size: 2 } }
+    then:
+      result: SUCCESS
+      output: { page: 1, size: 2, totalElements: 9, totalPages: 5, content: [{}, {}] }
+
+  - name: audit_trail_page_defaults_when_size_is_not_positive_and_page_is_negative
+    basis: [RC-AUD-05]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewCase, aggregateId: "${c}", page: -1, size: 0 } }
+    then:
+      result: SUCCESS
+      output: { page: 0, size: 20, totalElements: 9, totalPages: 1 }
+
+  - name: audit_trail_size_is_capped_at_100
+    basis: [RC-AUD-05]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewCase, aggregateId: "${c}", size: 500 } }
+    then:
+      result: SUCCESS
+      output: { page: 0, size: 100, totalElements: 9, totalPages: 1 }
 
   # D-092：事件的發生時間取注入的時鐘。設定檔的 clock_start 是 2026-11-19T09:00:00Z。
   - name: lifecycle_records_when_each_event_occurred

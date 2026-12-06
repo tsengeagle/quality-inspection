@@ -384,6 +384,30 @@ examples:
     when: { run: ListSamplingBatches, as: manager_h1, input: { size: 1 } }
     then: { result: SUCCESS, output: { content: [{ batchId: "${b2}" }] } }
 
+  # D-132：分頁的輸出。兩個批次、一頁一筆、第二頁。
+  - name: lists_batches_by_page
+    basis: [SB-LST-04]
+    given:
+      - use: completed_batch
+      - advance: PT1H
+      - { run: ExecuteSampling, as: manager_h1, input: { projectId: "${p}" } }
+    when: { run: ListSamplingBatches, as: manager_h1, input: { projectId: "${p}", page: 1, size: 1 } }
+    then:
+      result: SUCCESS
+      output: { page: 1, size: 1, totalElements: 2, totalPages: 2, content: [{ batchId: "${b}" }] }
+
+  - name: batch_list_page_defaults_when_size_is_not_positive_and_page_is_negative
+    basis: [SB-LST-04]
+    given: [{ use: completed_batch }]
+    when: { run: ListSamplingBatches, as: manager_h1, input: { projectId: "${p}", page: -1, size: 0 } }
+    then: { result: SUCCESS, output: { page: 0, size: 20, totalElements: 1, totalPages: 1 } }
+
+  - name: batch_list_size_is_capped_at_100
+    basis: [SB-LST-04]
+    given: [{ use: completed_batch }]
+    when: { run: ListSamplingBatches, as: manager_h1, input: { projectId: "${p}", size: 500 } }
+    then: { result: SUCCESS, output: { page: 0, size: 100, totalElements: 1, totalPages: 1 } }
+
   - name: rejects_listing_by_a_reviewer
     basis: [SB-G-01]
     when: { run: ListSamplingBatches, as: reviewer_h1 }
@@ -552,5 +576,3 @@ not_covered:
     reason: 計數為負、選中多於合格、修改已完成的批次、重跑以外的批次帶 retryOfBatchId，從 use case 做不出來（抽選一次完成，計數由母體的筆數算出）；由單元測試驗證（D-086 第 7 點）
   - item: 重跑的成功路徑與失敗的批次
     reason: 沒有任何行為會產生 FAILED 的批次（D-086 第 1、2 點），列在 model.yaml 的 deferred_behaviors
-  - item: 列表的 size 預設 20、上限 100，page 是負數（SB-LST-04 的後半）
-    reason: 要建立超過 100 個批次才分辨得出來；由單元測試驗證（D-086 第 11 點）
