@@ -130,6 +130,21 @@ public class ReviewCaseQueryAdapter implements ReviewCaseQueryPort, ReviewCaseAs
         if (criteria.getMedicalRecordType() != null) {
             predicates.add(cb.equal(root.get("medicalRecordType"), criteria.getMedicalRecordType()));
         }
+        if (criteria.getDueFrom() != null || criteria.getDueTo() != null) {
+            // D-138（RC-LST-11）：目前階段的期限，與 currentStageDueAt 相同；是 null 的比較不成立，不列出
+            Expression<Instant> due = cb.<Instant>selectCase()
+                    .when(cb.and(root.get("status").in(CaseStatus.PENDING_REREVIEW, CaseStatus.REREVIEW_IN_PROGRESS),
+                            cb.isNull(root.get("rereviewerId"))), cb.nullLiteral(Instant.class))
+                    .when(root.get("status").in(CaseStatus.PENDING_REREVIEW, CaseStatus.REREVIEW_IN_PROGRESS),
+                            root.<Instant>get("rereviewerDueAt"))
+                    .otherwise(root.<Instant>get("dueAt"));
+            if (criteria.getDueFrom() != null) {
+                predicates.add(cb.greaterThanOrEqualTo(due, criteria.getDueFrom()));
+            }
+            if (criteria.getDueTo() != null) {
+                predicates.add(cb.lessThan(due, criteria.getDueTo()));
+            }
+        }
         return predicates;
     }
 
