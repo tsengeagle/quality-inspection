@@ -5566,3 +5566,36 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/usecases.yaml`（`SaveInitialReviewDraft` 的 RC-DRF-S3）
 - `specs/review-case/examples.yaml`（`old_draft_is_unchanged_when_reassigned_back`）
 - 草稿 `docs/harness/80-reassigned-draft-unchanged-draft.md`
+
+---
+
+## D-132 — 分頁的四個欄位寫進輸出欄位表；案件列表與稽核軌跡的分頁預設值立成規則
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/81-page-fields-in-output-draft.md` 的 P-1～P-5 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。
+
+1. **輸出欄位表（P-1）**：`ListReviewCases`、`ListAuditTrails`、`ListSamplingBatches` 的 `output.fields` 在 `content` 之後加 `page`、`size`、`totalElements`、`totalPages`，型別都是 `int`，寫法照 `ExportReport`。`output.source` 加本裁決。
+2. **預設值的規則（P-2 選 A）**：`ListReviewCases` 新增 RC-LST-09、`ListAuditTrails` 新增 RC-AUD-05：「size 沒有給或不是正數時是 20，最大 100；page 從 0 開始，沒有給或是負數時是 0；輸出的 page、size 是實際使用的值。totalPages 是 totalElements 除以 size 無條件進位」。案件列表的數值依 D-066 第 4 點；稽核軌跡在權威文件裡找不到數值，照程式立，與另外兩支一致，規則上註明。`ListSamplingBatches` 的 SB-LST-04 補上後兩句（輸出的值、`totalPages` 的算法），讓三支的寫法一致。`ListReviewCases` 輸入上「沒有規則」的註解改成指向 RC-LST-09。
+3. **範例（P-3）**：三支查詢各三個範例：第二頁（`size` 1 或 2，斷言四個欄位與 `content` 的筆數）、`size: 0` 與 `page: -1`（斷言 `page: 0`、`size: 20`）、`size: 500`（斷言 `size: 100`）。稽核軌跡的第二頁是 9 筆、每頁 2 筆、5 頁，順帶守住無條件進位。上限只看輸出的 `size`，不必建立超過 100 筆資料，所以 `specs/sampling-batch/examples.yaml` 的 `not_covered` 刪掉「列表的 size 預設 20、上限 100，page 是負數（SB-LST-04 的後半）」。
+4. **範例引用欄位表裡沒有的欄位，這一題不處理（P-4）**：沒有檢查擋下這種情況，本題就是這樣漏掉的。要擋是 `spec_lint` 的新檢查，另外立題。
+5. **一張修法 PR，沒有建構 PR（P-5）**：程式現在就符合；不動 `http.yaml`（契約本來就有這四個欄位）。
+
+### Relationship / Evidence
+
+- **起因**：D-123 第 6 點留下的事項（題目清單「還沒有立題」第 12 項）。
+- **查到的事實**：三支查詢的程式都回 `application.common.Page`，`*QueryCriteria` 把 `page` 負數當 0、`size` 不是正數時當 20、上限 100。HTTP 契約與範例都已經在用這四個欄位。沒有找到缺陷，不記漏網（`AGENTS.md` §5.0.2）。對照權威文件的結果見草稿 81。
+- **驗證**（本機，JDK 17）：新增的 9 個範例先以錯的稽核筆數（99）跑過一次，確認範例會失敗（實際 9 筆、5 頁）；改成實際值之後 `AcceptanceExamplesTest` 全過。完整的結果見修法 PR。
+- **守不到的**：範例可以引用輸出欄位表沒有的欄位（第 4 點）；其他查詢的輸出欄位表與 HTTP 契約之間有沒有同樣的落差，沒有逐一核對。
+- **與既有裁決的關係**：D-066 第 4 點、D-086（SB-LST-04）、D-096 第 5 點（有分頁的列表的形狀）不變；D-123 第 6 點留下的事項由本裁決完成。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`ListReviewCases` 的輸出與 RC-LST-09；`ListAuditTrails` 的輸出與 RC-AUD-05）
+- `specs/sampling-batch/usecases.yaml`（`ListSamplingBatches` 的輸出與 SB-LST-04）
+- `specs/review-case/examples.yaml`、`specs/sampling-batch/examples.yaml`（9 個範例；`not_covered` 刪一項）
+- 草稿 `docs/harness/81-page-fields-in-output-draft.md`

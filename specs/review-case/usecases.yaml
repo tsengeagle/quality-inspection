@@ -228,7 +228,7 @@ usecases:
     kind: query
     summary: 列出操作者院區範圍內的案件
     actor: { roles: [HOSPITAL_MANAGER, REVIEWER, REREVIEWER, AUDITOR, SYSTEM_ADMIN] }
-    # D-100 第 8 點：輸入照程式補齊。page、size 的預設值與上限沒有規則，也沒有範例。
+    # D-100 第 8 點：輸入照程式補齊。page、size 的預設值與上限是 RC-LST-09（D-132）。
     input:
       - { name: hospitalId,        type: id,              required: false }
       - { name: projectId,         type: id,              required: false }
@@ -292,12 +292,22 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-110 }]
+      - id: RC-LST-09
+        when: 任何查詢
+        text: size 沒有給或不是正數時是 20，最大 100；page 從 0 開始，沒有給或是負數時是 0；輸出的 page、size 是實際使用的值。totalPages 是 totalElements 除以 size 無條件進位
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-066 }, { decision: D-132 }]
     output:
       status: decided
-      source: [{ doc: docs/03-contracts/api-spec.md }]
+      source: [{ doc: docs/03-contracts/api-spec.md }, { decision: D-132 }]
       fields:
         # 操作者是 SYSTEM_ADMIN 時每一項是 CaseSummaryMetadata（RC-LST-03）。
         - { name: content, type: "list<CaseSummary>" }
+        - { name: page,          type: int }
+        - { name: size,          type: int }
+        - { name: totalElements, type: int }
+        - { name: totalPages,    type: int }
 
   # ---------- 分派 ----------
 
@@ -1674,11 +1684,22 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-092 }, { rule: RC-LCY-05 }]
+      - id: RC-AUD-05
+        when: 任何查詢
+        # 權威文件沒有寫出稽核軌跡的預設值與上限；數值照程式，與案件列表、抽選批次列表一致（D-132 第 2 點）。
+        text: size 沒有給或不是正數時是 20，最大 100；page 從 0 開始，沒有給或是負數時是 0；輸出的 page、size 是實際使用的值。totalPages 是 totalElements 除以 size 無條件進位
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-132 }]
     output:
       status: decided
-      source: [{ doc: docs/03-contracts/api-spec.md, section: "§14.2" }, { decision: D-071 }]
+      source: [{ doc: docs/03-contracts/api-spec.md, section: "§14.2" }, { decision: D-071 }, { decision: D-132 }]
       fields:
         - { name: content, type: "list<AuditEntry>" }
+        - { name: page,          type: int }
+        - { name: size,          type: int }
+        - { name: totalElements, type: int }
+        - { name: totalPages,    type: int }
 
   # ---------- 報表與儀表板（D-087）。報表不是 aggregate，查的是審查案件，所以寫在這裡 ----------
 

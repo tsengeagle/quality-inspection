@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d132-page-fields-in-output",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:f4eff93151d6f413e1775e3c2b76a67854b78752d2d5658169c044a1de0fdde5",
+  "reviewed_commit": "31ffd1aa9168a45969c23a45e2ac7e7a074b9136",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBA4y4xub8P8aQju3Oy7USAq9yORmo3DY1QOtHInUTbJWl7tXamwB9H\nRUb76IQQo/IdmlbmyAMNL73AagZ2fdIHAQAAAdo=\n-----END SSH SIGNATURE-----\n"
+}

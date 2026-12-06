@@ -261,15 +261,19 @@ usecases:
         source: [{ decision: D-086 }]
       - id: SB-LST-04
         when: 任何查詢
-        text: 依開始時間由新到舊；size 沒有給或不是正數時是 20，最大 100；page 從 0 開始，負數當成 0
+        text: 依開始時間由新到舊；size 沒有給或不是正數時是 20，最大 100；page 從 0 開始，負數當成 0；輸出的 page、size 是實際使用的值。totalPages 是 totalElements 除以 size 無條件進位
         outcome: { result: SUCCESS }
         status: decided
-        source: [{ decision: D-086 }]
+        source: [{ decision: D-086 }, { decision: D-132 }]
     output:
       status: decided
-      source: [{ doc: docs/03-contracts/api-spec.md, section: "§9.5" }, { decision: D-086 }]
+      source: [{ doc: docs/03-contracts/api-spec.md, section: "§9.5" }, { decision: D-086 }, { decision: D-132 }]
       fields:
         - { name: content, type: "list<BatchSummary>" }
+        - { name: page,          type: int }
+        - { name: size,          type: int }
+        - { name: totalElements, type: int }
+        - { name: totalPages,    type: int }
 
   - name: GetSamplingBatchDetail
     kind: query
