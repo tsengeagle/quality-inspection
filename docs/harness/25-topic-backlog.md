@@ -38,7 +38,7 @@
 15. ~~**抽選執行脈絡的 `qualityThreshold` 在契約裡是 `text`**：程式送數字的字串，專案明細的同名欄位是 `int`；要改成數字得改程式與前端。（D-134 第 8 點）~~：D-136（草稿 85）改成 `int`、可為 null（SB-CTX-05）；修法 #324、後端建構 #325、收尾的修法 #326、前端建構重新產生型別並清掉落後清單。第 15 項完整結束。
 16. ~~**`api-spec.md` §11.2（保存初審草稿）的回應沒有 `totalScore`**：HTTP 契約與程式都有（D-133 起草時發現，純文件）。~~：§11.2 的回應範例補上 `totalScore`，對齊 `specs/review-case/http.yaml`。
 17. ~~**本機展示種子的品質線是 `85.00`**：超出 RP-CRT-03 的 1～10，種子用 reconstitute 繞過建立時的驗證（D-136 前端建構時發現）。~~：改成 `8`，`LocalStandaloneDemoDataSeedTest` 補一個檢查 1～10 的測試；`demo-data-contract.md`、`demo-acceptance-checklist.md`、E2E 的 `DEMO_CONTRACT` 同步。
-18. **案件列表的「建立時間區間」篩選**：UI-009 列了 `createdFrom`、`createdTo`，後端沒有。做法同 D-138，比對 `createdAt`。（D-138 第 7 點）
+18. **案件列表的「建立時間區間」篩選**：UI-009 列了 `createdFrom`、`createdTo`，後端沒有。做法同 D-138，比對 `createdAt`。（D-138 第 7 點）進行中：D-140（草稿 89）含起不含迄（RC-LST-13、14），`SYSTEM_ADMIN` 當成沒有給（RC-LST-15）；修法 PR → 後端建構 PR → 前端建構 PR。
 
 ## 編號對照（已經做完的編號）
 

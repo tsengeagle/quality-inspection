@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-06-d140-created-range",
+  "decision": "D-140",
+  "reason": "D-140：ListReviewCases 新增 createdFrom、createdTo（RC-LST-13～15），含起不含迄，SYSTEM_ADMIN 當成沒有給；範例 9 個，用例層 8 個凍結等建構 PR；forbidden-vocabulary 的 Dto、DTO 改為區分大小寫（createdTo 被誤判）；api-spec §10.1",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "services/quality-inspection-service/known-test-failures.txt"
+  ]
+}

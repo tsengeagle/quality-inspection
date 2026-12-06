@@ -5870,3 +5870,38 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/03-contracts/api-spec.md` §15（`POST /reports/export`）
 - 草稿 `docs/harness/88-project-selector-leftovers-draft.md`
 - 後續：後端（`ExportReportUseCase` 與匯出的查詢）；前端（匯出頁、儀表板、`ProjectSelect`、UI-015、UI-017）
+
+---
+
+## D-140 — 案件列表的建立時間區間篩選
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/89-case-list-created-range-draft.md` 的 X-1～X-6 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 X-n）。補上 D-138 第 7 點留下的「建立時間區間」。
+
+1. **參數與邊界（X-1）**：`ListReviewCases` 新增選填的 `createdFrom`、`createdTo`（`datetime`，帶時區），可以只給一端；`createdFrom` 含、`createdTo` 不含，與 D-057、D-138 一致；`createdAt` 是 null 的案件給了區間就不列出（RC-LST-13）。
+2. **不合理的輸入（X-2）**：兩端都給而且 `createdFrom` 不早於 `createdTo`：`BAD_REQUEST`，在角色檢查之後（RC-LST-14）。
+3. **`SYSTEM_ADMIN` 當成沒有給（X-3 選 A）**：`createdAt` 不在它的白名單，用它篩選會透露值，比照 RC-LST-05（RC-LST-15）。第 2 點照常檢查。前端對它不顯示這個篩選。
+4. **規則與範例（X-4）**：RC-LST-13～15。範例 9 個。
+5. **分批（X-5）**：本修法 PR（本裁決、`usecases.yaml`、範例、`api-spec.md` §10.1）→ 後端建構 PR → 前端建構 PR（UI-009 的日期區間，與到期日相同的寫法；`SYSTEM_ADMIN` 不顯示）。query 參數不在 HTTP 契約的涵蓋內。
+6. **題目清單第 18 項（X-6）**：前端建構合併後標完成。
+7. **實作詞彙的檢查不再把 `createdTo` 當成 DTO（起草時發現，負責人 2026-12-06 裁決）**：`specs/forbidden-vocabulary.txt` 是不分大小寫比對，`\w+(…|Dto|DTO|…)\b` 把 `createdTo`（create**dTo**）判為實作詞彙。只讓 `Dto`、`DTO` 這一組區分大小寫（`(?-i:Dto|DTO)`），其餘照舊；參數名照 UI-009 用 `createdTo`，與 `dueTo` 對稱。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「還沒有立題」第 18 項（D-138 第 7 點）。律法沒有說，不是缺陷，不記漏網。
+- **凍結 8 個範例**（`known-test-failures.txt`）：用例層的 8 個在現在的程式上是紅的（沒有 `createdFrom`、`createdTo` 的輸入）。經過 HTTP 的 `created_range_over_http` 現在是綠的：程式忽略不認得的 query 參數，而這個案件本來就在區間內。
+- **驗證**（本機，JDK 17）：凍結前 `./gradlew cleanTest test` 2128 個測試，失敗的就是這 8 個；`spec_lint` 照 CI 的參數通過；`test_spec_lint` 全過。第 7 點的正規表示式：`createdTo` 不再命中，`UserDto`、`CaseDTO`、`CaseService` 照舊命中。
+- **守不到的**：前端把日期換成時間點只有前端單元測試守；`createdAt` 是 null 的舊案件（V6 之前）範例沒有走到，正式環境不存在；第 7 點之後全小寫的 `xxxdto` 不再被當成實作詞彙。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`ListReviewCases` 的 `createdFrom`、`createdTo`，RC-LST-13～15）、`specs/review-case/examples.yaml`
+- `specs/forbidden-vocabulary.txt`（第 7 點）
+- `docs/03-contracts/api-spec.md` §10.1
+- 草稿 `docs/harness/89-case-list-created-range-draft.md`
+- 後續：後端（`ReviewCaseQueryCriteria`、`ReviewCaseQueryAdapter`、`ListReviewCasesUseCase`、`ReviewCaseController`）；前端（案件列表的篩選列、UI-009）

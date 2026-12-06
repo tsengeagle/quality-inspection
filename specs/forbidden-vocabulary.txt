@@ -9,7 +9,8 @@
 \b[1-5]\d\d\s+(?:OK|Created|Bad Request|Unauthorized|Forbidden|Not Found|Conflict|Unprocessable)\b
 
 # 程式結構與框架
-\w+(?:UseCase|Controller|Repository|Service|Entity|Dto|DTO|Adapter|Mapper)\b
+# D-140：Dto、DTO 區分大小寫，免得 createdTo 這類「…d」+「To」的名稱被當成 DTO
+\w+(?:UseCase|Controller|Repository|Service|Entity|(?-i:Dto|DTO)|Adapter|Mapper)\b
 \b(?:Spring|JPA|Hibernate|ArchUnit|Gradle|Angular|NgRx)\b
 @\w+\(
 
