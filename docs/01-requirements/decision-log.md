@@ -5752,6 +5752,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **驗證**（本機，JDK 17）：`./gradlew cleanTest check` 通過，沒有範例要凍結：用例層的比對不分 `5` 與 `"5"`，型別由 HTTP 契約守；null 的兩個範例在現在的程式上本來就是 null。HTTP 契約報告 `context_with_int_threshold` 過渡中、觀察到 1 次（null 的那一筆）。`spec_lint` 照 CI 的參數通過。前端 `contract:check` 報 3 項落後（端點與兩種形狀），登記之後通過。
 - **守不到的**：前端怎麼顯示只有前端單元測試守；`ruleSummary` 裡的品質線文字與這個欄位沒有檢查一致；用例層的範例分不出整數與數字字串。
 
+- **收尾的修法 PR**（2026-12-06，建構 PR #325 之後）：`specs/sampling-batch/http.yaml` 刪掉舊的 `context`，端點改回單一形狀（`qualityThreshold: 'int?'`）、拿掉 `transition: D-136`，從此受涵蓋檢查（null 與非 null 都觀察到）。型別檔與單一形狀的端點只差端點這一項，前端落後清單刪掉兩種形狀、留下端點一項，由前端的建構 PR 清掉。
+
 ### Mapping
 
 - `specs/sampling-batch/usecases.yaml`（輸出欄位表、SB-CTX-05）、`specs/sampling-batch/http.yaml`（過渡形狀）、`specs/sampling-batch/examples.yaml`
