@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d136-sampling-context-threshold-int",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:1713fe1183e06968cd126ae09d317536ab11cdea671899eeb20ee2e62a1788b0",
+  "reviewed_commit": "6e9ad030c4cd48490614ae8ed04bf1a92197d7ee",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDKygpQYn6oklG1rd39Jj3nv2xquj3L12lmC0sBqMcHD9nHZ2EuYmxZ\n4HCPsinuZRkX8CwOpe+9UDPAmc8Hn6QPAQAAAfc=\n-----END SSH SIGNATURE-----\n"
+}
