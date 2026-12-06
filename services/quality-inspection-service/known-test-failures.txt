@@ -6,12 +6,3 @@
 # 本清單只能縮短。測試變綠後，在同一個修改裡把它從清單移除。
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
-# D-140：建立時間區間，等建構 PR（後端還沒有 createdFrom、createdTo 的輸入）
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/admin_created_range_is_not_applied
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/admin_created_range_is_still_checked
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/created_range_excludes_its_upper_end
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/created_range_includes_its_lower_end
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/created_range_leaves_out_a_case_created_outside
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/created_range_lists_a_case_created_inside
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/created_range_must_start_before_it_ends
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/created_range_with_only_an_upper_end
