@@ -6,7 +6,7 @@
 #   清單以外       問題側的新範圍：law-check 未通過。要先立法，或以修法把它列進本檔
 #
 # 問題側的邊界（D-060 第 2 點）：後端的 domain、application、interfaces（HTTP 契約）、reporting。
-# 前端規格也屬於問題側，但依負責人 2026-11-18 的裁決，待後端 harness 完成後再納入。
+# 前端（D-141）：只納入權限與可見性相關的檔案（路由守衛、路由設定、權限判斷、角色來源、案件列表每一列的按鈕）。
 #
 # 注意：已立法的 aggregate，範例只執行到 use case 層。HTTP 的回應由 HTTP 契約涵蓋（D-061）：共用層 specs/http-common.yaml，
 # aggregate 層 specs/<aggregate>/http.yaml。請求端（controller 與請求 dto）沒有律法涵蓋，仍列為暫准（D-061 Q-3）。
@@ -16,6 +16,21 @@
 @problem-side services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/
 @problem-side services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/interfaces/
 @problem-side services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/reporting/
+
+
+# ---- 前端（D-141）：只納入權限與可見性相關的檔案 ----
+# 新增的守衛（*.guard.ts）與權限判斷（shared/access/ 的服務、模型、指令）不在清單裡就未通過；測試檔（*.spec.ts）不在問題側。
+@problem-side frontends/quality-inspection-frontend/src/app/guards/*.guard.ts
+@problem-side frontends/quality-inspection-frontend/src/app/shared/access/*.service.ts
+@problem-side frontends/quality-inspection-frontend/src/app/shared/access/*.model.ts
+@problem-side frontends/quality-inspection-frontend/src/app/shared/access/*.directive.ts
+@problem-side frontends/quality-inspection-frontend/src/app/app-routing.module.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-routing.module.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/reports/reports-routing.module.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/sampling/sampling-routing.module.ts
+@problem-side frontends/quality-inspection-frontend/src/app/core/actor-context/actor-role.resolver.ts
+@problem-side frontends/quality-inspection-frontend/src/app/core/actor-context/actor-context.service.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/components/case-row-action-set/case-row-action-set.component.ts
 
 # ---- 已立法 ----
 # 逐一列出檔案（D-127）：原本以整個目錄登記的六個範圍（domain/project、application/project、domain/scoresheet、
@@ -322,3 +337,20 @@ services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspect
 # ---- 已立法：案件的評分表（D-101 第 10 點）。檔案由建構 PR 建立；建構沒有用到的在收尾的修法 PR 刪掉 ----
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/reviewcase/GetReviewCaseScoreSheetUseCase.java  legislated  specs/review-case/
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/reviewcase/query/ReviewCaseScoreSheetView.java  legislated  specs/review-case/
+
+# ---- 前端，暫准（D-141）：頁面行為只寫在 docs/05-ui/，改到時 AI 先停下來問（D-060 第 4 點） ----
+frontends/quality-inspection-frontend/src/app/guards/role.guard.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/guards/scope.guard.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/guards/projection.guard.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/app-routing.module.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/features/cases/cases-routing.module.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/features/reports/reports-routing.module.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/features/sampling/sampling-routing.module.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/shared/access/access-control.service.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/shared/access/access-control.model.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/shared/access/can-access.directive.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/shared/access/has-permission.directive.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/shared/access/has-role.directive.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/core/actor-context/actor-role.resolver.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/core/actor-context/actor-context.service.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/components/case-row-action-set/case-row-action-set.component.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/

@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-06-d141-frontend-problem-side",
+  "decision": "D-141",
+  "reason": "D-141：前端納入問題側，只納入權限與可見性的 15 個檔案（暫准；新增的守衛與 shared/access 的權限判斷要先修法）；新增 specs-ui/（spec）與 UI-009 每一列按鈕的頁面行為規則與範例；修訂 D-060 第 2 點。為什麼列暫准而不先立法：頁面行為還沒有可執行的格式，本 PR 先立格式與第一頁，執行器由下一個 PR 做",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "specs-ui/"
+  ]
+}
