@@ -5905,3 +5905,38 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/03-contracts/api-spec.md` §10.1
 - 草稿 `docs/harness/89-case-list-created-range-draft.md`
 - 後續：後端（`ReviewCaseQueryCriteria`、`ReviewCaseQueryAdapter`、`ListReviewCasesUseCase`、`ReviewCaseController`）；前端（案件列表的篩選列、UI-009）
+
+---
+
+## D-141 — 前端納入問題側（權限與可見性），試寫頁面行為的可執行範例
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/90-frontend-problem-side-draft.md` 的 Y-1～Y-8 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 Y-n）。修訂 D-060 第 2 點：前端納入問題側，但只納入權限與可見性相關的檔案。
+
+1. **問題側加前端（Y-1）**：`law/coverage.txt` 加 `@problem-side`：新增的守衛（`guards/*.guard.ts`）、`shared/access/` 的服務、模型、指令，以及路由設定四個、角色來源兩個、案件列表每一列的按鈕一個，共 15 個檔案逐一列為 `grandfathered`。測試檔（`*.spec.ts`）不在問題側。
+2. **效果（Y-2）**：改到這 15 個檔案時報告列為提醒，AI 照 D-060 第 4 點先停下來問；新增守衛或權限判斷的檔案不在清單裡，`law-check` 未通過。其他前端檔案不受影響。
+3. **頁面元件本身的可見性判斷這一輪不納入（Y-3）**，要先抽成可以單獨執行的函式，另立題目。
+4. **頁面行為範例的格式（Y-4）**：新的規格種類 `kind: ui-rules`，放在 `specs-ui/<頁面>/rules.yaml`（格式見 `specs-ui/README.md`）。第一份是 `specs-ui/case-list/rules.yaml`：UI-009 §4.2.2 每一列的按鈕，規則 UI009-ROW-01～05，範例 11 列。
+5. **執行（Y-5）**：建構 PR 加轉換腳本（YAML → JSON，含格式檢查）與前端單元測試的執行器，逐列執行 `resolveCaseRowWorkAction` 與元件。
+6. **判決程式不用改（Y-6，與草稿不同）**：草稿以為 `law_check.py` 的 `legislated` 只接受 `specs/`；實際上只要求規格路徑存在於 base，`specs-ui/case-list/` 照樣可以用。`law/manifest.txt` 把 `specs-ui/` 列為 `spec`。`spec_lint` 不檢查 `specs-ui/`。
+7. **試寫之後（Y-7）**：記錄實際成本，負責人決定要不要擴大到其他頁面。
+8. **分批（Y-8）**：本修法 PR（本裁決、`coverage.txt`、`manifest.txt`、`specs-ui/`、漏網紀錄的回應）→ 建構 PR（轉換腳本與執行器；起草時查 `law/manifest.txt`，若屬於閘門就是修法）→ 修法 PR 2（`case-row-action-set` 改 `legislated`，指向 `specs-ui/case-list/`）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 21 題；D-060 第 2 點；漏網紀錄 E-04、E-05 的「修訂律法」回應，E-12 是頁面行為的漏網。
+- **驗證**（本機）：以 `law_check.Coverage` 讀新的清單：`guards/role.guard.ts` 是暫准、新的 `guards/new.guard.ts` 與 `shared/access/x.directive.ts` 不在清單（會未通過）、`role.guard.spec.ts` 與 `cases.module.ts` 不在問題側。
+- **守不到的**：15 個檔案以外的前端可見性判斷；暫准範圍只提醒；`specs-ui/` 在建構 PR 之前沒有被執行，只是文件。
+- **與既有裁決的關係**：修訂 D-060 第 2 點；D-127（逐檔登記）照用；D-099、D-113（前端的契約閘門）不變。
+
+### Mapping
+
+- `law/coverage.txt`、`law/manifest.txt`
+- `specs-ui/README.md`、`specs-ui/case-list/rules.yaml`
+- `docs/harness/12-escaped-defects.md`（E-04、E-05 的回應）、`docs/harness/25-topic-backlog.md`
+- 草稿 `docs/harness/90-frontend-problem-side-draft.md`

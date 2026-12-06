@@ -1,0 +1,32 @@
+# 頁面行為的規則與範例（D-141）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+spec_version: 1
+kind: ui-rules
+page: UI-009
+component: case-row-action-set
+sources:
+  - { doc: docs/05-ui/ui-page-spec-ui009案件列表頁.md, section: "§4.2.2" }
+  - { decision: D-109 }
+  - { decision: D-135 }
+
+rules:
+  - { id: UI009-ROW-01, text: 「查看」永遠顯示, source: [{ decision: D-109 }] }
+  - { id: UI009-ROW-02, text: 輪到登入者時才有動作按鈕，字寫出按下去做什麼, source: [{ decision: D-109 }] }
+  - { id: UI009-ROW-03, text: 初審完成時看 awaitingMyAction，是 true 才顯示「繼續初審」, source: [{ decision: D-135 }] }
+  - { id: UI009-ROW-04, text: 「指派」只給持有 HOSPITAL_MANAGER 的人，案件是待分派或待初審, source: [{ decision: D-109 }] }
+  - { id: UI009-ROW-05, text: metadata 模式只有「查看」, source: [{ decision: D-100 }] }
+
+examples:
+  columns: [me, status, awaiting, manager, metadata, action, page, assign]
+  # me：reviewer（我是初審醫師）、rereviewer（我是複審醫師）、other（都不是）。action、page 是 null 表示沒有動作按鈕
+  rows:
+    - [reviewer,   PENDING_INITIAL_REVIEW,      false, false, false, 開始初審, initial-review, false]
+    - [reviewer,   INITIAL_REVIEW_IN_PROGRESS,  false, false, false, 繼續初審, initial-review, false]
+    - [reviewer,   INITIAL_REVIEW_COMPLETED,    true,  false, false, 繼續初審, initial-review, false]
+    - [reviewer,   INITIAL_REVIEW_COMPLETED,    false, false, false, null,     null,           false]
+    - [rereviewer, PENDING_REREVIEW,            false, false, false, 開始複審, rereview,       false]
+    - [rereviewer, REREVIEW_IN_PROGRESS,        false, false, false, 繼續複審, rereview,       false]
+    - [other,      INITIAL_REVIEW_IN_PROGRESS,  false, false, false, null,     null,           false]
+    - [other,      SELECTED_PENDING_ASSIGNMENT, false, true,  false, null,     null,           true]
+    - [other,      PENDING_INITIAL_REVIEW,      false, true,  false, null,     null,           true]
+    - [other,      INITIAL_REVIEW_IN_PROGRESS,  false, true,  false, null,     null,           false]
+    - [reviewer,   PENDING_INITIAL_REVIEW,      false, true,  true,  null,     null,           false]
