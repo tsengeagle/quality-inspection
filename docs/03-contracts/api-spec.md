@@ -1489,7 +1489,8 @@ Accept: application/json
   "data": {
     "submissionId": "SUB-INIT-001",
     "status": "DRAFT",
-    "stage": "INITIAL"
+    "stage": "INITIAL",
+    "totalScore": 88.5
   }
 }
 ```
