@@ -1,4 +1,4 @@
-// 對執行中的後端實測，有斷言的版本（2026-12-04；2026-12-05 改成 D-109 的行為，並補上 D-110 的截止日、#252 的前端修正、Y-06 與逐題得分；再補 D-111 詳情與作業頁的截止日）。
+// 對執行中的後端實測，有斷言的版本（2026-12-04；2026-12-05 改成 D-109 的行為，並補上 D-110 的截止日、#252 的前端修正、Y-06 與逐題得分；再補 D-111 詳情與作業頁的截止日；2026-12-06 補 D-114～D-122）。
 // 用法：node live-run.js      後端在 :8080、前端（套了 standalone-actor-switch.patch）在 :4200；Node 18 以上。
 // 每次都自己建立一個新的專案與案件，所以可以對同一個後端重複跑。有任何一項不符就以 1 結束。
 const { open, close, BE, token } = require('./lib');
@@ -345,6 +345,90 @@ async function dueCell(s, caseId) {
     eq('管理者：C 的詳情頁顯示每一題的得分（UI-010 §4.5.1）', await Promise.all(['I1', 'I2', 'I3'].map(i => s.page.locator(`[data-testid=case-detail-initial-answers-item-${i}-score]`).innerText().then(t => t.trim()))).catch(e => String(e).slice(0, 200)), ['得分 20', '得分 11', '得分 10']);
   });
 
+  // ---------- 草稿的可見性（D-119、D-122）與契約的列舉（D-114、D-115、D-118） ----------
+  // 第四個案件 D：reviewer-3 初審（先只存草稿）→ 送出、固定 → 雙角色的人複審（只存草稿）。
+  console.log('\nD：草稿的可見性（D-119、D-122）');
+  const D = sampled[3];
+  await must('D 指派', api('POST', `/review-cases/${D}/assign-reviewer`, MGR, { reviewerId: REV3[0], dueAt: due }));
+  const dInitial = (await must('D 開始初審', api('POST', `/review-cases/${D}/initial-review/start`, REV3))).submissionId;
+  await must('D 初審草稿', api('POST', `/review-cases/${D}/initial-review/draft`, REV3, { answers: [{ itemId: 'I1', answerValue: '20' }, { itemId: 'I2', answerValue: '15' }, { itemId: 'I3', answerValue: 'true' }], comment: 'SECRET-DRAFT-INITIAL' }));
+  const histOf = async actor => { const r = await api('GET', `/review-cases/${D}/revision-history`, actor); return r.data ? [r.status, r.data.submissions.map(h => [h.stage, h.status])] : [r.status, r.code]; };
+  eq('只有初審草稿的 D：管理者讀修訂歷程是 200、空的清單（D-119 第 3 點，RC-RVH-06）', await histOf(MGR), [200, []]);
+  eq('作者本人讀修訂歷程也不列自己的草稿（D-119 第 1 點）', await histOf(REV3), [200, []]);
+  const subOf = async (actor, id) => { const r = await api('GET', `/review-submissions/${id}`, actor); return [r.status, r.code || (r.data && r.data.totalScore)]; };
+  eq('初審草稿的提交明細：作者本人 200，看得到分數（20 + 15 + 10）', await subOf(REV3, dInitial), [200, 45]);
+  eq('初審草稿的提交明細：管理者、稽核 403 ACCESS_DENIED（D-122 第 1、2 點，RC-SBD-04）', [await subOf(MGR, dInitial), await subOf(AUD, dInitial)], [[403, 'ACCESS_DENIED'], [403, 'ACCESS_DENIED']]);
+  eq('初審草稿的提交明細：系統管理者 200（D-122 第 4 點，白名單欄位）', (await api('GET', `/review-submissions/${dInitial}`, ADMIN)).status, 200);
+  const rowsOf = async actor => (await api('GET', `/review-cases/${D}`, actor)).data.submissions.map(x => [x.stage, x.status, x.totalScore]);
+  eq('案件詳情的 submissions：管理者看得到草稿那一列，totalScore 是 null（D-122 第 3 點，RC-DTV-06）', await rowsOf(MGR), [['INITIAL', 'DRAFT', null]]);
+  eq('案件詳情的 submissions：作者本人看得到自己草稿的分數', await rowsOf(REV3), [['INITIAL', 'DRAFT', 45]]);
+  await as(MGR, async s => {
+    await s.goto(`/cases/${D}`);
+    check('管理者的詳情頁：初審只有草稿時顯示「尚未提交」，畫面與回應都沒有草稿的評語', (await s.has('[data-testid=case-detail-initial-answers-none]')) && !s.log.api.some(x => (x.body || '').includes('SECRET-DRAFT-INITIAL')) && !(await s.text()).includes('SECRET-DRAFT-INITIAL'));
+  });
+  await must('D 提交', api('POST', `/review-cases/${D}/initial-review/submit`, REV3, {}));
+  await must('D 固定', api('POST', `/review-cases/${D}/initial-review/submissions/${dInitial}/fix`, REV3, {}));
+  await must('D 指派複審', api('POST', `/review-cases/${D}/assign-rereviewer`, MGR, { rereviewerId: DUAL[0], dueAt: dueRe }));
+  await must('D 開始複審', api('POST', `/review-cases/${D}/start-rereview`, DUAL));
+  const dReStarted = (await must('D 複審的草稿 id', api('GET', `/review-cases/${D}`, DUAL))).rereviewContext.editableSubmission.submissionId;
+  const dRe = (await must('D 複審草稿', api('POST', `/review-cases/${D}/rereview/draft`, DUAL, { submissionId: dReStarted, answers: [{ itemId: 'I1', answerValue: '20' }, { itemId: 'I2', answerValue: '9' }, { itemId: 'I3', answerValue: 'false' }], comment: 'SECRET-DRAFT-REREVIEW' }))).submissionId;
+  const hD = (await api('GET', `/review-cases/${D}/revision-history`, MGR)).data.submissions;
+  eq('有複審草稿時，修訂歷程只列送出過的初審（D-119）', hD.map(h => [h.stage, h.status]), [['INITIAL', 'SUBMITTED']]);
+  check('修訂歷程每一筆都有送出時間（D-114、D-119 第 4 點：submittedAt 是 datetime）', hD.every(h => typeof h.submittedAt === 'string' && /Z|[+-]\d\d:\d\d$/.test(h.submittedAt)), hD);
+  eq('複審草稿的提交明細：作者 200（20 + 9 + 0）；初審醫師、管理者 403（D-122 第 5 點）', [await subOf(DUAL, dRe), await subOf(REV3, dRe), await subOf(MGR, dRe)], [[200, 29], [403, 'ACCESS_DENIED'], [403, 'ACCESS_DENIED']]);
+  eq('案件詳情的 submissions（管理者）：初審 45，複審草稿那一列 totalScore 是 null', await rowsOf(MGR), [['INITIAL', 'SUBMITTED', 45], ['REREVIEW', 'DRAFT', null]]);
+  const dd = (await api('GET', `/review-cases/${D}`, DUAL)).data;
+  eq('複審醫師讀詳情：actorRole、projectionType、rereviewContext 的 pageMode 與草稿（D-115、D-118）',
+    [dd.actorRole, dd.projectionType, dd.rereviewContext.pageMode, dd.rereviewContext.hasDraft, dd.rereviewContext.editableSubmission && dd.rereviewContext.editableSubmission.submittedAt],
+    ['REREVIEWER', 'FULL', 'EDIT_DRAFT', true, null]);
+  const RA = ['START_REREVIEW', 'SAVE_REREVIEW_DRAFT', 'SUBMIT_REREVIEW', 'REVISE_REREVIEW', 'CLOSE_REREVIEW'];
+  check('rereviewContext.allowedActions 的每個值都在 RereviewAction 裡，且有 SAVE_REREVIEW_DRAFT、SUBMIT_REREVIEW（D-118 第 1 點）',
+    dd.rereviewContext.allowedActions.every(x => RA.includes(x)) && ['SAVE_REREVIEW_DRAFT', 'SUBMIT_REREVIEW'].every(x => dd.rereviewContext.allowedActions.includes(x)), dd.rereviewContext.allowedActions);
+  const di = (await api('GET', `/review-cases/${D}`, REV3)).data;
+  eq('初審醫師在複審階段讀詳情：initialReviewContext 擋下，blockedReason 是 InitialReviewBlockedReason 的值（D-118 第 4 點）',
+    [di.actorRole, di.initialReviewContext.blocked, di.initialReviewContext.blockedReason], ['REVIEWER', true, 'INITIAL_REVIEW_FIXED']);
+  await as(REV3, async s => {
+    await s.goto(`/cases/${D}/initial-review`);
+    const t = await s.text();
+    check('初審醫師開已固定的初審作業頁：畫面顯示訊息，沒有出現列舉的原文（D-118 第 7 點）', !/INITIAL_REVIEW_FIXED|CASE_NOT_IN_INITIAL_REVIEW_STAGE/.test(t), t.slice(0, 300));
+  });
+
+  // ---------- 專案的選擇器（D-117） ----------
+  console.log('\n專案的選擇器（D-117）');
+  const projectName = (await api('GET', `/review-projects/${p}`, MGR)).data.name;
+  await as(MGR, async s => {
+    await s.goto('/cases?tab=ALL_CASES');
+    check('管理者的案件列表有專案的下拉選單', await s.has('[data-testid=case-list-project-filter] [data-testid=project-select]'));
+    const labels = await s.page.locator('[data-testid=case-list-project-filter] option').allInnerTexts();
+    check('選單的第一項是「全部專案」，選項裡有這次的專案名稱', /全部/.test(labels[0]) && labels.some(l => l.trim() === projectName), labels.slice(0, 5));
+    await s.page.locator('[data-testid=case-list-project-filter] select').selectOption(p);
+    await s.settle(900);
+    eq('選了專案之後，列表的請求帶 projectId（D-117 第 2 點）', s.query().get('projectId'), p);
+    const shown = await s.page.locator('tbody tr').allInnerTexts();
+    check('選了專案之後，列表只剩這次建立的案件', shown.length > 0 && shown.every(t => sampled.some(id => t.includes(id))), shown.slice(0, 3));
+  });
+  await as(DUAL, async s => {
+    await s.goto('/cases?tab=ALL_CASES');
+    check('醫師的案件列表沒有專案的篩選，也沒有呼叫 GET /review-projects（D-117 第 3 點）', !(await s.has('[data-testid=case-list-project-filter]')) && s.calls('GET', /^\/review-projects(\?|$)/).length === 0, s.calls('GET', /review-projects/));
+  });
+  await as(MGR, async s => {
+    await s.goto('/reports/dashboard');
+    const labels = await s.page.locator('[data-testid=project-select] option').allInnerTexts().catch(() => []);
+    check('儀表板的專案是下拉選單，選項裡有這次的專案名稱（D-117 第 1 點）', labels.some(l => l.trim() === projectName), labels.slice(0, 5));
+  });
+
+  // ---------- 抽選（D-121） ----------
+  console.log('\n抽選（D-121）');
+  const ctx = (await api('GET', `/review-projects/${p}/sampling/execute-context`, MGR)).data;
+  eq('執行脈絡的 projectStatus 是 ProjectStatus 的值（D-121 第 4 點）', ctx && ctx.projectStatus, 'ACTIVE');
+  const bd = (await api('GET', `/sampling-batches/${batch}`, MGR)).data;
+  check('完成的批次有 finishedAt（D-121 第 1 點：只有進行中的才是 null）', bd && bd.status === 'COMPLETED' && typeof bd.finishedAt === 'string', bd && [bd.status, bd.finishedAt]);
+  await as(MGR, async s => {
+    await s.goto(`/sampling/${p}`);
+    const t = await s.text();
+    check('抽選執行頁的專案狀態顯示「啟用中」，不是 ACTIVE（D-121 第 5 點）', t.includes('啟用中') && !/\bACTIVE\b/.test(t), t.slice(0, 300));
+  });
+
   // ---------- 種子資料（Y-05） ----------
   console.log('\n種子資料');
   const seed = await api('GET', '/review-cases/CASE-011/score-sheet', MGR);
@@ -353,8 +437,9 @@ async function dueCell(s, caseId) {
   // ---------- 做完之後的佇列（D-109） ----------
   console.log('\n做完之後');
   eq('雙角色的人做完之後，佇列裡沒有 A（輪到別人）也沒有 B（已結案）', await queueOf(DUAL).then(q => [q.A, q.B]), [null, null]);
-  eq('API：awaitingMyAction=true 沒有 A、B', mine((await listIds(DUAL, 'awaitingMyAction=true')).ids), []);
-  eq('API：assignedToMe=true 仍然列出 A、B（RC-LST-06 不變）', mine((await listIds(DUAL, 'assignedToMe=true')).ids).sort(), [A, B].sort());
+  // D（雙角色的人是複審醫師、草稿還沒送出）是上面 D-119、D-122 那一段加的，這裡不看它。
+  eq('API：awaitingMyAction=true 沒有 A、B', mine((await listIds(DUAL, 'awaitingMyAction=true')).ids).filter(id => id !== D), []);
+  eq('API：assignedToMe=true 仍然列出 A、B（RC-LST-06 不變）', mine((await listIds(DUAL, 'assignedToMe=true')).ids).filter(id => id !== D).sort(), [A, B].sort());
   await as(DUAL, async s => {
     await s.goto('/cases?tab=MY_QUEUE&status=CLOSED');
     eq('按「已結案」找得回 B', await row(s, B), { status: '已結案', action: null, assign: null });
