@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-06-d136-close-transition",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:3106b3a9ba960cdb4b5d0abc6c015e70145266046cc442715aba5166e8f9fd1d",
+  "reviewed_commit": "a337ef5ef06fa73a637a093e64d78808e6f9dd26",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAJZ/1Ak/DJgewNzfID1clSaBbMVoxqMFKwh0ppAZxsZ1YPEqExEjc+\nGHvvZUpS8JI+2tW9PQJY2Z1SeCviSEkNAQAAAf4=\n-----END SSH SIGNATURE-----\n"
+}
