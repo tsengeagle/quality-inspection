@@ -2,7 +2,7 @@
   "amendment": "2026-12-06-d135-close-transition",
   "scheme": "ssh",
   "signer": "tsengeagle",
-  "digest": "sha256:63c736d5c1b6a98f1ae9c0378c60d1aa3c93fd68776baba098545c901839aab7",
-  "reviewed_commit": "9321bc4eb97cba60c246712258ac4d33325830de",
-  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBcDz/2224tcVX2T6KwXB0AU7cEYppw0m1wzZAOwolRLRxPa39tDVRe\npYgaMeo3OMwzs1jAfuKTY/1HUetOqKIKAQAAAew=\n-----END SSH SIGNATURE-----\n"
+  "digest": "sha256:baf07592d2b0f2c95a0d598ef65e5c88f12cca06f75232a88ed670de69388996",
+  "reviewed_commit": "5ca30f035d0eb4f0fa80748499c3f7386e01053f",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAUPtGE2toV0oXHs5bW/La0HSaGLWypi2aNN3MrCx5JDO9X2d26tLmQ\nOiB2jIWRe2LcIsFsqaN67thdS4qcowgAAQAAAfI=\n-----END SSH SIGNATURE-----\n"
 }
