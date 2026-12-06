@@ -6,8 +6,3 @@
 # 本清單只能縮短。測試變綠後，在同一個修改裡把它從清單移除。
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
-# D-139：匯出的專案條件，等建構 PR（後端還沒有 projectId 的輸入）
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/export_by_an_unknown_project_is_empty
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/export_by_project_leaves_out_other_projects
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/export_by_project_lists_its_cases
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/system_admin_exports_by_project

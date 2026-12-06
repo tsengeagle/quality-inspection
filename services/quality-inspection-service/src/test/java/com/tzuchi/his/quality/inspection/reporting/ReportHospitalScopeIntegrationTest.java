@@ -54,14 +54,14 @@ class ReportHospitalScopeIntegrationTest {
 
     @Test
     void export_managerWithoutHospitalParameter_returnsOnlyOwnHospital_D042() {
-        ExportResult result = export.execute(managerOf("H001"), "REVIEW_COMPLETION", null, java.time.Instant.parse("2026-04-01T00:00:00Z"), java.time.Instant.parse("2026-05-01T00:00:00Z"), 0, 1000);
+        ExportResult result = export.execute(managerOf("H001"), "REVIEW_COMPLETION", null, null, java.time.Instant.parse("2026-04-01T00:00:00Z"), java.time.Instant.parse("2026-05-01T00:00:00Z"), 0, 1000);
 
         assertThat(result.getRows()).extracting(ExportRowView::getHospitalId).containsOnly("H001");
     }
 
     @Test
     void export_managerRequestingOtherHospital_returnsOnlyOwnHospital_D042() {
-        ExportResult result = export.execute(managerOf("H001"), "REVIEW_COMPLETION", "H002", java.time.Instant.parse("2026-04-01T00:00:00Z"), java.time.Instant.parse("2026-05-01T00:00:00Z"), 0, 1000);
+        ExportResult result = export.execute(managerOf("H001"), "REVIEW_COMPLETION", "H002", null, java.time.Instant.parse("2026-04-01T00:00:00Z"), java.time.Instant.parse("2026-05-01T00:00:00Z"), 0, 1000);
 
         assertThat(result.getRows()).extracting(ExportRowView::getHospitalId).containsOnly("H001");
     }

@@ -50,7 +50,7 @@ class ExportHistoryQueryScopeTest {
     }
 
     private void exportAs(String user, DomainRole role) {
-        export.execute(new ActorContext(user, user, EnumSet.of(role), Optional.of("H001")), "REVIEW_COMPLETION", null, java.time.Instant.parse("2026-04-01T00:00:00Z"), java.time.Instant.parse("2026-05-01T00:00:00Z"), 0, 1000);
+        export.execute(new ActorContext(user, user, EnumSet.of(role), Optional.of("H001")), "REVIEW_COMPLETION", null, null, java.time.Instant.parse("2026-04-01T00:00:00Z"), java.time.Instant.parse("2026-05-01T00:00:00Z"), 0, 1000);
     }
 
     @SuppressWarnings("unchecked")

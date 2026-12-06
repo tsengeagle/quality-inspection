@@ -62,10 +62,10 @@ class ExportSnapshotConsistencyTest {
             Object page = invocation.callRealMethod();
             other.executeWithoutResult(s -> cases.save(caseIn("c3-committed-in-between")));
             return page;
-        }).when(caseQuery).findCases(any(), any(), any(), anyInt(), anyInt());
+        }).when(caseQuery).findCases(any(), any(), any(), any(), anyInt(), anyInt());
 
         ActorContext manager = new ActorContext("mgr", "mgr", EnumSet.of(DomainRole.HOSPITAL_MANAGER), Optional.of("H001"));
-        ExportResult result = export.execute(manager, "REVIEW_COMPLETION", null, FROM, TO, 0, 100);
+        ExportResult result = export.execute(manager, "REVIEW_COMPLETION", null, null, FROM, TO, 0, 100);
 
         assertThat(cases.count()).as("新案件確實已在兩次查詢之間提交").isEqualTo(3);
         assertThat(result.getTotalElements()).isEqualTo(2);
