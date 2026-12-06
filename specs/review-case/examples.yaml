@@ -3740,6 +3740,51 @@ examples:
     when: { run: ExportReport, as: admin, input: { reportType: REVIEW_COMPLETION, hospitalId: H-02, from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" } }
     then: { result: SUCCESS, output: { rows: [], totalElements: 0 } }
 
+  # ---------- 匯出：專案的條件（D-139） ----------
+
+  - name: export_by_project_lists_its_cases
+    basis: [RC-RPT-15]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: ExportReport, as: manager_h1, input: { reportType: REVIEW_COMPLETION, projectId: "${p}", from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" } }
+    then:
+      result: SUCCESS
+      output: { totalElements: 1, rows: [{ caseId: "${c}", projectId: "${p}" }], summary: { totalCases: 1 } }
+
+  - name: export_by_project_leaves_out_other_projects
+    basis: [RC-RPT-15]
+    given:
+      - use: case_in_INITIAL_REVIEW_COMPLETED
+      - run: review-project.CreateReviewProject
+        as: manager_h1
+        input: { name: "另一個專案", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5 }
+        save: { q: projectId }
+    when: { run: ExportReport, as: manager_h1, input: { reportType: REVIEW_COMPLETION, projectId: "${q}", from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" } }
+    then:
+      result: SUCCESS
+      output: { totalElements: 0, rows: [], summary: { totalCases: 0 } }
+
+  - name: export_by_an_unknown_project_is_empty
+    basis: [RC-RPT-15]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: ExportReport, as: manager_h1, input: { reportType: REVIEW_COMPLETION, projectId: no-such-project, from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" } }
+    then: { result: SUCCESS, output: { totalElements: 0, rows: [], summary: { totalCases: 0 } } }
+
+  - name: system_admin_exports_by_project
+    basis: [RC-RPT-15, RC-RPT-07]
+    given:
+      - use: case_in_CLOSED
+      - run: review-project.CreateReviewProject
+        as: manager_h1
+        input: { name: "另一個專案", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5 }
+        save: { q: projectId }
+    when: { run: ExportReport, as: admin, input: { reportType: REVIEW_COMPLETION, hospitalId: H-01, projectId: "${q}", from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" } }
+    then: { result: SUCCESS, output: { totalElements: 0, rows: [] } }
+    observe:
+      - run: ExportReport
+        as: admin
+        input: { reportType: REVIEW_COMPLETION, hospitalId: H-01, projectId: "${p}", from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" }
+        expect: { result: SUCCESS, output: { totalElements: 1, rows: [{ caseId: "${c}" }] }, absent: ["rows[*].projectId"] }
+
   # u-rr1 是這個案件的複審醫師，改用 AUDITOR 角色匯出：結案後也拿不到分數。
   - name: rereviewer_exporting_in_another_role_gets_no_scores
     basis: [RC-RPT-09]

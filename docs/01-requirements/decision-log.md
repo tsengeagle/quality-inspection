@@ -5835,3 +5835,38 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/03-contracts/api-spec.md` §10.1
 - 草稿 `docs/harness/87-case-list-due-range-draft.md`
 - 後續：後端（`ReviewCaseQueryCriteria`、`ReviewCaseQueryAdapter.buildPredicates`、`ListReviewCasesUseCase`、`ReviewCaseController`）；前端（案件列表的篩選列、UI-009）
+
+---
+
+## D-139 — 專案選擇器留下的事：匯出加專案的條件、`SYSTEM_ADMIN` 填院區時清單縮小
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/88-project-selector-leftovers-draft.md` 的 W-1～W-7 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 W-n）。處理 D-117 Evidence 留下的四件事。
+
+1. **匯出加專案的條件（W-1）**：`ExportReport` 新增選填 `projectId`；`rows`、`totalElements` 與 `summary` 都只算這個專案的案件。不存在或不在範圍內的專案得到空的結果，不報錯。`SYSTEM_ADMIN` 也可以用（`projectId` 是參照，`permission-matrix.md` §5.1），它的每一列照舊沒有 `projectId`（RC-RPT-07）。
+2. **`SYSTEM_ADMIN` 填了院區時專案清單縮小（W-2）**：儀表板（UI-015）與匯出頁（UI-017），`SYSTEM_ADMIN` 填了院區時，專案選單以 `GET /review-projects?hospitalId=` 重新載入（RP-LST-02）；已選的專案不在新清單時改回「全部專案」。只改前端。
+3. **可搜尋的選單不做（W-3）**：沒有資料量的依據，結案；之後真的太多再另立。
+4. **醫師列出專案不做（W-4）**：沒有畫面需要，結案；D-051 不變。
+5. **規則與範例（W-5）**：RC-RPT-15。範例 4 個：指定的專案列得出、別的專案是空的、不存在的專案是空的、`SYSTEM_ADMIN` 用 `projectId` 篩選。
+6. **分批（W-6）**：本修法 PR（本裁決、`usecases.yaml`、範例、`api-spec.md` 匯出）→ 後端建構 PR → 前端建構 PR（匯出頁的專案選單、兩頁的院區縮小清單、UI-015 與 UI-017 的頁面規格）。匯出的請求本文不在 HTTP 契約的涵蓋內，不用過渡形狀。
+7. **題目清單第 7 項（W-7）**：前端建構合併後標完成。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「還沒有立題」第 7 項（D-117 Evidence）。律法沒有說，不是缺陷，不記漏網。
+- **凍結 4 個範例**（`known-test-failures.txt`）：第 5 點的 4 個在現在的程式上是紅的（沒有 `projectId` 的輸入）。
+- **驗證**（本機，JDK 17）：`./gradlew cleanTest test` 2119 個測試，失敗的就是這 4 個；`spec_lint` 照 CI 的參數通過。第一次跑另有 50 個與本裁決無關的測試失敗（H2 找不到 `initial_review_reader` 等資料表，機器負載約 11），重跑沒有出現；與 #318 記下的 `PROJECT_NOT_ACTIVE` 偶發同類，CI 沒有出現過，沒有追。
+- **守不到的**：第 2 點只有前端單元測試守；院區打錯時清單是空的。匯出的 CSV 由前端組，規格的範例只看 use case 的輸出。
+
+### Mapping
+
+- `services/quality-inspection-service/known-test-failures.txt`
+- `specs/review-case/usecases.yaml`（`ExportReport` 的 `projectId`、RC-RPT-15）、`specs/review-case/examples.yaml`
+- `docs/03-contracts/api-spec.md` §15（`POST /reports/export`）
+- 草稿 `docs/harness/88-project-selector-leftovers-draft.md`
+- 後續：後端（`ExportReportUseCase` 與匯出的查詢）；前端（匯出頁、儀表板、`ProjectSelect`、UI-015、UI-017）
