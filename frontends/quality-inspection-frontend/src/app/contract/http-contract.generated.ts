@@ -18,6 +18,9 @@ export type AssignmentCandidateRole = typeof ASSIGNMENT_CANDIDATE_ROLE_VALUES[nu
 export const ASSIGNMENT_PAGE_MODE_VALUES = ["ASSIGN_INITIAL", "REASSIGN_INITIAL", "MIXED_ASSIGNMENT", "READONLY_BLOCKED"] as const;
 export type AssignmentPageMode = typeof ASSIGNMENT_PAGE_MODE_VALUES[number];
 
+export const AUDIT_ENTITY_TYPE_VALUES = ["ReviewCase", "ReviewProject", "ReviewSubmission", "SamplingBatch", "ScoreSheetDefinition"] as const;
+export type AuditEntityType = typeof AUDIT_ENTITY_TYPE_VALUES[number];
+
 export const CASE_DETAIL_ACTOR_ROLE_VALUES = ["HOSPITAL_MANAGER", "REVIEWER", "REREVIEWER", "AUDITOR"] as const;
 export type CaseDetailActorRole = typeof CASE_DETAIL_ACTOR_ROLE_VALUES[number];
 
@@ -47,6 +50,9 @@ export type ProjectStatus = typeof PROJECT_STATUS_VALUES[number];
 
 export const PROJECTION_TYPE_VALUES = ["FULL", "METADATA_ONLY"] as const;
 export type ProjectionType = typeof PROJECTION_TYPE_VALUES[number];
+
+export const REPORT_TYPE_VALUES = ["REVIEW_COMPLETION"] as const;
+export type ReportType = typeof REPORT_TYPE_VALUES[number];
 
 export const REQUIRED_RULE_VALUES = ["ALWAYS_REQUIRED", "OPTIONAL", "CONDITIONAL"] as const;
 export type RequiredRule = typeof REQUIRED_RULE_VALUES[number];
@@ -105,7 +111,7 @@ export type ListReviewCasesFullData = {
     status: CaseStatus;
     reviewerId: string | null;
     rereviewerId: string | null;
-    medicalRecordType: string;
+    medicalRecordType: MedicalRecordType;
     sourceCaseKey: string;
     createdAt: string | null;
     assignedAt: string | null;
@@ -148,7 +154,7 @@ export type GetReviewCaseDetailFullData = {
   status: CaseStatus;
   reviewerId: string | null;
   rereviewerId: string | null;
-  medicalRecordType: string | null;
+  medicalRecordType: MedicalRecordType | null;
   sourceCaseKey: string | null;
   initialReviewScore: number | null;
   finalScore: number | null;
@@ -280,7 +286,7 @@ export type GetCaseAssignmentContextData = {
   batchId: string;
   hospitalId: string;
   sourceCaseKey: string;
-  medicalRecordType: string;
+  medicalRecordType: MedicalRecordType;
   status: CaseStatus;
   pageMode: AssignmentPageMode;
   blocked: boolean;
@@ -317,7 +323,7 @@ export type ListCaseAssignmentCandidatesData = {
 /** GET /review-cases/{caseId}/lifecycle（GetCaseLifecycle） */
 export type GetCaseLifecycleData = {
   id: string;
-  entityType: string;
+  entityType: AuditEntityType;
   entityId: string;
   action: string;
   actorUserId: string;
@@ -505,7 +511,7 @@ export type GetSubmissionDetailData = GetSubmissionDetailFullData | GetSubmissio
 export type ListAuditTrailsData = {
   content: {
     id: string;
-    entityType: string;
+    entityType: AuditEntityType;
     entityId: string;
     action: string;
     actorUserId: string;
@@ -533,7 +539,7 @@ export type GetDashboardSummaryData = {
 
 /** POST /reports/export（ExportReport，形狀 full） */
 export type ExportReportFullData = {
-  reportType: string;
+  reportType: ReportType;
   rows: {
     caseId: string;
     projectId: string;
@@ -564,7 +570,7 @@ export type ExportReportFullData = {
 
 /** POST /reports/export（ExportReport，形狀 metadata） */
 export type ExportReportMetadataData = {
-  reportType: string;
+  reportType: ReportType;
   rows: {
     caseId: string;
     hospitalId: string;
@@ -735,7 +741,7 @@ export type GetSamplingBatchDetailData = {
   selectedCases: {
     sourceCaseKey: string;
     hospitalId: string;
-    medicalRecordType: string;
+    medicalRecordType: MedicalRecordType;
   }[];
 };
 
@@ -763,7 +769,7 @@ export type ExportSamplingBatchResultData = {
     selectedCases: {
       sourceCaseKey: string;
       hospitalId: string;
-      medicalRecordType: string;
+      medicalRecordType: MedicalRecordType;
     }[];
   };
 };
