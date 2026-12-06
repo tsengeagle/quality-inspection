@@ -111,7 +111,7 @@
 | `83-remaining-text-fields-draft.md` | 其他仍是 `text` 的欄位要不要立列舉（還沒有立題的事項第 3 項；E-1～E-10 全部照建議裁決，條文是 D-134）：建議立 `medicalRecordType`、`entityType`、`reportType`，`action`、`samplingPolicy` 這一輪不立 |
 | `85-sampling-context-quality-threshold-type-draft.md` | 抽選執行脈絡的 `qualityThreshold` 改成整數（還沒有立題的事項第 15 項；G-1～G-9 全部照建議裁決，條文是 D-136）：`int`、可為 null，新規則 SB-CTX-05，走過渡形狀 |
 | `86-closed-output-every-scenario-draft.md` | `SYSTEM_ADMIN` 的白名單在每一個情境、每一層都檢查（還沒有立題的事項第 13 項；負責人選 A，條文是 D-137）：`visible_to` 寫進 `usecases.yaml`，範例執行器做影子執行 |
-| `87-case-list-due-range-draft.md` | 案件列表的「到期日區間」篩選（還沒有立題的事項第 6 項；等裁決）：比對目前階段的期限，`dueFrom` 含、`dueTo` 不含 |
+| `87-case-list-due-range-draft.md` | 案件列表的「到期日區間」篩選（還沒有立題的事項第 6 項；V-1～V-9 全部照建議裁決，條文是 D-138）：比對目前階段的期限，`dueFrom` 含、`dueTo` 不含 |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
 

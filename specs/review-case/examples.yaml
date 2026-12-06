@@ -872,6 +872,85 @@ examples:
       result: SUCCESS
       output: { "content[caseId=${c}]": { status: REREVIEW_IN_PROGRESS, dueAt: "2026-12-03T23:59:59Z", projectionType: METADATA_ONLY } }
 
+  # ---------- ListReviewCases：到期日區間（D-138） ----------
+  # 準備步驟給的期限：初審 2026-11-26T23:59:59Z，複審 2026-12-03T23:59:59Z。
+
+  - name: due_range_lists_an_initial_deadline_inside_the_range
+    basis: [RC-LST-11]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", dueFrom: "2026-11-26T00:00:00Z", dueTo: "2026-11-27T00:00:00Z" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: INITIAL_REVIEW_IN_PROGRESS, dueAt: "2026-11-26T23:59:59Z" } }
+
+  - name: due_range_leaves_out_a_deadline_outside_the_range
+    basis: [RC-LST-11]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", dueFrom: "2026-11-27T00:00:00Z", dueTo: "2026-12-01T00:00:00Z" } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  # 複審中比對的是複審期限，不是初審期限（RC-LST-08）。
+  - name: due_range_uses_the_rereview_deadline_in_rereview
+    basis: [RC-LST-11]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", dueFrom: "2026-12-03T00:00:00Z", dueTo: "2026-12-04T00:00:00Z" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: REREVIEW_IN_PROGRESS, dueAt: "2026-12-03T23:59:59Z" } }
+
+  - name: due_range_ignores_the_initial_deadline_in_rereview
+    basis: [RC-LST-11]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", dueFrom: "2026-11-26T00:00:00Z", dueTo: "2026-11-27T00:00:00Z" } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  # 只給一端時另一端不限。
+  - name: due_range_with_only_an_upper_end
+    basis: [RC-LST-11]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", dueTo: "2026-11-27T00:00:00Z" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: INITIAL_REVIEW_IN_PROGRESS } }
+
+  # dueFrom 含、dueTo 不含：期限剛好等於 dueTo 時不列出，等於 dueFrom 時列出。
+  - name: due_range_excludes_its_upper_end
+    basis: [RC-LST-11]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", dueTo: "2026-11-26T23:59:59Z" } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  - name: due_range_includes_its_lower_end
+    basis: [RC-LST-11]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", dueFrom: "2026-11-26T23:59:59Z" } }
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: INITIAL_REVIEW_IN_PROGRESS } }
+
+  # 待複審、還沒有指派複審醫師：dueAt 是 null，給了區間就不列出。
+  - name: due_range_leaves_out_a_case_without_a_deadline
+    basis: [RC-LST-11]
+    given: [{ use: case_in_PENDING_REREVIEW }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", dueFrom: "2000-01-01T00:00:00Z" } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  - name: due_range_must_start_before_it_ends
+    basis: [RC-LST-12]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", dueFrom: "2026-11-27T00:00:00Z", dueTo: "2026-11-27T00:00:00Z" } }
+    then: { result: REJECTED, code: BAD_REQUEST }
+
+  - name: due_range_over_http
+    basis: [RC-LST-11]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when:
+      http: { method: GET, path: /review-cases, query: { batchId: "${b}", dueFrom: "2026-11-27T00:00:00+08:00", dueTo: "2026-11-28T00:00:00+08:00" } }
+      as: manager_h1
+    then:
+      result: SUCCESS
+      output: { "content[caseId=${c}]": { status: INITIAL_REVIEW_IN_PROGRESS, dueAt: "2026-11-26T23:59:59Z" } }
+
   # ---------- ListReviewCases：SYSTEM_ADMIN（D-100） ----------
 
   # 白名單（D-036、權限矩陣 §5.1）：只刪減，不補 projectName、updatedAt。
