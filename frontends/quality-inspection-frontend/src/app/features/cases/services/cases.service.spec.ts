@@ -40,6 +40,23 @@ describe('CasesService', () => {
     all.flush(empty);
   });
 
+  // D-138（RC-LST-11）
+  it('sends dueFrom and dueTo only when given', () => {
+    const empty = contractResponse('GET /review-cases', { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
+
+    service.getCases({ dueFrom: '2026-12-01T00:00:00+08:00', dueTo: '2026-12-11T00:00:00+08:00', page: 0, size: 20 }).subscribe();
+    const ranged = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
+    expect(ranged.request.params.get('dueFrom')).toBe('2026-12-01T00:00:00+08:00');
+    expect(ranged.request.params.get('dueTo')).toBe('2026-12-11T00:00:00+08:00');
+    ranged.flush(empty);
+
+    service.getCases({ page: 0, size: 20 }).subscribe();
+    const all = httpMock.expectOne(req => req.url === `${environment.apiBasePath}/review-cases`);
+    expect(all.request.params.has('dueFrom')).toBeFalse();
+    expect(all.request.params.has('dueTo')).toBeFalse();
+    all.flush(empty);
+  });
+
   // D-109（RC-LST-07）
   it('sends awaitingMyAction only when asked for the cases awaiting the actor', () => {
     const empty = contractResponse('GET /review-cases', { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });

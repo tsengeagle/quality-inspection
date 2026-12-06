@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CaseListResult, CasesService, CaseSummaryItem, CasesQueryCriteria } from '../services/cases.service';
+import { dueRangeInvalid, dueRangeQuery } from '../models/case-due-date';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { ActorContext, CanonicalActorRole } from '@core/actor-context/actor-context.model';
@@ -18,6 +19,9 @@ export interface CaseListUIState {
   batchId?: string;
   /** 專案的篩選（網址的 projectId，D-117）；沒有是全部專案 */
   projectId?: string;
+  /** 到期日區間（網址的 dueFrom、dueTo，台北的日期 YYYY-MM-DD，兩端都含；D-138） */
+  dueFromDate?: string;
+  dueToDate?: string;
   page: number;
   size: number;
 }
@@ -146,6 +150,8 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
       batchId: params['batchId'] || undefined,
       // 看不到專案篩選的人（醫師）不套用網址上的 projectId：畫面上沒有地方顯示或取消它
       projectId: this.showProjectFilter ? params['projectId'] || undefined : undefined,
+      dueFromDate: params['dueFrom'] || undefined,
+      dueToDate: params['dueTo'] || undefined,
       page: parseInt(params['page'] ?? '0', 10),
       size: parseInt(params['size'] ?? '20', 10)
     };
@@ -235,6 +241,7 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
       // D-109 第 6 點：「我的佇列」沒有按狀態時是等我處理的（RC-LST-07）；
       // 按了狀態之後是我的案件裡那個狀態的（RC-LST-06）。都由後端依登入者篩選
       awaitingMyAction: this.isAwaitingQueue ? true : undefined,
+      ...dueRangeQuery(this.uiState.dueFromDate, this.uiState.dueToDate),
       assignedToMe: this.uiState.tab === 'MY_QUEUE' && !this.isAwaitingQueue ? true : undefined,
       page: this.uiState.page,
       size: this.uiState.size
@@ -271,6 +278,20 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { projectId: projectId || null, page: null },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  /** 開始日期晚於結束日期：不送區間，畫面提示（D-138） */
+  get dueRangeInvalid(): boolean {
+    return dueRangeInvalid(this.uiState.dueFromDate, this.uiState.dueToDate);
+  }
+
+  /** 改了到期日區間 → query params 持久化；清空的一端拿掉參數。回到第一頁。 */
+  onDueRangeChange(fromDate: string, toDate: string): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { dueFrom: fromDate || null, dueTo: toDate || null, page: null },
       queryParamsHandling: 'merge'
     });
   }
