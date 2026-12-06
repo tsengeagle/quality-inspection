@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-06-d136-close-transition",
+  "decision": "D-136",
+  "reason": "D-136 收尾：GetSamplingExecuteContext 刪舊形狀 context、改回單一形狀並拿掉 transition；前端落後清單刪兩種形狀、留端點一項",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
+  ]
+}
