@@ -212,7 +212,7 @@ output_types:
 
   AuditEntry:
     - { name: id,            type: id }
-    - { name: entityType,    type: text }
+    - { name: entityType,    type: enum AuditEntityType }   # D-134
     - { name: entityId,      type: id }
     - { name: action,        type: text }
     - { name: actorUserId,   type: id }
@@ -1353,7 +1353,7 @@ usecases:
         - { name: status,                     type: enum CaseStatus }
         - { name: reviewerId,                 type: id }
         - { name: rereviewerId,               type: id }
-        - { name: medicalRecordType,          type: text }
+        - { name: medicalRecordType,          type: enum review-project.MedicalRecordType }   # D-134
         - { name: sourceCaseKey,              type: text }
         - { name: initialReviewScore,         type: decimal(2) }
         - { name: finalScore,                 type: decimal(2) }
@@ -1560,7 +1560,7 @@ usecases:
         - { name: batchId,           type: id }
         - { name: hospitalId,        type: id }
         - { name: sourceCaseKey,     type: text }
-        - { name: medicalRecordType, type: text }
+        - { name: medicalRecordType, type: enum review-project.MedicalRecordType }   # D-134
         - { name: status,            type: enum CaseStatus }
         - { name: pageMode,          type: text }
         - { name: blocked,           type: bool }
@@ -1898,7 +1898,7 @@ usecases:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§15.2" }, { decision: D-057 }]
       fields:
-        - { name: reportType,    type: text }
+        - { name: reportType,    type: enum ReportType }   # D-134
         # 操作者是 SYSTEM_ADMIN 時每一項是 ExportRowMetadata（RC-RPT-07）。
         - { name: rows,          type: "list<ExportRow>" }
         - { name: summary,       type: DashboardSummary }

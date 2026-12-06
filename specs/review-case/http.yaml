@@ -25,7 +25,7 @@ endpoints:
                 status: enum CaseStatus
                 reviewerId: 'id?'
                 rereviewerId: 'id?'
-                medicalRecordType: text
+                medicalRecordType: enum review-project.MedicalRecordType   # D-134
                 sourceCaseKey: text
                 createdAt: 'datetime?'
                 assignedAt: 'datetime?'
@@ -66,7 +66,7 @@ endpoints:
             status: enum CaseStatus
             reviewerId: 'id?'
             rereviewerId: 'id?'
-            medicalRecordType: 'text?'
+            medicalRecordType: 'enum review-project.MedicalRecordType?'   # D-134
             sourceCaseKey: 'text?'
             initialReviewScore: 'decimal?'
             finalScore: 'decimal?'
@@ -191,7 +191,7 @@ endpoints:
         batchId: id
         hospitalId: id
         sourceCaseKey: text
-        medicalRecordType: text
+        medicalRecordType: enum review-project.MedicalRecordType   # D-134
         status: enum CaseStatus
         pageMode: enum AssignmentPageMode
         blocked: boolean
@@ -232,7 +232,7 @@ endpoints:
       status: 200
       data:
         - id: id
-          entityType: text
+          entityType: enum AuditEntityType   # D-134
           entityId: id
           action: text
           actorUserId: id
@@ -489,7 +489,7 @@ endpoints:
       data:
         content:
           - id: id
-            entityType: text
+            entityType: enum AuditEntityType   # D-134
             entityId: id
             action: text
             actorUserId: id
@@ -525,7 +525,7 @@ endpoints:
       variants:
         - name: full
           data:
-            reportType: text
+            reportType: enum ReportType   # D-134
             rows:
               - caseId: id
                 projectId: id
@@ -552,7 +552,7 @@ endpoints:
             totalPages: int
         - name: metadata
           data:
-            reportType: text
+            reportType: enum ReportType   # D-134
             rows:
               - caseId: id
                 hospitalId: id
