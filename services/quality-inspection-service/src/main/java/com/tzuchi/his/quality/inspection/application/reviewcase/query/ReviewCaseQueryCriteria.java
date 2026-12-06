@@ -24,6 +24,9 @@ public class ReviewCaseQueryCriteria {
     /** D-138（RC-LST-11）：目前階段的期限的區間，dueFrom 含、dueTo 不含；null 表示那一端不限。 */
     private Instant dueFrom;
     private Instant dueTo;
+    /** D-140（RC-LST-13）：建立時間的區間，createdFrom 含、createdTo 不含；null 表示那一端不限。 */
+    private Instant createdFrom;
+    private Instant createdTo;
 
     public ReviewCaseQueryCriteria(String hospitalId, String projectId, String batchId,
                                     CaseStatus status, String reviewerId, String rereviewerId,
@@ -51,13 +54,22 @@ public class ReviewCaseQueryCriteria {
     public ReviewCaseQueryCriteria withHospitalId(String hospitalId) {
         return new ReviewCaseQueryCriteria(hospitalId, projectId, batchId, status,
                 reviewerId, rereviewerId, medicalRecordType, assignedToUserId, awaitingActionOfUserId, page, size)
-                .withViewerUserId(viewerUserId).withDueRange(dueFrom, dueTo);
+                .withViewerUserId(viewerUserId).withDueRange(dueFrom, dueTo).withCreatedRange(createdFrom, createdTo);
+    }
+
+    public ReviewCaseQueryCriteria withCreatedRange(Instant createdFrom, Instant createdTo) {
+        ReviewCaseQueryCriteria c = withDueRange(dueFrom, dueTo);
+        c.createdFrom = createdFrom;
+        c.createdTo = createdTo;
+        return c;
     }
 
     public ReviewCaseQueryCriteria withDueRange(Instant dueFrom, Instant dueTo) {
         ReviewCaseQueryCriteria c = withViewerUserIdOnly(viewerUserId);
         c.dueFrom = dueFrom;
         c.dueTo = dueTo;
+        c.createdFrom = createdFrom;
+        c.createdTo = createdTo;
         return c;
     }
 
@@ -65,6 +77,8 @@ public class ReviewCaseQueryCriteria {
         ReviewCaseQueryCriteria c = withViewerUserIdOnly(viewerUserId);
         c.dueFrom = dueFrom;
         c.dueTo = dueTo;
+        c.createdFrom = createdFrom;
+        c.createdTo = createdTo;
         return c;
     }
 
@@ -87,6 +101,8 @@ public class ReviewCaseQueryCriteria {
     public String getViewerUserId() { return viewerUserId; }
     public Instant getDueFrom() { return dueFrom; }
     public Instant getDueTo() { return dueTo; }
+    public Instant getCreatedFrom() { return createdFrom; }
+    public Instant getCreatedTo() { return createdTo; }
     public int getPage() { return page; }
     public int getSize() { return size; }
 }

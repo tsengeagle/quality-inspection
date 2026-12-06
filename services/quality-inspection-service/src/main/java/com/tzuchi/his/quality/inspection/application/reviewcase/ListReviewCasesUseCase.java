@@ -35,6 +35,7 @@ public class ListReviewCasesUseCase {
                                            String rereviewerId, String medicalRecordType,
                                            Boolean assignedToMe, Boolean awaitingMyAction,
                                            Instant dueFrom, Instant dueTo,
+                                           Instant createdFrom, Instant createdTo,
                                            Integer page, Integer size) {
         actor.requireAnyRole(
                 DomainRole.HOSPITAL_MANAGER, DomainRole.REVIEWER,
@@ -43,6 +44,10 @@ public class ListReviewCasesUseCase {
         // RC-LST-12（D-138）：區間要先開始才結束，在角色檢查之後
         if (dueFrom != null && dueTo != null && !dueFrom.isBefore(dueTo)) {
             throw new DomainValidationException("BAD_REQUEST", "dueFrom must be before dueTo");
+        }
+        // RC-LST-14（D-140）：同上，SYSTEM_ADMIN 也檢查
+        if (createdFrom != null && createdTo != null && !createdFrom.isBefore(createdTo)) {
+            throw new DomainValidationException("BAD_REQUEST", "createdFrom must be before createdTo");
         }
         boolean metadataOnly = actor.hasRole(DomainRole.SYSTEM_ADMIN);
 
@@ -58,7 +63,9 @@ public class ListReviewCasesUseCase {
                 // RC-LST-10（D-135）：每一筆的 awaitingMyAction 對登入者本人計算
                 .withViewerUserId(actor.getUserId())
                 // RC-LST-11（D-138）：目前階段的期限落在區間內
-                .withDueRange(dueFrom, dueTo);
+                .withDueRange(dueFrom, dueTo)
+                // RC-LST-13；RC-LST-15（D-140）：createdAt 不在 SYSTEM_ADMIN 的白名單，當成沒有給
+                .withCreatedRange(metadataOnly ? null : createdFrom, metadataOnly ? null : createdTo);
         Page<ReviewCaseSummary> raw = queryPort.findCases(criteria);
         // RC-LST-03（D-100 第 2、4 點）：SYSTEM_ADMIN 的每一筆只有白名單的欄位；兩種形狀都帶 projectionType
         List<ReviewCaseListItem> enriched = raw.getContent().stream()

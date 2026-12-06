@@ -145,6 +145,13 @@ public class ReviewCaseQueryAdapter implements ReviewCaseQueryPort, ReviewCaseAs
                 predicates.add(cb.lessThan(due, criteria.getDueTo()));
             }
         }
+        // D-140（RC-LST-13）：建立時間；是 null 的比較不成立，不列出
+        if (criteria.getCreatedFrom() != null) {
+            predicates.add(cb.greaterThanOrEqualTo(root.<Instant>get("createdAt"), criteria.getCreatedFrom()));
+        }
+        if (criteria.getCreatedTo() != null) {
+            predicates.add(cb.lessThan(root.<Instant>get("createdAt"), criteria.getCreatedTo()));
+        }
         return predicates;
     }
 
