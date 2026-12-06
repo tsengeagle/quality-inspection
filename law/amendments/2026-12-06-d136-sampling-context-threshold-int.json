@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-06-d136-sampling-context-threshold-int",
+  "decision": "D-136",
+  "reason": "D-136：抽選執行脈絡的 qualityThreshold 改成整數（SB-CTX-05）；usecases、範例 1 個加斷言新增 2 個、http 契約改兩種形狀 context / context_with_int_threshold（都標 transition: D-136）；沒有範例要凍結；前端落後清單登記 3 項",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
+  ]
+}

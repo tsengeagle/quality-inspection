@@ -5722,3 +5722,40 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `frontends/quality-inspection-frontend/contract-lag.txt`
 - 草稿 `docs/harness/84-continue-initial-review-everywhere-draft.md`
 - 後續：後端（`ReviewCaseSummary`、`ReviewCaseQueryAdapter` 或 `ListReviewCasesUseCase`）；前端（`case-row-action-set`、`case-work-queue-table`、`case-list-page`、UI-009）
+
+---
+
+## D-136 — 抽選執行脈絡的 `qualityThreshold` 改成整數
+
+### Status
+
+`accepted`（2026-12-06，負責人對 `docs/harness/85-sampling-context-quality-threshold-type-draft.md` 的 G-1～G-9 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 G-n）。補上 D-134 第 8 點留下的型別。
+
+1. **型別（G-1）**：`GetSamplingExecuteContext` 的 `qualityThreshold` 改成整數。`usecases.yaml` 的輸出欄位表寫 `int`；`http.yaml` 寫 `'int?'`，因為草稿專案可以沒有品質線（D-019）。與專案明細的同名欄位（`int`，D-046）一致。
+2. **規則 SB-CTX-05（G-2）**：`qualityThreshold` 是專案目前版本的品質線（整數）；沒有品質線時是 null。
+3. **範例（G-3）**：`context_of_an_active_project_without_batches` 加斷言 `qualityThreshold: 5`；新增 `context_of_a_project_without_a_quality_threshold`（草稿專案沒給品質線時是 null）。
+4. **過渡形狀（G-4）**：照 D-094 第 10 點分三步。本修法 PR 把端點改成兩種形狀：原本的 `context` 與新的 `context_with_int_threshold`，都標 `transition: D-136`；建構 PR 改程式；收尾的修法 PR 刪掉 `context`、改回單一形狀並拿掉標記。
+5. **null 的涵蓋（G-5）**：新增經過 HTTP 的範例 `reads_a_context_without_a_quality_threshold_over_http`，讓收尾之後的涵蓋檢查觀察到 null。
+6. **`ruleSummary` 不動（G-6）**。
+7. **`api-spec.md` §9.1（G-7）**：回應範例補上 `projectStatus`、`versionNo`、`scoreSheetId`、`qualityThreshold`（數字），並寫明可為 null。
+8. **前端（G-8）**：本修法 PR 只登記 `contract-lag.txt`（`law-check` P4）。收尾之後的前端建構 PR 重新產生型別，`sampling.service.ts` 改 `number | null`，頁面在 null 時顯示「尚未提供」，單元測試的假資料改成程式真的會送的值。
+9. **分批（G-9）**：修法 PR → 後端建構 PR → 收尾的修法 PR → 前端建構 PR。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「還沒有立題」第 15 項（D-134 第 8 點）。
+- **不是缺陷**：程式照契約的 `text` 在做，不記漏網。契約寫 `text`（不可為 null）而程式在沒有品質線時送 null，因為現有範例的專案都帶品質線，經過 HTTP 沒有觀察到 null；本裁決的 `'int?'` 與第 5 點的範例一併處理。
+- **驗證**（本機，JDK 17）：`./gradlew cleanTest check` 通過，沒有範例要凍結：用例層的比對不分 `5` 與 `"5"`，型別由 HTTP 契約守；null 的兩個範例在現在的程式上本來就是 null。HTTP 契約報告 `context_with_int_threshold` 過渡中、觀察到 1 次（null 的那一筆）。`spec_lint` 照 CI 的參數通過。前端 `contract:check` 報 3 項落後（端點與兩種形狀），登記之後通過。
+- **守不到的**：前端怎麼顯示只有前端單元測試守；`ruleSummary` 裡的品質線文字與這個欄位沒有檢查一致；用例層的範例分不出整數與數字字串。
+
+### Mapping
+
+- `specs/sampling-batch/usecases.yaml`（輸出欄位表、SB-CTX-05）、`specs/sampling-batch/http.yaml`（過渡形狀）、`specs/sampling-batch/examples.yaml`
+- `docs/03-contracts/api-spec.md` §9.1
+- `frontends/quality-inspection-frontend/contract-lag.txt`
+- 草稿 `docs/harness/85-sampling-context-quality-threshold-type-draft.md`
+- 後續：後端（`SamplingExecuteContextView`、`SamplingExecuteContextResponse`、`GetSamplingExecuteContextUseCase`）；前端（`sampling.service.ts`、`sampling-execute-page.component.ts` 與兩支 spec）
