@@ -102,7 +102,7 @@ public class LocalStandaloneDemoDataSeed implements ApplicationRunner {
                 ProjectStatus.ACTIVE,
                 1,
                 true,
-                new BigDecimal("85.00"),
+                new BigDecimal("8"),   // 品質線是 1～10 的整數（RP-CRT-03、D-046）；種子繞過建立時的驗證，要自己守
                 new BigDecimal("0.50"),
                 new BigDecimal("0.50")
         );
