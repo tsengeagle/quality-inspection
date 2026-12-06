@@ -67,6 +67,8 @@ export interface ExportCriteria {
   to: string;
   /** 只有 SYSTEM_ADMIN 會帶；空白視為全部院區。 */
   hospitalId?: string;
+  /** D-139（RC-RPT-15）：只匯出這個專案；沒有是全部專案。 */
+  projectId?: string;
 }
 
 export interface ExportPageRequest extends ExportCriteria {
@@ -103,6 +105,9 @@ export class ReportExportService {
     const hospitalId = request.hospitalId?.trim();
     if (hospitalId) {
       body['hospitalId'] = hospitalId;
+    }
+    if (request.projectId) {
+      body['projectId'] = request.projectId;
     }
 
     return this.http

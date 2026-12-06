@@ -21,7 +21,7 @@
           <label class="form-label" for="dashboard-project-id">專案</label>
           <!-- D-117：用名稱選專案，送出的是 projectId -->
           <app-project-select selectId="dashboard-project-id" [value]="form.projectId" [disabled]="controlsLocked"
-                              [reloadKey]="projectListKey" (selectionChange)="onProjectChange($event)"
+                              [reloadKey]="projectListKey" [hospitalId]="projectHospitalId" (selectionChange)="onProjectChange($event)"
                               data-testid="dashboard-project"></app-project-select>
         </div>
 
@@ -29,6 +29,7 @@
           <label class="form-label" for="dashboard-hospital-id">院區（留空為全部院區）</label>
           <input id="dashboard-hospital-id" type="text" class="form-control" name="hospitalId"
                  [(ngModel)]="form.hospitalId" [disabled]="controlsLocked" placeholder="全部院區"
+                 (change)="onHospitalChange()"
                  data-testid="dashboard-hospital-input" />
         </div>
 

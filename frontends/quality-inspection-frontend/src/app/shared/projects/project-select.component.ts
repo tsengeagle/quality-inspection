@@ -32,6 +32,11 @@ export class ProjectSelectComponent implements OnInit, OnChanges, OnDestroy {
    * 值改變時重新載入，並丟掉上一個身分還沒回來的回應。
    */
   @Input() reloadKey: string | null | undefined;
+  /**
+   * D-139 第 2 點：SYSTEM_ADMIN 填的院區；有值時只列出那個院區的專案。改變時重新載入，
+   * 已選的專案不在新清單裡就改回全部專案。
+   */
+  @Input() hospitalId = '';
 
   @Output() readonly selectionChange = new EventEmitter<ProjectSelection>();
 
@@ -50,8 +55,8 @@ export class ProjectSelectComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (this.initialised && changes['reloadKey']) {
-      this.load();
+    if (this.initialised && (changes['reloadKey'] || changes['hospitalId'])) {
+      this.load(!!changes['hospitalId'] && !changes['reloadKey']);
     }
   }
 
@@ -72,15 +77,21 @@ export class ProjectSelectComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  private load(): void {
+  private load(resetIfMissing = false): void {
     this.loading?.unsubscribe();
     this.options = [];
     this.loadFailed = false;
     if (this.reloadKey === null) {
       return;
     }
-    this.loading = this.projects.listOptions().subscribe({
-      next: options => (this.options = options),
+    this.loading = this.projects.listOptions(this.hospitalId?.trim() || undefined).subscribe({
+      next: options => {
+        this.options = options;
+        if (resetIfMissing && this.value && !options.some(o => o.projectId === this.value)) {
+          // 不在這一輪變更偵測裡改父層的值（回應同步回來時會 NG0100）
+          Promise.resolve().then(() => this.selectionChange.emit({ projectId: '', label: ALL_PROJECTS_LABEL }));
+        }
+      },
       error: () => {
         this.options = [];
         this.loadFailed = true;
