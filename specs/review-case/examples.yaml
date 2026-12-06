@@ -951,6 +951,67 @@ examples:
       result: SUCCESS
       output: { "content[caseId=${c}]": { status: INITIAL_REVIEW_IN_PROGRESS, dueAt: "2026-11-26T23:59:59Z" } }
 
+  # ---------- ListReviewCases：建立時間區間（D-140） ----------
+  # 範例的時鐘從 2026-11-19T09:00:00Z 開始，案件的建立時間就是這個時間。
+
+  - name: created_range_lists_a_case_created_inside
+    basis: [RC-LST-13]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", createdFrom: "2026-11-19T00:00:00Z", createdTo: "2026-11-20T00:00:00Z" } }
+    then: { result: SUCCESS, output: { "content[caseId=${c}]": { createdAt: "2026-11-19T09:00:00Z" } } }
+
+  - name: created_range_leaves_out_a_case_created_outside
+    basis: [RC-LST-13]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", createdFrom: "2026-11-20T00:00:00Z" } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  - name: created_range_with_only_an_upper_end
+    basis: [RC-LST-13]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", createdTo: "2026-11-20T00:00:00Z" } }
+    then: { result: SUCCESS, output: { "content[caseId=${c}]": { createdAt: "2026-11-19T09:00:00Z" } } }
+
+  # createdFrom 含、createdTo 不含。
+  - name: created_range_excludes_its_upper_end
+    basis: [RC-LST-13]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", createdTo: "2026-11-19T09:00:00Z" } }
+    then: { result: SUCCESS, output: { content: [] } }
+
+  - name: created_range_includes_its_lower_end
+    basis: [RC-LST-13]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", createdFrom: "2026-11-19T09:00:00Z" } }
+    then: { result: SUCCESS, output: { "content[caseId=${c}]": { createdAt: "2026-11-19T09:00:00Z" } } }
+
+  - name: created_range_must_start_before_it_ends
+    basis: [RC-LST-14]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", createdFrom: "2026-11-20T00:00:00Z", createdTo: "2026-11-19T00:00:00Z" } }
+    then: { result: REJECTED, code: BAD_REQUEST }
+
+  # SYSTEM_ADMIN 給了也不篩選：區間外的案件照樣列出。
+  - name: admin_created_range_is_not_applied
+    basis: [RC-LST-15]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: admin, input: { batchId: "${b}", createdFrom: "2026-11-20T00:00:00Z" } }
+    then: { result: SUCCESS, output: { "content[caseId=${c}]": { status: INITIAL_REVIEW_IN_PROGRESS } } }
+
+  - name: admin_created_range_is_still_checked
+    basis: [RC-LST-14, RC-LST-15]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ListReviewCases, as: admin, input: { batchId: "${b}", createdFrom: "2026-11-20T00:00:00Z", createdTo: "2026-11-20T00:00:00Z" } }
+    then: { result: REJECTED, code: BAD_REQUEST }
+
+  - name: created_range_over_http
+    basis: [RC-LST-13]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when:
+      http: { method: GET, path: /review-cases, query: { batchId: "${b}", createdFrom: "2026-11-19T00:00:00+08:00", createdTo: "2026-11-20T00:00:00+08:00" } }
+      as: manager_h1
+    then: { result: SUCCESS, output: { "content[caseId=${c}]": { createdAt: "2026-11-19T09:00:00Z" } } }
+
   # ---------- ListReviewCases：SYSTEM_ADMIN（D-100） ----------
 
   # 白名單（D-036、權限矩陣 §5.1）：只刪減，不補 projectName、updatedAt。

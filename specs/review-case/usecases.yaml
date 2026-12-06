@@ -245,6 +245,9 @@ usecases:
       # D-138：到期日區間（RC-LST-11、RC-LST-12）。
       - { name: dueFrom,           type: datetime,        required: false }
       - { name: dueTo,             type: datetime,        required: false }
+      # D-140：建立時間區間（RC-LST-13～15）。
+      - { name: createdFrom,       type: datetime,        required: false }
+      - { name: createdTo,         type: datetime,        required: false }
       - { name: page,              type: int,             required: false }
       - { name: size,              type: int,             required: false }
     guards: [RC-G-01]
@@ -319,6 +322,23 @@ usecases:
         outcome: { result: REJECTED, code: BAD_REQUEST }
         status: decided
         source: [{ decision: D-138 }]
+      - id: RC-LST-13
+        when: 操作者不是 SYSTEM_ADMIN，createdFrom 或 createdTo 有給
+        text: 只列出 createdAt 落在區間內的案件：createdFrom 含、createdTo 不含（createdFrom <= createdAt < createdTo），只給一端時另一端不限。createdAt 是 null 的案件不列出。與其他條件同時成立
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-140 }, { decision: D-057 }]
+      - id: RC-LST-14
+        when: createdFrom 與 createdTo 都有給，而且 createdFrom 不早於 createdTo（在角色檢查之後）
+        outcome: { result: REJECTED, code: BAD_REQUEST }
+        status: decided
+        source: [{ decision: D-140 }]
+      - id: RC-LST-15
+        when: 操作者是 SYSTEM_ADMIN，輸入有 createdFrom 或 createdTo
+        text: 不採用（當成沒有給）：createdAt 不在 SYSTEM_ADMIN 的白名單，用它篩選會透露它的值（比照 RC-LST-05）。RC-LST-14 照常檢查
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-140 }, { decision: D-100 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md }, { decision: D-132 }, { decision: D-135 }]
