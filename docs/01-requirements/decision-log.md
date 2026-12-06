@@ -5921,11 +5921,11 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 1. **問題側加前端（Y-1）**：`law/coverage.txt` 加 `@problem-side`：新增的守衛（`guards/*.guard.ts`）、`shared/access/` 的服務、模型、指令，以及路由設定四個、角色來源兩個、案件列表每一列的按鈕一個，共 15 個檔案逐一列為 `grandfathered`。測試檔（`*.spec.ts`）不在問題側。
 2. **效果（Y-2）**：改到這 15 個檔案時報告列為提醒，AI 照 D-060 第 4 點先停下來問；新增守衛或權限判斷的檔案不在清單裡，`law-check` 未通過。其他前端檔案不受影響。
 3. **頁面元件本身的可見性判斷這一輪不納入（Y-3）**，要先抽成可以單獨執行的函式，另立題目。
-4. **頁面行為範例的格式（Y-4）**：新的規格種類 `kind: ui-rules`，放在 `specs-ui/<頁面>/rules.yaml`（格式見 `specs-ui/README.md`）。第一份是 `specs-ui/case-list/rules.yaml`：UI-009 §4.2.2 每一列的按鈕，規則 UI009-ROW-01～05，範例 11 列。
+4. **頁面行為範例的格式（Y-4）**：新的規格種類 `kind: ui-rules`，放在 `specs-ui/<頁面>/rules.yaml`（格式見 `specs-ui/README.md`）。第一份是 `specs-ui/case-list/rules.yaml`：UI-009 §4.2.2 每一列的按鈕，規則 UI009-ROW-01～05，範例 11 列（內容即草稿 90 附錄）。它放在下一個 PR：`law/manifest.txt` 讀 base 上的版本，本 PR 合併前 `specs-ui/` 還不是律法，修法 PR 夾帶它會被 `law-check` P4 擋下。
 5. **執行（Y-5）**：建構 PR 加轉換腳本（YAML → JSON，含格式檢查）與前端單元測試的執行器，逐列執行 `resolveCaseRowWorkAction` 與元件。
 6. **判決程式不用改（Y-6，與草稿不同）**：草稿以為 `law_check.py` 的 `legislated` 只接受 `specs/`；實際上只要求規格路徑存在於 base，`specs-ui/case-list/` 照樣可以用。`law/manifest.txt` 把 `specs-ui/` 列為 `spec`。`spec_lint` 不檢查 `specs-ui/`。
 7. **試寫之後（Y-7）**：記錄實際成本，負責人決定要不要擴大到其他頁面。
-8. **分批（Y-8）**：本修法 PR（本裁決、`coverage.txt`、`manifest.txt`、`specs-ui/`、漏網紀錄的回應）→ 建構 PR（轉換腳本與執行器；起草時查 `law/manifest.txt`，若屬於閘門就是修法）→ 修法 PR 2（`case-row-action-set` 改 `legislated`，指向 `specs-ui/case-list/`）。
+8. **分批（Y-8）**：本修法 PR（本裁決、`coverage.txt`、`manifest.txt`、`specs-ui/README.md`、漏網紀錄的回應）→ 修法 PR 2（`specs-ui/case-list/rules.yaml`）→ 建構 PR（轉換腳本與執行器；起草時查 `law/manifest.txt`，若屬於閘門就是修法）→ 修法 PR 3（`case-row-action-set` 改 `legislated`，指向 `specs-ui/case-list/`）。
 
 ### Relationship / Evidence
 
@@ -5937,6 +5937,6 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 ### Mapping
 
 - `law/coverage.txt`、`law/manifest.txt`
-- `specs-ui/README.md`、`specs-ui/case-list/rules.yaml`
+- `specs-ui/README.md`（`specs-ui/case-list/rules.yaml` 在修法 PR 2）
 - `docs/harness/12-escaped-defects.md`（E-04、E-05 的回應）、`docs/harness/25-topic-backlog.md`
 - 草稿 `docs/harness/90-frontend-problem-side-draft.md`
