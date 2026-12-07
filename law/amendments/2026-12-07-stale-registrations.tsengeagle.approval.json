@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-07-stale-registrations",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:ad3f80fbe98db4764dd854b10b489d3d4eb944e27f60e109a31a4543c6807d62",
+  "reviewed_commit": "39fff8030ecea9e3323dc164dbf54e05653bbfae",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDC6NsNWecpT/mldhWL7wVC4VC+Nrf3flVJOw65gY2w4n9KMJUwcKW2\nf9UgtlNIk0uwNy5Bg+NkZLr7OfIGzEcOAQAAAjI=\n-----END SSH SIGNATURE-----\n"
+}

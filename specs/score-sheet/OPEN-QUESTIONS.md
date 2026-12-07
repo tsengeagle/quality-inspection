@@ -23,9 +23,9 @@
 
 | 事項 | 出處 | 影響 |
 |---|---|---|
-| 建立新的草稿版本 | D-050 第 1 點、D-040 Pending | 發布後要改評分表，目前只能建立另一份評分表 |
 | 「已發布」與「已被採用」：領域模型寫已發布**且已被採用**的版本不可修改 | `domain-model.md` §5.2 | 本規格採 api-spec §8.2 的「已發布即不可修改」（SS-INV-01） |
-| 凍結（`freezeVersion`、`ScoreSheetFrozen`）與 FROZEN 狀態 | `domain-model.md` §5.2、`domain-events.md` §4.7 | 沒有定義與發布的差別；本次不處理 |
 | 三種 `scoreType` 的意義、`weight` 的數值範圍 | `domain-model.md` §5.2、D-050 第 4 點 | 屬於計分的規格 |
 | 發布時的 snapshot 與 checksum | D-011、`persistence-model.md` §5.5 | 屬於抽選與提交的規格 |
 | `visibilityRule` | D-014 | 延後至 B3/B4 |
+
+已經裁決、從上表移除的：建立新的草稿版本、凍結（`freezeVersion`、`ScoreSheetFrozen`、FROZEN 狀態）都不做；發布之後不再改版，要改就建立新的專案（D-094 第 1、2 點）。

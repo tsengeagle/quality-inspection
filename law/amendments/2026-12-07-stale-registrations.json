@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-07-stale-registrations",
+  "decision": "none",
+  "reason": "不改規則的登記整理（DDD 對照報告 docs/review/ddd-spec-reconciliation-2026-12-07.md 第六節的四處）：score-sheet 與 review-project 的 OPEN-QUESTIONS.md 還把 D-094 第 1、2 點已裁決不做的「建立新的草稿版本」「凍結」列為未決；review-submission/model.yaml 附件的出處寫成 D-085 第 11 點（原文是第 12 點）；specs/README.md 的現況表還寫改派、修正、不經複審結案、取消、退回沒有立法（已由 D-080～D-083 立法）；sampling-batch/model.yaml 的 deferred_transitions 只列 SAMPLING→FAILED，補上 state-machine §5.2 的另外兩列（仍是延後，沒有任何行為會產生 FAILED）。規則、範例、程式都沒有改",
+  "drafted_by": "claude-code",
+  "paths": [
+    "specs/README.md",
+    "specs/review-project/",
+    "specs/review-submission/",
+    "specs/sampling-batch/",
+    "specs/score-sheet/"
+  ]
+}
