@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-07-d144-unruled-behaviours",
+  "decision": "D-144",
+  "reason": "D-144：程式有做、規格沒有規則的五項，照程式現況補規則與範例。案件補 initialFixedBy、initialFixedSubmissionId 兩個屬性與 RC-INV-09（updatedAt 何時推進）；RC-SND-S2 改寫（手工送複審的事件帶 initialScore、detail 是 trigger manual）；新增八條稽核 detail 的規則（RC-FIX-S6、RC-ARR-S3、RC-RRR-S4、RC-RVI-S4、RC-RVR-S5、RC-DRF-S4、RC-RDR-S3、RP-BND-S3）與 RC-FIX-S7；AuditEntry 補 actorUserName；13 個新範例在現有程式上通過。不用改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/",
+    "specs/review-project/"
+  ]
+}

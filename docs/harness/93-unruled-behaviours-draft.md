@@ -8,6 +8,8 @@
 
 這五項都是照程式現況補規則，所以有「對照權威文件」一節（D-128）。沒有找到程式違反已立法規則的地方，不記漏網。
 
+**裁決之後的更正（起草修法 PR 時發現）**：下面第三節說「範例的時鐘是固定的，`updatedAt` 看不出推進」，不對。範例可以用 `advance` 推進時鐘（既有範例 `lifecycle_records_when_each_event_occurred` 就在用），我起草時沒有查到。修法 PR 因此把 `updatedAt` 的推進與不推進寫成四個範例，只有「不倒退」與「交易失敗時回復」留在 `not_covered`。這比裁決的 M-3 選項 A（整條寫進 `not_covered`）守得多，規則的內容沒有變。另外實測到：手工送複審的 `{"trigger":"manual"}` 在結案前被遮罩，結案後才看得到。
+
 ## 查到的事實（2026-12-07，`main` = `a1d3a39`）
 
 「實測」是在 `specs/review-case/examples.yaml` 暫時加範例、執行 `AcceptanceExamplesTest`、讀失敗訊息裡的實際值，再還原檔案。其餘是讀程式，沒有實測。

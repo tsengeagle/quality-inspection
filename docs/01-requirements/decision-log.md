@@ -6012,3 +6012,42 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/02-ddd/domain-events.md` §5.3、§6.1、§9.1；`docs/02-ddd/domain-model.md` §5.4、§5.5；`docs/02-ddd/permission-matrix.md` §5、§8
 - `docs/03-contracts/api-spec.md` §4.2；`docs/03-contracts/persistence-model.md` §8.2；`docs/04-testing/test-scenarios.md`（TS-RV-002、TS-RV-004）
 - `docs/harness/25-topic-backlog.md`、草稿 `docs/harness/92-ddd-reconciliation-rulings-draft.md`
+
+## D-144 — 程式有做、規格沒有規則的五項：固定者、手工送複審的事件、`updatedAt`、幾種稽核 `detail`、`AuditEntry` 的欄位
+
+### Status
+
+`accepted`（2026-12-07，負責人對 `docs/harness/93-unruled-behaviours-draft.md` 的 M-1～M-7：「全部照建議；M4 另外盤點補完」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 M-n）。這幾條都是照程式現況立法，草稿已對照權威文件（D-128）。
+
+1. **固定者與被固定的提交（M-1 選 A）**：案件有 `initialFixedBy`、`initialFixedSubmissionId` 兩個屬性（D-054 第 2 點），固定時寫入（RC-FIX-S7）。沒有任何查詢輸出它們；看得到的是稽核紀錄 `INITIAL_REVIEW_FIXED`：操作者是固定的醫師，`detail` 是 `{"submissionId":…}`（RC-FIX-S6）。
+2. **手工送複審的事件（M-2 選 A）**：`ReviewCaseEscalatedToRereview` 帶有 `caseId`、`projectId`、`initialScore`（固定的初審分數）；`triggeredBySubmissionId`、`qualityThreshold` 沒有值；稽核 `detail` 是 `{"trigger":"manual"}`（改寫 RC-SND-S2）。
+3. **`updatedAt` 何時推進（M-3 選 A）**：案件或它的任何一份提交有成功的變更時，推進到當時的時間，不倒退；被拒絕的操作（包括內容相同的草稿回 `NO_CHANGES`）不改變它（RC-INV-09，出處 D-037）。草稿原本說範例看不出來，起草修法時發現範例可以推進時鐘（`advance`），所以推進與不推進都寫成範例；不倒退與交易失敗時回復仍然做不出範例，寫進 `not_covered`。`UpdatedAtContractIntegrationTest` 不列為律法路徑（沒有選 B）。
+4. **稽核 `detail` 的內容（M-4 選 A，其餘另外立題）**：這一輪補五種。
+   - 初審修正：新提交的 `REVISED` 是 `{"caseId":…,"oldSubmissionId":…,"stage":"INITIAL","revisionNo":…}`（RC-RVI-S4）。
+   - 複審修正：案件的 `REREVIEW_REVISED` 是 `{"newSubmissionId":…,"oldSubmissionId":…,"rereviewScore":…,"finalScore":…}`；新提交的 `REVISED` 同上，`stage` 是 `REREVIEW`（RC-RVR-S5）。
+   - 複審指派與改派：見第 5 點。
+   - 綁定評分表：`SCORE_SHEET_BOUND` 是 `{"scoreSheetId":…}`，值是評分表版本 id（RP-BND-S3）。
+   - 保存草稿：提交的 `DRAFT_SAVED` 是 `{"caseId":…,"totalScore":…}`，初審與複審相同（RC-DRF-S4、RC-RDR-S3）。
+   - 其餘稽核 action 的 `detail` 另外盤點、逐一實測之後補齊（題目清單第 26 題）。
+5. **複審指派的 `detail` 不帶 `dueAt`（M-5 選 A）**：指派是 `{"rereviewerId":…}`（RC-ARR-S3），改派是 `{"rereviewerId":…,"reassignment":true}`（RC-RRR-S4）。事件本身有 `dueAt`。與初審指派（`ASSIGNED` 的 `detail` 有 `dueAt`）不一致，照現況保留。
+6. **`AuditEntry` 補上 `actorUserName`（M-6）**：`usecases.yaml` 的 `output_types.AuditEntry` 與同一個檔的 `visible_to`、`http.yaml` 一致。
+7. **分批（M-7）**：一張修法 PR，不用改程式，沒有建構 PR。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/ddd-spec-reconciliation-2026-12-07.md` 第三節第 4～8 項；題目清單第 25 題。
+- **驗證**（本機，`main` = `a1d3a39`）：新增 13 個範例、修改 1 個（`sends_to_rereview_manually` 的事件加上 `initialScore`），以 `AcceptanceExamplesTest` 在現有程式上執行通過。預期值都是實測得到的。
+- **對遮罩的觀察**（實測）：帶分數的 `detail` 與手工送複審的 `{"trigger":"manual"}` 在結案前被遮罩（RC-LCY-02、RC-AUD-02），所以那幾個範例先結案；`INITIAL_REVIEW_FIXED`、`REREVIEWER_ASSIGNED`、初審的 `REVISED` 在結案前就看得到。這一點沒有另立規則。
+- **與既有裁決的關係**：第 1 點補上 D-054 第 2 點在規格裡缺的兩個屬性；第 3 點把 D-037 第 1、2、5 點寫成不變量；第 4 點把 D-098 由建構者的測試守住的格式，其中五種改由範例守。
+- **守不到的**：第 1 點的兩個欄位本身；第 2 點「沒有值」的兩個欄位（執行器分不出 null 與沒有欄位）；第 3 點的不倒退與失敗時回復；`detail` 裡數字的格式只由範例裡出現的那幾個值守；第 4 點之外的二十種左右稽核 action。D-037 第 6 點（舊案件的 `updatedAt` 保留 null）沒有查。
+
+### Mapping
+
+- `specs/review-case/model.yaml`（兩個屬性、RC-INV-09）、`specs/review-case/usecases.yaml`（`AuditEntry`、RC-FIX-S6、RC-FIX-S7、RC-SND-S2、RC-ARR-S3、RC-RRR-S4、RC-RVI-S4、RC-RVR-S5、RC-DRF-S4、RC-RDR-S3）、`specs/review-case/examples.yaml`
+- `specs/review-project/usecases.yaml`（RP-BND-S3）
+- `docs/02-ddd/domain-events.md` §6.5、§6.6、§6.12
+- `docs/harness/25-topic-backlog.md`、草稿 `docs/harness/93-unruled-behaviours-draft.md`
