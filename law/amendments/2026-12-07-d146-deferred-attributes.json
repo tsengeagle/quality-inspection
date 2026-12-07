@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-07-d146-deferred-attributes",
+  "decision": "D-146",
+  "reason": "D-146：DDD 列了、規格與程式都沒有的四個屬性（批次的 messageLog，案件的 departmentId、reviewTargetRef、medicalRecordIdentity）登記在 deferred_behaviors，等母體來源的介接完成後再考慮。只加延後清單的文字，沒有規則與範例的變動，不用改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/",
+    "specs/sampling-batch/"
+  ]
+}

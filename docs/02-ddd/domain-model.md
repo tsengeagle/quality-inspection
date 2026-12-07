@@ -243,7 +243,7 @@ SamplingBatch:
     selectedCount: int
   ruleSnapshot: RuleSnapshot
   retryOfBatchId: BatchId?
-  messageLog:
+  messageLog:            # 延後：規格與程式都沒有，等母體來源的介接（D-146）
     - level: INFO|WARN|ERROR
       message: string
       at: datetime
@@ -306,10 +306,10 @@ ReviewCase:
   batchId: BatchId
   projectId: ProjectId
   hospitalId: HospitalId
-  medicalRecordIdentity: MedicalRecordIdentity
+  medicalRecordIdentity: MedicalRecordIdentity   # 延後（D-146）；現在以 sourceCaseKey 指向病歷
   medicalRecordType: MedicalRecordType
-  departmentId: DepartmentId
-  reviewTargetRef: ReviewTargetRef
+  departmentId: DepartmentId                     # 延後（D-146）
+  reviewTargetRef: ReviewTargetRef               # 延後（D-146）
   reviewerAssignment: ReviewerAssignment?
   rereviewerAssignment: ReviewerAssignment?
   status: CaseStatus

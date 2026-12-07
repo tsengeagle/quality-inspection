@@ -6085,3 +6085,27 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/usecases.yaml`、`specs/review-case/examples.yaml`
 - `specs/review-project/model.yaml`（RP-INV-05）、`specs/sampling-batch/usecases.yaml`（SB-EXE-S10）、`specs/score-sheet/usecases.yaml`
 - `docs/harness/25-topic-backlog.md`、草稿 `docs/harness/94-audit-detail-inventory-draft.md`
+
+## D-146 — DDD 列了、規格與程式都沒有的四個屬性：登記延後
+
+### Status
+
+`accepted`（2026-12-07，負責人：「這四個屬性納入延後清單，在母體介接完後再考慮」）
+
+### Decision
+
+1. 抽選批次的 `messageLog`，案件的 `departmentId`、`reviewTargetRef`、`medicalRecordIdentity`：`domain-model.md` 列了，規格與程式都沒有。現在不做，登記在各自規格的 `deferred_behaviors`，等母體來源的介接完成後再考慮。
+2. 這不是裁決「將來要做」，也不是「從 DDD 拿掉」；`domain-model.md` 保留這四個欄位並標上延後。
+3. 案件現在以 `sourceCaseKey` 指向病歷。`medicalRecordIdentity` 與它是不是同一件事，留到重新考慮時決定。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/ddd-spec-reconciliation-2026-12-07.md` 第三節第 12 項；題目清單「還沒有立題的事項」第 21 項的後半。
+- **不在本裁決**：同一項的前半（通知，報告第 11 項）沒有裁決，留在題目清單。
+- **守不到的**：延後清單是文字，沒有閘門檢查它與 DDD 是否一致。
+
+### Mapping
+
+- `specs/sampling-batch/model.yaml`、`specs/review-case/model.yaml`（`deferred_behaviors`）
+- `docs/02-ddd/domain-model.md`（批次與案件的主要欄位）
+- `docs/harness/25-topic-backlog.md`
