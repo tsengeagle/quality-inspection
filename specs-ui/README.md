@@ -14,6 +14,8 @@
 | `rules[]` | `id`、`text`、`source` |
 | `examples` | `columns`（欄位名稱）與 `rows`（每一列的值，順序同 `columns`）；`null` 表示沒有 |
 
-各欄位的意思寫在檔案的註解。不認得的欄位、列的長度與 `columns` 不同、`rules` 沒有被任何範例用到時，轉換腳本判為失敗（建構 PR 實作）。
+各欄位的意思寫在檔案的註解。不認得的欄位、列的長度與 `columns` 不同時，轉換腳本（`frontends/quality-inspection-frontend/tools/ui-rules/`）判為失敗。範例的列沒有規則編號，所以不檢查每條規則有沒有被範例用到。
+
+改了 `rules.yaml` 之後，在前端的目錄執行 `node tools/ui-rules/generate.js` 重新產生 `src/app/contract/ui-rules.generated.ts`；`npm run contract:check` 會比對兩者是否同步，CI 也執行它。
 
 第一份是 `case-list/`（UI-009 §4.2.2 每一列的按鈕），是試寫（D-141 第 7 點）。

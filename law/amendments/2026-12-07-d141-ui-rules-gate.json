@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-07-d141-ui-rules-gate",
+  "decision": "D-141",
+  "reason": "D-141 第 8 點的修法 PR 3：case-row-action-set.component.ts 改 legislated，指向 specs-ui/case-list/。把頁面行為規則接上 CI：package.json 的 test:contract 加 tools/ui-rules/ui-rules.test.js、contract:check 加 generate.js --check；tools/ui-rules/ 列為閘門。specs-ui/README.md 拿掉「rules 沒有被任何範例用到時判為失敗」（範例的列沒有規則編號，做不到；負責人 2026-12-07 決定）",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "frontends/quality-inspection-frontend/package.json",
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "specs-ui/"
+  ]
+}
