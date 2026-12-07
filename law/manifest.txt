@@ -85,6 +85,8 @@ frontends/quality-inspection-frontend/src/test.ts             gate
 # E2E 的型別檢查（D-099 第 5 點）、由 HTTP 契約產生前端型別的產生器與契約檢查（D-099 第 2、4、6 點；D-113）
 frontends/quality-inspection-frontend/e2e/tsconfig.json       gate
 frontends/quality-inspection-frontend/tools/contract/         gate
+# 頁面行為規則（specs-ui/）的轉換腳本與它的測試（D-141）：改弱格式檢查或 --check 的比對，產生的檔案就能與規格不同步
+frontends/quality-inspection-frontend/tools/ui-rules/         gate
 # 凍結基線
 services/quality-inspection-service/known-test-failures.txt                         baseline
 services/quality-inspection-service/src/test/resources/archunit_store/              baseline

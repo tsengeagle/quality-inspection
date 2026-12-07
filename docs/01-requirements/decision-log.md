@@ -5935,6 +5935,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **與既有裁決的關係**：修訂 D-060 第 2 點；D-127（逐檔登記）照用；D-099、D-113（前端的契約閘門）不變。
 
 - **修法 PR 2**（2026-12-06，#347 之後）：加入 `specs-ui/case-list/rules.yaml`（內容即草稿 90 附錄）。在建構 PR 之前沒有被執行。
+- **修法 PR 3**（2026-12-07，建構 PR #349 之後）：`case-row-action-set.component.ts` 改 `legislated`，指向 `specs-ui/case-list/`。CI 接上：`test:contract` 加轉換腳本的測試，`contract:check` 加 `generate.js --check`（產生的檔案與 `specs-ui/` 不同步就失敗）；`tools/ui-rules/` 列為閘門。`specs-ui/README.md` 拿掉「`rules` 沒有被任何範例用到時判為失敗」：範例的列沒有規則編號，做不到（負責人 2026-12-07 決定拿掉）。
 
 ### Mapping
 

@@ -1,7 +1,7 @@
 # 問題側涵蓋清單（D-060）。本檔是律法（gate，位於 law/ 底下），修改需要修法紀錄與簽章。
 # 判決程式讀 base 上的版本；格式見 harness-core/README.md「問題側涵蓋清單」。
 #
-#   legislated     已立法：有 specs/ 底下的規格與可執行範例
+#   legislated     已立法：有 specs/（前端是 specs-ui/，D-141）底下的規格與可執行範例
 #   grandfathered  未立法但暫准：D-060 啟用時已存在的範圍。照常通過，law-check 報告列為提醒
 #   清單以外       問題側的新範圍：law-check 未通過。要先立法，或以修法把它列進本檔
 #
@@ -353,4 +353,4 @@ frontends/quality-inspection-frontend/src/app/shared/access/has-permission.direc
 frontends/quality-inspection-frontend/src/app/shared/access/has-role.directive.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
 frontends/quality-inspection-frontend/src/app/core/actor-context/actor-role.resolver.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
 frontends/quality-inspection-frontend/src/app/core/actor-context/actor-context.service.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/components/case-row-action-set/case-row-action-set.component.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/components/case-row-action-set/case-row-action-set.component.ts  legislated  specs-ui/case-list/
