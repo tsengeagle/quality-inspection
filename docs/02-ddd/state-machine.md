@@ -67,7 +67,7 @@ ReviewCaseStatus:
 | RETURNED | cancel | CANCELLED | D-080：未結案 |
 | INITIAL_REVIEW_COMPLETED | fixInitialReview（score ≤ threshold 或 threshold 為 null） | INITIAL_REVIEW_COMPLETED | D-054：狀態不變，記下 `initialFixedAt`／`initialFixedBy`／`initialFixedSubmissionId`；等 manager 派複審或結案 |
 | INITIAL_REVIEW_COMPLETED | fixInitialReview（score > threshold） | PENDING_REREVIEW | D-031／D-054：以固定結果自動進複審；提交時不執行此轉移 |
-| INITIAL_REVIEW_COMPLETED | managerAssignRereviewer | PENDING_REREVIEW | D-031：初審已固定，manager 手工派複審 |
+| INITIAL_REVIEW_COMPLETED | sendToRereview | PENDING_REREVIEW | D-031、D-069：初審已固定，manager 手工送複審（`SendToRereview`）；指派複審醫師是另一個操作（`AssignRereviewer`），在 `PENDING_REREVIEW` 進行 |
 | INITIAL_REVIEW_COMPLETED | managerCloseCase | CLOSED | D-031：初審已固定且不需複審，manager 手工結案 |
 | INITIAL_REVIEW_COMPLETED | cancel | CANCELLED | D-080：未結案 |
 | PENDING_REREVIEW | startRereview | REREVIEW_IN_PROGRESS | 僅 assigned rereviewer |
@@ -266,7 +266,7 @@ stateDiagram-v2
 ## DD-03 固定操作 guard
 
 初審已提交且未固定、案件未 CLOSED／CANCELLED，經既有角色／scope／ownership 驗證的目前有效 submission 提交醫師才可固定。無有效提交、DRAFT、SUPERSEDED、actor 不符或 terminal case 均拒絕。固定不是新狀態 enum；成功後禁止直接修改及 revision，並依 §3.2 處理後續流向。
-固定與 revision 競爭須在一致的有效版本上判斷：revision 先完成時不可再固定舊版；固定先完成時 revision 拒絕。不得出現同一結果既固定又成功修訂。重複固定的回應語意 UNKNOWN，不預設冪等成功或特定拒絕碼。
+固定與 revision 競爭須在一致的有效版本上判斷：revision 先完成時不可再固定舊版；固定先完成時 revision 拒絕。不得出現同一結果既固定又成功修訂。重複固定回 `INVALID_STATE_TRANSITION`，不視為成功，不改變已固定的內容（D-054 第 7 點）。
 
 
 ## D-034 複審獨立 Close Command 對齊

@@ -140,8 +140,7 @@
 
 ### 發布條件
 
-* `activate()` 成功
-* 專案狀態由非啟用轉為啟用
+* `activate()` 成功；專案原本就是啟用時也發（D-090 第 3 點：沒有變更的成功也發事件）
 
 ### 最低必要欄位（D-090）
 
@@ -256,6 +255,8 @@
 ---
 
 ## 4.7 `ScoreSheetFrozen`
+
+> **不做（D-094 第 2 點）**：`freezeVersion` 不做，發布之後不再改版，沒有這個事件。以下是原本的設計，保留供對照。
 
 ### Emitted By
 
@@ -1024,7 +1025,6 @@
   "caseId": "RC-001",
   "stage": "INITIAL",
   "revisionNo": 2,
-  "triggeredBy": "DOC-123",
   "occurredAt": "2026-04-02T07:00:00Z"
 }
 ```
@@ -1072,8 +1072,8 @@
 ```text
 ReviewCaseAssigned -> InitialReviewStarted
 -> ReviewSubmissionSubmitted -> InitialReviewCompleted
--> 初審固定業務事實（事件技術名稱 unknown）
--> 依固定結果判定無需複審 -> manager 正式結案 -> ReviewCaseClosed
+-> InitialReviewFixed（D-054）
+-> 依固定結果判定無需複審 -> manager 正式結案 -> CaseClosedWithoutRereview（D-080）
 ```
 初審分數 ≤ threshold 或 threshold 為 null 不強制複審；manager 仍可在固定後手工派複審（D-019／031）。初審提交與固定均不自動結案。
 
@@ -1081,14 +1081,14 @@ ReviewCaseAssigned -> InitialReviewStarted
 
 ```text
 ReviewSubmissionSubmitted(INITIAL) -> InitialReviewCompleted
--> 初審固定業務事實（事件技術名稱 unknown）
+-> InitialReviewFixed（D-054）
 -> ReviewCaseEscalatedToRereview（固定初審分數 > threshold，自動）
 -> RereviewerAssigned -> RereviewStarted
 -> ReviewSubmissionSubmitted(REREVIEW) -> RereviewCompleted
 -> 可選：ReviewSubmissionRevised（複審未固定／未結案）
 -> 原複審提交者正式結案，同時固定複審結果 -> ReviewCaseClosed
 ```
-手工派複審同樣需要固定初審；現有 `ReviewCaseEscalatedToRereview` 的閾值事件不得偽裝為手工派發。固定後才可自動推進，不得在初審提交時提前發布升級事件。
+手工送複審同樣需要固定初審，也發 `ReviewCaseEscalatedToRereview`，只帶 `caseId` 與 `projectId`（D-069；§6.5）。固定後才可自動推進，不得在初審提交時提前發布升級事件。
 複審提交後不立即發出 ReviewCaseClosed；資格不是事件已結案。
 
 ## 9.3 未結案 revision 流程
@@ -1196,13 +1196,13 @@ ReviewSubmissionSubmitted
 
 ## 14. 固定事實與事件一致性（D-031／032／033）
 
-初審提交、初審固定、複審提交、正式結案為不同業務事實。固定需可追溯，但本輪不新增事件名稱／payload；固定事實的事件技術表示為 unknown。
+初審提交、初審固定、複審提交、正式結案為不同業務事實。固定的事件是 `InitialReviewFixed`（D-054、D-069；§6.12）。
 ReviewCaseClosed 僅在成功轉 CLOSED 且複審路徑已同時固定結果後成立；任何非法提交、固定後 revision、未具資格或 actor 不符的結案均不得產生成功事件。CLOSED 之後不得出現合法 ReviewSubmissionRevised。
 事件使用 domain 正確分數，不改 D-012／020；事件衍生的使用者可見 audit／projection 仍須依 D-033 防止洩漏初審與可反推分數。固定與結案的交易、事件發布技術及相容性細節 unknown，不在本輪設計。
 
 ### DD-03 固定追溯
 
-固定必須可追溯操作者、時間及當時有效 submission；事件技術名稱／payload／發布機制仍為 UNKNOWN。不得將固定追溯要求誤寫為已存在的新事件。拒絕及 rollback 不產生成功固定或後續流向的成功事件；可見 projection 仍遵守 D-033。
+固定必須可追溯操作者、時間及當時有效 submission；事件是 `InitialReviewFixed`，帶 `caseId` 與 `submissionId`，不帶分數（D-054、D-069；§6.12）。拒絕及 rollback 不產生成功固定或後續流向的成功事件；可見 projection 仍遵守 D-033。
 
 
 ## D-034 複審獨立 Close Command 對齊

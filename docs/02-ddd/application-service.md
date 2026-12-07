@@ -35,7 +35,7 @@
 7. actor 權限驗證應在 application service 與 authorization guard 層共同執行。
 8. 系統管理員不直接介入院內抽選、分派、審查、複審業務流程。
 9. 所有處理 `ReviewCase` / `SamplingBatch` 的 use case 必須執行 `requireHospitalScope`，
-   確保 actor 所屬院所與資源院所一致（D-024）；違反時拋出 `RoleDeniedException`（`HOSPITAL_SCOPE_MISMATCH`）。
+   確保 actor 所屬院所與資源院所一致（D-024）；違反時拋出 `RoleDeniedException`（`HOSPITAL_SCOPE_MISMATCH`）。例外：`SYSTEM_ADMIN` 的讀取不受院區限制（D-047）。
 10. use case orchestration 標準順序：`requireRole` → load aggregate → `requireHospitalScope` → identity guard → domain method。
 11. 角色驗證失敗一律拋出 `RoleDeniedException`（error code: `ROLE_DENIED`，D-023），不使用 `UnauthorizedException`。
 
@@ -112,8 +112,8 @@
 
 | Use Case | 輸入 | 主要動作 |
 |---|---|---|
-| `ExecuteSamplingUseCase` | projectId, mode | 讀取有效專案版本、查母體、套條件、抽樣、建批次、建案件 |
-| `RetrySamplingBatchUseCase` | previousBatchId | 以 retry 模式建立新批次並重跑 |
+| `ExecuteSamplingUseCase` | projectId | 讀取有效專案版本、查母體、建批次、建案件。母體來源回傳的每一筆都選中；抽樣比例、排除條件、分層延後（D-086 第 6 點） |
+| `RetrySamplingBatchUseCase` | batchId（D-086 第 3 點） | 以 retry 模式建立新批次並重跑 |
 | `PreviewSamplingPopulationUseCase` | projectId | 預估母體 / 符合 / 排除件數，不正式建批次 |
 | `ExportSamplingBatchResultUseCase` | batchId | 匯出抽選結果 |
 | `GetSamplingBatchDetailUseCase` | batchId | 查詢批次詳情與執行訊息 |
@@ -128,7 +128,7 @@
   - 同步查詢模式
   - 批次匯入模式
 - 建立 `SamplingBatch`
-- 依 `SamplingPolicy` 執行抽樣
+- 依 `SamplingPolicy` 執行抽樣（延後：目前每一筆都選中，`samplingPolicy` 固定 `MANUAL`；D-086 第 6、8 點）
 - 建立 `ReviewCase`
 - 寫 audit / outbox / integration event
 
@@ -155,8 +155,8 @@
 | `AssignReviewCaseUseCase` | caseId, reviewerId, dueAt | 指派初審醫師與期限 |
 | `ReassignReviewCaseUseCase` | caseId, reviewerId, dueAt | 改派初審醫師 |
 | `StartInitialReviewUseCase` | caseId, reviewerId | 驗證指派關係後進入初審中 |
-| `SaveInitialReviewDraftUseCase` | caseId, reviewerId, answers, comment, attachments | 保存初審草稿 |
-| `SubmitInitialReviewUseCase` | caseId, submissionId | 正式提交初審，交由 domain 決定是否進複審 |
+| `SaveInitialReviewDraftUseCase` | caseId, reviewerId, answers, comment（附件延後，D-085 第 12 點） | 保存初審草稿 |
+| `SubmitInitialReviewUseCase` | caseId（不帶 `submissionId`，D-058 第 2 點） | 正式提交初審，交由 domain 決定是否進複審 |
 | `ReturnInitialReviewUseCase` | caseId, actorId, reason | 將初審中案件退回 |
 | `CancelReviewCaseUseCase` | caseId, actorId, reason | 取消尚未結案案件 |
 
@@ -204,7 +204,7 @@
 | `AssignRereviewerUseCase` | caseId, rereviewerId, dueAt | 指派複審醫師 |
 | `ReassignRereviewerUseCase` | caseId, rereviewerId, dueAt | 改派複審醫師 |
 | `StartRereviewUseCase` | caseId, rereviewerId | 驗證指派關係後進入複審中 |
-| `SaveRereviewDraftUseCase` | caseId, rereviewerId, answers, comment, attachments | 保存複審草稿 |
+| `SaveRereviewDraftUseCase` | caseId, rereviewerId, answers, comment（附件延後，D-085 第 12 點） | 保存複審草稿 |
 | `SubmitRereviewUseCase` | caseId, submissionId | 正式提交複審，不自動結案／固定（D-032） |
 
 ### 8.1 orchestration 重點
@@ -245,8 +245,8 @@
 
 | Use Case | 輸入 | 主要動作 |
 |---|---|---|
-| `ReviseInitialReviewUseCase` | submissionId, reviewerId, revisedAnswers, comment, attachments | 驗證未結案且 reviewer 為原審查醫師後建立新 revision |
-| `ReviseRereviewUseCase` | submissionId, rereviewerId, revisedAnswers, comment, attachments | 驗證未結案且 rereviewer 為複審醫師後建立新 revision |
+| `ReviseInitialReviewUseCase` | submissionId, reviewerId, revisedAnswers, comment（附件延後，D-085 第 12 點） | 驗證未結案且 reviewer 為原審查醫師後建立新 revision |
+| `ReviseRereviewUseCase` | submissionId, rereviewerId, revisedAnswers, comment（附件延後，D-085 第 12 點） | 驗證未結案且 rereviewer 為複審醫師後建立新 revision |
 | `GetRevisionHistoryUseCase` | caseId | 查詢 revision 歷程 |
 | `GetCaseLifecycleUseCase` | caseId | 查詢案件生命週期與狀態變化 |
 
@@ -325,7 +325,7 @@ revision_orchestration_rules:
 * 依 D-033，actor 為同案複審醫師時，初審 `answers`、`comment`、`totalScore` 全生命週期遮罩；不依是否存在 SUBMITTED 複審解除。
 * 遮罩為 application / view-level 操作，不改 domain 原始分數；有遮罩時使用 `maskedFields`，無遮罩仍保留既有慣例。
 * 同樣保護 case detail、list、history／compare、report／export 及 command 回應；不得提供可由複審分數與權重反推初審分數的 finalScore／preview／diff。
-* 其他角色政策維持 PM；不能以 frontend 隱藏代替 server response 保護。跨角色授權合成與精確衍生欄位清單 unknown，不得預設放行。
+* 其他角色政策維持 PM；不能以 frontend 隱藏代替 server response 保護。多角色只開放「剛好具備 `REVIEWER` 與 `REREVIEWER`」，由後端依本案身分決定採用哪一個，其他組合讀案件內容一律 `ACCESS_DENIED`（D-107）。
 
 ### 11.1 原則
 
@@ -442,8 +442,8 @@ application service 可透過下列 adapter 協作：
 
 若與其他文件衝突，應優先檢查：
 
-1. 需求書
-2. decision log
+1. decision log
+2. 需求書
 3. permission matrix
 4. domain model
 5. state machine
@@ -452,21 +452,21 @@ application service 可透過下列 adapter 協作：
 
 ## 17. 固定與正式結案 orchestration（D-031／032）
 
-初審固定為獨立業務操作，僅目前有效初審結果的合法提交醫師可執行（DD-03），use case 技術名稱 UNKNOWN；不得把 submit 當固定。application service 協調有效初審 submission 與 Case guard，固定後才依 D-019 分支自動進複審，或允許 manager 手工派複審／不需複審時結案。
+初審固定為獨立業務操作，僅目前有效初審結果的合法提交醫師可執行（DD-03），use case 是 `FixInitialReview`（D-054、D-069）；不得把 submit 當固定。application service 協調有效初審 submission 與 Case guard，固定後才依 D-019 分支自動進複審，或允許 manager 手工派複審／不需複審時結案。
 複審正式結案為提交後獨立 Close Command（D-034）：驗證角色、hospital scope、原複審提交者身份、合法有效提交及既有阻擋條件，交由 ReviewCase 執行結案規則，同時固定尚未固定的複審結果。沒有合法提交、actor 不符、已取消等拒絕不得寫成功事件。
-所有 revision 保留 D-004 append-only 與 D-005 Case 主狀態不變；固定後拒絕。複審正式結案的 binding 見 D-053；use case 技術名稱 unknown。
+所有 revision 保留 D-004 append-only 與 D-005 Case 主狀態不變；固定後拒絕。複審正式結案的 binding 見 D-053；use case 是 `CloseRereview`（D-069）。
 
 ## DD-03 固定協調契約
 
 從可信 actor context 取得操作者，驗證既有角色／院所 scope／ownership、非 terminal case、目前有效 INITIAL submission 已合法提交且未固定，再執行固定。不得相信 client 自報操作者或以指派身份取代有效結果提交者。
-成功須一致保存固定事實、操作者、時間及有效 submission 關聯，並以同一固定結果依 D-031 判斷流向。revision、固定、進複審與結案競爭時須重新確保 guard 成立；失敗／rollback 不留下成功固定、升級、結案或其成功事件。無需複審時仍由 manager 另行正式結案。交易邊界與事件發布機制 UNKNOWN，不指定新 use case 名稱。
+成功須一致保存固定事實、操作者、時間及有效 submission 關聯，並以同一固定結果依 D-031 判斷流向。revision、固定、進複審與結案競爭時須重新確保 guard 成立；失敗／rollback 不留下成功固定、升級、結案或其成功事件。無需複審時仍由 manager 另行正式結案。交易邊界與事件發布機制 UNKNOWN；use case 是 `FixInitialReview`。
 
 
 ## D-034 複審獨立 Close Command 對齊
 
 Close Command 與 submit 分開接受業務意圖，不因提交成功自行呼叫 close。從可信 actor context 驗證既有 REREVIEWER、hospital scope 與目前有效合法複審結果的提交責任；不得相信 client 自報身份或僅查 assignment／歷史提交。
 執行時重新驗證固定初審、case／stage、合法 SUBMITTED、有效版本與既有阻擋條件；過期目標不得自動換新版。協調固定尚未固定的複審結果、依固定初審及既有發布版本權重計分、有效引用、CLOSED 與成功事件的一致性。close／revision 競爭與保存／事件失敗不得留下部分成功。無需複審的 manager 結案沿用獨立路徑，不形成複審 manager 簽核。
-成功、拒絕與後續查詢均維持 D-033，不能在 close ack 或錯誤內容暴露初審或可反推值。binding 與重試回應見 D-053（重複結案回 `CASE_TERMINAL`）；use case 技術名稱、版本 token、交易／鎖定／事件技術 UNKNOWN（並行競爭依 D-045）。
+成功、拒絕與後續查詢均維持 D-033，不能在 close ack 或錯誤內容暴露初審或可反推值。binding 與重試回應見 D-053（重複結案回 `CASE_TERMINAL`）；use case 是 `CloseRereview`（D-069）；版本 token、交易／鎖定／事件技術 UNKNOWN（並行競爭依 D-045）。
 
 
 ## D-035 歷史身份 Fail-closed 讀取契約
