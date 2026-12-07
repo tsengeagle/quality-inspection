@@ -57,7 +57,7 @@
 - 建立與維護審查專案
 - 維護抽選規則
 - 維護評分表
-- 管理專案版本與評分表版本
+- 管理專案版本與評分表版本（發布之後不再改版，要改就建立新的專案；D-094 第 1 點）
 - 發布正式 version
 - 提供 batch / case / submission 可追溯的 version 基礎
 
@@ -150,12 +150,12 @@
 
 ### 對外輸入
 - 來自 `Sampling` 的 selected case source
-- 來自 `Review Project Configuration` 的 version / snapshot 參照
+- 來自 `Review Project Configuration` 的 version 參照（案件不帶 `ruleSnapshotRef`，D-084 第 9 點）
 
 ### 對外輸出
 - 案件生命周期事件
 - submission 事件
-- final score / conclusion
+- final score（`finalConclusion` 已移除，D-084 第 9 點）
 - revision 歷程
 
 ### 上下游角色
@@ -399,7 +399,6 @@ flowchart LR
 * `sourceCaseKey`
 * `medicalRecordType`
 * `hospitalId`
-* `ruleSnapshotRef`
 
 ### 不應交換
 
