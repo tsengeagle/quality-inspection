@@ -6,8 +6,3 @@
 # 本清單只能縮短。測試變綠後，在同一個修改裡把它從清單移除。
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
-# D-142 第 2、3 點：案件生命週期找不到案件、與本案無關的醫師。由建構 PR 移除
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_lifecycle_of_an_unknown_case
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_lifecycle_for_a_reviewer_unrelated_to_the_case
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_lifecycle_for_a_rereviewer_unrelated_to_the_case
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_lifecycle_for_a_dual_role_physician_unrelated_to_the_case

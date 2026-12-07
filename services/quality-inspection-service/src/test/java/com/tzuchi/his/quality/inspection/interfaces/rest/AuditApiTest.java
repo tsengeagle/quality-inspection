@@ -26,6 +26,7 @@ class AuditApiTest {
 
     @Autowired private MockMvc mockMvc;
     @Autowired private AuditTrailJpaRepository auditRepo;
+    @Autowired private com.tzuchi.his.quality.inspection.domain.reviewcase.ReviewCaseRepository caseRepository;
 
     private final String hmToken = TestTokenFactory.hospitalManagerToken();
     private final String reviewerToken = TestTokenFactory.reviewerToken();
@@ -82,6 +83,10 @@ class AuditApiTest {
 
     @Test
     void getCaseLifecycle_returns200() throws Exception {
+        // D-142 第 2 點：案件要存在，否則是 CASE_NOT_FOUND
+        caseRepository.save(com.tzuchi.his.quality.inspection.domain.reviewcase.ReviewCase.createFromSampling(
+                "c1", "b1", "p1", "H001", "SK-001",
+                com.tzuchi.his.quality.inspection.domain.common.MedicalRecordType.OUTPATIENT));
         seedAudit("a1", "ReviewCase", "c1", "CREATED");
         seedAudit("a2", "ReviewCase", "c1", "ASSIGN_REVIEWER");
 
@@ -90,5 +95,14 @@ class AuditApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray())
                 .andExpect(jsonPath("$.data.length()").value(2));
+    }
+
+    // D-142 第 2 點（RC-G-02）
+    @Test
+    void getCaseLifecycle_unknownCase_returns404() throws Exception {
+        mockMvc.perform(get("/review-cases/no-such-case/lifecycle")
+                        .header("api-key", hmToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error.code").value("CASE_NOT_FOUND"));
     }
 }
