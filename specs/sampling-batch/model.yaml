@@ -91,3 +91,4 @@ deferred_behaviors:
   - 執行頁的 previewReady、previewStats、executing、executeFailed（目前是固定值）與顯示文字 ruleSummary、postExecuteSummary（D-086 第 10 點）
   - 批次列表依開始時間篩選（D-086 第 11 點）
   - 匯出的檔案格式（D-086 第 14 點）
+  - 批次的 messageLog（domain-model.md §5.3 列的訊息紀錄）：規格與程式都沒有，等母體來源的介接完成後再考慮（D-146）

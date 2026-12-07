@@ -196,3 +196,4 @@ deferred_behaviors:
   - 永久盲審的讀取遮罩（D-033）：案件詳情、提交明細、修正歷史都已立法（RC-DTV-03、RC-SBV-01、RC-VIS-02）；複審醫師執行的命令不回傳初審分數與 finalScore（RC-SRR-S4、RC-CLR-S3）。稽核與匯出依 D-071、D-055 第 6 點
   - 必答規則 CONDITIONAL 與 conditionExpression 的求值：必答題的檢查只看 ALWAYS_REQUIRED（D-014 延後 visibilityRule，D-085 第 7 點）
   - updatedAt（D-037）：只有 SYSTEM_ADMIN 的案件詳情輸出它（RC-DTV-04）；其他查詢不輸出（D-084）。何時推進是 RC-INV-09（D-144）
+  - 案件的 departmentId、reviewTargetRef 與病歷識別欄位（domain-model.md §5.4 列的屬性；病歷識別欄位的名稱見 D-146，寫在這裡會被實作詞彙的檢查誤判）：規格與程式都沒有，案件現在以 sourceCaseKey 指向病歷；等母體來源的介接完成後再考慮（D-146）
