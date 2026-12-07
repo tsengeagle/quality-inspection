@@ -198,7 +198,7 @@ Legend: `Y` 可執行、`C` 條件式、`N` 不可
 1. SYSTEM_ADMIN 在 UI-006/UI-011 是否允許 metadata-readonly 落地入口（目前採 N）。
 2. [Resolved D-082] `REREVIEW_IN_PROGRESS` 不得改派 rereviewer（D-055），回 `422 CASE_NOT_ASSIGNABLE`。
 3. REVIEWER / REREVIEWER 在 UI-014 的 default tab 是否固定（目前依 page spec 建議，不宣稱強制）。
-4. audit trail 入口在各頁權限是否需單獨 matrix（本版先視為 UI-010/UI-014 的 read capability）。
+4. [Resolved D-142] 稽核的兩個出口：案件生命週期開放本院的 `HOSPITAL_MANAGER`、`AUDITOR`，以及本案的 `REVIEWER`、`REREVIEWER`（與本案無關的醫師 `403 ACCESS_DENIED`）；`SYSTEM_ADMIN` 跨院區、metadata-only。稽核軌跡開放 `SYSTEM_ADMIN`、`HOSPITAL_MANAGER`、`AUDITOR`，非 `SYSTEM_ADMIN` 只看本院的紀錄。`detail` 的遮罩照 D-071。
 
 ## 10) 固定、結案與永久盲審（D-031～D-033）
 

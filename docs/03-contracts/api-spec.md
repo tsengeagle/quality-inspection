@@ -1767,7 +1767,13 @@ SYSTEM_ADMIN 也遮罩這四個欄位，且只輸出 permission-matrix §5.1 白
 * `HOSPITAL_MANAGER`
 * `AUDITOR`
 * `REVIEWER` / `REREVIEWER`：合法範圍內
-* `SYSTEM_ADMIN`：metadata only。每一筆只有 `submissionId`、`stage`、`revisionNo`、`status`、`submittedAt`、`reviewerId`、`supersededBySubmissionId`，依 `permission-matrix.md` §5.1（D-067 第 4 點）
+* `SYSTEM_ADMIN`：metadata only
+
+#### 讀取範圍（D-142）
+
+* 找不到案件：`CASE_NOT_FOUND`。
+* 院區與案件不同：`HOSPITAL_SCOPE_MISMATCH`；`SYSTEM_ADMIN` 不受院區限制。
+* 「合法範圍內」：角色只有 `REVIEWER`、`REREVIEWER` 的人，必須是本案的初審醫師或提交過本案的初審，或是本案目前的複審醫師或提交過本案的複審；否則 `ACCESS_DENIED`。同時持有 `HOSPITAL_MANAGER` 或 `AUDITOR` 的人不受這條限制。。每一筆只有 `submissionId`、`stage`、`revisionNo`、`status`、`submittedAt`、`reviewerId`、`supersededBySubmissionId`，依 `permission-matrix.md` §5.1（D-067 第 4 點）
 
 #### 列出哪些提交
 
@@ -1816,6 +1822,12 @@ SYSTEM_ADMIN 也遮罩這四個欄位，且只輸出 permission-matrix §5.1 白
 * `REVIEWER` / `REREVIEWER`：合法範圍內
 * `SYSTEM_ADMIN`：metadata only
 
+#### 讀取範圍（D-142）
+
+* 找不到案件：`CASE_NOT_FOUND`。
+* 院區與案件不同：`HOSPITAL_SCOPE_MISMATCH`；`SYSTEM_ADMIN` 不受院區限制。
+* 「合法範圍內」：角色只有 `REVIEWER`、`REREVIEWER` 的人，必須是本案的初審醫師或提交過本案的初審，或是本案目前的複審醫師或提交過本案的複審；否則 `ACCESS_DENIED`。同時持有 `HOSPITAL_MANAGER` 或 `AUDITOR` 的人不受這條限制。
+
 #### `detail` 遮罩（D-071）
 
 * 持有 `REREVIEWER` 或 `SYSTEM_ADMIN`：所有紀錄都不含 `detail`。
@@ -1847,6 +1859,11 @@ SYSTEM_ADMIN 也遮罩這四個欄位，且只輸出 permission-matrix §5.1 白
 * `size`
 
 回應是有分頁的列表（§3.7）。
+
+#### 院區（D-142）
+
+* 不是 `SYSTEM_ADMIN`：只列出登入者院區的紀錄；`hospitalId` 參數不採用。
+* `SYSTEM_ADMIN`：列出所有院區；有 `hospitalId` 時只列出那個院區的。
 
 #### `detail` 遮罩（D-071）
 

@@ -1980,6 +1980,87 @@ examples:
         ".": [content, page, size, totalElements, totalPages]
         "content[*]": [id, entityType, entityId, action, actorUserId, actorUserName, hospitalId, occurredAt]
 
+  # ---------- 生命週期與稽核軌跡的讀取範圍（D-142） ----------
+  # case_in_CLOSED：H-01 的案件，初審醫師 u-r1、複審醫師 u-rr1。
+
+  - name: rejects_lifecycle_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: GetCaseLifecycle, as: manager_h2, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_lifecycle_of_an_unknown_case
+    basis: [RC-G-02]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: GetCaseLifecycle, as: manager_h1, input: { caseId: "no-such-case" } }
+    then: { result: REJECTED, code: CASE_NOT_FOUND }
+
+  - name: rejects_lifecycle_for_a_reviewer_unrelated_to_the_case
+    basis: [RC-LCY-06]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: GetCaseLifecycle, as: reviewer2_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+
+  - name: rejects_lifecycle_for_a_rereviewer_unrelated_to_the_case
+    basis: [RC-LCY-06]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: GetCaseLifecycle, as: rereviewer2_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+
+  - name: rejects_lifecycle_for_a_dual_role_physician_unrelated_to_the_case
+    basis: [RC-LCY-06]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: GetCaseLifecycle, as: dual_role_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+
+  # 本案的醫師仍然讀得到：複審醫師沒有任何 detail（RC-LCY-01）；初審醫師的範例在上面（lifecycle_masks_scored_detail_for_the_initial_reviewer）。
+  - name: lifecycle_is_readable_by_the_rereviewer_of_the_case
+    basis: [RC-LCY-06, RC-LCY-01]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: GetCaseLifecycle, as: rereviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      absent: ["entries[*].detail"]
+
+  - name: audit_trails_list_nothing_of_another_hospital
+    basis: [RC-AUD-06]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListAuditTrails, as: manager_h2, input: { aggregateType: ReviewCase, aggregateId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { totalElements: 0 }
+
+  - name: audit_trails_do_not_take_the_requested_hospital
+    basis: [RC-AUD-06]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewCase, aggregateId: "${c}", hospitalId: H-02 } }
+    then:
+      result: SUCCESS
+      output: { totalElements: 9 }
+
+  - name: audit_trails_list_every_hospital_for_system_admin
+    basis: [RC-AUD-07]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListAuditTrails, as: admin, input: { aggregateType: ReviewCase, aggregateId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { totalElements: 9 }
+
+  - name: audit_trails_narrow_to_the_requested_hospital_for_system_admin
+    basis: [RC-AUD-07]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListAuditTrails, as: admin, input: { aggregateType: ReviewCase, aggregateId: "${c}", hospitalId: H-02 } }
+    then:
+      result: SUCCESS
+      output: { totalElements: 0 }
+
+  # u-rr1 是本案的複審醫師，之後以 AUDITOR 登入：曾經的複審醫師不得完整讀取（D-035、D-055）。
+  - name: rejects_revision_history_for_a_historical_rereviewer
+    basis: [RC-RVH-07]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: GetRevisionHistory, as: rr1_as_auditor_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ACCESS_DENIED }
+
   # ---------- ListAuditTrails：分頁（D-132，RC-AUD-05） ----------
 
   # case_in_CLOSED 的案件有 9 筆稽核紀錄；每頁 2 筆是 5 頁（無條件進位）。
@@ -4551,6 +4632,8 @@ examples:
 
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
+  - item: 「複審指派歷史不完整」時的拒絕（RC-DET-03、RC-RVH-07 的後半）
+    reason: 只透過 use case 做不出指派歷史不完整的案件（要直接改資料）；由既有的整合測試驗證（D-055、D-142）
   - rules: [RC-RVI-06, RC-RVR-07]
     # D-085：修正過之後，舊的提交是 SUPERSEDED，先被 SUBMISSION_NOT_SUBMITTED 擋下；「已提交但不是目前有效」仍做不出來
     reason: 已被取代的提交先被 SUBMISSION_NOT_SUBMITTED 擋下，要做出「已提交但不是目前有效」的提交需要直接改資料（D-083）

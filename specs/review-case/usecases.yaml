@@ -1233,6 +1233,11 @@ usecases:
         outcome: { result: REJECTED, code: ACCESS_DENIED }
         status: decided
         source: [{ doc: docs/02-ddd/permission-matrix.md, section: "§5" }]
+      - id: RC-RVH-07
+        when: 操作者只具備一個角色，是 HOSPITAL_MANAGER、AUDITOR 或 REVIEWER，而且是本案目前或曾經的複審醫師，或本案的複審指派歷史不完整（與案件詳情的 RC-DET-03 相同）
+        outcome: { result: REJECTED, code: ACCESS_DENIED }
+        status: decided
+        source: [{ decision: D-035 }, { decision: D-055 }, { decision: D-142 }, { rule: RC-DET-03 }]
       - id: RC-RVH-04
         when: 操作者剛好具備 REVIEWER 與 REREVIEWER，而且案件詳情的 RC-DET-05 成立（以這個案件判斷）
         outcome: { result: REJECTED, code: ACCESS_DENIED }
@@ -1684,8 +1689,15 @@ usecases:
     actor: { roles: [HOSPITAL_MANAGER, REVIEWER, REREVIEWER, AUDITOR, SYSTEM_ADMIN] }
     input:
       - { name: caseId, type: id, required: true }
-    guards: [RC-G-01]
+    guards: [RC-G-01, RC-G-02, RC-G-03]   # D-142：找不到案件、院區範圍
+    guard_exceptions:
+      - { guard: RC-G-03, text: SYSTEM_ADMIN 的讀取不受院區限制, status: decided, source: [{ decision: D-047 }] }
     rules:
+      - id: RC-LCY-06
+        when: 操作者具備的角色只有 REVIEWER、REREVIEWER（其中一個或兩個），而且不是本案的初審醫師、沒有提交過本案的初審，也不是本案目前的複審醫師、沒有提交過本案的複審
+        outcome: { result: REJECTED, code: ACCESS_DENIED }
+        status: decided
+        source: [{ decision: D-142 }, { doc: docs/03-contracts/api-spec.md, section: "§14.1" }, { doc: docs/02-ddd/permission-matrix.md, section: "§5" }]
       - id: RC-LCY-01
         when: 操作者持有 REREVIEWER 或 SYSTEM_ADMIN（不論同時持有哪些角色）
         text: 每一筆紀錄都沒有 detail
@@ -1765,6 +1777,18 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-092 }, { rule: RC-LCY-05 }]
+      - id: RC-AUD-06
+        when: 操作者不是 SYSTEM_ADMIN
+        text: 只列出院區等於操作者院區的紀錄；輸入的 hospitalId 不採用
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-042 }, { decision: D-142 }]
+      - id: RC-AUD-07
+        when: 操作者是 SYSTEM_ADMIN
+        text: 列出所有院區的紀錄；輸入有 hospitalId 時只列出那個院區的
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-047 }, { decision: D-142 }]
       - id: RC-AUD-05
         when: 任何查詢
         # 權威文件沒有寫出稽核軌跡的預設值與上限；數值照程式，與案件列表、抽選批次列表一致（D-132 第 2 點）。
