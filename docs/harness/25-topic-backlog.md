@@ -66,7 +66,7 @@
 19. ~~**DDD 對照：要負責人裁決業務上選哪一邊的**（`docs/review/ddd-spec-reconciliation-2026-12-07.md` 第三節第 9、10、13、14、16 項）：`ReviewCaseCreated` 事件要不要發；評分分布要不要做；`revisionNo` 的唯一性與 D-081；修正時提交者不符的錯誤代碼（`REVISION_ACTOR_MISMATCH` 或 `NOT_SUBMISSION_OWNER`）；`AUDITOR` 的多院區授權。~~：移到「還沒做完的題目」第 24 題（2026-12-07 負責人）。
 20. ~~**DDD 對照：程式有做、規格沒有規則的其餘五項**（同一份第 4～8 項）：固定者與固定的提交；手工送複審事件的兩個 null 欄位；`updatedAt` 何時推進（D-037）；幾種稽核 detail 的內容（還沒有核對）；`AuditEntry` 型別少 `actorUserName`。~~：移到「還沒做完的題目」第 25 題（2026-12-07）。
 21. **DDD 對照：DDD 寫了、規格與程式都沒有的**（同一份第 11、12 項）：四個屬性（`messageLog`、`departmentId`、`reviewTargetRef`、`medicalRecordIdentity`）已由 D-146 登記延後，等母體來源的介接完成後再考慮。**還剩通知**（待審、複審、提醒；DDD 定為外部下游，`context-map.md` §5.3）：沒有裁決。
-22. **DDD 對照：文件整理**（同一份第四、六節與第 17 項）：DDD 過期 19 處與 `application-service.md` 的權威順序已改（2026-12-07，只改 `docs/`；`context-map.md` 的 `projectVersionId` 與 `application-service.md` 的檢查順序、缺少的 §11 標題沒有動，報告標為不確定）。**還剩**：登記本身過期 4 處（在律法路徑裡，要一張修法 PR）。
+22. **DDD 對照：文件整理**（同一份第四、六節與第 17 項）：DDD 過期 19 處與 `application-service.md` 的權威順序已改（2026-12-07，只改 `docs/`；`context-map.md` 的 `projectVersionId` 與 `application-service.md` 的檢查順序、缺少的 §11 標題沒有動，報告標為不確定）。登記本身過期 4 處已由修法 #361 改完。這一項沒有剩下的工作。
 23. **評分分布**（需求書 12.6）：D-143 第 2 點裁決延後。做之前要先裁決算哪個分數、哪些案件算進去、怎麼分組、遮罩。
 24. **`AUDITOR` 看多個院區**（D-009）：D-143 第 5 點裁決現階段是登入脈絡的那一個院區；多院區等登入端能提供授權院區的清單。
 
