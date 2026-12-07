@@ -147,6 +147,12 @@ invariants:
     text: 版本發布後權重固定，不可修改
     source: [{ decision: D-020 }]
     status: decided
+  # D-145：照程式現況立的。SCORE_SHEET_BOUND 有 detail（RP-BND-S3）。
+  - id: RP-INV-05
+    text: 專案的稽核紀錄 CREATED、DRAFT_UPDATED、VERSION_PUBLISHED、ACTIVATED、DEACTIVATED 沒有 detail
+    status: decided
+    source:
+      - { decision: D-145 }
   # RP-INV-04 由抽選的 use case 執行（SB-EXE，specs/sampling-batch/）。v1 的 enforced_by 在 v2 拿掉（D-089 第 2 點）。
   - id: RP-INV-04
     text: 未啟用的專案不得執行抽選

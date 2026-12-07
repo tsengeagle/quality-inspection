@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-07-d145-audit-detail",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:b1bf00790c0983ad8bdd83f3db2d53181ae6436b7a4a26b80051845f4f35f99b",
+  "reviewed_commit": "a8a436841c5e3a9de51a75273d9140bc1ec80fd5",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDWwcwBqkqSUogSyVoYEX8UTB0JPgbrkXE59WoCdg9Hx9z3xLZJAuRz\nrav7Fdz2muHj/RoV7qC/nS/6jpMnq+cBAQAAAj4=\n-----END SSH SIGNATURE-----\n"
+}

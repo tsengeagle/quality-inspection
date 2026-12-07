@@ -115,6 +115,7 @@ usecases:
       state:
         - { id: SS-CRT-S1, text: currentVersion.status = DRAFT、versionNo = 1、沒有章節, status: decided, source: [{ decision: D-015 }, { doc: docs/03-contracts/persistence-model.md, section: "§5.5" }] }
         - { id: SS-CRT-S2, text: projectId 等於輸入, status: decided, source: [{ decision: D-015 }] }
+        - { id: SS-CRT-S3, text: "稽核 DRAFT_CREATED 的 detail 是 {\"projectId\":…}", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§2a" }] }
       emits:
         - { event: ScoreSheetDraftCreated, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§4.5" }] }
 
@@ -219,6 +220,7 @@ usecases:
           text: updateItems 以輸入整筆取代題目的所有欄位（不是只改有給的欄位）；題目留在原本的章節
           status: decided
           source: [{ decision: D-050 }]
+        - { id: SS-UPD-S5, text: "稽核 DRAFT_UPDATED 的 detail 是 {\"projectId\":…}", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§2a" }] }
       emits:
         - { event: ScoreSheetDraftUpdated, status: decided, source: [{ decision: D-050 }] }
 
@@ -258,6 +260,7 @@ usecases:
           text: 回傳的 scoreSheetVersionId 可用於把這個版本綁定到專案（D-041）
           status: decided
           source: [{ decision: D-050 }]
+        - { id: SS-PUB-S3, text: "稽核 VERSION_PUBLISHED 的 detail 是 {\"projectId\":…}", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§2a" }] }
       emits:
         - { event: ScoreSheetVersionPublished, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§4.6" }] }
 
