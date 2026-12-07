@@ -558,7 +558,7 @@ review_submission:
 
 ### 關鍵約束
 
-* unique: `(case_id, stage, revision_no)`
+* 送出過的提交（`SUBMITTED`、`SUPERSEDED`）`(case_id, stage, revision_no)` 不重複；`DRAFT` 不在此限（D-143 第 3 點，見 §8.2）
 
 ### 備註
 
@@ -739,7 +739,7 @@ review_case_read_model:
 ### 8.2 同案件同階段 revisionNo 唯一
 
 * table: `review_submission`
-* unique: `(case_id, stage, revision_no)`
+* 送出過的提交（`SUBMITTED`、`SUPERSEDED`）`(case_id, stage, revision_no)` 不重複；`DRAFT` 不在此限（D-081、D-143 第 3 點）。由規則保證（RS-INV-07），沒有資料庫的唯一約束
 
 ### 8.3 專案版本號唯一
 

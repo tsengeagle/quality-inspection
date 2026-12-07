@@ -2293,6 +2293,46 @@ examples:
           result: SUCCESS
           output: { reviewerId: u-r2, status: DRAFT, revisionNo: 1, comment: "改派後評語" }
 
+  # D-143 第 3 點：留下的舊草稿（u-r1，DRAFT，revisionNo = 1）不算進唯一性；送出過的初審只有新醫師的這一筆。
+  - name: submitted_revision_numbers_stay_unique_after_reopen_and_reassign
+    basis: [RS-INV-07, RC-STI-S5]
+    given:
+      - use: answered_case
+      - run: ReturnInitialReview
+        as: manager_h1
+        input: { caseId: "${c}", reason: "需補充病歷資料" }
+      - run: ReopenInitialReview
+        as: manager_h1
+        input: { caseId: "${c}" }
+      - run: ReassignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-r2, dueAt: "2026-11-28T23:59:59Z" }
+      - run: StartInitialReview
+        as: reviewer2_h1
+        input: { caseId: "${c}" }
+        save: { s2: submissionId }
+      - run: SaveInitialReviewDraft
+        as: reviewer2_h1
+        input:
+          caseId: "${c}"
+          answers: [{ itemId: I1, answerValue: "10" }]
+          comment: "改派後評語"
+    when: { run: SubmitInitialReview, as: reviewer2_h1, input: { caseId: "${c}" } }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetRevisionHistory
+        as: manager_h1
+        input: { caseId: "${c}" }
+        expect:
+          result: SUCCESS
+          output: { entries: [{ submissionId: "${s2}", stage: INITIAL, revisionNo: 1, reviewerId: u-r2, status: SUBMITTED }] }
+      - run: GetReviewCaseDetail
+        as: manager_h1
+        input: { caseId: "${c}" }
+        expect:
+          result: SUCCESS
+          output: { "submissions[submissionId=${s1}]": { reviewerId: u-r1, status: DRAFT, revisionNo: 1 } }
+
   # ---------- 修正（D-083） ----------
 
   - name: revises_a_submitted_initial_review

@@ -557,7 +557,7 @@ SUBMITTED、未固定、未 CLOSED，具資格不等於結案；RereviewComplete
 1. 呼叫初審 revise API
 
 ### Expected
-- 回傳 `403 REVISION_ACTOR_MISMATCH`
+- 回傳 `403 NOT_SUBMISSION_OWNER`（D-054、D-083；D-143 第 4 點）
 
 ---
 
@@ -596,7 +596,7 @@ SUBMITTED、未固定、未 CLOSED，具資格不等於結案；RereviewComplete
 1. 呼叫複審 revise API
 
 ### Expected
-- 回傳 `403 REVISION_ACTOR_MISMATCH`
+- 回傳 `403 NOT_ASSIGNED_REREVIEWER`（RC-RVR-02；D-143 第 4 點）
 
 ---
 

@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-07-d143-ddd-rulings",
+  "decision": "D-143",
+  "reason": "D-143：DDD 對照留下的五件事。新增 RS-INV-07（送出過的提交 revisionNo 不重複，DRAFT 不在此限）與一個範例；SB-EXE-S2 的出處拿掉 domain-events §6.1（ReviewCaseCreated 不採用）。評分分布延後、修正的錯誤代碼維持 NOT_SUBMISSION_OWNER、AUDITOR 的授權院區現階段是登入脈絡的院區，這三點只改文件。不用改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/",
+    "specs/review-submission/",
+    "specs/sampling-batch/"
+  ]
+}

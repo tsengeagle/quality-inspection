@@ -179,10 +179,7 @@ Accept: application/json
 | `NOT_ASSIGNED_REREVIEWER`          |         403 | 操作者不是受指派的複審醫師（開始、保存草稿、提交、修正複審；D-068） |
 | `CASE_ALREADY_CLOSED`              |         409 | 案件已結案                     |
 | `CASE_ALREADY_CANCELLED`           |         409 | 案件已取消                     |
-| `REVISION_NOT_ALLOWED`             |         422 | 目前狀態不允許 revision          |
-| `REVISION_ACTOR_MISMATCH`          |         403 | revision 發起者不是合法責任人       |
 | `SUBMISSION_NOT_OWNED_BY_ACTOR`    |         403 | submission 不屬於目前 actor    |
-| `SUBMISSION_STAGE_MISMATCH`        |         422 | submission stage 與 API 不符 |
 | `INVALID_STATE_TRANSITION`         |         409 | 非法狀態轉移                    |
 | `ROLE_DENIED`                      |         403 | 角色不符，不可執行此操作              |
 | `HOSPITAL_SCOPE_MISMATCH`          |         403 | actor 所屬院所與案件/專案院所不符      |
