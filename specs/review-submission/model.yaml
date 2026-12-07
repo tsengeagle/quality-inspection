@@ -61,4 +61,4 @@ invariants:
     source: [{ decision: D-143 }, { decision: D-081 }, { doc: docs/02-ddd/domain-model.md, section: "§5.5" }]
 
 deferred_behaviors:
-  - 附件（attachmentRefsJson）：沒有任何行為寫入，修正時也不帶到新的提交；等附件的上傳與儲存策略裁決（D-085 第 11 點）
+  - 附件（attachmentRefsJson）：沒有任何行為寫入，修正時也不帶到新的提交；等附件的上傳與儲存策略裁決（D-085 第 12 點）

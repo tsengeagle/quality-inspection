@@ -77,6 +77,8 @@ deferred_transitions:
   - { from: STARTED,               to: COLLECTING_CANDIDATES, by: beginCollect,      note: ExecuteSampling 內部的步驟 }
   - { from: COLLECTING_CANDIDATES, to: SAMPLING,              by: runSampling,       note: ExecuteSampling 內部的步驟 }
   - { from: SAMPLING,              to: COMPLETED,             by: samplingSucceeded, note: ExecuteSampling 內部的步驟 }
+  - { from: STARTED,               to: FAILED,                by: samplingFailed,    note: 同下一列；state-machine §5.2 允許三個非終點狀態都能失敗 }
+  - { from: COLLECTING_CANDIDATES, to: FAILED,                by: samplingFailed,    note: 同下一列 }
   - { from: SAMPLING,              to: FAILED,                by: samplingFailed,    note: 沒有任何行為會產生 FAILED 的批次；等母體來源的介接（D-086 第 1 點） }
 
 deferred_behaviors:
