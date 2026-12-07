@@ -81,7 +81,7 @@ Legend: `Y` 可進入、`R` 僅唯讀/有限視角、`N` 不可進入
 
 補充：
 - `SYSTEM_ADMIN` detail/revision 仍可進入，但必須 masked/metadata projection。
-- `REVIEWER` / `REREVIEWER` 不得查看超出 assignment/scope 的 case/submission。
+- `REVIEWER` / `REREVIEWER` 不得查看超出 assignment/scope 的 case/submission 內容（案件詳情、提交明細、修訂歷程、生命週期）。案件列表例外：醫師看得到本院全部的案件（RC-LST-01；D-108 第 6 點），所以上表的「self-assigned + self-submitted」指的是內容，不是列表。
 - 案件的評分表（章節與題目，`GET /review-cases/{caseId}/score-sheet`，D-101）：`HOSPITAL_MANAGER`、`AUDITOR`（院區內）與本案的 `REVIEWER`、`REREVIEWER` 可以讀；`SYSTEM_ADMIN` 不開放這一支（題目定義用 `GET /score-sheets/{scoreSheetId}/sections`，D-050 第 7 點）。題目定義不含任何人的作答、分數、評語，不受 D-033 的盲審限制，讀取不留讀取者紀錄。回應沒有專案的品質線與初審、複審的權重（D-051）。同時具備多個角色的人，只要其中一個角色符合就可以讀；這是本查詢的例外，案件內容仍照下方 D-094 第 7 點拒絕多角色（D-101 第 7 點之 1）。同時具備 `SYSTEM_ADMIN` 的人，院區照操作者的院區判斷。
 
 ---
@@ -161,7 +161,7 @@ Legend: `Y` 可執行、`C` 條件式、`N` 不可
 | saveInitialDraft (UI-012) | N | N | Y | N | N | actor/scope valid |
 | submitInitialReview (UI-012) | N | N | Y | N | N | draft valid + actor owned |
 | reviseInitialReview (UI-012) | N | N | C | N | N | actor=original submitter, result not fixed, not CLOSED/CANCELLED |
-| 固定初審（binding UNKNOWN） | N | N | C | N | N | 目前有效合法 INITIAL 提交者；未固定、非 terminal；既有 role/scope/ownership guard（DD-03） |
+| 固定初審（`FixInitialReview`，D-054） | N | N | C | N | N | 目前有效合法 INITIAL 提交者；未固定、非 terminal；既有 role/scope/ownership guard（DD-03） |
 | startRereview (UI-013) | N | N | N | Y | N | actor = assigned rereviewer; initial result fixed |
 | saveRereviewDraft (UI-013) | N | N | N | Y | N | actor/scope valid |
 | submitRereview (UI-013) | N | N | N | Y | N | draft valid + actor owned |
@@ -224,9 +224,9 @@ Legend: `Y` 可執行、`C` 條件式、`N` 不可
 > D-055（2026-11-16）：以只增不改的複審指派歷史提供負面身份證明。案件歷史完整（導入後建立的案件）且登入者不在歷史中，即為 Proven non-historical；歷史不完整仍為 UNKNOWN 並拒絕。HOSPITAL_MANAGER、AUDITOR、REVIEWER 在歷史完整的案件恢復完整讀取。每次准許完整初審讀取都記錄讀取者，讀過的人不得再被指派或改派為同案複審醫師（`422 REREVIEWER_HAS_READ_INITIAL`）。匯出不記錄讀取者，改為在案件狀態不是 `REREVIEW_IN_PROGRESS`／`CLOSED`／`CANCELLED` 時，或匯出者是該案現任／歷史複審醫師、或該案歷史不完整時，遮罩逐案初審分數與 finalScore；SYSTEM_ADMIN 不取得逐案分數。其餘規則不變。
 
 
-## D-036 — UI-010 metadata 八欄與 Lifecycle 延後邊界
+## D-036 — UI-010 metadata 欄位與 Lifecycle 延後邊界
 
-UI-010 SYSTEM_ADMIN metadata-only 僅含 `caseId`, `caseStatus`, `projectName`, `hospitalId`, `reviewerId`, `rereviewerId`, `updatedAt`, `latestRevisionSummary`。`lifecycleLatestStage` 暫移除，JSON 必須不存在，不能回 null；目前狀態使用 `caseStatus`。
+UI-010 SYSTEM_ADMIN metadata-only 僅含七欄：`caseId`, `caseStatus`, `projectName`, `hospitalId`, `reviewerId`, `rereviewerId`, `updatedAt`（原本八欄，`latestRevisionSummary` 由 D-094 第 9 點移除）。`lifecycleLatestStage` 暫移除，JSON 必須不存在，不能回 null；目前狀態使用 `caseStatus`。
 
 `updatedAt`、`latestRevisionSummary` 的值契約與實作仍未完成（UNKNOWN），目前 null 不表示已完成。不得加入 FULL-only、敏感巢狀資訊或因新增 DTO getter 自動擴大白名單。
 
@@ -237,7 +237,7 @@ UI-010 SYSTEM_ADMIN metadata-only 僅含 `caseId`, `caseStatus`, `projectName`, 
 
 ## D-037 — updatedAt 契約
 
-D-037 不授予新權限；無變更仍先驗 role／scope／status／owner／有效引用。D-035／D-033 不變；SYSTEM_ADMIN UI-010 保留 D-036 八欄，只補 updatedAt 語意，不擴大敏感內容可見性。
+D-037 不授予新權限；無變更仍先驗 role／scope／status／owner／有效引用。D-035／D-033 不變；SYSTEM_ADMIN UI-010 保留 D-036 的欄位（D-094 第 9 點之後是七欄），只補 updatedAt 語意，不擴大敏感內容可見性。
 
 
 ## D-038 — No-change API 契約補充
