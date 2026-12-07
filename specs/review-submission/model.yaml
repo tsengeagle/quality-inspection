@@ -55,6 +55,10 @@ invariants:
     text: 草稿的 totalScore：建立時是 0，保存時依作答計分（沒有作答是 0）；初審與複審相同。提交時重新計分
     status: decided
     source: [{ decision: D-085 }, { decision: D-106 }]
+  - id: RS-INV-07
+    text: 同一個案件、同一個階段，送出過的提交（SUBMITTED、SUPERSEDED）revisionNo 不重複。DRAFT 不在此限：重開後改派留下的舊草稿與新醫師的提交可以同是 1（RC-STI-S5）
+    status: decided
+    source: [{ decision: D-143 }, { decision: D-081 }, { doc: docs/02-ddd/domain-model.md, section: "§5.5" }]
 
 deferred_behaviors:
   - 附件（attachmentRefsJson）：沒有任何行為寫入，修正時也不帶到新的提交；等附件的上傳與儲存策略裁決（D-085 第 11 點）

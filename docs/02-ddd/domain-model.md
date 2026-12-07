@@ -363,7 +363,6 @@ D-084 第 9 點：`rereviewRequired`、`finalConclusion`、`ruleSnapshotRef` 沒
 
 ### Domain Events
 
-* `ReviewCaseCreated`
 * `ReviewCaseAssigned`
 * `InitialReviewStarted`
 * `InitialReviewCompleted`
@@ -420,7 +419,7 @@ ReviewSubmission:
 * 修正必須建立新 revision
 * `submittedAt` 在提交後必填
 * `totalScore` 必須依當時 score sheet snapshot 計算
-* 同一案件、同一階段、同一 `revisionNo` 不得重複
+* 同一案件、同一階段，送出過的提交（`SUBMITTED`、`SUPERSEDED`）`revisionNo` 不得重複；`DRAFT` 不在此限（D-081 重開後改派留下的舊草稿；D-143 第 3 點，RS-INV-07）
 * 結果固定後，或關聯案件為 `CLOSED`／`CANCELLED`，不得建立新 revision
 * `INITIAL` 階段 revision 僅可由原提交者在固定前發起
 * `REREVIEW` 階段 revision 僅可由合法原提交者在固定前發起

@@ -353,7 +353,7 @@
 
 * 本事件代表「被選中」
 * 不等於每個 `ReviewCase` 實體都已完成建立
-* 實際 case entity 建立後，仍可再發 `ReviewCaseCreated`
+* 案件建立時不另外發事件（D-143 第 1 點：`ReviewCaseCreated` 不採用）
 
 ### 最低必要欄位（D-067）
 
@@ -422,6 +422,8 @@
 ---
 
 ## 6.1 `ReviewCaseCreated`
+
+> **不採用（D-143 第 1 點，2026-12-07）**：建立案件時不發這個事件。抽選由批次的四個事件記錄（§5.1～§5.4），案件以 `createdAt` 與 `batchId` 追溯。以下是原本的設計，保留供對照。
 
 ### Emitted By
 
@@ -1068,7 +1070,7 @@
 ## 9.1 初審固定且無需複審時的 manager 結案流程
 
 ```text
-ReviewCaseCreated -> ReviewCaseAssigned -> InitialReviewStarted
+ReviewCaseAssigned -> InitialReviewStarted
 -> ReviewSubmissionSubmitted -> InitialReviewCompleted
 -> 初審固定業務事實（事件技術名稱 unknown）
 -> 依固定結果判定無需複審 -> manager 正式結案 -> ReviewCaseClosed

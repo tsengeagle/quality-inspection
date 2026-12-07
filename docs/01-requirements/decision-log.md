@@ -5979,3 +5979,36 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `docs/03-contracts/api-spec.md` §14.1、§14.2；`docs/02-ddd/permission-matrix.md` §9
 - `docs/harness/12-escaped-defects.md`（E-13）、`docs/harness/25-topic-backlog.md`、草稿 `docs/harness/91-read-authorization-gaps-draft.md`
 - 後續：後端建構 PR（`GetCaseLifecycleUseCase`）
+---
+
+## D-143 — DDD 對照留下的五件事：`ReviewCaseCreated`、評分分布、`revisionNo` 的唯一性、修正的錯誤代碼、`AUDITOR` 的院區
+
+### Status
+
+`accepted`（2026-12-07，負責人對 `docs/harness/92-ddd-reconciliation-rulings-draft.md` 的 K-1～K-7 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 K-n）。
+
+1. **`ReviewCaseCreated` 不採用（K-1 選 A）**：建立案件時不發事件。抽選由批次的四個事件記錄，案件以 `createdAt` 與 `batchId` 追溯。`domain-events.md` §6.1 保留標題並標為不採用；`SB-EXE-S2` 的出處拿掉 §6.1。
+2. **評分分布延後（K-2 選 B）**：需求書 12.6 列了這一項，現在不做，登記在題目清單。做之前要先裁決：算哪個分數、哪些案件算進去、怎麼分組、遮罩（D-055 第 6 點；件數少的時候分布等於逐案的分數）。
+3. **`revisionNo` 的唯一性限於送出過的提交（K-3 選 A）**：同一個案件、同一個階段，`SUBMITTED`、`SUPERSEDED` 的提交 `revisionNo` 不重複；`DRAFT` 不在此限（D-081 第 2 點留下的舊草稿）。規則 RS-INV-07。不加資料庫的唯一約束，程式不用改。修訂 `domain-model.md` §5.5 與 `persistence-model.md` §8.2 原本「一律唯一」的寫法。
+4. **修正時提交者不符的代碼維持 `NOT_SUBMISSION_OWNER`（K-4 選 A）**：照 D-053、D-054、D-083。不是受指派的複審醫師是 `NOT_ASSIGNED_REREVIEWER`。`REVISION_ACTOR_MISMATCH`、`REVISION_NOT_ALLOWED`、`SUBMISSION_STAGE_MISMATCH` 三個代碼沒有任何規則、程式或前端使用，從 `api-spec.md` §4.2 的總表拿掉。
+5. **`AUDITOR` 的授權院區（K-5 選 A）**：現階段，D-009 的「授權院區」就是登入脈絡的那一個院區，與其他角色的院區判斷相同（D-042）。一個稽核員看多個院區，要等登入端能提供授權院區的清單，登記在題目清單。
+6. **分批（K-6）**：一張修法 PR，不用改程式，沒有建構 PR。
+7. **題目清單（K-7）**：第 24 題完成；評分分布、`AUDITOR` 多院區各列一項。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/ddd-spec-reconciliation-2026-12-07.md` 第三節第 9、10、13、14、16 項；題目清單第 24 題。
+- **驗證**（本機，`main` = `dc88e65`）：新範例 `submitted_revision_numbers_stay_unique_after_reopen_and_reassign` 以 `AcceptanceExamplesTest` 執行通過（重開後改派、新醫師提交之後，修訂歷程的初審只有一筆 `revisionNo = 1`；舊草稿仍是 `DRAFT`、`revisionNo = 1`）。其餘各點是文件的修改。
+- **與既有裁決的關係**：第 3 點補上 D-081 沒有提到的不變量；第 4 點沿用 D-053、D-054、D-083，結束 D-067 留下的「要不要改用 `REVISION_ACTOR_MISMATCH`」；第 5 點釐清 D-009。
+- **守不到的**：第 1 點由抽選範例的完整事件清單守；第 3 點只有一個範例，沒有資料庫約束；第 4 點沒有閘門檢查文件裡的錯誤代碼是否存在於規格。
+
+### Mapping
+
+- `specs/review-submission/model.yaml`（RS-INV-07）、`specs/review-case/examples.yaml`、`specs/sampling-batch/usecases.yaml`（`SB-EXE-S2` 的出處）
+- `docs/02-ddd/domain-events.md` §5.3、§6.1、§9.1；`docs/02-ddd/domain-model.md` §5.4、§5.5；`docs/02-ddd/permission-matrix.md` §5、§8
+- `docs/03-contracts/api-spec.md` §4.2；`docs/03-contracts/persistence-model.md` §8.2；`docs/04-testing/test-scenarios.md`（TS-RV-002、TS-RV-004）
+- `docs/harness/25-topic-backlog.md`、草稿 `docs/harness/92-ddd-reconciliation-rulings-draft.md`

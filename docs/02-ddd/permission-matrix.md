@@ -77,7 +77,7 @@ Legend: `Y` 可進入、`R` 僅唯讀/有限視角、`N` 不可進入
 | HOSPITAL_MANAGER | hospital-only | FULL（須通過 D-035） | 條件式；UNKNOWN 拒絕 |
 | REVIEWER | self-assigned + self-submitted | FULL（within scope，須通過 D-035） | 條件式；UNKNOWN 拒絕 |
 | REREVIEWER | self-assigned + self-submitted | 合法範圍且永久盲審（D-033） | 本人複審內容可見；初審答案／分數／評語與可反推衍生資訊不可見 |
-| AUDITOR | authorized hospitals only | FULL（within authorization，須通過 D-035） | 條件式；UNKNOWN 拒絕 |
+| AUDITOR | authorized hospitals only（現階段是登入脈絡的那一個院區，D-143 第 5 點） | FULL（within authorization，須通過 D-035） | 條件式；UNKNOWN 拒絕 |
 
 補充：
 - `SYSTEM_ADMIN` detail/revision 仍可進入，但必須 masked/metadata projection。
@@ -179,7 +179,7 @@ Legend: `Y` 可執行、`C` 條件式、`N` 不可
 | metadata-only actor 請求 full detail | downgrade 為 metadata projection；隱藏敏感欄位 |
 | terminal state 下嘗試 command | 顯示 blocked reason + disabled/hidden action（不得 silent fail） |
 | CLOSED + 任一 stage revision | deny；原提交者亦不可例外修正／reopen／新提交（D-032） |
-| submission actor mismatch | deny（`REVISION_ACTOR_MISMATCH` / `SUBMISSION_NOT_OWNED_BY_ACTOR`） |
+| submission actor mismatch | deny（修正：`NOT_SUBMISSION_OWNER`；保存與提交草稿：`SUBMISSION_NOT_OWNED_BY_ACTOR`；D-143 第 4 點） |
 
 ---
 
