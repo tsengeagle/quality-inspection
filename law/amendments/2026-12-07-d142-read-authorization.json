@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-07-d142-read-authorization",
+  "decision": "D-142",
+  "reason": "D-142：三個讀取出口的授權。GetCaseLifecycle 的 guards 補上 RC-G-02（找不到案件）、RC-G-03（院區），新增 RC-LCY-06（與本案無關的醫師拒絕，回應漏網 E-13）；ListAuditTrails 新增 RC-AUD-06、RC-AUD-07（院區）；GetRevisionHistory 新增 RC-RVH-07（歷史複審身分，同 RC-DET-03）。範例 11 個，其中 4 個要改程式才會綠，列進 known-test-failures.txt，由建構 PR 移除",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "services/quality-inspection-service/known-test-failures.txt",
+    "specs/review-case/"
+  ]
+}

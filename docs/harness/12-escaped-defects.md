@@ -140,7 +140,7 @@ E-10、E-11 加起來，指出同一件事：白名單是一張表，但「哪�
 
 | # | 缺陷 | 當時的律法 | 為什麼沒被擋下 | 修正 | 對 harness 的回應 |
 |---|---|---|---|---|---|
-| E-13 | 本院、與本案無關的 `REVIEWER` 讀結案案件的生命週期（`GET /review-cases/{caseId}/lifecycle`），拿得到 `INITIAL_REVIEW_COMPLETED` 的 `detail`，裡面有初審總分。同一個人讀這個案件的詳情會被拒絕（`RC-DET-02`）。與本案無關的 `REREVIEWER` 也讀得到生命週期（沒有 detail）。`api-spec.md` §14.1 寫的是「`REVIEWER` / `REREVIEWER`：合法範圍內」 | `application/audit/` 已立法（D-071）；`RC-LCY-03` 的寫法允許這件事 | D-071 立法時照程式寫遮罩的規則，沒有對照 `api-spec.md` §14.1 與 `permission-matrix.md` §5 的醫師範圍；規格本身就允許，範例也就不會紅 | 待裁決（草稿 91 的 Z-3） | 待裁決（草稿 91 的 Z-3、Z-4） |
+| E-13 | 本院、與本案無關的 `REVIEWER` 讀結案案件的生命週期（`GET /review-cases/{caseId}/lifecycle`），拿得到 `INITIAL_REVIEW_COMPLETED` 的 `detail`，裡面有初審總分。同一個人讀這個案件的詳情會被拒絕（`RC-DET-02`）。與本案無關的 `REREVIEWER` 也讀得到生命週期（沒有 detail）。`api-spec.md` §14.1 寫的是「`REVIEWER` / `REREVIEWER`：合法範圍內」 | `application/audit/` 已立法（D-071）；`RC-LCY-03` 的寫法允許這件事 | D-071 立法時照程式寫遮罩的規則，沒有對照 `api-spec.md` §14.1 與 `permission-matrix.md` §5 的醫師範圍；規格本身就允許，範例也就不會紅 | 後端的建構 PR（D-142 第 2、3 點） | 修訂律法（D-142）：規則 RC-LCY-06 與三個被拒絕的範例；生命週期的 guards 補上 RC-G-02、RC-G-03。照程式立法時要對照權威文件，已是 D-128 的規定 |
 
 同一份草稿另外找到三處「程式是對的、規格沒有規則」（生命週期與稽核軌跡的院區、修訂歷程的歷史複審身分拒絕）。程式沒有缺陷，不記在這裡；回應是草稿 91 的 Z-1、Z-5、Z-6。
 

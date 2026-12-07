@@ -5943,3 +5943,39 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs-ui/README.md`（`specs-ui/case-list/rules.yaml` 在修法 PR 2）
 - `docs/harness/12-escaped-defects.md`（E-04、E-05 的回應）、`docs/harness/25-topic-backlog.md`
 - 草稿 `docs/harness/90-frontend-problem-side-draft.md`
+---
+
+## D-142 — 三個讀取出口的授權：案件生命週期、稽核軌跡、修訂歷程
+
+### Status
+
+`accepted`（2026-12-07，負責人對 `docs/harness/91-read-authorization-gaps-draft.md` 的 Z-1～Z-9 全部照建議裁決；Z-2、Z-3 選 A）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 Z-n）。
+
+1. **案件生命週期的院區（Z-1）**：`GetCaseLifecycle` 檢查院區範圍（RC-G-03）；`SYSTEM_ADMIN` 的讀取不受院區限制（D-047）。程式原本就這樣做，規格補上。
+2. **找不到案件（Z-2 選 A）**：`GetCaseLifecycle` 的 `caseId` 找不到案件時 `CASE_NOT_FOUND`（RC-G-02），不再回空清單。檢查順序：角色、找不到案件、院區。補上 D-071 列為「不在本裁決」的那一項。
+3. **與本案無關的醫師（Z-3 選 A）**：操作者具備的角色只有 `REVIEWER`、`REREVIEWER`（其中一個或兩個），而且不是本案的初審醫師、沒有提交過本案的初審，也不是本案目前的複審醫師、沒有提交過本案的複審時，`ACCESS_DENIED`（RC-LCY-06）。同時持有 `HOSPITAL_MANAGER` 或 `AUDITOR` 的人不受這條限制。在院區檢查之後、遮罩之前判斷。`api-spec.md` §14.1 的「合法範圍內」就是這個意思；`permission-matrix.md` §9 第 4 點的待確認項目定案。
+4. **漏網紀錄（Z-4）**：E-13 的回應是修訂律法（第 3 點的規則與範例），修正在建構 PR。
+5. **稽核軌跡的院區（Z-5）**：操作者不是 `SYSTEM_ADMIN` 時只列出院區等於操作者院區的紀錄，輸入的 `hospitalId` 不採用、也不拒絕（RC-AUD-06）；`SYSTEM_ADMIN` 列出所有院區，輸入有 `hospitalId` 時只列出那個院區的（RC-AUD-07）。程式原本就這樣做。
+6. **修訂歷程的歷史複審身分（Z-6）**：`GetRevisionHistory` 加上與案件詳情 RC-DET-03 相同的拒絕（RC-RVH-07）。程式原本就這樣做（三支查詢共用 `ReviewReadAccessPolicy`）。
+7. **範例（Z-7）**：`specs/review-case/examples.yaml` 加 11 個。第 2、3 點的 4 個一開始是紅的，照 D-066 第 5 點列進 `known-test-failures.txt`，由建構 PR 移除。「複審指派歷史不完整」做不出範例，理由寫在 `not_covered`。
+8. **文件（Z-8）**：`api-spec.md` §14.1、§14.2 與 `permission-matrix.md` §9 第 4 點同步。
+9. **分批（Z-9）**：本修法 PR → 後端建構 PR（第 2、3 點的程式）。沒有前端的工作。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/ddd-spec-reconciliation-2026-12-07.md` 第三節第 1～3、15 項；題目清單第 23 題。
+- **實測**（草稿 91）：`main` = `67f9e81` 上以暫時的驗收範例執行 `AcceptanceExamplesTest`。別院讀生命週期被拒、別院查稽核軌跡 0 筆、輸入別的院區不採用、曾經的複審醫師讀修訂歷程被拒，都是程式的現況；找不到案件回空清單、與本案無關的 `REVIEWER` 拿得到結案案件的初審總分，是這次要改的。
+- **與既有裁決的關係**：補足 D-071（當時只處理遮罩）；沿用 D-042、D-047（院區）、D-035、D-055（歷史複審身分）；RC-LCY-01～05 的遮罩規則不變。
+- **守不到的**：「複審指派歷史不完整」的拒絕沒有範例；稽核紀錄的 `hospitalId` 是 null 時的行為沒有查；多角色（含 `HOSPITAL_MANAGER` 或 `AUDITOR`）的操作者讀生命週期沒有新的規則。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`GetCaseLifecycle` 的 guards、RC-LCY-06；RC-AUD-06、RC-AUD-07；RC-RVH-07）、`specs/review-case/examples.yaml`
+- `services/quality-inspection-service/known-test-failures.txt`
+- `docs/03-contracts/api-spec.md` §14.1、§14.2；`docs/02-ddd/permission-matrix.md` §9
+- `docs/harness/12-escaped-defects.md`（E-13）、`docs/harness/25-topic-backlog.md`、草稿 `docs/harness/91-read-authorization-gaps-draft.md`
+- 後續：後端建構 PR（`GetCaseLifecycleUseCase`）
