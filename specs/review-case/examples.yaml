@@ -1391,7 +1391,7 @@ examples:
     then:
       result: SUCCESS
       emits:
-        - { event: ReviewCaseEscalatedToRereview, with: { caseId: "${c}", projectId: "${p}" } }
+        - { event: ReviewCaseEscalatedToRereview, with: { caseId: "${c}", projectId: "${p}", initialScore: "5" } }
     observe:
       - run: ListReviewCases
         as: manager_h1
@@ -4670,6 +4670,163 @@ examples:
       result: SUCCESS
       output: { submissionId: "${s1}", reviewerId: u-r1, status: DRAFT, totalScore: "20", comment: "初審評語" }
 
+  # ---------- 稽核 detail 的內容與 updatedAt（D-144） ----------
+  # 預期值都是 2026-12-07 照程式現況實測的。帶分數的 detail 在結案前被遮罩（RC-LCY-02、RC-AUD-02），所以那幾個範例先結案。
+
+  - name: fixing_is_recorded_with_the_fixed_submission
+    basis: [RC-FIX-S6]
+    given: [{ use: case_in_PENDING_REREVIEW }]
+    when: { run: GetCaseLifecycle, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[action=INITIAL_REVIEW_FIXED]": { actorUserId: u-r1, detail: '{"submissionId":"${s1}"}' }
+
+  - name: manual_escalation_is_recorded_as_manual
+    basis: [RC-SND-S2]
+    given:
+      - use: weighted_rereview_answered
+      - { run: SubmitRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", comment: "複審評語" } }
+      - { run: CloseRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}" } }
+    when: { run: GetCaseLifecycle, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[action=CASE_ESCALATED_TO_REREVIEW]": { actorUserId: u-m1, detail: '{"trigger":"manual"}' }
+
+  - name: rereviewer_assignment_is_recorded_without_the_deadline
+    basis: [RC-ARR-S3]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: GetCaseLifecycle, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[action=REREVIEWER_ASSIGNED]": { detail: '{"rereviewerId":"u-rr1"}' }
+
+  # 指派與改派的 action 相同，用發生時間分辨：改派前把時鐘推進一小時。
+  - name: rereviewer_reassignment_is_recorded_as_a_reassignment
+    basis: [RC-RRR-S4]
+    given:
+      - use: rereviewer_assigned
+      - advance: PT1H
+      - { run: ReassignRereviewer, as: manager_h1, input: { caseId: "${c}", rereviewerId: u-rr2, dueAt: "2026-12-05T23:59:59Z" } }
+    when: { run: GetCaseLifecycle, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[action=REREVIEWER_ASSIGNED,occurredAt=2026-11-19T09:00:00Z]": { detail: '{"rereviewerId":"u-rr1"}' }
+        "entries[action=REREVIEWER_ASSIGNED,occurredAt=2026-11-19T10:00:00Z]": { detail: '{"rereviewerId":"u-rr2","reassignment":true}' }
+
+  - name: revising_the_initial_review_is_recorded_on_the_new_submission
+    basis: [RC-RVI-S4]
+    given:
+      - use: low_score_completed_case
+      - run: ReviseInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}", submissionId: "${s1}", answers: [{ itemId: I1, answerValue: "3" }], comment: "修正初審" }
+        save: { n: newSubmissionId }
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewSubmission, aggregateId: "${n}" } }
+    then:
+      result: SUCCESS
+      output:
+        "content[action=REVISED]": { entityId: "${n}", actorUserId: u-r1, detail: '{"caseId":"${c}","oldSubmissionId":"${s1}","stage":"INITIAL","revisionNo":2}' }
+
+  - name: revising_the_rereview_is_recorded_on_the_case_and_the_new_submission
+    basis: [RC-RVR-S5]
+    given:
+      - use: weighted_rereview_answered
+      - { run: SubmitRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", comment: "複審評語" } }
+      - run: ReviseRereview
+        as: rereviewer_h1
+        input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "5" }], comment: "修正複審" }
+        save: { s3: newSubmissionId }
+      - { run: CloseRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s3}" } }
+    when: { run: GetCaseLifecycle, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[action=REREVIEW_REVISED]": { detail: '{"newSubmissionId":"${s3}","oldSubmissionId":"${s2}","rereviewScore":5,"finalScore":5.00}' }
+    observe:
+      - run: ListAuditTrails
+        as: manager_h1
+        input: { aggregateType: ReviewSubmission, aggregateId: "${s3}" }
+        expect:
+          result: SUCCESS
+          output:
+            "content[action=REVISED]": { entityId: "${s3}", detail: '{"caseId":"${c}","oldSubmissionId":"${s2}","stage":"REREVIEW","revisionNo":2}' }
+
+  - name: saving_the_initial_draft_is_recorded_with_the_score
+    basis: [RC-DRF-S4]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewSubmission, aggregateId: "${s1}" } }
+    then:
+      result: SUCCESS
+      output:
+        "content[action=DRAFT_SAVED]": { entityId: "${s1}", actorUserId: u-r1, detail: '{"caseId":"${c}","totalScore":20}' }
+
+  - name: saving_the_rereview_draft_is_recorded_with_the_score
+    basis: [RC-RDR-S3]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewSubmission, aggregateId: "${s2}" } }
+    then:
+      result: SUCCESS
+      output:
+        "content[action=DRAFT_SAVED]": { entityId: "${s2}", actorUserId: u-rr1, detail: '{"caseId":"${c}","totalScore":20}' }
+
+  - name: binding_a_score_sheet_is_recorded_with_the_version
+    basis: [RP-BND-S3]
+    given: [{ use: review-project.bound_project }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewProject, aggregateId: "${p}" } }
+    then:
+      result: SUCCESS
+      output:
+        "content[action=SCORE_SHEET_BOUND]": { actorUserId: u-m1, detail: '{"scoreSheetId":"${sv}"}' }
+
+  # updatedAt 只有 SYSTEM_ADMIN 的案件詳情輸出（RC-DTV-04）。準備步驟都在 09:00，推進一小時後的變更才看得出來。
+  - name: saving_a_draft_advances_the_case_updated_at
+    basis: [RC-INV-09]
+    given:
+      - use: case_in_INITIAL_REVIEW_IN_PROGRESS
+      - advance: PT1H
+      - { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "20" }], comment: "初審評語" } }
+    when: { run: GetReviewCaseDetail, as: admin, input: { caseId: "${c}" } }
+    then: { result: SUCCESS, output: { updatedAt: "2026-11-19T10:00:00Z" } }
+
+  - name: reassigning_advances_the_case_updated_at
+    basis: [RC-INV-09]
+    given:
+      - use: case_in_PENDING_INITIAL_REVIEW
+      - advance: PT1H
+      - { run: ReassignReviewCase, as: manager_h1, input: { caseId: "${c}", reviewerId: u-r2, dueAt: "2026-11-28T23:59:59Z" } }
+    when: { run: GetReviewCaseDetail, as: admin, input: { caseId: "${c}" } }
+    then: { result: SUCCESS, output: { updatedAt: "2026-11-19T10:00:00Z" } }
+
+  - name: an_unchanged_draft_does_not_advance_the_case_updated_at
+    basis: [RC-INV-09, RC-DRF-02]
+    given:
+      - use: answered_case
+      - advance: PT1H
+    when: { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "20" }], comment: "初審評語" } }
+    then: { result: REJECTED, code: NO_CHANGES }
+    observe:
+      - run: GetReviewCaseDetail
+        as: admin
+        input: { caseId: "${c}" }
+        expect: { result: SUCCESS, output: { updatedAt: "2026-11-19T09:00:00Z" } }
+
+  - name: a_rejected_command_does_not_advance_the_case_updated_at
+    basis: [RC-INV-09, RC-ASG-01]
+    given:
+      - use: case_in_PENDING_INITIAL_REVIEW
+      - advance: PT1H
+    when: { run: AssignReviewCase, as: manager_h1, input: { caseId: "${c}", reviewerId: u-r2, dueAt: "2026-11-28T23:59:59Z" } }
+    then: { result: REJECTED, code: CASE_NOT_ASSIGNABLE }
+    observe:
+      - run: GetReviewCaseDetail
+        as: admin
+        input: { caseId: "${c}" }
+        expect: { result: SUCCESS, output: { updatedAt: "2026-11-19T09:00:00Z" } }
+
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
   - item: 「複審指派歷史不完整」時的拒絕（RC-DET-03、RC-RVH-07 的後半）
@@ -4713,3 +4870,9 @@ not_covered:
       RC-AUD-03 有沒有對應的整合測試，D-103 起草時沒有確認
   - item: 稽核紀錄同時間時的順序（RC-LCY-05、RC-AUD-04 的排序部分）
     reason: 範例比對清單時不比順序（specs/README.md 第四節）；由建構 PR 的整合測試驗證（D-092 第 4 點）
+  - rules: [RC-FIX-S7]
+    reason: 沒有任何查詢輸出 initialFixedBy、initialFixedSubmissionId。固定者與被固定的提交只從稽核紀錄 INITIAL_REVIEW_FIXED 的操作者與 detail 看得到（RC-FIX-S6 有範例）；欄位本身由建構者的測試驗證（D-144）
+  - item: updatedAt 不倒退、交易失敗時回復（RC-INV-09 的一部分）
+    reason: 範例的時鐘只能往前推，做不出比原值早的寫入；交易中途失敗也做不出來。由 UpdatedAtContractIntegrationTest 驗證（建構者的測試，不是律法路徑；D-144）。推進與不推進已有範例
+  - item: 手工送複審的事件沒有 triggeredBySubmissionId、qualityThreshold（RC-SND-S2 的一部分）
+    reason: 執行器把 null 與沒有欄位視為相同，emits 的 with 也只比對列出的欄位；由 EventDetailCharacterizationTest 等建構者的測試驗證（D-144）。其餘部分有範例

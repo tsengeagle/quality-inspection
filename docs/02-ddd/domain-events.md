@@ -562,6 +562,8 @@
 }
 ```
 
+* 手工送複審（`SendToRereview`）時，事件帶有 `caseId`、`projectId`、`initialScore`（固定的初審分數）；`triggeredBySubmissionId`、`qualityThreshold` 沒有值。稽核 `detail` 是 `{"trigger":"manual"}`（D-144 第 2 點）
+
 ---
 
 ## 6.6 `RereviewerAssigned`
@@ -591,7 +593,7 @@
 }
 ```
 
-* `reassignment`：改派為 `true`，指派為 `false`（D-082 第 5 點）；稽核 `detail` 改派時是 `{"rereviewerId":"…","reassignment":true}`
+* `reassignment`：改派為 `true`，指派為 `false`（D-082 第 5 點）；稽核 `detail` 指派時是 `{"rereviewerId":"…"}`，改派時是 `{"rereviewerId":"…","reassignment":true}`，都不帶 `dueAt`（D-144 第 5 點）
 
 ---
 
@@ -792,6 +794,7 @@
 ### 補充
 
 * 不帶分數（D-054 第 8 點）
+* 稽核 action 是 `INITIAL_REVIEW_FIXED`，操作者是固定的醫師，`detail` 是 `{"submissionId":"…"}`（D-144 第 1 點）
 
 ---
 
@@ -1088,7 +1091,7 @@ ReviewSubmissionSubmitted(INITIAL) -> InitialReviewCompleted
 -> 可選：ReviewSubmissionRevised（複審未固定／未結案）
 -> 原複審提交者正式結案，同時固定複審結果 -> ReviewCaseClosed
 ```
-手工送複審同樣需要固定初審，也發 `ReviewCaseEscalatedToRereview`，只帶 `caseId` 與 `projectId`（D-069；§6.5）。固定後才可自動推進，不得在初審提交時提前發布升級事件。
+手工送複審同樣需要固定初審，也發 `ReviewCaseEscalatedToRereview`，`triggeredBySubmissionId`、`qualityThreshold` 是 null（D-069；§6.5）。固定後才可自動推進，不得在初審提交時提前發布升級事件。
 複審提交後不立即發出 ReviewCaseClosed；資格不是事件已結案。
 
 ## 9.3 未結案 revision 流程
