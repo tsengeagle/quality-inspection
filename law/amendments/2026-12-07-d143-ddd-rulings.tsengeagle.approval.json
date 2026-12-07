@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-07-d143-ddd-rulings",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:cefb32e85488ef1b67ef4f93ee7e1ad41255c138f7a1a0bafa8ccc37dfdc537e",
+  "reviewed_commit": "2840e0aa0c5501dc53426278e9610a5b91f80c05",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAED4BevPL8Yk1pMgXcc12lRUnWQfHj5YFuFnHJmdVYm7lPuMMUUTfR4u\nkTYetv+5u/Iyfr31+OL14JtI9J4ye6kKAQAAAi4=\n-----END SSH SIGNATURE-----\n"
+}
