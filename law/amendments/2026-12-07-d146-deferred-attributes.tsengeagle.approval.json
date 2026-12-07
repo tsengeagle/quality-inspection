@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-07-d146-deferred-attributes",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:2c4e18d67b0fff81d1b225db899128ae19b93ee072ba8f2cd43f09320a83de4d",
+  "reviewed_commit": "4d104efe0a1c95025248e60e046482f228f82c89",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBkXsN8rLPMBKoNubgbsLBz08gGR2Td4rh8DGLg0BnRb2F2+Pp4zBk0\nK2Aal7juACtGd4fbyrcK4VRdGKSMjlQIAQAAAkM=\n-----END SSH SIGNATURE-----\n"
+}
