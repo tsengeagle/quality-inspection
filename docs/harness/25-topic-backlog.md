@@ -18,6 +18,7 @@
 |---|---|---|---|
 | 1 | **母體來源的介接**（D-086 第 1、2、6 點延後的部分）：抽選失敗怎麼記錄（`FAILED`、`SamplingBatchFailed`）、重跑的成功路徑（D-013）、抽樣比例與排除條件 | 負責人定的：等真正的母體來源定案、上線前再處理 | 等母體來源定案 |
 | 22 | **前端頁面全面寫 spec**（D-141 第 7 點；負責人 2026-12-06：「前端還是需要在某個時間點開始做 spec」）：把 `specs-ui/` 從 UI-009 每一列的按鈕擴大到其他頁面與路由權限 | 2026-12-07 提出，還沒有草稿、沒有裁決。試寫的成本與每頁的粗估見下面「第 22 題的估計」 | 負責人決定範圍與順序 → 草稿 91 → 裁決 → 每頁一張修法 PR（規格）＋一張建構 PR（執行器） |
+| 24 | **DDD 對照留下、要負責人選哪一邊的五件事**（原「還沒有立題」第 19 項）：`ReviewCaseCreated` 事件、評分分布、`revisionNo` 的唯一性、修正的錯誤代碼、`AUDITOR` 的多院區 | 草稿 92（K-1～K-7）待裁決 | 裁決 → 一張修法 PR（全部照建議時不用改程式） |
 
 ### 第 22 題的估計（2026-12-07，粗估）
 
@@ -63,7 +64,7 @@
 17. ~~**本機展示種子的品質線是 `85.00`**：超出 RP-CRT-03 的 1～10，種子用 reconstitute 繞過建立時的驗證（D-136 前端建構時發現）。~~：改成 `8`，`LocalStandaloneDemoDataSeedTest` 補一個檢查 1～10 的測試；`demo-data-contract.md`、`demo-acceptance-checklist.md`、E2E 的 `DEMO_CONTRACT` 同步。
 18. ~~**案件列表的「建立時間區間」篩選**：UI-009 列了 `createdFrom`、`createdTo`，後端沒有。做法同 D-138，比對 `createdAt`。（D-138 第 7 點）~~：D-140（草稿 89）含起不含迄（RC-LST-13、14），`SYSTEM_ADMIN` 當成沒有給（RC-LST-15）；實作詞彙的 Dto 改為區分大小寫。修法 #342、後端建構 #343、前端建構。第 18 項完成。
 
-19. **DDD 對照：要負責人裁決業務上選哪一邊的**（`docs/review/ddd-spec-reconciliation-2026-12-07.md` 第三節第 9、10、13、14、16 項）：`ReviewCaseCreated` 事件要不要發；評分分布要不要做；`revisionNo` 的唯一性與 D-081；修正時提交者不符的錯誤代碼（`REVISION_ACTOR_MISMATCH` 或 `NOT_SUBMISSION_OWNER`）；`AUDITOR` 的多院區授權。
+19. ~~**DDD 對照：要負責人裁決業務上選哪一邊的**（`docs/review/ddd-spec-reconciliation-2026-12-07.md` 第三節第 9、10、13、14、16 項）：`ReviewCaseCreated` 事件要不要發；評分分布要不要做；`revisionNo` 的唯一性與 D-081；修正時提交者不符的錯誤代碼（`REVISION_ACTOR_MISMATCH` 或 `NOT_SUBMISSION_OWNER`）；`AUDITOR` 的多院區授權。~~：移到「還沒做完的題目」第 24 題（2026-12-07 負責人）。
 20. **DDD 對照：程式有做、規格沒有規則的其餘五項**（同一份第 4～8 項）：固定者與固定的提交；手工送複審事件的兩個 null 欄位；`updatedAt` 何時推進（D-037）；幾種稽核 detail 的內容（還沒有核對）；`AuditEntry` 型別少 `actorUserName`。
 21. **DDD 對照：DDD 寫了、規格與程式都沒有的**（同一份第 11、12 項）：通知；`messageLog`、`departmentId`、`reviewTargetRef`、`medicalRecordIdentity`。
 22. **DDD 對照：文件整理**（同一份第四、六節與第 17 項）：DDD 過期 19 處（只改 `docs/`）；登記本身過期 4 處（在律法路徑裡，要一張修法 PR）；`application-service.md` 的權威順序。
