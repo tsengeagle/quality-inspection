@@ -4827,7 +4827,8 @@ examples:
         input: { caseId: "${c}" }
         expect: { result: SUCCESS, output: { updatedAt: "2026-11-19T09:00:00Z" } }
 
-not_covered:  # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
+not_covered:
+  # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
   - item: 「複審指派歷史不完整」時的拒絕（RC-DET-03、RC-RVH-07 的後半）
     reason: 只透過 use case 做不出指派歷史不完整的案件（要直接改資料）；由既有的整合測試驗證（D-055、D-142）
   - rules: [RC-RVI-06, RC-RVR-07]
