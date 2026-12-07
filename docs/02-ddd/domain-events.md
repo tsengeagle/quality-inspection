@@ -1088,7 +1088,7 @@ ReviewSubmissionSubmitted(INITIAL) -> InitialReviewCompleted
 -> 可選：ReviewSubmissionRevised（複審未固定／未結案）
 -> 原複審提交者正式結案，同時固定複審結果 -> ReviewCaseClosed
 ```
-手工送複審同樣需要固定初審，也發 `ReviewCaseEscalatedToRereview`，只帶 `caseId` 與 `projectId`（D-069；§6.5）。固定後才可自動推進，不得在初審提交時提前發布升級事件。
+手工送複審同樣需要固定初審，也發 `ReviewCaseEscalatedToRereview`，`triggeredBySubmissionId`、`qualityThreshold` 是 null（D-069；§6.5）。固定後才可自動推進，不得在初審提交時提前發布升級事件。
 複審提交後不立即發出 ReviewCaseClosed；資格不是事件已結案。
 
 ## 9.3 未結案 revision 流程
