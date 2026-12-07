@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-07-d144-unruled-behaviours",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:25851088a169ebced6a8176d5c57616121159ce551df40cf4feba05266228f77",
+  "reviewed_commit": "99bf3721bf6223fc5353659845d4ce025c126f3a",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBWY6Ng+2/7IxsVD0NRKXeDhtK8NAVsdtoj8+E+8t3RVp/+GCwEhKi8\nmQksP/Y1GwiKf5sb9ASO7+LJOvPjd/IEAQAAAjc=\n-----END SSH SIGNATURE-----\n"
+}
