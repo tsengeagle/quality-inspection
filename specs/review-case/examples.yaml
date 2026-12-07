@@ -1871,7 +1871,7 @@ examples:
   # ---------- 稽核：生命週期與稽核軌跡（D-071） ----------
 
   - name: lifecycle_masks_scored_detail_before_rereview
-    basis: [RC-LCY-02]
+    basis: [RC-LCY-02, RC-ASG-S4]
     given: [{ use: low_score_completed_case }]
     when: { run: GetCaseLifecycle, as: manager_h1, input: { caseId: "${c}" } }
     then:
@@ -1898,7 +1898,7 @@ examples:
 
   # 用 RANGE 題目的專案（D-070 E-3-2），detail 的數字格式與 RereviewSliceEventPropertiesTest 相同。
   - name: lifecycle_shows_scored_detail_after_close
-    basis: [RC-LCY-03]
+    basis: [RC-LCY-03, RC-SRR-S6]
     given:
       - use: weighted_rereview_answered
       - run: SubmitRereview
@@ -2135,7 +2135,7 @@ examples:
       absent: ["content[action=DRAFT_SAVED].detail", "content[action=SUBMITTED].detail"]
 
   - name: audit_trails_show_submission_rows_after_close
-    basis: [RC-AUD-02]
+    basis: [RC-AUD-02, RC-SUB-S6]
     given: [{ use: case_in_CLOSED }]
     when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewSubmission, aggregateId: "${s1}" } }
     then:
@@ -2210,7 +2210,7 @@ examples:
             "content[caseId=${c}]": { status: PENDING_INITIAL_REVIEW, reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" }
 
   - name: reopen_is_recorded_as_reopened
-    basis: [RC-REO-S2]
+    basis: [RC-REO-S2, RC-REO-S3]
     derived_from: [TS-TR-005]
     given:
       - use: case_in_RETURNED
@@ -2662,7 +2662,7 @@ examples:
         "content[action=CANCELLED]": { detail: '{"reason":"第一行\n\"第二行\""}' }
 
   - name: closes_without_rereview
-    basis: [RC-T-12, RC-CWR-S1, RC-CWR-S2]
+    basis: [RC-T-12, RC-CWR-S1, RC-CWR-S2, RC-CWR-S3]
     given: [{ use: low_score_fixed_case }]
     when: { run: CloseWithoutRereview, as: manager_h1, input: { caseId: "${c}" } }
     then:
@@ -4826,6 +4826,74 @@ examples:
         as: admin
         input: { caseId: "${c}" }
         expect: { result: SUCCESS, output: { updatedAt: "2026-11-19T09:00:00Z" } }
+
+  # ---------- 其餘稽核 action 的 detail（D-145） ----------
+  # 預期值都是 2026-12-07 照程式現況實測的。case_in_CLOSED：初審 20 分（自動進複審）、複審 20 分。
+
+  - name: a_closed_case_records_each_step_with_its_detail
+    basis: [RC-STI-S6, RC-SUB-S6, RC-FIX-S8, RC-STR-S5, RC-CLR-S4]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: GetCaseLifecycle, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[action=INITIAL_REVIEW_STARTED]": { detail: '{"reviewerId":"u-r1","submissionId":"${s1}"}' }
+        "entries[action=INITIAL_REVIEW_COMPLETED]": { detail: '{"projectId":"${p}","submissionId":"${s1}","reviewerId":"u-r1","totalScore":20,"qualityThreshold":5}' }
+        "entries[action=CASE_ESCALATED_TO_REREVIEW]": { detail: '{"score":20,"threshold":5}' }
+        "entries[action=REREVIEW_STARTED]": { detail: '{"submissionId":"${s2}"}' }
+        "entries[action=CASE_CLOSED_AFTER_REREVIEW]": { detail: '{"submissionId":"${s2}"}' }
+
+  - name: submitting_the_rereview_is_recorded_on_the_submission
+    basis: [RC-SRR-S6]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewSubmission, aggregateId: "${s2}" } }
+    then:
+      result: SUCCESS
+      output:
+        "content[action=SUBMITTED]": { entityId: "${s2}", actorUserId: u-rr1, detail: '{"caseId":"${c}","totalScore":20,"reviewerId":"u-rr1"}' }
+
+  - name: project_audit_rows_have_no_detail
+    basis: [RP-INV-05]
+    given:
+      - use: review-project.published_score_sheet
+      - { run: review-project.UpdateReviewProjectDraft, as: manager_h1, input: { projectId: "${p}", name: "住院品質審查", description: "修訂", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5 } }
+      - { run: review-project.BindScoreSheetToProject, as: manager_h1, input: { projectId: "${p}", scoreSheetVersionId: "${sv}" } }
+      - { run: review-project.PublishReviewProjectVersion, as: manager_h1, input: { projectId: "${p}" } }
+      - { run: review-project.ActivateReviewProject, as: manager_h1, input: { projectId: "${p}" } }
+      - { run: review-project.DeactivateReviewProject, as: manager_h1, input: { projectId: "${p}" } }
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewProject, aggregateId: "${p}" } }
+    then:
+      result: SUCCESS
+      output: { totalElements: 6 }
+      absent:
+        - "content[action=CREATED].detail"
+        - "content[action=DRAFT_UPDATED].detail"
+        - "content[action=VERSION_PUBLISHED].detail"
+        - "content[action=ACTIVATED].detail"
+        - "content[action=DEACTIVATED].detail"
+
+  - name: sampling_audit_rows_carry_the_counts
+    basis: [SB-EXE-S10]
+    given: [{ use: case_in_SELECTED_PENDING_ASSIGNMENT }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: SamplingBatch, aggregateId: "${b}" } }
+    then:
+      result: SUCCESS
+      output:
+        "content[action=STARTED]": { detail: '{"projectId":"${p}","executionMode":"MANUAL"}' }
+        "content[action=CANDIDATES_PREPARED]": { detail: '{"populationCount":1,"eligibleCount":1,"excludedCount":0}' }
+        "content[action=CASES_SELECTED]": { detail: '{"selectedCount":1}' }
+        "content[action=COMPLETED]": { detail: '{"projectId":"${p}","selectedCount":1,"populationCount":1,"eligibleCount":1,"excludedCount":0}' }
+
+  - name: score_sheet_audit_rows_carry_the_project
+    basis: [SS-CRT-S3, SS-UPD-S5, SS-PUB-S3]
+    given: [{ use: review-project.published_score_sheet }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ScoreSheetDefinition, aggregateId: "${s}" } }
+    then:
+      result: SUCCESS
+      output:
+        "content[action=DRAFT_CREATED]": { detail: '{"projectId":"${p}"}' }
+        "content[action=DRAFT_UPDATED]": { detail: '{"projectId":"${p}"}' }
+        "content[action=VERSION_PUBLISHED]": { detail: '{"projectId":"${p}"}' }
 
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明

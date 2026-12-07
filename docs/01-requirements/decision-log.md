@@ -6051,3 +6051,37 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-project/usecases.yaml`（RP-BND-S3）
 - `docs/02-ddd/domain-events.md` §6.5、§6.6、§6.12
 - `docs/harness/25-topic-backlog.md`、草稿 `docs/harness/93-unruled-behaviours-draft.md`
+
+## D-145 — 其餘稽核 action 的 `detail`
+
+### Status
+
+`accepted`（2026-12-07，負責人對 `docs/harness/94-audit-detail-inventory-draft.md` 的 N-1～N-6：「依照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 N-n）。都是照程式現況立法，草稿已對照權威文件（D-128）。
+
+1. **21 種全部照現況補（N-1 選 A）**。`…` 是值，鍵與順序如下。
+   - `ReviewCase`：`ASSIGNED` 是 `{"reviewerId":…,"dueAt":…}`（RC-ASG-S4）；`INITIAL_REVIEW_STARTED` 是 `{"reviewerId":…,"submissionId":…}`（RC-STI-S6）；`INITIAL_REVIEW_COMPLETED` 是 `{"projectId":…,"submissionId":…,"reviewerId":…,"totalScore":…,"qualityThreshold":…}`（RC-SUB-S6）；自動進複審的 `CASE_ESCALATED_TO_REREVIEW` 是 `{"score":…,"threshold":…}`（RC-FIX-S8）；`REREVIEW_STARTED` 是 `{"submissionId":…}`（RC-STR-S5）；`REREVIEW_SUBMITTED` 是 `{"rereviewScore":…,"finalScore":…}`（RC-SRR-S6）；`CASE_CLOSED_AFTER_REREVIEW` 是 `{"submissionId":…}`（RC-CLR-S4）；`CASE_CLOSED_WITHOUT_REREVIEW` 是 `{"finalScore":…}`（RC-CWR-S3）；`REOPENED` 是 `{"reviewerId":…,"dueAt":…}`（RC-REO-S3）。
+   - `ReviewSubmission`：`SUBMITTED` 是 `{"caseId":…,"totalScore":…,"reviewerId":…}`，初審與複審相同（RC-SUB-S6、RC-SRR-S6）。
+   - `SamplingBatch`：`STARTED` 是 `{"projectId":…,"executionMode":…}`；`CANDIDATES_PREPARED` 是 `{"populationCount":…,"eligibleCount":…,"excludedCount":…}`；`CASES_SELECTED` 是 `{"selectedCount":…}`；`COMPLETED` 是 `{"projectId":…,"selectedCount":…,"populationCount":…,"eligibleCount":…,"excludedCount":…}`（SB-EXE-S10）。
+   - `ScoreSheetDefinition`：`DRAFT_CREATED`、`DRAFT_UPDATED`、`VERSION_PUBLISHED` 都是 `{"projectId":…}`（SS-CRT-S3、SS-UPD-S5、SS-PUB-S3）。
+2. **`ReviewProject` 沒有 `detail` 的五種（N-2 選 A）**：`CREATED`、`DRAFT_UPDATED`、`VERSION_PUBLISHED`、`ACTIVATED`、`DEACTIVATED` 沒有 `detail`（RP-INV-05）。之後要加 `detail` 就要修法。
+3. **`SamplingBatch` 的 `FAILED`（N-3）**：不立規則。沒有任何行為會產生失敗的批次（D-086）；等有的時候一起立。
+4. **鍵的名稱不統一（N-4 選 A）**：自動進複審的 `score`、`threshold` 照現況，不改名。
+5. **`EventDetailCharacterizationTest`（N-5 選 A）**：不動，不列為律法路徑。
+6. **分批（N-6）**：一張修法 PR，不用改程式，沒有建構 PR。
+
+### Relationship / Evidence
+
+- **起因**：草稿 93 的 M-4，負責人：「M4 另外盤點補完」；題目清單第 26 題。D-144 第 4 點留下的部分。
+- **驗證**（本機，`main` = `ab9601c`）：新增 5 個範例（一個範例斷言多種 action），5 個既有範例的 `basis` 加上新規則；以 `AcceptanceExamplesTest` 在現有程式上執行通過。預期值都是實測得到的。
+- **與既有裁決的關係**：D-071 第 1 點列過帶分數的 action 與它們的鍵，這裡寫成規則；D-068 的 `COMPLETED` 五個鍵；D-072 的 `dueAt` 帶時區；D-098 把格式交給建構者的測試守，現在 32 種 action 裡 31 種有規則。
+- **守不到的**：規則寫的是鍵與順序，數字的寫法只由範例裡出現的值守；`FAILED` 與重試批次的 `STARTED`（`executionMode` 是 `RETRY`）沒有範例；之後新增事件而沒有補規則，沒有閘門會擋。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`、`specs/review-case/examples.yaml`
+- `specs/review-project/model.yaml`（RP-INV-05）、`specs/sampling-batch/usecases.yaml`（SB-EXE-S10）、`specs/score-sheet/usecases.yaml`
+- `docs/harness/25-topic-backlog.md`、草稿 `docs/harness/94-audit-detail-inventory-draft.md`

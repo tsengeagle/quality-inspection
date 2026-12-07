@@ -121,6 +121,7 @@ usecases:
         - { id: SB-EXE-S7, text: 不做跨批次排重：同一個專案再執行一次，母體回傳的病歷即使在先前的批次抽過，仍然各建立一個案件, status: decided, source: [{ decision: D-007 }, { decision: D-086 }] }
         - { id: SB-EXE-S8, text: excludedCount = 0，eligibleCount、selectedCount 都等於 populationCount（母體回傳的筆數）, status: decided, source: [{ decision: D-086 }] }
         - { id: SB-EXE-S9, text: 批次的 executionMode = MANUAL，沒有 retryOfBatchId；規則快照記下專案目前版本的版本號與專案綁定的評分表版本, status: decided, source: [{ decision: D-011 }, { decision: D-086 }] }
+        - { id: SB-EXE-S10, text: "稽核 detail：STARTED 是 {\"projectId\":…,\"executionMode\":…}；CANDIDATES_PREPARED 是 {\"populationCount\":…,\"eligibleCount\":…,\"excludedCount\":…}；CASES_SELECTED 是 {\"selectedCount\":…}；COMPLETED 是 {\"projectId\":…,\"selectedCount\":…,\"populationCount\":…,\"eligibleCount\":…,\"excludedCount\":…}", status: decided, source: [{ decision: D-145 }, { decision: D-068 }] }
       emits:
         - { event: SamplingBatchStarted,       status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§5.1" }] }
         - { event: SamplingCandidatesPrepared, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§5.2" }] }

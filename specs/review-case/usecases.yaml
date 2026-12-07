@@ -382,6 +382,7 @@ usecases:
         - { id: RC-ASG-S1, text: status = PENDING_INITIAL_REVIEW,                  status: decided, source: [{ doc: docs/02-ddd/state-machine.md, section: "§3.2" }] }
         - { id: RC-ASG-S2, text: reviewerId、dueAt 等於輸入，assignedAt 是指派當時的時間, status: decided, source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.3" }] }
         - { id: RC-ASG-S3, text: ReviewCaseAssigned 帶有 caseId 與 assignedReviewerId, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.2" }, { decision: D-066 }] }
+        - { id: RC-ASG-S4, text: "稽核 detail 是 {\"reviewerId\":…,\"dueAt\":…}", status: decided, source: [{ decision: D-145 }, { decision: D-072 }] }
       emits:
         - { event: ReviewCaseAssigned, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.2" }] }
 
@@ -412,6 +413,7 @@ usecases:
         - { id: RC-STI-S4, text: 案件已有初審提交、它是 DRAFT、且它的醫師是操作者（退回後重開）時，沿用這份提交，不建立新的；輸出的 submissionId 是原本的提交，作答與評語保留, status: decided, source: [{ decision: D-080 }, { decision: D-081 }] }
         - { id: RC-STI-S5, text: 案件已有初審提交、它是 DRAFT、但它的醫師不是操作者（重開後改派）時，建立一份新的初審提交（同 RC-STI-S2），原本的提交維持 DRAFT、留在修正歷史, status: decided, source: [{ decision: D-081 }] }
         - { id: RC-STI-S3, text: InitialReviewStarted 帶有 caseId、submissionId 與 reviewerId, status: decided, source: [{ decision: D-067 }, { doc: docs/02-ddd/domain-events.md, section: "§6.3" }] }
+        - { id: RC-STI-S6, text: "稽核 INITIAL_REVIEW_STARTED 的 detail 是 {\"reviewerId\":…,\"submissionId\":…}", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§2a" }] }
       emits:
         - { event: InitialReviewStarted, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.3" }] }
     output:
@@ -500,6 +502,7 @@ usecases:
         - { id: RC-SUB-S3, text: ReviewSubmissionSubmitted 帶有 caseId 與 submissionId, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§7.2" }, { decision: D-066 }] }
         - { id: RC-SUB-S4, text: InitialReviewCompleted 帶有 caseId 與 submissionId, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.4" }, { decision: D-067 }] }
         - { id: RC-SUB-S5, text: ReviewSubmissionSubmitted 的 stage 是 INITIAL, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§7.2" }, { decision: D-076 }] }
+        - { id: RC-SUB-S6, text: "稽核 detail：案件的 INITIAL_REVIEW_COMPLETED 是 {\"projectId\":…,\"submissionId\":…,\"reviewerId\":…,\"totalScore\":…,\"qualityThreshold\":…}（帶分數，依 D-071 遮罩）；提交的 SUBMITTED 是 {\"caseId\":…,\"totalScore\":…,\"reviewerId\":…}", status: decided, source: [{ decision: D-145 }, { decision: D-071 }] }
       emits:
         - { event: ReviewSubmissionSubmitted, status: decided,  source: [{ doc: docs/02-ddd/domain-events.md, section: "§7.2" }] }
         - { event: InitialReviewCompleted,    status: decided,  source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.4" }, { decision: D-067 }] }
@@ -559,6 +562,7 @@ usecases:
         - { id: RC-FIX-S5, text: 進複審時，ReviewCaseEscalatedToRereview 帶有 caseId、projectId、triggeredBySubmissionId、initialScore、qualityThreshold, status: decided, source: [{ decision: D-069 }, { doc: docs/02-ddd/domain-events.md, section: "§6.5" }] }
         - { id: RC-FIX-S6, text: "稽核紀錄 INITIAL_REVIEW_FIXED 的操作者是固定的醫師，detail 是 {\"submissionId\":…}（被固定的提交）", status: decided, source: [{ decision: D-144 }, { decision: D-054 }] }
         - { id: RC-FIX-S7, text: 案件記下固定者（initialFixedBy = 操作者）與被固定的提交（initialFixedSubmissionId = 輸入的 submissionId）, status: decided, source: [{ decision: D-054 }, { decision: D-144 }] }
+        - { id: RC-FIX-S8, text: "自動進複審時，稽核 CASE_ESCALATED_TO_REREVIEW 的 detail 是 {\"score\":…,\"threshold\":…}（被固定那份提交的分數與專案的品質線；帶分數，依 D-071 遮罩）", status: decided, source: [{ decision: D-145 }, { decision: D-071 }] }
       emits:
         - { event: InitialReviewFixed,            status: decided, source: [{ decision: D-054 }, { doc: docs/02-ddd/domain-events.md, section: "§6.12" }] }
         - { event: ReviewCaseEscalatedToRereview, status: decided, source: [{ decision: D-054 }, { doc: docs/02-ddd/domain-events.md, section: "§6.5" }] }
@@ -665,6 +669,7 @@ usecases:
         - { id: RC-STR-S2, text: 建立一份複審階段的提交，狀態 DRAFT、revisionNo = 1、醫師是操作者, status: decided, source: [{ doc: docs/02-ddd/state-machine.md, section: "§4.2" }, { decision: D-069 }] }
         - { id: RC-STR-S4, text: 複審草稿的 basedOnScoreSheetVersionId 是案件的評分表版本（scoreSheetVersionRef）；修正照舊帶過去, status: decided, source: [{ decision: D-085 }] }
         - { id: RC-STR-S3, text: RereviewStarted 帶有 caseId、submissionId、rereviewerId, status: decided, source: [{ decision: D-070 }, { doc: docs/02-ddd/domain-events.md, section: "§6.7" }] }
+        - { id: RC-STR-S5, text: "稽核 REREVIEW_STARTED 的 detail 是 {\"submissionId\":…}", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§2a" }] }
       emits:
         - { event: RereviewStarted, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.7" }] }
     output:
@@ -818,6 +823,7 @@ usecases:
         - { id: RC-SRR-S3, text: RereviewCompleted 帶有 caseId、submissionId、rereviewerId、rereviewScore、finalScore；finalScore 依 D-012、D-020 由初審與複審分數加權, status: decided, source: [{ decision: D-070 }, { doc: docs/02-ddd/domain-events.md, section: "§6.8、§14" }] }
         - { id: RC-SRR-S4, text: 輸出沒有 finalScore，也沒有初審的分數, status: decided, source: [{ decision: D-033 }, { decision: D-053 }] }
         - { id: RC-SRR-S5, text: ReviewSubmissionSubmitted 帶有 caseId 與 submissionId，stage 是 REREVIEW, status: decided, source: [{ decision: D-076 }, { doc: docs/02-ddd/domain-events.md, section: "§7.2" }] }
+        - { id: RC-SRR-S6, text: "稽核 detail：案件的 REREVIEW_SUBMITTED 是 {\"rereviewScore\":…,\"finalScore\":…}（帶分數，依 D-071 遮罩）；提交的 SUBMITTED 是 {\"caseId\":…,\"totalScore\":…,\"reviewerId\":…}，reviewerId 是複審醫師", status: decided, source: [{ decision: D-145 }, { decision: D-071 }, { decision: D-076 }] }
       emits:
         - { event: ReviewSubmissionSubmitted, status: decided, source: [{ decision: D-076 }, { doc: docs/02-ddd/domain-events.md, section: "§7.2" }] }
         - { event: RereviewCompleted, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.8" }] }
@@ -877,6 +883,7 @@ usecases:
         - { id: RC-CLR-S1, text: status = CLOSED, status: decided, source: [{ decision: D-034 }, { decision: D-053 }] }
         - { id: RC-CLR-S2, text: ReviewCaseClosed 帶有 caseId 與 submissionId（結案時固定的那份複審提交）, status: decided, source: [{ decision: D-070 }, { decision: D-053 }, { doc: docs/02-ddd/domain-events.md, section: "§6.9" }] }
         - { id: RC-CLR-S3, text: 輸出沒有 finalScore, status: decided, source: [{ decision: D-033 }, { decision: D-053 }] }
+        - { id: RC-CLR-S4, text: "稽核 CASE_CLOSED_AFTER_REREVIEW 的 detail 是 {\"submissionId\":…}（結案的複審提交），不帶分數", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§2a" }] }
       emits:
         - { event: ReviewCaseClosed, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.9" }, { decision: D-053 }] }
     output:
@@ -1165,6 +1172,7 @@ usecases:
       state:
         - { id: RC-REO-S1, text: status = PENDING_INITIAL_REVIEW；初審醫師與期限不變（要換人或改期限，重開後改派）, status: decided, source: [{ decision: D-080 }, { doc: docs/03-contracts/api-spec.md, section: "§10.11" }] }
         - { id: RC-REO-S2, text: 發出 ReviewCaseReopened，帶有 caseId、reviewerId 與 dueAt；不發 ReviewCaseAssigned, status: decided, source: [{ decision: D-080 }] }
+        - { id: RC-REO-S3, text: "稽核 REOPENED 的 detail 是 {\"reviewerId\":…,\"dueAt\":…}", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§6.13" }] }
       emits:
         - { event: ReviewCaseReopened, status: decided, source: [{ decision: D-080 }] }
 
@@ -1217,6 +1225,7 @@ usecases:
       state:
         - { id: RC-CWR-S1, text: status = CLOSED；finalScore 是初審分數, status: decided, source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.9" }] }
         - { id: RC-CWR-S2, text: 發出 CaseClosedWithoutRereview（稽核 action CASE_CLOSED_WITHOUT_REREVIEW），帶有 caseId；不發 ReviewCaseClosed, status: decided, source: [{ decision: D-080 }] }
+        - { id: RC-CWR-S3, text: "稽核 CASE_CLOSED_WITHOUT_REREVIEW 的 detail 是 {\"finalScore\":…}", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§6.14" }] }
       emits:
         - { event: CaseClosedWithoutRereview, status: decided, source: [{ decision: D-080 }] }
 

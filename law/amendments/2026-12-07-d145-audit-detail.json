@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-07-d145-audit-detail",
+  "decision": "D-145",
+  "reason": "D-145：其餘稽核 action 的 detail 照程式現況立法。review-case 新增九條規則（RC-ASG-S4、RC-STI-S6、RC-SUB-S6、RC-FIX-S8、RC-STR-S5、RC-SRR-S6、RC-CLR-S4、RC-CWR-S3、RC-REO-S3）；sampling-batch 新增 SB-EXE-S10；score-sheet 新增 SS-CRT-S3、SS-UPD-S5、SS-PUB-S3；review-project 新增 RP-INV-05（五種稽核紀錄沒有 detail）。5 個新範例在現有程式上通過，5 個既有範例的 basis 加上新規則。不用改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/",
+    "specs/review-project/",
+    "specs/sampling-batch/",
+    "specs/score-sheet/"
+  ]
+}
