@@ -182,6 +182,58 @@ fixtures:
         input: { batchId: "${b}" }
         save: { c: "content[0].caseId" }
 
+  # D-147：一個 FIXED 題目（滿分 10、權重 0.1234）的專案，已指派、已開始初審。題目分數 10 × 0.1234 = 1.234，四捨五入到 1.23（RC-INV-08）。
+  four_decimal_weight_case:
+    steps:
+      - run: review-project.CreateReviewProject
+        as: manager_h1
+        input: { name: "權重精度", description: "2026 年度", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5 }
+        save: { p: projectId }
+      - run: score-sheet.CreateScoreSheetDraft
+        as: manager_h1
+        input: { projectId: "${p}" }
+        save: { s: scoreSheetId }
+      - run: score-sheet.UpdateScoreSheetDraft
+        as: manager_h1
+        input:
+          scoreSheetId: "${s}"
+          addSections:
+            - sectionId: S1
+              title: "完整性"
+              items:
+                - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: FIXED, maxScore: "10", weight: "0.1234", requiredRule: ALWAYS_REQUIRED }
+      - run: score-sheet.PublishScoreSheetVersion
+        as: manager_h1
+        input: { scoreSheetId: "${s}" }
+        save: { sv: scoreSheetVersionId }
+      - run: review-project.BindScoreSheetToProject
+        as: manager_h1
+        input: { projectId: "${p}", scoreSheetVersionId: "${sv}" }
+      - run: review-project.PublishReviewProjectVersion
+        as: manager_h1
+        input: { projectId: "${p}" }
+      - run: review-project.ActivateReviewProject
+        as: manager_h1
+        input: { projectId: "${p}" }
+      - port: sampling-batch.CandidateSource.queryCandidates
+        returns:
+          - { sourceCaseKey: MR-004, hospitalId: H-01, medicalRecordType: OUTPATIENT }
+      - run: sampling-batch.ExecuteSampling
+        as: manager_h1
+        input: { projectId: "${p}" }
+        save: { b: batchId }
+      - run: ListReviewCases
+        as: manager_h1
+        input: { batchId: "${b}" }
+        save: { c: "content[0].caseId" }
+      - run: AssignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" }
+      - run: StartInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+        save: { s1: submissionId }
+
   low_score_fixed_case:
     steps:
       - use: low_score_completed_case
@@ -3622,6 +3674,13 @@ examples:
     when: { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "false" }] } }
     then: { result: SUCCESS, output: { totalScore: "20" } }
 
+  # D-147：權重的四位小數要進到計分（漏網 E-14）。資料表只有兩位小數時，權重讀回 0.12，得 1.20。
+  - name: a_four_decimal_weight_is_used_when_scoring
+    basis: [RC-INV-08, SS-INV-07]
+    given: [{ use: four_decimal_weight_case }]
+    when: { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "10" }] } }
+    then: { result: SUCCESS, output: { totalScore: "1.23" } }
+
   - name: rejects_saving_an_initial_draft_with_an_unknown_item
     basis: [RC-DRF-04, RC-INV-07]
     given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
@@ -4918,8 +4977,8 @@ not_covered:
       路徑語法指不到。執行器的擴充另列一題（D-103 第 3 點）；在那之前由單元測試驗證（D-084）。RC-ACD-01 起草時沒有找到對應的單元測試
   - rules: [RC-SBD-02]
     reason: 通過讀取範圍的複審醫師只有目前的複審醫師與提交過複審的人；改派只在複審開始前，所以目前的複審醫師不會遇到別人已提交的複審。不在範圍內的複審醫師先被 RC-SBD-01 擋下（D-084）
-  - item: BOOLEAN 題目的作答檢查與計分、權重不是 1 時的四捨五入（RC-INV-07、RC-INV-08 的一部分）
-    reason: 範例的評分表只有 FIXED 與 RANGE、權重都是 1；由建構 PR 以單元測試驗證（D-085）。兩條規則的其餘部分有範例
+  - item: BOOLEAN 題目的作答檢查與計分（RC-INV-07、RC-INV-08 的一部分）
+    reason: 範例的評分表只有 FIXED 與 RANGE；由建構 PR 以單元測試驗證（D-085）。權重不是 1 時的四捨五入由 a_four_decimal_weight_is_used_when_scoring 涵蓋（D-147）。兩條規則的其餘部分有範例
   - rules: [RC-SUB-04]
     reason: 初審草稿保存時就檢查（RC-DRF-04），範例做不出不合法的初審草稿；由建構 PR 以單元測試驗證（D-085）
   - rules: [RC-STR-S4, RS-INV-05]

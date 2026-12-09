@@ -191,6 +191,37 @@ examples:
           result: SUCCESS
           output: { status: DRAFT, versionNo: 1, sectionCount: 1, itemCount: 1 }
 
+  # D-147：權重有四位小數時，讀回的值不變（漏網 E-14）。
+  - name: keeps_four_decimals_of_an_item_weight
+    basis: [SS-INV-07]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        addSections:
+          - sectionId: S1
+            title: "完整性"
+            items:
+              - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: FIXED, maxScore: "10", weight: "0.1234", requiredRule: ALWAYS_REQUIRED }
+    then:
+      result: SUCCESS
+    observe:
+      - run: GetScoreSheetSections
+        as: manager_h1
+        input: { scoreSheetId: "${s}" }
+        expect:
+          result: SUCCESS
+          output:
+            sections:
+              - sectionId: S1
+                title: "完整性"
+                items:
+                  - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: FIXED, maxScore: "10", weight: "0.1234", requiredRule: ALWAYS_REQUIRED, conditionExpression: null }
+
   - name: removal_runs_before_addition
     basis: [SS-UPD-S1]
     needs: [CreateReviewProject]

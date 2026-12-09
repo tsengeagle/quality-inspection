@@ -27,6 +27,7 @@ import java.util.Map;
  *   <li>請求在呼叫的執行緒上處理，所以與範例在同一個交易裡，事件也同步擷取。</li>
  *   <li>api-key 是沒有簽章的 JWT：程式不驗簽（閘道已驗），只讀 tz-user 的內容。</li>
  *   <li>路徑不含正式部署的前綴，直接打 controller 的路徑。</li>
+ *   <li>回應不是錯誤時送出寫入並清空持久化脈絡，下一步從資料表讀回（{@link PersistenceContextSettler}，D-147 第 9 點）。</li>
  * </ul>
  */
 public final class SpringHttpInvoker implements HttpInvoker {
@@ -36,13 +37,15 @@ public final class SpringHttpInvoker implements HttpInvoker {
 
     private final MockMvc mockMvc;
     private final Environment environment;
+    private final Runnable settle;
     private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules()
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
             .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
-    public SpringHttpInvoker(MockMvc mockMvc, Environment environment) {
+    public SpringHttpInvoker(MockMvc mockMvc, Environment environment, Runnable settle) {
         this.mockMvc = mockMvc;
         this.environment = environment;
+        this.settle = settle;
     }
 
     @Override
@@ -89,6 +92,9 @@ public final class SpringHttpInvoker implements HttpInvoker {
             response = mockMvc.perform(builder).andReturn().getResponse();
         } catch (Exception e) {
             throw new RunnerProblem("http 步驟的請求沒有得到回應（" + request.method + " " + request.path + "）：" + e);
+        }
+        if (response.getStatus() < 400) {
+            settle.run();
         }
         String body = new String(response.getContentAsByteArray(), StandardCharsets.UTF_8);
         Object json = null;

@@ -31,6 +31,7 @@ import java.util.Set;
  *   <li>被拒絕的錯誤代碼取自例外的 getErrorCode()；沒有這個方法，就是「被拒絕但沒有錯誤代碼」。</li>
  *   <li>輸出依屬性名稱比對（Jackson 轉換 getter）。</li>
  *   <li>輸入的時間原樣交給 Jackson：參數是時間點（Instant）就收帶時區的值；不替不帶時區的參數換算（D-075 第 7 點）。</li>
+ *   <li>成功之後送出寫入並清空持久化脈絡，下一步從資料表讀回（{@link PersistenceContextSettler}，D-147 第 9 點）。</li>
  * </ul>
  *
  * <p>名稱對不上時範例會失敗，修正的方向是讓程式使用規格的詞彙，而不是在這裡加對照。</p>
@@ -40,12 +41,14 @@ public final class SpringUseCaseInvoker implements UseCaseInvoker {
     private static final String SUFFIX = "UseCase";
 
     private final ApplicationContext context;
+    private final Runnable settle;
     private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
     private final Map<String, String> beanNames = new HashMap<>();
     private final Set<String> duplicated = new LinkedHashSet<>();
 
     public SpringUseCaseInvoker(ApplicationContext context) {
         this.context = context;
+        this.settle = new PersistenceContextSettler(context);
         for (String name : context.getBeanDefinitionNames()) {
             Class<?> type = context.getType(name);
             if (type == null) {
@@ -107,7 +110,9 @@ public final class SpringUseCaseInvoker implements UseCaseInvoker {
         }
 
         try {
-            return Outcome.success(method.invoke(bean, args));
+            Object result = method.invoke(bean, args);
+            settle.run();
+            return Outcome.success(result);
         } catch (InvocationTargetException e) {
             Throwable cause = e.getCause();
             if (cause instanceof Error) {

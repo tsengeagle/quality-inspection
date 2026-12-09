@@ -91,30 +91,53 @@ endpoints:
   - usecase: GetSamplingBatchDetail
     method: GET
     path: /sampling-batches/{batchId}
+    # D-147：SYSTEM_ADMIN 是 metadata 形狀，沒有 selectedCases（SB-DET-02，D-086 第 12 點），寫法同案件列表、詳情、匯出（D-100）。
     success:
       status: 200
-      data:
-        batchId: id
-        projectId: id
-        executionMode: enum ExecutionMode
-        status: enum SamplingBatchStatus
-        populationCount: int
-        eligibleCount: int
-        excludedCount: int
-        selectedCount: int
-        retryOfBatchId: 'id?'
-        failureReason: 'text?'
-        startedAt: datetime
-        finishedAt: 'datetime?'   # D-121：進行中的批次還沒有完成時間
-        ruleSnapshot:
-          projectVersionId: id
-          projectVersionNumber: int
-          scoreSheetVersionId: id
-          samplingPolicy: text
-        selectedCases:
-          - sourceCaseKey: text
-            hospitalId: id
-            medicalRecordType: enum review-project.MedicalRecordType   # D-134
+      variants:
+        - name: full
+          data:
+            batchId: id
+            projectId: id
+            executionMode: enum ExecutionMode
+            status: enum SamplingBatchStatus
+            populationCount: int
+            eligibleCount: int
+            excludedCount: int
+            selectedCount: int
+            retryOfBatchId: 'id?'
+            failureReason: 'text?'
+            startedAt: datetime
+            finishedAt: 'datetime?'   # D-121：進行中的批次還沒有完成時間
+            ruleSnapshot:
+              projectVersionId: id
+              projectVersionNumber: int
+              scoreSheetVersionId: id
+              samplingPolicy: text
+            selectedCases:
+              - sourceCaseKey: text
+                hospitalId: id
+                medicalRecordType: enum review-project.MedicalRecordType   # D-134
+        - name: metadata
+          transition: D-147   # 程式還沒有改（現在輸出 selectedCases: null）；建構 PR 之後由收尾的修法 PR 拿掉
+          data:
+            batchId: id
+            projectId: id
+            executionMode: enum ExecutionMode
+            status: enum SamplingBatchStatus
+            populationCount: int
+            eligibleCount: int
+            excludedCount: int
+            selectedCount: int
+            retryOfBatchId: 'id?'
+            failureReason: 'text?'
+            startedAt: datetime
+            finishedAt: 'datetime?'
+            ruleSnapshot:
+              projectVersionId: id
+              projectVersionNumber: int
+              scoreSheetVersionId: id
+              samplingPolicy: text
 
   - usecase: ExportSamplingBatchResult
     method: GET

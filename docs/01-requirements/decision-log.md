@@ -6109,3 +6109,40 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/sampling-batch/model.yaml`、`specs/review-case/model.yaml`（`deferred_behaviors`）
 - `docs/02-ddd/domain-model.md`（批次與案件的主要欄位）
 - `docs/harness/25-topic-backlog.md`
+
+## D-147 — 評分題目的權重保留四位小數；`SYSTEM_ADMIN` 讀抽選批次詳情的回應形狀
+
+### Status
+
+`accepted`（2026-12-10，負責人對 `docs/harness/96-weight-precision-and-batch-detail-shape-draft.md` 的 W-1～W-8 全部照建議裁決；W-3、W-5 選 A。W-9 是起草修法時發現、同日另外裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 W-n）。
+
+1. **權重的精度（W-1）**：題目的權重保留到四位小數，與 `ScoreItem.weight` 的 `decimal(4)` 相同；規則不變，程式改成照做。正式資料庫還沒有上線（D-045），不需要轉換資料。
+2. **權重的規則與範例（W-2）**：新增不變式 SS-INV-07（權重保留到四位小數，寫入後讀回的值不變）。範例兩個：權重 `0.1234` 讀回不變（`score-sheet`）；滿分 10、權重 `0.1234` 的 FIXED 題目得 1.23（`review-case`，RC-INV-08）。兩個一開始是紅的，照 D-066 第 5 點列進 `known-test-failures.txt`，由建構 PR 移除。`review-case` 的 `not_covered` 拿掉「權重不是 1 時的四捨五入」。
+3. **`SYSTEM_ADMIN` 讀抽選批次詳情（W-3 選 A）**：`GetSamplingBatchDetail` 的 HTTP 契約改成兩種形狀：`full`（現在的形狀）與 `metadata`（沒有 `selectedCases`），寫法同案件列表、詳情、匯出（D-100）。程式為 `SYSTEM_ADMIN` 回另一種形狀，不輸出 `selectedCases`。SB-DET-02 不變。
+4. **過渡（W-4）**：`metadata` 形狀標 `transition: D-147`。建構 PR 改程式，並加一支以 `SYSTEM_ADMIN` 讀批次詳情的 HTTP 測試；收尾的修法 PR 拿掉 `transition`。
+5. **偵測器（W-5 選 A）**：`spec_lint` 加一項檢查：查詢有 `visible_to`、而 HTTP 契約只有一種形狀時，契約 `data` 裡不在 `visible_to` 的欄位必須可為 null；否則契約要有 `variants`。
+6. **權重不另做偵測器（W-6）**：第 2 點的範例守住這個欄位。migration 列進律法清冊另外處理（`docs/review/harness-gap-inventory-2026-12-07.md` 第 4 項）。
+7. **漏網紀錄（W-7）**：E-14 的回應是修訂律法（第 2 點）；E-15 的回應是修訂律法（第 3、4 點）與新增偵測器（第 5 點）。
+8. **分批（W-8）**：本修法 PR → 後端建構 PR（第 1、3 點的程式與 HTTP 測試，移除凍結的失敗）→ 收尾的修法 PR（拿掉 `transition`）。
+9. **範例執行器從資料表讀回（W-9）**：範例整個在一個會回滾的交易裡執行，後面的步驟讀到的是持久化脈絡裡的同一個物件，資料表的型別與限制看不見；第 2 點的範例因此一開始是綠的。執行器在每一步成功之後（use case 步驟成功、http 步驟的回應不是錯誤）送出寫入並清空持久化脈絡，下一步從資料表讀回。實測：加上之後 644 個範例只有第 2 點的兩個變紅。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.3 節第 1 項、第 3.4 節第 1 項；漏網 E-14、E-15。負責人 2026-12-10：「E14 和 E15 都要補」。
+- **實測**（草稿 96）：`main` = `80cb82a` 上以暫時的 MockMvc 測試執行。權重 `0.1234` 讀回 `0.12`；`SYSTEM_ADMIN` 讀批次詳情得到 `selectedCases: null`，契約比對判為違反。
+- **與既有裁決的關係**：沿用 D-050（權重）、D-086 第 12 點（SB-DET-02）、D-100（`SYSTEM_ADMIN` 的形狀）、D-137（白名單）。
+- **守不到的**：第 9 點只在成功的步驟之後清空；同一步裡讀自己剛寫的資料仍然不經過資料表。其他小數欄位將來改精度時，migration 與規格的不一致仍然沒有閘門；第 5 點只判斷第一層、名稱與 use case 輸出欄位表對得上的欄位（更深的層，例如專案列表的 `items[*]`，契約與 use case 的名稱不同，看不出來）；第 5 點只看欄位可不可以是 null，`SYSTEM_ADMIN` 拿到值是 null 的欄位（例如修訂歷程的 `totalScore`）不擋；執行器分不出 null 與「沒有欄位」的限制不變。
+
+### Mapping
+
+- `specs/score-sheet/model.yaml`（SS-INV-07）、`specs/score-sheet/examples.yaml`、`specs/review-case/examples.yaml`
+- `specs/sampling-batch/http.yaml`（`GetSamplingBatchDetail`）
+- `harness-core/spec_lint.py` 與測試、`harness-core/README.md`、`specs/README.md`（`VERSION` 不變，同 D-123、D-133、D-137）
+- 範例執行器：`acceptance/PersistenceContextSettler.java`、`SpringUseCaseInvoker.java`、`SpringHttpInvoker.java`、`AcceptanceExamplesTest.java`（第 9 點）
+- `services/quality-inspection-service/known-test-failures.txt`、`frontends/quality-inspection-frontend/contract-lag.txt`（建構 PR 重新產生型別檔之後刪掉）
+- `docs/harness/12-escaped-defects.md`（E-14、E-15）、草稿 `docs/harness/96-weight-precision-and-batch-detail-shape-draft.md`
+- 後續：後端建構 PR（`V9`、`GetSamplingBatchDetailUseCase`）；收尾的修法 PR

@@ -179,3 +179,11 @@ invariants:
       - { doc: docs/03-contracts/api-spec.md, section: "§8.2 欄位說明" }
       - { doc: docs/03-contracts/persistence-model.md, section: "§5.7 備註" }
       - { doc: docs/02-ddd/domain-model.md, section: "§5.2：必填規則必須可計算" }
+  - id: SS-INV-07
+    text: 題目的權重保留到四位小數；寫入後讀回的值不變
+    status: decided
+    source:
+      - { decision: D-147 }
+      - { decision: D-050 }
+      - { doc: docs/03-contracts/persistence-model.md, section: "§5.7" }
+    note: 屬性型別是 decimal(4)（ScoreItem.weight）。漏網 E-14：原本保存之後只剩兩位小數
