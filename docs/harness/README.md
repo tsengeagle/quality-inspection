@@ -118,6 +118,7 @@
 | `91-read-authorization-gaps-draft.md` | 三個讀取出口的授權（題目清單第 23 題；Z-1～Z-9 全部照建議裁決，條文是 D-142）：案件生命週期與稽核軌跡的院區、修訂歷程的歷史複審身分拒絕、與本案無關的醫師讀生命週期（E-13） |
 | `92-ddd-reconciliation-rulings-draft.md` | DDD 對照留下、要負責人選哪一邊的五件事（題目清單第 24 題；K-1～K-7 全部照建議裁決，條文是 D-143）：`ReviewCaseCreated` 事件、評分分布、`revisionNo` 的唯一性、修正的錯誤代碼、`AUDITOR` 的多院區 |
 | `94-audit-detail-inventory-draft.md` | 其餘稽核 action 的 `detail` 盤點（題目清單第 26 題；N-1～N-6 全部照建議裁決，條文是 D-145）：32 種 action，D-144 之後還有 22 種沒有規則 |
+| `95-mgd-knowledge-map.md` | MGD 論文的上下游知識地圖：Table 1 的十條命題與七條治理原則、古典上游（Alexander、Jackson、設計科學）、AI 時代的同儕、下游接受度（2026-12-09 零引用）、對本專案 harness 的啟示與未查證事項。研究筆記，非權威 |
 | `93-unruled-behaviours-draft.md` | 程式有做、規格沒有規則的其餘五項（題目清單第 25 題；M-1～M-7 全部照建議裁決，條文是 D-144；其餘稽核 action 的 `detail` 另立第 26 題）：固定者與固定的提交、手工送複審的事件、`updatedAt`、幾種稽核 `detail`、`AuditEntry` 的欄位 |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
