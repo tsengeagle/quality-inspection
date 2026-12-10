@@ -1,6 +1,7 @@
 package com.tzuchi.his.quality.inspection.domain.reviewcase.submission;
 
 import com.tzuchi.his.quality.inspection.domain.common.DomainStateConflictException;
+import com.tzuchi.his.quality.inspection.domain.common.DomainValidationException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -25,6 +26,9 @@ public class ReviewSubmission {
     private List<AnswerItem> answerSet;
     private BigDecimal totalScore;
     private String comment;
+
+    /** D-149：評語最多 1000 字（RC-DRF-05、RC-RVI-11、RC-RDR-12、RC-SRR-12、RC-RVR-11）。 */
+    private static final int COMMENT_LIMIT = 1000;
     private Instant submittedAt;
     private String basedOnScoreSheetVersionId;
     private String supersededBySubmissionId;
@@ -126,6 +130,7 @@ public class ReviewSubmission {
         requireDraft();
         Objects.requireNonNull(scoredAnswers, "scoredAnswers must not be null");
         Objects.requireNonNull(totalScore, "totalScore must not be null");
+        DomainValidationException.requireAtMost(comment, COMMENT_LIMIT, "comment");
         this.answerSet = new ArrayList<>(scoredAnswers);
         this.totalScore = totalScore;
         this.comment = comment;
@@ -164,6 +169,7 @@ public class ReviewSubmission {
             throw new DomainStateConflictException("SUBMISSION_NOT_SUBMITTED",
                     "Can only revise a SUBMITTED submission. Current: " + oldSubmission.status);
         }
+        DomainValidationException.requireAtMost(comment, COMMENT_LIMIT, "comment");
 
         ReviewSubmission rev = new ReviewSubmission();
         rev.submissionId = newSubmissionId;

@@ -33,6 +33,9 @@ public class ScoreItem {
         requireText(itemId, "itemId");
         requireText(code, "code");
         requireText(title, "title");
+        requireAtMost(code, "code");
+        requireAtMost(title, "title");
+        requireAtMost(conditionExpression, "conditionExpression");
         requireValue(scoreType, "scoreType");
         requireValue(maxScore, "maxScore");
         requireValue(requiredRule, "requiredRule");
@@ -104,6 +107,11 @@ public class ScoreItem {
         if (value == null || value.isBlank()) {
             throw invalid(field + " must not be blank");
         }
+    }
+
+    /** D-149：章節標題、題目的代碼、標題、條件式最多 255 字（SS-UPD-14）。 */
+    static void requireAtMost(String value, String field) {
+        DomainValidationException.requireAtMost(value, 255, field);
     }
 
     private static void requireValue(Object value, String field) {

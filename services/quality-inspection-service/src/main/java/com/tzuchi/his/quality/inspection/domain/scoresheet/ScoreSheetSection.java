@@ -19,6 +19,7 @@ public class ScoreSheetSection {
     public ScoreSheetSection(String sectionId, String title) {
         ScoreItem.requireText(sectionId, "sectionId");
         ScoreItem.requireText(title, "title");
+        ScoreItem.requireAtMost(title, "title");
         this.sectionId = sectionId;
         this.title = title;
         this.items = new ArrayList<>();
@@ -52,6 +53,7 @@ public class ScoreSheetSection {
 
     public void updateTitle(String newTitle) {
         ScoreItem.requireText(newTitle, "title");
+        ScoreItem.requireAtMost(newTitle, "title");
         this.title = newTitle;
     }
 

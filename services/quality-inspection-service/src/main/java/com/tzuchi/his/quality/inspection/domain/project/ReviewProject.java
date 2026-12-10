@@ -47,6 +47,7 @@ public class ReviewProject {
         Objects.requireNonNull(projectId, "projectId must not be null");
         Objects.requireNonNull(hospitalId, "hospitalId must not be null");
         validateName(name);
+        DomainValidationException.requireAtMost(description, TEXT_LIMIT, "description");
         validateMedicalRecordTypes(medicalRecordTypes);
         this.projectId = projectId;
         this.hospitalId = hospitalId;
@@ -88,7 +89,11 @@ public class ReviewProject {
         if (name == null || name.isBlank()) {
             throw new DomainValidationException("VALIDATION_ERROR", "Project name must not be null or blank");
         }
+        DomainValidationException.requireAtMost(name, TEXT_LIMIT, "name");
     }
+
+    /** D-149：名稱與描述最多 255 字（RP-CRT-05、RP-UPD-06）。 */
+    private static final int TEXT_LIMIT = 255;
 
     /** D-040: at least one medical record type. */
     private static void validateMedicalRecordTypes(Set<MedicalRecordType> types) {
@@ -190,6 +195,7 @@ public class ReviewProject {
         // 已發布但尚未啟用時狀態仍是 DRAFT，版本內容仍不可改（D-040 第 4 點、RP-UPD-01）
         requireDraft();
         validateName(name);
+        DomainValidationException.requireAtMost(description, TEXT_LIMIT, "description");
         validateMedicalRecordTypes(types);
         validateQualityThreshold(qualityThreshold);
         validateWeightFormat("initialReviewWeight", initialReviewWeight);
