@@ -410,16 +410,10 @@ export type AssignRereviewerData = null;
 /** POST /review-cases/{caseId}/reassign-rereviewer（ReassignRereviewer） */
 export type ReassignRereviewerData = null;
 
-/** POST /review-cases/{caseId}/start-rereview（StartRereview，形狀 before） */
-export type StartRereviewBeforeData = null;
-
-/** POST /review-cases/{caseId}/start-rereview（StartRereview，形狀 after） */
-export type StartRereviewAfterData = {
+/** POST /review-cases/{caseId}/start-rereview（StartRereview） */
+export type StartRereviewData = {
   submissionId: string;
 };
-
-/** POST /review-cases/{caseId}/start-rereview（StartRereview）：每一筆回應剛好是其中一種形狀 */
-export type StartRereviewData = StartRereviewBeforeData | StartRereviewAfterData;
 
 /** POST /review-cases/{caseId}/rereview/draft（SaveRereviewDraft） */
 export type SaveRereviewDraftData = {
@@ -628,20 +622,8 @@ export type DeactivateReviewProjectData = null;
 /** POST /review-projects/{projectId}/bind-score-sheet（BindScoreSheetToProject） */
 export type BindScoreSheetToProjectData = null;
 
-/** GET /review-projects/{projectId}（GetReviewProjectDetail，形狀 before） */
-export type GetReviewProjectDetailBeforeData = {
-  projectId: string;
-  hospitalId: string;
-  name: string;
-  description: string | null;
-  status: ProjectStatus;
-  scoreSheetVersionId: string | null;
-  currentVersionNumber: number;
-  currentVersionPublished: boolean;
-};
-
-/** GET /review-projects/{projectId}（GetReviewProjectDetail，形狀 after） */
-export type GetReviewProjectDetailAfterData = {
+/** GET /review-projects/{projectId}（GetReviewProjectDetail） */
+export type GetReviewProjectDetailData = {
   projectId: string;
   hospitalId: string;
   name: string;
@@ -656,25 +638,8 @@ export type GetReviewProjectDetailAfterData = {
   rereviewWeight: number;
 };
 
-/** GET /review-projects/{projectId}（GetReviewProjectDetail）：每一筆回應剛好是其中一種形狀 */
-export type GetReviewProjectDetailData = GetReviewProjectDetailBeforeData | GetReviewProjectDetailAfterData;
-
-/** GET /review-projects（ListReviewProjects，形狀 before） */
-export type ListReviewProjectsBeforeData = {
-  items: {
-    projectId: string;
-    hospitalId: string;
-    name: string;
-    description: string | null;
-    status: ProjectStatus;
-    scoreSheetVersionId: string | null;
-    currentVersionNumber: number;
-    currentVersionPublished: boolean;
-  }[];
-};
-
-/** GET /review-projects（ListReviewProjects，形狀 after） */
-export type ListReviewProjectsAfterData = {
+/** GET /review-projects（ListReviewProjects） */
+export type ListReviewProjectsData = {
   items: {
     projectId: string;
     hospitalId: string;
@@ -690,9 +655,6 @@ export type ListReviewProjectsAfterData = {
     rereviewWeight: number;
   }[];
 };
-
-/** GET /review-projects（ListReviewProjects）：每一筆回應剛好是其中一種形狀 */
-export type ListReviewProjectsData = ListReviewProjectsBeforeData | ListReviewProjectsAfterData;
 
 /** GET /review-projects/{projectId}/version（GetReviewProjectVersion） */
 export type GetReviewProjectVersionData = {
@@ -931,7 +893,7 @@ export interface HttpContract {
   "POST /review-cases/{caseId}/send-to-rereview": { usecase: 'SendToRereview'; status: 200; data: SendToRereviewData };
   "POST /review-cases/{caseId}/assign-rereviewer": { usecase: 'AssignRereviewer'; status: 200; data: AssignRereviewerData };
   "POST /review-cases/{caseId}/reassign-rereviewer": { usecase: 'ReassignRereviewer'; status: 200; data: ReassignRereviewerData };
-  "POST /review-cases/{caseId}/start-rereview": { usecase: 'StartRereview'; status: 200; data: StartRereviewData; variants: { before: StartRereviewBeforeData; after: StartRereviewAfterData } };
+  "POST /review-cases/{caseId}/start-rereview": { usecase: 'StartRereview'; status: 200; data: StartRereviewData };
   "POST /review-cases/{caseId}/rereview/draft": { usecase: 'SaveRereviewDraft'; status: 200; data: SaveRereviewDraftData };
   "POST /review-cases/{caseId}/rereview/submit": { usecase: 'SubmitRereview'; status: 200; data: SubmitRereviewData };
   "POST /review-cases/{caseId}/initial-review/submissions/{submissionId}/fix": { usecase: 'FixInitialReview'; status: 200; data: FixInitialReviewData };
@@ -947,8 +909,8 @@ export interface HttpContract {
   "POST /review-projects/{projectId}/activate": { usecase: 'ActivateReviewProject'; status: 200; data: ActivateReviewProjectData };
   "POST /review-projects/{projectId}/deactivate": { usecase: 'DeactivateReviewProject'; status: 200; data: DeactivateReviewProjectData };
   "POST /review-projects/{projectId}/bind-score-sheet": { usecase: 'BindScoreSheetToProject'; status: 200; data: BindScoreSheetToProjectData };
-  "GET /review-projects/{projectId}": { usecase: 'GetReviewProjectDetail'; status: 200; data: GetReviewProjectDetailData; variants: { before: GetReviewProjectDetailBeforeData; after: GetReviewProjectDetailAfterData } };
-  "GET /review-projects": { usecase: 'ListReviewProjects'; status: 200; data: ListReviewProjectsData; variants: { before: ListReviewProjectsBeforeData; after: ListReviewProjectsAfterData } };
+  "GET /review-projects/{projectId}": { usecase: 'GetReviewProjectDetail'; status: 200; data: GetReviewProjectDetailData };
+  "GET /review-projects": { usecase: 'ListReviewProjects'; status: 200; data: ListReviewProjectsData };
   "GET /review-projects/{projectId}/version": { usecase: 'GetReviewProjectVersion'; status: 200; data: GetReviewProjectVersionData };
   "GET /review-projects/{projectId}/sampling/execute-context": { usecase: 'GetSamplingExecuteContext'; status: 200; data: GetSamplingExecuteContextData };
   "POST /review-projects/{projectId}/sampling/preview": { usecase: 'PreviewSamplingPopulation'; status: 200; data: PreviewSamplingPopulationData };

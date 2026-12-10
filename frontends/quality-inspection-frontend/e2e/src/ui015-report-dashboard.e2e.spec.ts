@@ -10,7 +10,8 @@ const SUMMARY_URL = '**/api/quality-inspection/reports/dashboard-summary**';
 const PROJECTS_URL = '**/api/quality-inspection/review-projects';
 
 const PROJECT = {
-  hospitalId: 'H001', description: null, scoreSheetVersionId: null, currentVersionNumber: 1, currentVersionPublished: true
+  hospitalId: 'H001', description: null, scoreSheetVersionId: null, currentVersionNumber: 1, currentVersionPublished: true,
+  medicalRecordTypes: ['OUTPATIENT' as const], qualityThreshold: 7, initialReviewWeight: 0.5, rereviewWeight: 0.5
 };
 const PROJECTS = [
   { ...PROJECT, projectId: 'PRJ-001', name: '門診病歷審查', status: 'ACTIVE' as const },
