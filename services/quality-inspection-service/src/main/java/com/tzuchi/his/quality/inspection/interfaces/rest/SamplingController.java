@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
@@ -88,11 +89,13 @@ public class SamplingController {
     }
 
     @GetMapping("/sampling-batches/{batchId}")
-    public ResponseEntity<ApiResponse<SamplingBatchDetailView>> getBatchDetail(
+    public ResponseEntity<ApiResponse<Object>> getBatchDetail(
             @CurrentActor ActorContext actor,
             @PathVariable String batchId) {
         SamplingBatchDetailView detail = detailUseCase.execute(actor, batchId);
-        return ResponseEntity.ok(ApiResponse.ok(detail));
+        // D-147 第 4 點：SYSTEM_ADMIN 是 metadata 形狀，回應沒有 selectedCases 這個欄位
+        Object body = detail.metadataOnly() ? toBatchMetadata(detail) : detail;
+        return ResponseEntity.ok(ApiResponse.ok(body));
     }
 
     @GetMapping("/sampling-batches/{batchId}/export")
@@ -101,6 +104,24 @@ public class SamplingController {
             @PathVariable String batchId) {
         SamplingBatchExportResult result = exportUseCase.execute(actor, batchId);
         return ResponseEntity.ok(ApiResponse.ok(result));
+    }
+
+    private Map<String, Object> toBatchMetadata(SamplingBatchDetailView detail) {
+        Map<String, Object> fields = new LinkedHashMap<>();
+        fields.put("batchId", detail.getBatchId());
+        fields.put("projectId", detail.getProjectId());
+        fields.put("executionMode", detail.getExecutionMode());
+        fields.put("status", detail.getStatus());
+        fields.put("populationCount", detail.getPopulationCount());
+        fields.put("eligibleCount", detail.getEligibleCount());
+        fields.put("excludedCount", detail.getExcludedCount());
+        fields.put("selectedCount", detail.getSelectedCount());
+        fields.put("retryOfBatchId", detail.getRetryOfBatchId());
+        fields.put("failureReason", detail.getFailureReason());
+        fields.put("startedAt", detail.getStartedAt());
+        fields.put("finishedAt", detail.getFinishedAt());
+        fields.put("ruleSnapshot", detail.getRuleSnapshot());
+        return fields;
     }
 
     private SamplingExecuteContextResponse toExecuteContextResponse(SamplingExecuteContextView view) {

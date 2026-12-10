@@ -212,6 +212,17 @@ class SamplingControllerApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content[?(@.batchId == '" + retriedBatchId + "')].retryOfBatchId")
                         .value("failed-read-batch"));
+        // D-147：SYSTEM_ADMIN 的 metadata 形狀也要觀察到 failureReason、retryOfBatchId 有值
+        mockMvc.perform(get("/sampling-batches/failed-read-batch")
+                        .header("api-key", TestTokenFactory.systemAdminToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.failureReason").value("simulated failure"))
+                .andExpect(jsonPath("$.data.selectedCases").doesNotExist());
+        mockMvc.perform(get("/sampling-batches/" + retriedBatchId)
+                        .header("api-key", TestTokenFactory.systemAdminToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.retryOfBatchId").value("failed-read-batch"))
+                .andExpect(jsonPath("$.data.selectedCases").doesNotExist());
     }
 
     @Test
@@ -315,6 +326,29 @@ class SamplingControllerApiTest {
                 .andExpect(jsonPath("$.data.selectedCases").isArray());
     }
 
+    // D-147（漏網 E-15）：SYSTEM_ADMIN 讀到 metadata 形狀，回應裡沒有 selectedCases 這個欄位（SB-DET-02）。
+    @Test
+    void getBatchDetail_systemAdmin_hasNoSelectedCases() throws Exception {
+        String projectId = createAndActivateProject("Detail Metadata Test");
+
+        MvcResult execResult = mockMvc.perform(
+                        post("/review-projects/" + projectId + "/sampling/execute")
+                                .header("api-key", TestTokenFactory.hospitalManagerToken()))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String batchId = objectMapper.readTree(
+                execResult.getResponse().getContentAsString())
+                .get("data").get("batchId").asText();
+
+        mockMvc.perform(get("/sampling-batches/" + batchId)
+                        .header("api-key", TestTokenFactory.systemAdminToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.batchId").value(batchId))
+                .andExpect(jsonPath("$.data.selectedCount").exists())
+                .andExpect(jsonPath("$.data.selectedCases").doesNotExist());
+    }
+
     // E-12：契約列舉的每個值都要有 HTTP 測試觀察到。排程的批次沒有經過 HTTP 的入口，直接存一筆已完成的再讀。
     @Test
     void getBatchDetail_completedScheduledBatch_reportsScheduledMode() throws Exception {
@@ -358,6 +392,12 @@ class SamplingControllerApiTest {
                 .andExpect(jsonPath("$.data.status").value(status))
                 .andExpect(jsonPath("$.data.startedAt").isNotEmpty())
                 .andExpect(jsonPath("$.data.finishedAt").value(org.hamcrest.Matchers.nullValue()));
+
+        // D-147：SYSTEM_ADMIN 的 metadata 形狀也要觀察到 finishedAt 是 null
+        mockMvc.perform(get("/sampling-batches/" + batchId).header("api-key", TestTokenFactory.systemAdminToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.finishedAt").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.data.selectedCases").doesNotExist());
 
         mockMvc.perform(get("/sampling-batches").param("projectId", projectId).header("api-key", manager))
                 .andExpect(status().isOk())
