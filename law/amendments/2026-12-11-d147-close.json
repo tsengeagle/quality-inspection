@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-11-d147-close",
+  "decision": "D-147",
+  "reason": "D-147 的收尾：建構 PR #372 已讓 SYSTEM_ADMIN 讀批次詳情回 metadata 形狀（沒有 selectedCases），並以 HTTP 測試觀察到這個形狀（含 failureReason、retryOfBatchId 有值與 finishedAt 是 null），拿掉 GetSamplingBatchDetail metadata 形狀的 transition: D-147。漏網 E-14、E-15 的修正與回應改成已完成",
+  "drafted_by": "claude-code",
+  "paths": [
+    "specs/sampling-batch/"
+  ]
+}

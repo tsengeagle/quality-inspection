@@ -119,7 +119,6 @@ endpoints:
                 hospitalId: id
                 medicalRecordType: enum review-project.MedicalRecordType   # D-134
         - name: metadata
-          transition: D-147   # 程式還沒有改（現在輸出 selectedCases: null）；建構 PR 之後由收尾的修法 PR 拿掉
           data:
             batchId: id
             projectId: id
