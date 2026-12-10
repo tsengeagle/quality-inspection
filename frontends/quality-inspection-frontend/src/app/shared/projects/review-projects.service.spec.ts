@@ -2,18 +2,19 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 
 import { environment } from '@env/environment';
-import { contractResponse } from '../../contract/contract-fixture';
-import { ListReviewProjectsData } from '../../contract/http-contract.generated';
+import { contractVariantResponse } from '../../contract/contract-fixture';
+import { ListReviewProjectsAfterData, ListReviewProjectsBeforeData } from '../../contract/http-contract.generated';
 import { ProjectOption, ReviewProjectsService, toProjectOptions } from './review-projects.service';
 
 const URL = `${environment.apiBasePath}/review-projects`;
 
-type ProjectItem = ListReviewProjectsData['items'][number];
+type ProjectItem = ListReviewProjectsAfterData['items'][number];
 
 function project(overrides: Partial<ProjectItem> = {}): ProjectItem {
   return {
-    projectId: 'PRJ-001', hospitalId: 'H001', name: '門診病歷審查', description: null, status: 'ACTIVE',
-    scoreSheetVersionId: null, currentVersionNumber: 1, currentVersionPublished: true,
+    projectId: 'PRJ-001', hospitalId: 'H001', name: '門診病歷審查', description: null, medicalRecordTypes: ['OUTPATIENT'],
+    status: 'ACTIVE', scoreSheetVersionId: null, currentVersionNumber: 1, currentVersionPublished: true,
+    qualityThreshold: 7, initialReviewWeight: 0.5, rereviewWeight: 0.5,
     ...overrides
   };
 }
@@ -38,7 +39,7 @@ describe('ReviewProjectsService', () => {
     const req = http.expectOne(r => r.url === URL);
     expect(req.request.method).toBe('GET');
     expect(req.request.params.keys()).toEqual([]);
-    req.flush(contractResponse('GET /review-projects', {
+    req.flush(contractVariantResponse('GET /review-projects', 'after', {
       items: [project({ projectId: 'PRJ-B', name: '乙專案' }), project({ projectId: 'PRJ-A', name: '甲專案' })]
     }));
 
@@ -46,6 +47,20 @@ describe('ReviewProjectsService', () => {
       { projectId: 'PRJ-B', label: '乙專案' },
       { projectId: 'PRJ-A', label: '甲專案' }
     ]);
+  });
+
+  // D-148 第 2 點：過渡期間程式可能還是回沒有計分輸入的 before 形狀；選單只用名稱
+  it('maps the items the same way when they have no scoring inputs', () => {
+    let result: ProjectOption[] | undefined;
+    service.listOptions().subscribe(r => (result = r));
+
+    const before: ListReviewProjectsBeforeData['items'][number] = {
+      projectId: 'PRJ-A', hospitalId: 'H001', name: '甲專案', description: null, status: 'ACTIVE',
+      scoreSheetVersionId: null, currentVersionNumber: 1, currentVersionPublished: true
+    };
+    http.expectOne(r => r.url === URL).flush(contractVariantResponse('GET /review-projects', 'before', { items: [before] }));
+
+    expect(result).toEqual([{ projectId: 'PRJ-A', label: '甲專案' }]);
   });
 
   it('passes the error through so the caller can show 專案清單載入失敗', () => {

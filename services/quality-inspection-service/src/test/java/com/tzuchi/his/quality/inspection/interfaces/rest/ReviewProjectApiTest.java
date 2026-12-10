@@ -216,6 +216,57 @@ class ReviewProjectApiTest {
                 .andExpect(jsonPath("$.data.boundScoreSheetId").doesNotExist());
     }
 
+    // D-148 第 2 點（漏網 E-16）：詳情與列表的每一項帶出計分輸入（D-043）
+    @Test
+    void getProject_carriesTheScoringInputs() throws Exception {
+        String body = "{\"name\":\"計分輸入\",\"medicalRecordTypes\":[\"INPATIENT\",\"OUTPATIENT\"],"
+                + "\"qualityThreshold\":7,\"initialReviewWeight\":0.7,\"rereviewWeight\":0.3}";
+        MvcResult created = mockMvc.perform(post(BASE)
+                        .header("api-key", hmToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String projectId = objectMapper.readTree(created.getResponse().getContentAsString())
+                .get("data").get("projectId").asText();
+
+        mockMvc.perform(get(BASE + "/" + projectId).header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.medicalRecordTypes", contains("OUTPATIENT", "INPATIENT")))
+                .andExpect(jsonPath("$.data.qualityThreshold").value(7))
+                .andExpect(jsonPath("$.data.initialReviewWeight").value(0.7))
+                .andExpect(jsonPath("$.data.rereviewWeight").value(0.3));
+        mockMvc.perform(get(BASE).header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].qualityThreshold").value(7))
+                .andExpect(jsonPath("$.data.items[0].medicalRecordTypes", contains("OUTPATIENT", "INPATIENT")));
+    }
+
+    // D-148 第 2 點：草稿還沒有品質線時是 null（D-046）；權重是預設的 0.50（D-020）
+    @Test
+    void getProject_withoutQualityThreshold_reportsNull() throws Exception {
+        CreateReviewProjectRequest req = new CreateReviewProjectRequest();
+        req.setName("沒有品質線");
+        req.setMedicalRecordTypes(Set.of("OUTPATIENT"));
+        MvcResult created = mockMvc.perform(post(BASE)
+                        .header("api-key", hmToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String projectId = objectMapper.readTree(created.getResponse().getContentAsString())
+                .get("data").get("projectId").asText();
+
+        mockMvc.perform(get(BASE + "/" + projectId).header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.qualityThreshold").value(nullValue()))
+                .andExpect(jsonPath("$.data.initialReviewWeight").value(0.5))
+                .andExpect(jsonPath("$.data.rereviewWeight").value(0.5));
+        mockMvc.perform(get(BASE).header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].qualityThreshold").value(nullValue()));
+    }
+
     // --- ACTIVATE ---
 
     @Test

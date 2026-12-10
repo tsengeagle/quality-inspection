@@ -23,6 +23,7 @@ import java.time.OffsetDateTime;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -336,11 +337,12 @@ public class ReviewCaseController {
     }
 
     @PostMapping("/{caseId}/start-rereview")
-    public ResponseEntity<ApiResponse<Void>> startRereview(
+    public ResponseEntity<ApiResponse<Map<String, Object>>> startRereview(
             @CurrentActor ActorContext actor,
             @PathVariable String caseId) {
-        startRereviewUseCase.execute(actor, caseId);
-        return ResponseEntity.ok(ApiResponse.ok(null));
+        // D-148 第 3 點：回複審提交的 submissionId，與開始初審相同；狀態碼維持 200
+        String submissionId = startRereviewUseCase.execute(actor, caseId);
+        return ResponseEntity.ok(ApiResponse.ok(Map.of("submissionId", submissionId)));
     }
 
     @PostMapping("/{caseId}/rereview/draft")

@@ -733,7 +733,7 @@ describe('CasesService', () => {
     const startRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-013/start-rereview`);
     expect(startRequest.request.method).toBe('POST');
     expect(startRequest.request.body).toEqual({});
-    startRequest.flush(contractResponse('POST /review-cases/{caseId}/start-rereview', null));
+    startRequest.flush(contractVariantResponse('POST /review-cases/{caseId}/start-rereview', 'after', { submissionId: 'SUB-REREVIEW-001' }));
 
     const saveRequest = httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-013/rereview/draft`);
     expect(saveRequest.request.method).toBe('POST');
@@ -784,6 +784,17 @@ describe('CasesService', () => {
         submissionId: 'SUB-REREVIEW-002'
       }
     ]);
+  });
+
+  // D-148 第 3 點：過渡期間程式可能還是回 data: null（before 形狀）；開始複審不讀回應的內容
+  it('starts rereview the same way when the response has no submissionId', () => {
+    const actual: unknown[] = [];
+    service.startRereview('CASE-013').subscribe(result => actual.push(result));
+
+    httpMock.expectOne(`${environment.apiBasePath}/review-cases/CASE-013/start-rereview`)
+      .flush(contractVariantResponse('POST /review-cases/{caseId}/start-rereview', 'before', null));
+
+    expect(actual).toEqual([{ caseId: 'CASE-013' }]);
   });
 
   it('maps assignment context and candidate lookup truth for UI-011', () => {
