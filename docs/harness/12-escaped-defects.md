@@ -144,6 +144,15 @@ E-10、E-11 加起來，指出同一件事：白名單是一張表，但「哪�
 
 同一份草稿另外找到三處「程式是對的、規格沒有規則」（生命週期與稽核軌跡的院區、修訂歷程的歷史複審身分拒絕）。程式沒有缺陷，不記在這裡；回應是草稿 91 的 Z-1、Z-5、Z-6。
 
+## 2026-12-10
+
+對照需求書、`api-spec.md`、`persistence-model.md` 與規格（`docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.3、3.4 節）時找到的。以暫時的 MockMvc 測試實測（`main` = `80cb82a`，跑完刪除，沒有提交）。
+
+| # | 缺陷 | 當時的律法 | 為什麼沒被擋下 | 修正 | 對 harness 的回應 |
+|---|---|---|---|---|---|
+| E-14 | 評分題目的 `weight` 存檔後只剩兩位小數。實測：`PUT /score-sheets/{id}` 新增權重 `0.1234` 的題目，回 200；`GET /score-sheets/{id}/sections` 讀回 `0.12`。權重乘進題目分數（RC-INV-08），滿分 10 的 FIXED 題目應得 1.23，存檔後得 1.20。原因是 `V1__baseline_schema.sql` 161 行 `weight number(19,2)` | `score-sheet` 已立法；`ScoreItem.weight` 是 `decimal(4)`（`specs/score-sheet/model.yaml`，依據 `persistence-model.md` §5.7 的四位小數） | 驗收範例在 use case 層執行，權重都是整數（`"1"`、`"2"`）；HTTP 契約的 `weight` 只寫 `decimal`，不比精度；migration 不在律法清冊，與規格的型別沒有比對 | 還沒有修 | 待裁決。候選：補一個非整數權重、經過資料庫讀回的範例；migration 列進清冊（harness 缺口盤點第 4 項） |
+| E-15 | `SYSTEM_ADMIN` 讀抽選批次詳情（`GET /sampling-batches/{batchId}`），回應的 `selectedCases` 是 `null`，違反 HTTP 契約。實測：契約比對報告記為「[擋] … `$.data.selectedCases`：不可為 null」。程式照 SB-DET-02（D-086 第 12 點）不給抽中的案件；`specs/sampling-batch/http.yaml` 的 `GetSamplingBatchDetail` 只有一種形狀，`selectedCases` 是必填清單 | `sampling-batch` 已立法；SB-DET-02 與 `http.yaml` 都是律法，兩者互相矛盾 | 觀察式的契約比對只看得到測試打過的角色；沒有任何經過 HTTP 的測試以 `SYSTEM_ADMIN` 讀這支端點。D-137 的白名單檢查在 use case 層有範例（`sampling-batch/examples.yaml` 463 行），HTTP 層沒有 | 還沒有修。要負責人選：契約加上 `SYSTEM_ADMIN` 的形狀，或程式改成不輸出這個欄位 | 待裁決。閘門的弱點（契約比對不要求每個角色的形狀都被觀察到）另記在 `03-harness-plan.md` 的驗證紀錄，還沒有記 |
+
 ## 之後怎麼記
 
 負責人 2026-11-27 裁決（草稿 48 的 L-3、L-4）：
