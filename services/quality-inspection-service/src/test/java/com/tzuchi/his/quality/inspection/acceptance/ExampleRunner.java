@@ -33,6 +33,8 @@ import java.util.regex.Pattern;
 public final class ExampleRunner {
 
     private static final Pattern WHOLE_VARIABLE = Pattern.compile("^\\$\\{([A-Za-z0-9_]+)}$");
+    /** D-149：${text:N} 代換成 N 個「字」，寫文字長度的範例用（上限與多一字）。 */
+    private static final Pattern GENERATED_TEXT = Pattern.compile("\\$\\{text:([0-9]+)}");
     private static final Pattern VARIABLE = Pattern.compile("\\$\\{([A-Za-z0-9_]+)}");
     /** 範例名稱是測試的身分（已知失敗清單逐行比對），只能用不會被改寫的字元。 */
     private static final Pattern EXAMPLE_NAME = Pattern.compile("^[A-Za-z0-9_.-]+$");
@@ -329,7 +331,7 @@ public final class ExampleRunner {
     /** keys：對應表的鍵也代入變數。只有 spec_version 2 的斷言需要（路徑當鍵，條件的值可以是 ${名稱}）。 */
     private Object substitute(Object node, Map<String, Object> vars, boolean keys) {
         if (node instanceof String) {
-            String text = (String) node;
+            String text = generatedText((String) node);
             Matcher whole = WHOLE_VARIABLE.matcher(text);
             if (whole.matches()) {
                 return variable(whole.group(1), vars);
@@ -358,6 +360,16 @@ public final class ExampleRunner {
             return out;
         }
         return node;
+    }
+
+    private static String generatedText(String text) {
+        Matcher m = GENERATED_TEXT.matcher(text);
+        StringBuffer out = new StringBuffer();
+        while (m.find()) {
+            m.appendReplacement(out, Matcher.quoteReplacement("字".repeat(Integer.parseInt(m.group(1)))));
+        }
+        m.appendTail(out);
+        return out.toString();
     }
 
     private static Object variable(String name, Map<String, Object> vars) {

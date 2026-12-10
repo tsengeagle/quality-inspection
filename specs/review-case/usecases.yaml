@@ -450,6 +450,11 @@ usecases:
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
         status: decided
         source: [{ decision: D-085 }, { rule: RC-INV-07 }]
+      - id: RC-DRF-05
+        when: comment 超過 1000 字（以字元計算，照輸入原樣，不去掉空白）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-149 }]
     success:
       state:
         - { id: RC-DRF-S1, text: 草稿的答案與評語等於輸入, status: decided, source: [{ doc: docs/02-ddd/state-machine.md, section: "§4.2" }] }
@@ -744,6 +749,11 @@ usecases:
         outcome: { result: REJECTED, code: NO_CHANGES, no_change: true }
         status: decided
         source: [{ decision: D-038 }]
+      - id: RC-RDR-12
+        when: comment 超過 1000 字（以字元計算，照輸入原樣，不去掉空白）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-149 }]
     success:
       state:
         - { id: RC-RDR-S1, text: 草稿的答案與評語等於輸入, status: decided, source: [{ doc: docs/02-ddd/state-machine.md, section: "§4.2" }] }
@@ -826,6 +836,11 @@ usecases:
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
         status: decided
         source: [{ decision: D-085 }, { decision: D-106 }, { rule: RC-INV-07 }]
+      - id: RC-SRR-12
+        when: comment 超過 1000 字（以字元計算，照輸入原樣，不去掉空白）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-149 }]
     success:
       state:
         - { id: RC-SRR-S1, text: status 維持 REREVIEW_IN_PROGRESS，不結案、不固定, status: decided, source: [{ decision: D-032 }, { decision: D-053 }, { scenario: TS-RR-003 }] }
@@ -967,6 +982,11 @@ usecases:
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
         status: decided
         source: [{ decision: D-085 }, { rule: RC-INV-07 }]
+      - id: RC-RVI-11
+        when: comment 超過 1000 字（以字元計算，照輸入原樣，不去掉空白）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-149 }]
     success:
       state:
         - { id: RC-RVI-S1, text: 建立新的初審提交，狀態 SUBMITTED、revisionNo 加 1、醫師與評分表版本同原提交；原提交改為 SUPERSEDED 並指向新提交；案件改指新提交，status 不變, status: decided, source: [{ decision: D-032 }, { decision: D-083 }, { doc: docs/03-contracts/api-spec.md, section: "§11.4" }] }
@@ -1046,6 +1066,11 @@ usecases:
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
         status: decided
         source: [{ decision: D-085 }, { rule: RC-INV-07 }]
+      - id: RC-RVR-11
+        when: comment 超過 1000 字（以字元計算，照輸入原樣，不去掉空白）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-149 }]
     success:
       state:
         - { id: RC-RVR-S1, text: 建立新的複審提交，狀態 SUBMITTED、revisionNo 加 1；原提交改為 SUPERSEDED 並指向新提交；案件改指新提交，status 維持 REREVIEW_IN_PROGRESS, status: decided, source: [{ decision: D-032 }, { decision: D-083 }] }
@@ -1157,6 +1182,11 @@ usecases:
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
         status: decided
         source: [{ decision: D-080 }]
+      - id: RC-RET-03
+        when: reason 超過 255 字（以字元計算，照輸入原樣，不去掉空白）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-149 }]
     success:
       state:
         - { id: RC-RET-S1, text: status = RETURNED；進行中的初審提交維持 DRAFT, status: decided, source: [{ decision: D-080 }, { doc: docs/02-ddd/state-machine.md, section: "§3.2" }] }
@@ -1205,6 +1235,11 @@ usecases:
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
         status: decided
         source: [{ decision: D-080 }]
+      - id: RC-CAN-03
+        when: reason 超過 255 字（以字元計算，照輸入原樣，不去掉空白）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-149 }]
     success:
       state:
         - { id: RC-CAN-S1, text: 從任何還沒終止的狀態都可以取消，status = CANCELLED, status: decided, source: [{ decision: D-080 }, { decision: D-006 }] }

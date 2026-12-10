@@ -4954,6 +4954,83 @@ examples:
         "content[action=DRAFT_UPDATED]": { detail: '{"projectId":"${p}"}' }
         "content[action=VERSION_PUBLISHED]": { detail: '{"projectId":"${p}"}' }
 
+  # ---------- 文字長度（D-149）：評語 1000 字，原因 255 字；${text:N} 是 N 個「字」 ----------
+
+  - name: saves_a_draft_comment_of_1000_characters
+    basis: [RC-DRF-05, RC-DRF-S1]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when:
+      run: SaveInitialReviewDraft
+      as: reviewer_h1
+      input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "20" }], comment: "${text:1000}" }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetSubmissionDetail
+        as: reviewer_h1
+        input: { submissionId: "${s1}" }
+        expect: { result: SUCCESS, output: { comment: "${text:1000}" } }
+
+  - name: rejects_a_draft_comment_over_1000_characters
+    basis: [RC-DRF-05]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when:
+      run: SaveInitialReviewDraft
+      as: reviewer_h1
+      input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "20" }], comment: "${text:1001}" }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_an_initial_revision_comment_over_1000_characters
+    basis: [RC-RVI-11]
+    given: [{ use: low_score_completed_case }]
+    when: { run: ReviseInitialReview, as: reviewer_h1, input: { caseId: "${c}", submissionId: "${s1}", answers: [{ itemId: I1, answerValue: "3" }], comment: "${text:1001}" } }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_a_rereview_draft_comment_over_1000_characters
+    basis: [RC-RDR-12]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: SaveRereviewDraft, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [], comment: "${text:1001}" } }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_a_rereview_submission_comment_over_1000_characters
+    basis: [RC-SRR-12]
+    given: [{ use: rereview_answered }]
+    when: { run: SubmitRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", comment: "${text:1001}" } }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_a_rereview_revision_comment_over_1000_characters
+    basis: [RC-RVR-11]
+    given:
+      - use: weighted_rereview_answered
+      - run: SubmitRereview
+        as: rereviewer_h1
+        input: { caseId: "${c}", submissionId: "${s2}", comment: "複審評語" }
+    when: { run: ReviseRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "5" }], comment: "${text:1001}" } }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: cancels_with_a_reason_of_255_characters
+    basis: [RC-CAN-03, RC-CAN-S1]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: CancelReviewCase, as: manager_h1, input: { caseId: "${c}", reason: "${text:255}" } }
+    then: { result: SUCCESS }
+
+  - name: rejects_a_cancel_reason_over_255_characters
+    basis: [RC-CAN-03]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: CancelReviewCase, as: manager_h1, input: { caseId: "${c}", reason: "${text:256}" } }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: returns_with_a_reason_of_255_characters
+    basis: [RC-RET-03, RC-RET-S1]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ReturnInitialReview, as: manager_h1, input: { caseId: "${c}", reason: "${text:255}" } }
+    then: { result: SUCCESS }
+
+  - name: rejects_a_return_reason_over_255_characters
+    basis: [RC-RET-03]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: ReturnInitialReview, as: manager_h1, input: { caseId: "${c}", reason: "${text:256}" } }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
   - item: 「複審指派歷史不完整」時的拒絕（RC-DET-03、RC-RVH-07 的後半）

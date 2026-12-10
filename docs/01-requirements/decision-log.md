@@ -6180,3 +6180,38 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `frontends/quality-inspection-frontend/contract-lag.txt`（建構 PR 重新產生型別檔之後刪掉）
 - `docs/harness/12-escaped-defects.md`（E-16、E-17）、草稿 `docs/harness/97-usecase-http-output-consistency-draft.md`
 - 後續：後端與前端建構 PR；收尾的修法 PR
+
+## D-149 — 使用者輸入的文字長度：評語 1000 字，其他 255 字
+
+### Status
+
+`accepted`（2026-12-11，負責人對 `docs/harness/98-text-length-draft.md` 裁決：W-1 選 A，W-2～W-9 照建議）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 W-n）。
+
+1. **上限（W-1 選 A）**：評語（`comment`）1000 字；取消與退回的原因、專案的名稱與描述、評分表章節的標題、題目的代碼、標題與條件式 255 字。
+2. **規則（W-2）**：收這些輸入的 use case 各加一條拒絕規則，超過上限時 `REJECTED`、`VALIDATION_ERROR`：RC-DRF-05、RC-RVI-11、RC-RDR-12、RC-SRR-12、RC-RVR-11（評語）；RC-CAN-03、RC-RET-03（原因）；RP-CRT-05、RP-UPD-06（名稱、描述）；SS-UPD-14（章節與題目的文字）。長度以字元計算（Unicode 字元，不是 bytes），照輸入原樣計算，不先去掉空白。
+3. **範例（W-3）**：每個欄位一個「剛好上限」的範例（評語、專案、評分表讀回不變；原因的命令成功，寫入資料表），以及每條規則至少一個「多一字被拒絕」的範例。範例執行器加上 `${text:N}`，代換成 N 個「字」。一開始是紅的範例列進 `known-test-failures.txt`，由建構 PR 移除。
+4. **程式（W-4）**：新增 `V10`：`review_submission.comment_text` 改成 `varchar2(1000 char)`。其他欄位的資料表維持 255 字。
+5. **未處理的資料庫例外（W-5）**：不在這裡處理，列進題目清單。第 2 點之後，這些輸入在寫入前就被拒絕。
+6. **章節業務鍵的唯一約束（W-6）**：不加。SS-INV-05 由 domain 與範例守住。
+7. **偵測器（W-7）**：不另外做。第 3 點的上限範例經過資料表讀回（D-147 第 9 點），資料表比規格短時會變紅。
+8. **漏網紀錄（W-8）**：E-18 的回應是修訂律法（第 2、3 點）。
+9. **分批（W-9）**：本修法 PR → 建構 PR（第 4 點的 `V10` 與驗證，移除凍結的失敗）。HTTP 契約不變，沒有收尾的修法 PR。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.3 節第 2、3 項；漏網 E-18。負責人 2026-12-11：「可以繼續」。
+- **實測**（草稿 98）：`main` = `6e0e2e4` 上，暫時把既有的 HTTP 測試改成寫入 300 字。評語、取消原因、專案描述都是 `Value too long for column`，例外一路丟出 controller。
+- **與既有裁決的關係**：沿用 D-147 第 9 點（範例從資料表讀回）與第 6 點（不另做偵測器的理由相同）。`persistence-model.md` §5.14 把評語寫成 `text`，本裁決把它定為 1000 字。
+- **守不到的**：將來新增的文字輸入要起草的人記得寫上限；資料表與規格的長度仍然沒有機械比對；繞過 domain 直接寫資料表時，章節的業務鍵可能重複；未處理的例外仍然回框架的 500。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`、`examples.yaml`；`specs/review-project/usecases.yaml`、`examples.yaml`；`specs/score-sheet/usecases.yaml`、`examples.yaml`
+- 範例執行器：`acceptance/ExampleRunner.java`（`${text:N}`）與 `ExampleRunnerTest.java`；`specs/README.md`
+- `services/quality-inspection-service/known-test-failures.txt`
+- `docs/harness/12-escaped-defects.md`（E-18）、草稿 `docs/harness/98-text-length-draft.md`
+- 後續：建構 PR（`V10`、驗證）

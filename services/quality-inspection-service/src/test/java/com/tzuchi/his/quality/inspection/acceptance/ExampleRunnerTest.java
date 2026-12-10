@@ -192,6 +192,19 @@ class ExampleRunnerTest {
         assertDoesNotThrow(() -> r.run("e"));
     }
 
+    @Test
+    void generatedTextIsReplacedInInputAndExpectedOutput() {
+        // D-149：${text:N} 是 N 個「字」，寫長度的範例用
+        ExampleRunner r = runner(
+                "  - name: e",
+                "    given: [{ use: thing }]",
+                "    when: { run: RenameThing, as: owner, input: { id: \"${t}\", name: \"${text:3}\" } }",
+                "    then: { result: SUCCESS }",
+                "    observe:",
+                "      - { run: GetThing, as: owner, input: { id: \"${t}\" }, expect: { result: SUCCESS, output: { name: 字字字 } } }");
+        assertDoesNotThrow(() -> r.run("e"));
+    }
+
     // --- 結果不符 ---
 
     @Test

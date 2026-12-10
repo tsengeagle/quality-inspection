@@ -202,6 +202,11 @@ usecases:
         outcome: { result: SUCCESS, no_change: true }
         status: decided
         source: [{ decision: D-050 }]
+      - id: SS-UPD-14
+        when: 新增或修改的章節 title、題目的 code、title、conditionExpression 有任何一個超過 255 字（以字元計算，照輸入原樣，不去掉空白）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-149 }]
     success:
       state:
         - id: SS-UPD-S1
