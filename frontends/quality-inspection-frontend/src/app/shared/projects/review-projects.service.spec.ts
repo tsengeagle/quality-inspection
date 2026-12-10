@@ -2,13 +2,13 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 
 import { environment } from '@env/environment';
-import { contractVariantResponse } from '../../contract/contract-fixture';
-import { ListReviewProjectsAfterData, ListReviewProjectsBeforeData } from '../../contract/http-contract.generated';
+import { contractResponse } from '../../contract/contract-fixture';
+import { ListReviewProjectsData } from '../../contract/http-contract.generated';
 import { ProjectOption, ReviewProjectsService, toProjectOptions } from './review-projects.service';
 
 const URL = `${environment.apiBasePath}/review-projects`;
 
-type ProjectItem = ListReviewProjectsAfterData['items'][number];
+type ProjectItem = ListReviewProjectsData['items'][number];
 
 function project(overrides: Partial<ProjectItem> = {}): ProjectItem {
   return {
@@ -39,7 +39,7 @@ describe('ReviewProjectsService', () => {
     const req = http.expectOne(r => r.url === URL);
     expect(req.request.method).toBe('GET');
     expect(req.request.params.keys()).toEqual([]);
-    req.flush(contractVariantResponse('GET /review-projects', 'after', {
+    req.flush(contractResponse('GET /review-projects', {
       items: [project({ projectId: 'PRJ-B', name: '乙專案' }), project({ projectId: 'PRJ-A', name: '甲專案' })]
     }));
 
@@ -47,20 +47,6 @@ describe('ReviewProjectsService', () => {
       { projectId: 'PRJ-B', label: '乙專案' },
       { projectId: 'PRJ-A', label: '甲專案' }
     ]);
-  });
-
-  // D-148 第 2 點：過渡期間程式可能還是回沒有計分輸入的 before 形狀；選單只用名稱
-  it('maps the items the same way when they have no scoring inputs', () => {
-    let result: ProjectOption[] | undefined;
-    service.listOptions().subscribe(r => (result = r));
-
-    const before: ListReviewProjectsBeforeData['items'][number] = {
-      projectId: 'PRJ-A', hospitalId: 'H001', name: '甲專案', description: null, status: 'ACTIVE',
-      scoreSheetVersionId: null, currentVersionNumber: 1, currentVersionPublished: true
-    };
-    http.expectOne(r => r.url === URL).flush(contractVariantResponse('GET /review-projects', 'before', { items: [before] }));
-
-    expect(result).toEqual([{ projectId: 'PRJ-A', label: '甲專案' }]);
   });
 
   it('passes the error through so the caller can show 專案清單載入失敗', () => {
