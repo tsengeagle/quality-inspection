@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-10-d147-weight-and-batch-detail",
+  "decision": "D-147",
+  "reason": "D-147：漏網 E-14、E-15 的修法。新增 SS-INV-07（題目的權重保留到四位小數）與兩個範例（權重 0.1234 讀回不變、滿分 10 權重 0.1234 的 FIXED 題目得 1.23），兩個要改程式才會綠，列進 known-test-failures.txt，由建構 PR 移除；review-case 的 not_covered 拿掉權重不是 1 的四捨五入。GetSamplingBatchDetail 的 HTTP 契約改成 full 與 metadata 兩種形狀，metadata（SYSTEM_ADMIN，沒有 selectedCases）標 transition: D-147，等建構 PR 改程式；前端的落後清單登記這支端點的三項。spec_lint 新增檢查：查詢的 visible_to 沒有的第一層欄位，在只有一種形狀的 HTTP 契約裡必須可以沒有值。範例執行器每一步成功之後送出寫入並清空持久化脈絡，從資料表讀回（W-9）",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "services/quality-inspection-service/known-test-failures.txt",
+    "frontends/quality-inspection-frontend/contract-lag.txt",
+    "specs/README.md",
+    "specs/review-case/",
+    "specs/sampling-batch/",
+    "specs/score-sheet/",
+    "harness-core/README.md",
+    "harness-core/spec_lint.py",
+    "harness-core/tests/",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/"
+  ]
+}

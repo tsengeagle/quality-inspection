@@ -1455,6 +1455,51 @@ def check_visible_to(aggregates, roles):
                                          % (role, "的清單" if many else "", field, field + "[*]" if many else field))
 
 
+def http_nullable(key, value):
+    """HTTP 契約的欄位可以沒有值：鍵尾的 ?（可以不出現）、型別尾的 ?、字面值 'null'。"""
+    return key.endswith("?") or (isinstance(value, str) and (value.endswith("?") or value == "null"))
+
+
+def check_visible_to_http(aggregates):
+    """D-147：查詢有 visible_to、而 HTTP 契約只有一種形狀時，角色看不到的第一層欄位在契約裡必須可以沒有值。
+
+    否則那個角色的回應不是帶著它不該看到的值，就是違反契約；這時契約要用 variants 寫出另一種形狀。
+    只判斷第一層、而且名稱在 use case 輸出欄位表裡的欄位：更深的層，契約與 use case 的欄位名稱常常不同
+    （例如 versionNo 與 currentVersionNumber），對不上就不判斷。HTTP 契約本身的格式由 HttpContractFilesTest 檢查。
+    """
+    for agg in aggregates:
+        if agg.lenient or agg.version != 2:
+            continue
+        contract = os.path.join(agg.path, "http.yaml")
+        if not os.path.isfile(contract):
+            continue
+        try:
+            endpoints = (yaml.safe_load(read(contract)) or {}).get("endpoints") or []
+        except yaml.YAMLError:
+            continue  # 格式錯誤由 HttpContractFilesTest 擋下
+        shapes = {}
+        for endpoint in endpoints if isinstance(endpoints, list) else []:
+            success = endpoint.get("success") if isinstance(endpoint, dict) else None
+            if isinstance(success, dict) and isinstance(success.get("data"), dict):
+                shapes.setdefault(endpoint.get("usecase"), success["data"])
+        for name, usecase in sorted(agg.usecases.items()):
+            output = usecase.get("output") if isinstance(usecase.get("output"), dict) else {}
+            visible = output.get("visible_to") if isinstance(output.get("visible_to"), dict) else {}
+            if usecase.get("kind") != "query" or name not in shapes:
+                continue
+            declared = declared_output_fields(usecase) or set()
+            for role, paths in sorted(visible.items()):
+                seen = paths.get(".") if isinstance(paths, dict) else None
+                if not isinstance(seen, list):
+                    continue
+                for key, value in shapes[name].items():
+                    field = key[:-1] if key.endswith("?") else key
+                    if field in declared and field not in seen and not http_nullable(key, value):
+                        agg.error("http.yaml %s" % name,
+                                  "%s 看不到 %s，HTTP 契約卻只有一種形狀、而且 %s 不可以沒有值："
+                                  "用 variants 寫出 %s 的形狀，或讓這個欄位可以是 null" % (role, field, field, role))
+
+
 def check_closed_outputs(aggregates, roles):
     """D-123：設定檔 closed_output_roles 列出的角色讀得到的查詢，必須有封閉的範例。
 
@@ -1607,6 +1652,8 @@ def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design
     if closed_roles:
         check_closed_outputs(aggregates, closed_roles)
     check_visible_to(aggregates, closed_roles)
+    # D-147：角色看不到的欄位，單一形狀的 HTTP 契約要允許它沒有值
+    check_visible_to_http(aggregates)
     report, failed = [], False
     strict_count = 0
     for agg in aggregates:

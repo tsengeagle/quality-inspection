@@ -1472,6 +1472,64 @@ class SpecLintV2Test(unittest.TestCase):
         passed, report = self.lint()
         self.assertTrue(passed, report)
 
+    # --- D-147：角色看不到的第一層欄位，單一形狀的 HTTP 契約要允許它沒有值 ---
+
+    LIST_FIELDS = '        - { name: content, type: "list<CaseSummary>" }\n'
+    LIST_HTTP = ("endpoints:\n"
+                 "  - usecase: ListReviewCases\n"
+                 "    method: GET\n"
+                 "    path: /review-cases\n"
+                 "    success:\n"
+                 "      status: 200\n"
+                 "      data:\n"
+                 "        content:\n"
+                 "          - caseId: id\n"
+                 "        total: %s\n")
+
+    def hide_total(self, total_type):
+        """ListReviewCases 多一個輸出欄位 total，SYSTEM_ADMIN 的 visible_to 沒有它。"""
+        self.change(self.USECASES, self.LIST_FIELDS, self.LIST_FIELDS + "        - { name: total, type: int }\n")
+        self.write("specs/review-case/http.yaml", self.LIST_HTTP % total_type)
+
+    def test_hidden_field_must_be_nullable_in_a_single_shape_contract(self):
+        self.hide_total("int")
+        self.assert_blocked("http.yaml ListReviewCases：SYSTEM_ADMIN 看不到 total，HTTP 契約卻只有一種形狀、"
+                            "而且 total 不可以沒有值")
+
+    def test_hidden_field_may_be_null(self):
+        self.hide_total("'int?'")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_hidden_field_may_be_left_out(self):
+        self.hide_total("int")
+        self.change("specs/review-case/http.yaml", "        total: int\n", "        total?: int\n")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_variants_are_not_checked(self):
+        self.hide_total("int")
+        self.write("specs/review-case/http.yaml",
+                   "endpoints:\n"
+                   "  - usecase: ListReviewCases\n"
+                   "    method: GET\n"
+                   "    path: /review-cases\n"
+                   "    success:\n"
+                   "      status: 200\n"
+                   "      variants:\n"
+                   "        - name: full\n"
+                   "          data: { content: [ { caseId: id } ], total: int }\n"
+                   "        - name: metadata\n"
+                   "          data: { content: [ { caseId: id } ] }\n")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_contract_field_not_in_the_output_table_is_not_judged(self):
+        # 契約與 use case 的名稱不同時對不上，不判斷（例如契約叫 submissions、use case 叫 entries）
+        self.write("specs/review-case/http.yaml", self.LIST_HTTP % "int")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
     def test_closed_output_roles_must_be_a_list_of_text(self):
         self.write("specs/spec-profile.yaml", PROFILE_V2 + "closed_output_roles: SYSTEM_ADMIN\n")
         with self.assertRaises(lint_module.NotEvaluated):
