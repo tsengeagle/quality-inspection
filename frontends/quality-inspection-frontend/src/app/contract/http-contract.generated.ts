@@ -719,8 +719,8 @@ export type ListSamplingBatchesData = {
   totalPages: number;
 };
 
-/** GET /sampling-batches/{batchId}（GetSamplingBatchDetail） */
-export type GetSamplingBatchDetailData = {
+/** GET /sampling-batches/{batchId}（GetSamplingBatchDetail，形狀 full） */
+export type GetSamplingBatchDetailFullData = {
   batchId: string;
   projectId: string;
   executionMode: ExecutionMode;
@@ -745,6 +745,31 @@ export type GetSamplingBatchDetailData = {
     medicalRecordType: MedicalRecordType;
   }[];
 };
+
+/** GET /sampling-batches/{batchId}（GetSamplingBatchDetail，形狀 metadata） */
+export type GetSamplingBatchDetailMetadataData = {
+  batchId: string;
+  projectId: string;
+  executionMode: ExecutionMode;
+  status: SamplingBatchStatus;
+  populationCount: number;
+  eligibleCount: number;
+  excludedCount: number;
+  selectedCount: number;
+  retryOfBatchId: string | null;
+  failureReason: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+  ruleSnapshot: {
+    projectVersionId: string;
+    projectVersionNumber: number;
+    scoreSheetVersionId: string;
+    samplingPolicy: string;
+  };
+};
+
+/** GET /sampling-batches/{batchId}（GetSamplingBatchDetail）：每一筆回應剛好是其中一種形狀 */
+export type GetSamplingBatchDetailData = GetSamplingBatchDetailFullData | GetSamplingBatchDetailMetadataData;
 
 /** GET /sampling-batches/{batchId}/export（ExportSamplingBatchResult） */
 export type ExportSamplingBatchResultData = {
@@ -882,7 +907,7 @@ export interface HttpContract {
   "POST /review-projects/{projectId}/sampling/execute": { usecase: 'ExecuteSampling'; status: 201; data: ExecuteSamplingData };
   "POST /sampling-batches/{batchId}/retry": { usecase: 'RetrySamplingBatch'; status: 201; data: RetrySamplingBatchData };
   "GET /sampling-batches": { usecase: 'ListSamplingBatches'; status: 200; data: ListSamplingBatchesData };
-  "GET /sampling-batches/{batchId}": { usecase: 'GetSamplingBatchDetail'; status: 200; data: GetSamplingBatchDetailData };
+  "GET /sampling-batches/{batchId}": { usecase: 'GetSamplingBatchDetail'; status: 200; data: GetSamplingBatchDetailData; variants: { full: GetSamplingBatchDetailFullData; metadata: GetSamplingBatchDetailMetadataData } };
   "GET /sampling-batches/{batchId}/export": { usecase: 'ExportSamplingBatchResult'; status: 200; data: ExportSamplingBatchResultData };
   "POST /score-sheets": { usecase: 'CreateScoreSheetDraft'; status: 201; data: CreateScoreSheetDraftData };
   "PUT /score-sheets/{scoreSheetId}": { usecase: 'UpdateScoreSheetDraft'; status: 200; data: UpdateScoreSheetDraftData };
