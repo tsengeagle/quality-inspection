@@ -212,6 +212,17 @@ class SamplingControllerApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content[?(@.batchId == '" + retriedBatchId + "')].retryOfBatchId")
                         .value("failed-read-batch"));
+        // D-147：SYSTEM_ADMIN 的 metadata 形狀也要觀察到 failureReason、retryOfBatchId 有值
+        mockMvc.perform(get("/sampling-batches/failed-read-batch")
+                        .header("api-key", TestTokenFactory.systemAdminToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.failureReason").value("simulated failure"))
+                .andExpect(jsonPath("$.data.selectedCases").doesNotExist());
+        mockMvc.perform(get("/sampling-batches/" + retriedBatchId)
+                        .header("api-key", TestTokenFactory.systemAdminToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.retryOfBatchId").value("failed-read-batch"))
+                .andExpect(jsonPath("$.data.selectedCases").doesNotExist());
     }
 
     @Test
@@ -381,6 +392,12 @@ class SamplingControllerApiTest {
                 .andExpect(jsonPath("$.data.status").value(status))
                 .andExpect(jsonPath("$.data.startedAt").isNotEmpty())
                 .andExpect(jsonPath("$.data.finishedAt").value(org.hamcrest.Matchers.nullValue()));
+
+        // D-147：SYSTEM_ADMIN 的 metadata 形狀也要觀察到 finishedAt 是 null
+        mockMvc.perform(get("/sampling-batches/" + batchId).header("api-key", TestTokenFactory.systemAdminToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.finishedAt").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.data.selectedCases").doesNotExist());
 
         mockMvc.perform(get("/sampling-batches").param("projectId", projectId).header("api-key", manager))
                 .andExpect(status().isOk())
