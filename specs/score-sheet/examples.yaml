@@ -876,5 +876,98 @@ examples:
       as: admin
     then: { result: SUCCESS, output: { "items[scoreSheetId=${s}]": { projectId: "${p}" } } }
 
+  # ---------- 文字長度（D-149）：章節與題目的文字 255 字；${text:N} 是 N 個「字」 ----------
+
+  - name: keeps_section_and_item_texts_of_255_characters
+    basis: [SS-UPD-14, SS-UPD-S2]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        addSections:
+          - sectionId: S1
+            title: "${text:255}"
+            items:
+              - { itemId: I1, code: "${text:255}", title: "${text:255}", scoreType: FIXED, maxScore: "20", requiredRule: CONDITIONAL, conditionExpression: "${text:255}" }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetScoreSheetSections
+        as: manager_h1
+        input: { scoreSheetId: "${s}" }
+        expect:
+          result: SUCCESS
+          output:
+            sections:
+              - sectionId: S1
+                title: "${text:255}"
+                items:
+                  - { itemId: I1, code: "${text:255}", title: "${text:255}", scoreType: FIXED, maxScore: "20", weight: "1", requiredRule: CONDITIONAL, conditionExpression: "${text:255}" }
+
+  - name: rejects_a_section_title_over_255_characters
+    basis: [SS-UPD-14]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input: { scoreSheetId: "${s}", addSections: [{ sectionId: S1, title: "${text:256}" }] }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_an_item_code_over_255_characters
+    basis: [SS-UPD-14]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        addSections:
+          - sectionId: S1
+            title: "完整性"
+            items:
+              - { itemId: I1, code: "${text:256}", title: "病歷完整性", scoreType: FIXED, maxScore: "20", requiredRule: ALWAYS_REQUIRED }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_an_item_title_over_255_characters
+    basis: [SS-UPD-14]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        addSections:
+          - sectionId: S1
+            title: "完整性"
+            items:
+              - { itemId: I1, code: record-complete, title: "${text:256}", scoreType: FIXED, maxScore: "20", requiredRule: ALWAYS_REQUIRED }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_a_condition_expression_over_255_characters
+    basis: [SS-UPD-14]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        addSections:
+          - sectionId: S1
+            title: "完整性"
+            items:
+              - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: FIXED, maxScore: "20", requiredRule: CONDITIONAL, conditionExpression: "${text:256}" }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
 not_covered:
   - { item: "發布時的 snapshot 與 checksum（D-011）", reason: "屬於抽選與提交的規格" }

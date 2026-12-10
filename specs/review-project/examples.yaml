@@ -915,6 +915,58 @@ examples:
       only:
         ".": [versionNo, published]
 
+  # ---------- 文字長度（D-149）：名稱與描述 255 字；${text:N} 是 N 個「字」 ----------
+
+  - name: creates_a_project_with_a_name_and_description_of_255_characters
+    basis: [RP-CRT-05, RP-CRT-S1]
+    when:
+      run: CreateReviewProject
+      as: manager_h1
+      input: { name: "${text:255}", description: "${text:255}", medicalRecordTypes: [OUTPATIENT] }
+      save: { p: projectId }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetReviewProjectDetail
+        as: manager_h1
+        input: { projectId: "${p}" }
+        expect: { result: SUCCESS, output: { name: "${text:255}", description: "${text:255}" } }
+
+  - name: rejects_create_with_a_name_over_255_characters
+    basis: [RP-CRT-05]
+    when:
+      run: CreateReviewProject
+      as: manager_h1
+      input: { name: "${text:256}", medicalRecordTypes: [OUTPATIENT] }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_create_with_a_description_over_255_characters
+    basis: [RP-CRT-05]
+    when:
+      run: CreateReviewProject
+      as: manager_h1
+      input: { name: "門診品質審查", description: "${text:256}", medicalRecordTypes: [OUTPATIENT] }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_update_with_a_name_over_255_characters
+    basis: [RP-UPD-06]
+    given:
+      - use: draft_project
+    when:
+      run: UpdateReviewProjectDraft
+      as: manager_h1
+      input: { projectId: "${p}", name: "${text:256}", medicalRecordTypes: [OUTPATIENT] }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_update_with_a_description_over_255_characters
+    basis: [RP-UPD-06]
+    given:
+      - use: draft_project
+    when:
+      run: UpdateReviewProjectDraft
+      as: manager_h1
+      input: { projectId: "${p}", name: "住院品質審查", description: "${text:256}", medicalRecordTypes: [OUTPATIENT] }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
 not_covered:
   - rules: [RP-BND-03]
     reason: >

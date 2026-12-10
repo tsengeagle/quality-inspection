@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-11-d149-text-length",
+  "decision": "D-149",
+  "reason": "D-149：使用者輸入的文字長度（漏網 E-18）。評語 1000 字，原因、專案名稱與描述、評分表章節與題目的文字 255 字。十支 use case 各加一條超長的拒絕規則（VALIDATION_ERROR）；每個欄位一個剛好上限的範例與每條規則多一字被拒的範例。範例執行器加上 ${text:N}（N 個「字」）。一開始是紅的 16 個範例列進 known-test-failures.txt，由建構 PR 移除",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "services/quality-inspection-service/known-test-failures.txt",
+    "specs/README.md",
+    "specs/review-case/",
+    "specs/review-project/",
+    "specs/score-sheet/",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/"
+  ]
+}
