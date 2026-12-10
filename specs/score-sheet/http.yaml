@@ -33,6 +33,7 @@ endpoints:
   - usecase: GetScoreSheetDetail
     method: GET
     path: /score-sheets/{scoreSheetId}
+    output_names: { version: versionNo }   # D-148
     success:                       # api-spec §8.4 沒有寫回應；與列表的一筆相同（程式現況，待確認）
       status: 200
       data: &summary
@@ -74,6 +75,7 @@ endpoints:
   - usecase: GetScoreSheetVersion
     method: GET
     path: /score-sheets/{scoreSheetId}/version
+    output_names: { version: versionNo }   # D-148
     success:                       # api-spec §8.7；未發布時 scoreSheetVersionId 為 null（D-050 第 1 點）
       status: 200
       data:

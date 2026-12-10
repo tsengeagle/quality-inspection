@@ -95,6 +95,7 @@ usecases:
     output:
       fields:
         - { name: projectId, type: id }
+        - { name: status,    type: enum ProjectStatus }   # D-148：HTTP 契約的欄位補進輸出欄位表（api-spec §7.1）
     success:
       state:
         - { id: RP-CRT-S1, text: status = DRAFT, source: [{ scenario: TS-PV-001 }], status: decided }

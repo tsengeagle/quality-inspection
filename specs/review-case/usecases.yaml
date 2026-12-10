@@ -511,6 +511,8 @@ usecases:
         - { name: submissionId, type: id }
         - { name: caseStatus,   type: enum CaseStatus }
         - { name: totalScore,   type: decimal(2) }
+        - { name: caseId,       type: id }                     # D-148：HTTP 契約的欄位補進輸出欄位表
+        - { name: status,       type: enum SubmissionStatus }  # D-148：提交的狀態
 
   # ---------- 初審固定與送複審（D-069） ----------
 
@@ -749,6 +751,14 @@ usecases:
         - { id: RC-RDR-S3, text: "稽核紀錄 DRAFT_SAVED 記在這份提交上（entityType 是 ReviewSubmission），detail 是 {\"caseId\":…,\"totalScore\":…}", status: decided, source: [{ decision: D-144 }, { decision: D-106 }, { doc: docs/02-ddd/domain-events.md, section: "§7.1" }] }
       emits:
         - { event: ReviewDraftSaved, status: decided, source: [{ decision: D-076 }, { doc: docs/02-ddd/domain-events.md, section: "§7.1" }] }
+    output:   # D-148：HTTP 契約的欄位補進輸出欄位表，與保存初審草稿相同
+      status: decided
+      source: [{ decision: D-148 }]
+      fields:
+        - { name: submissionId, type: id }
+        - { name: status,       type: enum SubmissionStatus }
+        - { name: stage,        type: enum ReviewStage }
+        - { name: totalScore,   type: decimal(2) }
 
   - name: SubmitRereview
     kind: command
@@ -1442,6 +1452,7 @@ usecases:
         - { name: actorRole,                  type: text }
         - { name: initialReviewContext,       type: ReviewPageContext }
         - { name: rereviewContext,            type: ReviewPageContext }
+        - { name: owner,                      type: boolean, note: "D-148：補進輸出欄位表；這個欄位是 D-088 照程式登記的" }
       # D-133：SYSTEM_ADMIN 拿到的是 metadata 的形狀（RC-DTV-04），只有這七欄
       variants:
         metadata:

@@ -136,6 +136,7 @@ specs/
 | 只列出（`spec_version: 2`，D-103） | 沒有範例、列在 `not_covered` 的 `rules` 的規則 |
 | 擋下（`spec_version: 2`，D-123） | 設定檔 `closed_output_roles` 列出的角色讀得到的查詢，沒有封閉的範例（第九節「封閉的範例」） |
 | 擋下（`spec_version: 2`，D-147） | 查詢的 `visible_to` 沒有的第一層欄位，在只有一種形狀的 HTTP 契約裡不可以沒有值（第九節「角色看得到的輸出」第 5 點） |
+| 擋下（`spec_version: 2`，D-148） | HTTP 契約 `data` 第一層的欄位與 use case 的輸出欄位表不一致，又沒有用 `output_names`、`output_from` 寫出對照（第七節第 1 點） |
 | 只列出 | `spec_version: 1` 的目錄與草稿裡沒有任何範例涵蓋的規則；`basis` 含 `proposed` 規則的範例 |
 
 「沒有範例的規則」原定在第 4 期完成後改為擋下，D-103 改為擋下 `spec_version: 2` 的目錄。擋下之後，一條規則要嘛有範例，要嘛在 `not_covered` 的 `rules` 留下不寫範例的理由。檢查程式不判斷理由寫得對不對、有沒有過期，也看不出範例只涵蓋了規則的一部分；這些靠人審。
@@ -149,11 +150,12 @@ specs/
 | 檔案 | `kind` | 內容 |
 |---|---|---|
 | `specs/http-common.yaml` | `http-common` | 跨 aggregate 的共用層：`base_path`、回應外殼 `envelope.success`／`envelope.error`、`status_by_category`（錯誤分類對應的狀態碼：規格只寫分類，規則 7；分類對到哪個 HTTP 狀態碼由這裡決定）、`transport_codes`（不屬於任何 use case 的錯誤代碼與狀態碼） |
-| `specs/<aggregate>/http.yaml` | `http` | `endpoints`：每一項有 `usecase`、`method`、`path`、`success.status`、`success.data` |
+| `specs/<aggregate>/http.yaml` | `http` | `endpoints`：每一項有 `usecase`、`method`、`path`、`success.status`、`success.data`；可以另有 `output_names`、`output_from`（D-148，規則 1） |
 
 規則：
 
 1. **端點屬於它呼叫的 use case 所在的規格目錄**，不看 URL 前綴。`usecase` 必須在同目錄的 `usecases.yaml`；同一個方法與路徑（路徑參數視為相同）只能出現一次。
+   - **與 use case 的輸出一致（D-148）。** 契約 `data` 第一層的欄位，要等於那支 use case 的輸出欄位表（`output.fields` 加上 `output.variants`）；兩邊都把各種形狀合起來看，鍵尾的 `?` 不算名稱。名稱不同時，端點寫 `output_names: { 契約的欄位: use case 的欄位 }`；`data` 直接是陣列時，端點寫 `output_from: <use case 的清單欄位>`。`data` 是 `'null'` 時，use case 不能有輸出欄位。由 `spec_lint` 檢查（`spec_version: 2` 的擋下目錄）。只比第一層；對照寫錯對象時檢查照樣通過；只比兩份律法，程式少回欄位仍然靠第 5 點的涵蓋。
 2. **形狀的寫法。**
    - 對應表是封閉物件：列出的欄位都要有，沒列出的欄位不可以出現。
    - 只有一個元素的清單是陣列。
@@ -176,7 +178,7 @@ specs/
    - 完整執行時，報告必須是本次執行產生的。
    - 有篩選條件時只判每一筆回應，涵蓋不判。
    - `spec-draft/` 裡的契約只列出、不擋。
-7. **檢查。** `spec_lint` 不檢查這兩種檔案，由 `HttpContractFilesTest` 檢查它們讀得進來、沒有載入問題。同目錄的 `usecases.yaml`、`model.yaml` 可以是格式 v1 或 v2（D-088 第 6 點）。
+7. **檢查。** 這兩種檔案的格式由 `HttpContractFilesTest` 檢查（讀得進來、沒有載入問題）；`spec_lint` 只拿 `http.yaml` 與 use case 比對（D-147、第 1 點的 D-148）。同目錄的 `usecases.yaml`、`model.yaml` 可以是格式 v1 或 v2（D-088 第 6 點）。
 8. **不涵蓋的。** 請求端（請求本文、query、參數名稱）、操作者怎麼傳進來、值的正確性（由 use case 範例負責）。
 
 | aggregate | `http.yaml` | 端點 |
