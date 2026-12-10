@@ -146,6 +146,9 @@ usecases:
         outcome: { result: REJECTED, code: BATCH_NOT_RETRYABLE }
         status: decided
         source: [{ doc: docs/02-ddd/permission-matrix.md, section: "§6" }, { doc: docs/03-contracts/api-spec.md, section: "§4.2" }, { decision: D-086 }]
+    output:   # D-148：HTTP 契約的欄位補進輸出欄位表
+      fields:
+        - { name: batchId, type: id }
 
   # ---------- 預覽與執行頁 ----------
 
@@ -227,6 +230,13 @@ usecases:
         - { name: qualityThreshold, type: int }
         - { name: blockedReason,    type: text }
         - { name: executedBatchId,  type: id }
+        # D-148：HTTP 契約的欄位補進輸出欄位表。下面六個是固定值與顯示文字，行為列在 deferred_behaviors（D-086 第 10 點）
+        - { name: ruleSummary,        type: text }
+        - { name: previewReady,       type: boolean }
+        - { name: executing,          type: boolean }
+        - { name: executeFailed,      type: boolean }
+        - { name: previewStats,       type: PreviewStats, note: 一律是 null（D-093） }
+        - { name: postExecuteSummary, type: PostExecuteSummary }
 
   # ---------- 查詢與匯出 ----------
 

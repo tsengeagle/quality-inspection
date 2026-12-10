@@ -57,6 +57,8 @@ GitLab CI 的範本尚未實作。
 
 查詢有 `output.visible_to`、而目錄的 `http.yaml` 對這支查詢只有一種形狀時，角色看不到的第一層欄位在契約裡必須可以沒有值，否則要用 `variants` 寫出那個角色的形狀（D-147）。規則與限制見所在專案的 `specs/README.md`。
 
+目錄的 `http.yaml` 每個端點 `data` 第一層的欄位，要等於那支 use case 的輸出欄位表；名稱不同時端點寫 `output_names`，`data` 直接是陣列時寫 `output_from`（D-148）。規則與限制見所在專案的 `specs/README.md`。
+
 ## 合併衝突的標記
 
 `spec_lint.py` 每次都會另外掃一次整個專案（不只規格目錄），文字檔裡留著合併衝突的標記時判定未通過，報告列出檔案與行號。

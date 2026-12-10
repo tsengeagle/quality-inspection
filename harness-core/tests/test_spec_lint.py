@@ -1525,10 +1525,63 @@ class SpecLintV2Test(unittest.TestCase):
         self.assertTrue(passed, report)
 
     def test_contract_field_not_in_the_output_table_is_not_judged(self):
-        # 契約與 use case 的名稱不同時對不上，不判斷（例如契約叫 submissions、use case 叫 entries）
+        # D-147 的檢查不判斷輸出表沒有的欄位；這種契約改由 D-148 的檢查擋下
         self.write("specs/review-case/http.yaml", self.LIST_HTTP % "int")
         passed, report = self.lint()
+        self.assertNotIn("看不到 total", report)
+        self.assertIn("HTTP 契約有 total，use case 的輸出欄位表沒有", report)
+
+    # --- D-148：HTTP 契約第一層的欄位要等於 use case 的輸出欄位表 ---
+
+    def test_contract_field_must_be_in_the_output_table(self):
+        self.write("specs/review-case/http.yaml", self.LIST_HTTP % "'int?'")
+        self.assert_blocked("http.yaml ListReviewCases：HTTP 契約有 total，use case 的輸出欄位表沒有")
+
+    def test_output_field_must_be_in_the_contract(self):
+        self.hide_total("'int?'")
+        self.change("specs/review-case/http.yaml", "        total: 'int?'\n", "")
+        self.assert_blocked("http.yaml ListReviewCases：use case 的輸出有 total，HTTP 契約沒有")
+
+    def test_output_names_maps_a_renamed_field(self):
+        self.hide_total("'int?'")
+        self.change("specs/review-case/http.yaml", "        total: 'int?'\n", "        count: 'int?'\n")
+        self.change("specs/review-case/http.yaml", "    path: /review-cases\n",
+                    "    path: /review-cases\n    output_names: { count: total }\n")
+        passed, report = self.lint()
         self.assertTrue(passed, report)
+
+    def test_output_names_must_name_a_contract_field(self):
+        self.write("specs/review-case/http.yaml", self.LIST_HTTP.replace("        total: %s\n", "")
+                   .replace("    path: /review-cases\n", "    path: /review-cases\n    output_names: { count: content }\n"))
+        self.assert_blocked("http.yaml ListReviewCases：output_names 的 count 不是契約 data 第一層的欄位")
+
+    LIST_ARRAY_HTTP = ("endpoints:\n"
+                       "  - usecase: ListReviewCases\n"
+                       "    method: GET\n"
+                       "    path: /review-cases\n"
+                       "%s"
+                       "    success:\n"
+                       "      status: 200\n"
+                       "      data:\n"
+                       "        - caseId: id\n")
+
+    def test_array_data_needs_output_from(self):
+        self.write("specs/review-case/http.yaml", self.LIST_ARRAY_HTTP % "")
+        self.assert_blocked("http.yaml ListReviewCases：data 是陣列：用 output_from 寫出它是 use case 的哪一個輸出欄位")
+
+    def test_array_data_with_output_from_passes(self):
+        self.write("specs/review-case/http.yaml", self.LIST_ARRAY_HTTP % "    output_from: content\n")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_null_data_with_an_output_is_blocked(self):
+        self.write("specs/review-case/http.yaml",
+                   "endpoints:\n"
+                   "  - usecase: ListReviewCases\n"
+                   "    method: GET\n"
+                   "    path: /review-cases\n"
+                   "    success: { status: 200, data: 'null' }\n")
+        self.assert_blocked("http.yaml ListReviewCases：use case 的輸出有 content，HTTP 契約沒有")
 
     def test_closed_output_roles_must_be_a_list_of_text(self):
         self.write("specs/spec-profile.yaml", PROFILE_V2 + "closed_output_roles: SYSTEM_ADMIN\n")

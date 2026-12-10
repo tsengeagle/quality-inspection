@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-11-d148-output-consistency",
+  "decision": "D-148",
+  "reason": "D-148：use case 的輸出與 HTTP 契約一致（漏網 E-16、E-17）。spec_lint 新增檢查：HTTP 契約 data 第一層的欄位要等於 use case 的輸出欄位表，名稱不同時端點寫 output_names，data 直接是陣列時寫 output_from。專案詳情與列表的契約加上 after 形狀（補 medicalRecordTypes、qualityThreshold、initialReviewWeight、rereviewWeight），開始複審加上 after 形狀（{ submissionId }），新舊形狀都標 transition: D-148，等建構 PR。名稱不同的欄位寫對照；use case 輸出表漏寫的欄位補進表。前端的落後清單登記三支端點的九項",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "frontends/quality-inspection-frontend/contract-lag.txt",
+    "specs/README.md",
+    "specs/review-case/",
+    "specs/review-project/",
+    "specs/sampling-batch/",
+    "specs/score-sheet/",
+    "harness-core/README.md",
+    "harness-core/spec_lint.py",
+    "harness-core/tests/"
+  ]
+}

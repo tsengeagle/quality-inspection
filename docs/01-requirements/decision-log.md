@@ -6146,3 +6146,37 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/known-test-failures.txt`、`frontends/quality-inspection-frontend/contract-lag.txt`（建構 PR 重新產生型別檔之後刪掉）
 - `docs/harness/12-escaped-defects.md`（E-14、E-15）、草稿 `docs/harness/96-weight-precision-and-batch-detail-shape-draft.md`
 - 後續：後端建構 PR（`V9`、`GetSamplingBatchDetailUseCase`）；收尾的修法 PR
+
+## D-148 — use case 的輸出與 HTTP 契約一致；專案詳情補上計分輸入、開始複審回 `submissionId`
+
+### Status
+
+`accepted`（2026-12-11，負責人對 `docs/harness/97-usecase-http-output-consistency-draft.md` 的 W-1～W-7 全部照建議裁決；W-1、W-2、W-3 選 A）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 W-n）。
+
+1. **偵測器（W-1 選 A）**：`spec_lint` 加一項檢查：每個端點，HTTP 契約 `data` 第一層的欄位要等於 use case 的輸出欄位表（兩邊都把各種形狀合起來看）。名稱不同時，端點寫 `output_names: { 契約的欄位: use case 的欄位 }`；`data` 直接是陣列時，端點寫 `output_from: <use case 的清單欄位>`。`data` 是 `'null'` 時，use case 不能有輸出欄位。沒寫對照又不一致就擋下。只比第一層，與 D-133、D-147 相同。
+2. **專案詳情（W-2 選 A，漏網 E-16）**：HTTP 契約與程式補上 use case 輸出已有的 `medicalRecordTypes`、`qualityThreshold`、`initialReviewWeight`、`rereviewWeight`（D-043）。`ListReviewProjects` 的每一項與詳情相同（D-062 第 1 點），一起補。照 `specs/README.md` 第七節的過渡寫法：本修法 PR 加上新形狀 `after`，新舊兩種都標 `transition: D-148`。
+3. **開始複審（W-3 選 A，漏網 E-17）**：`POST /review-cases/{caseId}/start-rereview` 回 `{ submissionId }`，狀態碼維持 200。與開始初審、`RereviewStarted` 事件一致；提交複審要在請求裡帶 `submissionId`（D-058）。過渡寫法同第 2 點。
+4. **名稱與包裝不同的欄位（W-4）**：在 `http.yaml` 寫第 1 點的對照，不改名、不改程式、不改前端。專案詳情的 `scoreSheetVersionId`、`currentVersionNumber`、`currentVersionPublished`，專案版本的 `versionNumber`，評分表詳情與版本的 `version`，修訂歷程的 `submissions`；案件的候選人與生命週期的 `data` 直接是陣列（`output_from`）。
+5. **use case 輸出表漏寫的欄位（W-5）**：只在 HTTP 契約的欄位補進 use case 的輸出欄位表，不改程式：案件詳情的 `owner`；提交初審的 `caseId`、`status`；保存複審草稿的 `submissionId`、`status`、`stage`、`totalScore`；建立專案的 `status`；重跑批次的 `batchId`；抽選執行頁的 `ruleSummary`、`previewReady`、`executing`、`executeFailed`、`previewStats`、`postExecuteSummary`（固定值與顯示文字，行為仍列在 `deferred_behaviors`，D-086 第 10 點）。
+6. **漏網紀錄（W-6）**：E-16 的回應是修訂律法（第 2 點）與新增偵測器（第 1 點）；E-17 的回應是修訂律法（第 3 點）與新增偵測器（第 1 點）。
+7. **分批（W-7）**：本修法 PR → 後端與前端建構 PR（第 2、3 點的程式；HTTP 測試觀察到 `after` 形狀，含 `qualityThreshold` 是 null 與不是 null；前端重新產生型別檔、補假回應、刪掉落後清單的項目）→ 收尾的修法 PR（刪掉 `before` 形狀、拿掉 `transition`，漏網紀錄改成已完成）。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.4 節第 2、4、5、6 項與第六節第 3 點。負責人 2026-12-11：「同意建議，從 1 開始」。
+- **實測**（草稿 97）：`main` = `9f40ce7` 上以暫時的 MockMvc 測試執行。以品質線 7、權重 0.7／0.3 建立專案，詳情回應沒有這四個欄位；開始複審回 `data: null`。53 支端點中 14 支的 use case 輸出與 HTTP 契約第一層不一致，第 1 點的檢查加上之後剛好擋下這 14 支。
+- **與既有裁決的關係**：沿用 D-043（專案的計分輸入）、D-062（專案列表與版本）、D-088（HTTP 契約搬進 `specs/`）、D-133（輸出欄位表）、D-147（同類的第一層檢查）。`api-spec.md` §7.8、§12.1 沒有寫回應。
+- **守不到的**：只比第一層，巢狀欄位兩邊的名稱仍然可以不同；只比兩份律法，程式少回欄位仍然要靠 HTTP 契約的比對與涵蓋；`output_names` 寫錯對象時檢查照樣通過；D-147 的檢查仍然只判斷名稱相同的欄位，不讀 `output_names`。
+
+### Mapping
+
+- `harness-core/spec_lint.py` 與測試、`harness-core/README.md`、`specs/README.md`（`VERSION` 不變，同 D-123、D-133、D-137、D-147）
+- `specs/review-project/http.yaml`（`GetReviewProjectDetail`、`ListReviewProjects`、`GetReviewProjectVersion`）、`specs/review-case/http.yaml`（`StartRereview`、`GetRevisionHistory`、`ListCaseAssignmentCandidates`、`GetCaseLifecycle`）、`specs/score-sheet/http.yaml`
+- `specs/review-case/usecases.yaml`、`specs/review-project/usecases.yaml`、`specs/sampling-batch/usecases.yaml`（第 5 點）
+- `frontends/quality-inspection-frontend/contract-lag.txt`（建構 PR 重新產生型別檔之後刪掉）
+- `docs/harness/12-escaped-defects.md`（E-16、E-17）、草稿 `docs/harness/97-usecase-http-output-consistency-draft.md`
+- 後續：後端與前端建構 PR；收尾的修法 PR

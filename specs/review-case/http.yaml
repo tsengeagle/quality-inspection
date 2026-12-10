@@ -215,6 +215,7 @@ endpoints:
   - usecase: ListCaseAssignmentCandidates
     method: GET
     path: /review-cases/{caseId}/assignment-candidates
+    output_from: candidates   # D-148：data 的陣列就是 use case 輸出的 candidates
     success:
       status: 200
       data:
@@ -229,6 +230,7 @@ endpoints:
   - usecase: GetCaseLifecycle
     method: GET
     path: /review-cases/{caseId}/lifecycle
+    output_from: entries      # D-148：data 的陣列就是 use case 輸出的 entries
     success:
       status: 200
       data:
@@ -325,6 +327,7 @@ endpoints:
   - usecase: GetRevisionHistory
     method: GET
     path: /review-cases/{caseId}/revision-history
+    output_names: { submissions: entries }   # D-148
     success:
       status: 200
       data:
@@ -373,7 +376,15 @@ endpoints:
     path: /review-cases/{caseId}/start-rereview
     success:
       status: 200
-      data: 'null'
+      # D-148 第 3 點（漏網 E-17）：回 use case 輸出的 submissionId。建構 PR 改程式；收尾的修法 PR 刪掉 before、拿掉 transition
+      variants:
+        - name: before
+          transition: D-148
+          data: 'null'
+        - name: after
+          transition: D-148
+          data:
+            submissionId: id
 
   - usecase: SaveRereviewDraft
     method: POST

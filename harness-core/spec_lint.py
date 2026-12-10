@@ -1500,6 +1500,62 @@ def check_visible_to_http(aggregates):
                                   "用 variants 寫出 %s 的形狀，或讓這個欄位可以是 null" % (role, field, field, role))
 
 
+def check_output_http(aggregates):
+    """D-148：HTTP 契約 data 的第一層欄位，要等於 use case 的輸出欄位表。
+
+    兩邊都把各種形狀合起來看（use case 的 output.fields 與 variants；契約的 data 或 variants）。
+    契約與 use case 的名稱不同時，端點寫 output_names（{ 契約的名稱: use case 的名稱 }）；
+    data 直接是陣列時，端點寫 output_from（陣列就是 use case 的哪一個清單欄位）。
+    data 是 'null' 時，use case 不能有輸出欄位。只比第一層，與 D-133、D-147 相同。
+    """
+    for agg in aggregates:
+        if agg.lenient or agg.version != 2:
+            continue
+        contract = os.path.join(agg.path, "http.yaml")
+        if not os.path.isfile(contract):
+            continue
+        try:
+            endpoints = (yaml.safe_load(read(contract)) or {}).get("endpoints") or []
+        except yaml.YAMLError:
+            continue  # 格式錯誤由 HttpContractFilesTest 擋下
+        for endpoint in endpoints if isinstance(endpoints, list) else []:
+            if not isinstance(endpoint, dict) or endpoint.get("usecase") not in agg.usecases:
+                continue  # use case 不存在由 HttpContractFilesTest 擋下
+            name = endpoint["usecase"]
+            where = "http.yaml %s" % name
+            success = endpoint.get("success") if isinstance(endpoint.get("success"), dict) else {}
+            if "variants" in success:
+                raw = success["variants"] if isinstance(success["variants"], list) else []
+                datas = [v.get("data") for v in raw if isinstance(v, dict)]
+            else:
+                datas = [success.get("data")]
+            names = endpoint.get("output_names", {})
+            source = endpoint.get("output_from")
+            if not isinstance(names, dict) or not all(isinstance(k, str) and isinstance(v, str)
+                                                      for k, v in names.items()):
+                agg.error(where, "output_names 要是 { 契約的欄位: use case 的欄位 } 的對應表")
+                names = {}
+            if source is not None and not isinstance(source, str):
+                agg.error(where, "output_from 要是 use case 的一個輸出欄位名稱")
+                source = None
+            keys = {k[:-1] if k.endswith("?") else k for d in datas if isinstance(d, dict) for k in d}
+            is_list = any(isinstance(d, list) for d in datas)
+            for key in sorted(set(names) - keys):
+                agg.error(where, "output_names 的 %s 不是契約 data 第一層的欄位" % key)
+            if is_list and source is None:
+                agg.error(where, "data 是陣列：用 output_from 寫出它是 use case 的哪一個輸出欄位")
+            if source is not None and not is_list:
+                agg.error(where, "data 不是陣列，不需要 output_from")
+            contract_fields = {names.get(k, k) for k in keys} | ({source} if is_list and source else set())
+            declared = declared_output_fields(agg.usecases[name]) or set()
+            for field in sorted(declared - contract_fields):
+                agg.error(where, "use case 的輸出有 %s，HTTP 契約沒有：契約補上這個欄位，"
+                                 "名稱不同時用 output_names 寫出對照" % field)
+            for field in sorted(contract_fields - declared):
+                agg.error(where, "HTTP 契約有 %s，use case 的輸出欄位表沒有：補進輸出欄位表，"
+                                 "名稱不同時用 output_names 寫出對照" % field)
+
+
 def check_closed_outputs(aggregates, roles):
     """D-123：設定檔 closed_output_roles 列出的角色讀得到的查詢，必須有封閉的範例。
 
@@ -1654,6 +1710,7 @@ def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design
     check_visible_to(aggregates, closed_roles)
     # D-147：角色看不到的欄位，單一形狀的 HTTP 契約要允許它沒有值
     check_visible_to_http(aggregates)
+    check_output_http(aggregates)
     report, failed = [], False
     strict_count = 0
     for agg in aggregates:

@@ -33,27 +33,56 @@ endpoints:
   - usecase: GetReviewProjectDetail
     method: GET
     path: /review-projects/{projectId}
+    # D-148：契約與 use case 輸出的名稱不同的欄位（第一層）
+    output_names: { scoreSheetVersionId: scoreSheetVersionRef, currentVersionNumber: versionNo, currentVersionPublished: versionPublished }
     success:                                        # api-spec §7.8 沒有寫回應；採程式現況
       status: 200
-      data: &project
-        projectId: id
-        hospitalId: id
-        name: text
-        description: 'text?'
-        status: enum ProjectStatus
-        scoreSheetVersionId: 'id?'
-        currentVersionNumber: int
-        currentVersionPublished: boolean
+      # D-148 第 2 點（漏網 E-16）：補上 use case 輸出的四個欄位（D-043）。建構 PR 改程式；收尾的修法 PR 刪掉 before、拿掉 transition
+      variants:
+        - name: before
+          transition: D-148
+          data: &project
+            projectId: id
+            hospitalId: id
+            name: text
+            description: 'text?'
+            status: enum ProjectStatus
+            scoreSheetVersionId: 'id?'
+            currentVersionNumber: int
+            currentVersionPublished: boolean
+        - name: after
+          transition: D-148
+          data: &projectAfter
+            projectId: id
+            hospitalId: id
+            name: text
+            description: 'text?'
+            medicalRecordTypes: [ enum MedicalRecordType ]
+            status: enum ProjectStatus
+            scoreSheetVersionId: 'id?'
+            currentVersionNumber: int
+            currentVersionPublished: boolean
+            qualityThreshold: 'int?'
+            initialReviewWeight: decimal
+            rereviewWeight: decimal
   - usecase: ListReviewProjects
     method: GET
     path: /review-projects
     success:                                        # api-spec §7.7；D-062 第 1 點：{ items }，每一項與詳情相同
       status: 200
-      data:
-        items: [ *project ]
+      variants:                                     # D-148 第 2 點：與詳情一起過渡
+        - name: before
+          transition: D-148
+          data:
+            items: [ *project ]
+        - name: after
+          transition: D-148
+          data:
+            items: [ *projectAfter ]
   - usecase: GetReviewProjectVersion
     method: GET
     path: /review-projects/{projectId}/version
+    output_names: { versionNumber: versionNo }      # D-148
     success:                                        # api-spec §7.9；欄位名稱維持程式現況 versionNumber（負責人 2026-11-19，D-062 第 4 點）
       status: 200
       data:

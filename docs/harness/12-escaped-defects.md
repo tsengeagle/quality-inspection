@@ -159,8 +159,8 @@ E-10、E-11 加起來，指出同一件事：白名單是一張表，但「哪�
 
 | # | 缺陷 | 當時的律法 | 為什麼沒被擋下 | 修正 | 對 harness 的回應 |
 |---|---|---|---|---|---|
-| E-16 | 專案詳情（`GET /review-projects/{projectId}`）沒有 `medicalRecordTypes`、`qualityThreshold`、`initialReviewWeight`、`rereviewWeight`。實測：以品質線 7、權重 0.7／0.3、病歷類型 `OUTPATIENT` 建立專案，詳情回應裡四個欄位都沒有。專案列表的每一項與詳情相同（D-062 第 1 點），同樣沒有 | `review-project` 已立法。`GetReviewProjectDetail` 的輸出欄位表有這四個欄位（D-043、D-133），`visible_to` 也列了；`http.yaml` 沒有（註解「api-spec §7.8 沒有寫回應；採程式現況」）。兩份律法互相矛盾，程式照 HTTP 契約 | use case 層的範例沒有斷言這四個欄位；HTTP 的契約比對只拿回應對 `http.yaml`；沒有任何檢查要求 use case 的輸出與 HTTP 契約一致 | 還沒有修 | 待裁決（草稿 97 的 W-1、W-2） |
-| E-17 | 開始複審（`POST /review-cases/{caseId}/start-rereview`）回 `data: null`，沒有 `submissionId`。實測：回應是 `{"success":true,"data":null,…}`；`RereviewApiTest` 要直接查資料表才拿得到複審的 `submissionId` | `review-case` 已立法。`StartRereview` 的輸出欄位表有 `submissionId`；`http.yaml` 寫 `data: 'null'`。開始初審（`StartInitialReview`）回 201 與 `submissionId` | 同 E-16 | 還沒有修 | 待裁決（草稿 97 的 W-1、W-3） |
+| E-16 | 專案詳情（`GET /review-projects/{projectId}`）沒有 `medicalRecordTypes`、`qualityThreshold`、`initialReviewWeight`、`rereviewWeight`。實測：以品質線 7、權重 0.7／0.3、病歷類型 `OUTPATIENT` 建立專案，詳情回應裡四個欄位都沒有。專案列表的每一項與詳情相同（D-062 第 1 點），同樣沒有 | `review-project` 已立法。`GetReviewProjectDetail` 的輸出欄位表有這四個欄位（D-043、D-133），`visible_to` 也列了；`http.yaml` 沒有（註解「api-spec §7.8 沒有寫回應；採程式現況」）。兩份律法互相矛盾，程式照 HTTP 契約 | use case 層的範例沒有斷言這四個欄位；HTTP 的契約比對只拿回應對 `http.yaml`；沒有任何檢查要求 use case 的輸出與 HTTP 契約一致 | 還沒有修 | 修訂律法（D-148 第 2 點：HTTP 契約補上四個欄位，過渡中）與新增偵測器（第 1 點：`spec_lint` 比對 HTTP 契約與 use case 的輸出） |
+| E-17 | 開始複審（`POST /review-cases/{caseId}/start-rereview`）回 `data: null`，沒有 `submissionId`。實測：回應是 `{"success":true,"data":null,…}`；`RereviewApiTest` 要直接查資料表才拿得到複審的 `submissionId` | `review-case` 已立法。`StartRereview` 的輸出欄位表有 `submissionId`；`http.yaml` 寫 `data: 'null'`。開始初審（`StartInitialReview`）回 201 與 `submissionId` | 同 E-16 | 還沒有修 | 修訂律法（D-148 第 3 點：開始複審回 `submissionId`，過渡中）與新增偵測器（第 1 點） |
 
 ## 之後怎麼記
 
