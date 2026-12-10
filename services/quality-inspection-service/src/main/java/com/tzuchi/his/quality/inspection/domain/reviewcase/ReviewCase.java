@@ -172,12 +172,16 @@ public class ReviewCase {
         this.dueAt = dueAt;
     }
 
+    /** D-149：取消與退回的原因最多 255 字。 */
+    private static final int REASON_LIMIT = 255;
+
     public void cancel(String reason, Instant cancelledAt) {
         if (this.status == CaseStatus.CLOSED || this.status == CaseStatus.CANCELLED) {
             throw new DomainStateConflictException("CASE_TERMINAL",
                     "Cannot cancel: case is in terminal status " + this.status);
         }
         Objects.requireNonNull(reason, "cancel reason must not be null");
+        DomainValidationException.requireAtMost(reason, REASON_LIMIT, "reason");   // D-149，RC-CAN-03
         Objects.requireNonNull(cancelledAt, "cancelledAt must not be null");
         this.cancelReason = reason;
         this.cancelledAt = cancelledAt;
@@ -190,6 +194,7 @@ public class ReviewCase {
                     "Cannot return: case status is " + this.status);
         }
         Objects.requireNonNull(reason, "return reason must not be null");
+        DomainValidationException.requireAtMost(reason, REASON_LIMIT, "reason");   // D-149，RC-RET-03
         this.returnReason = reason;
         this.status = CaseStatus.RETURNED;
     }

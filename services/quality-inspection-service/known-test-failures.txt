@@ -6,20 +6,3 @@
 # 本清單只能縮短。測試變綠後，在同一個修改裡把它從清單移除。
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
-# D-149：使用者輸入的文字長度（漏網 E-18）。由建構 PR 移除
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_a_cancel_reason_over_255_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_a_draft_comment_over_1000_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_a_rereview_draft_comment_over_1000_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_a_rereview_revision_comment_over_1000_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_a_rereview_submission_comment_over_1000_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_a_return_reason_over_255_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_an_initial_revision_comment_over_1000_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/saves_a_draft_comment_of_1000_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-project/rejects_create_with_a_description_over_255_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-project/rejects_create_with_a_name_over_255_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-project/rejects_update_with_a_description_over_255_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-project/rejects_update_with_a_name_over_255_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#score-sheet/rejects_a_condition_expression_over_255_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#score-sheet/rejects_a_section_title_over_255_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#score-sheet/rejects_an_item_code_over_255_characters
-com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#score-sheet/rejects_an_item_title_over_255_characters
