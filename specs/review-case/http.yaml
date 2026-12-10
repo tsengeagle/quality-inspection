@@ -376,15 +376,7 @@ endpoints:
     path: /review-cases/{caseId}/start-rereview
     success:
       status: 200
-      # D-148 第 3 點（漏網 E-17）：回 use case 輸出的 submissionId。建構 PR 改程式；收尾的修法 PR 刪掉 before、拿掉 transition
-      variants:
-        - name: before
-          transition: D-148
-          data: 'null'
-        - name: after
-          transition: D-148
-          data:
-            submissionId: id
+      data: { submissionId: id }   # D-148 第 3 點：與開始初審相同，回複審提交的 submissionId
 
   - usecase: SaveRereviewDraft
     method: POST

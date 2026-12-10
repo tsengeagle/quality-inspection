@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-11-d148-close",
+  "decision": "D-148",
+  "reason": "D-148 的收尾：建構 PR #376 已讓專案詳情與列表帶出計分輸入、開始複審回 submissionId，並以 HTTP 測試觀察到 after 形狀（含 qualityThreshold 是 null 與有值）。刪掉 GetReviewProjectDetail、ListReviewProjects、StartRereview 的 before 形狀，after 改回單一形狀、拿掉 transition: D-148。型別檔因此與契約不同，前端的落後清單登記三支端點的九項，由前端建構 PR 重新產生型別檔、改回假回應之後刪掉。漏網 E-16、E-17 的修正改成已完成",
+  "drafted_by": "claude-code",
+  "paths": [
+    "specs/review-case/",
+    "specs/review-project/",
+    "frontends/quality-inspection-frontend/contract-lag.txt"
+  ]
+}
