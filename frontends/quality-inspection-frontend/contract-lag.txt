@@ -6,12 +6,3 @@
 #   envelope、header     回應的外殼、檔頭
 # 項目後面可以接造成落後的裁決（例如 D-100），不影響比對。# 開頭是註解。
 # 修法 PR 改契約時加上受影響的項目；建構 PR 重新產生型別檔、修好前端之後刪掉。
-GET /review-projects  D-148
-GET /review-projects before  D-148
-GET /review-projects after  D-148
-POST /review-cases/{caseId}/start-rereview  D-148
-POST /review-cases/{caseId}/start-rereview before  D-148
-POST /review-cases/{caseId}/start-rereview after  D-148
-GET /review-projects/{projectId}  D-148
-GET /review-projects/{projectId} before  D-148
-GET /review-projects/{projectId} after  D-148

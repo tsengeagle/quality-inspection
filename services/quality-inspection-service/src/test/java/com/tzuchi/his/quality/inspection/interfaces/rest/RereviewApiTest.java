@@ -27,6 +27,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -249,18 +250,22 @@ class RereviewApiTest {
                 .andExpect(jsonPath("$.success").value(true));
 
         // Step 2: Start rereview (as assigned rereviewer)
-        mockMvc.perform(post(BASE + "/" + CASE_ID + "/start-rereview")
+        // D-148 第 3 點（漏網 E-17）：回應帶出複審提交的 submissionId
+        MvcResult started = mockMvc.perform(post(BASE + "/" + CASE_ID + "/start-rereview")
                         .header("api-key", rereviewerToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.submissionId").isNotEmpty())
+                .andReturn();
+        String submissionId = objectMapper.readTree(started.getResponse().getContentAsString())
+                .get("data").get("submissionId").asText();
 
-        // Step 3: Query for the auto-created rereview submission
-        List<ReviewSubmissionEntity> rereviewSubs = 
+        // Step 3: the returned id is the auto-created rereview submission
+        List<ReviewSubmissionEntity> rereviewSubs =
                 submissionJpa.findByCaseIdAndStage(CASE_ID, ReviewStage.REREVIEW);
-        if (rereviewSubs.isEmpty()) {
-            throw new AssertionError("Rereview submission not found after start-rereview");
+        if (rereviewSubs.isEmpty() || !rereviewSubs.get(0).getSubmissionId().equals(submissionId)) {
+            throw new AssertionError("start-rereview did not return the rereview submission");
         }
-        String submissionId = rereviewSubs.get(0).getSubmissionId();
 
         // Step 4: Save draft
         String draftBody = "{\"submissionId\":\"" + submissionId + 

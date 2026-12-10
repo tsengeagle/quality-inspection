@@ -142,10 +142,16 @@ public class ReviewProjectController {
                 summary.getHospitalId(),
                 summary.getName(),
                 summary.getDescription(),
+                // D-148 第 2 點：補上計分輸入（D-043）。病歷類型依列舉的順序
+                summary.getMedicalRecordTypes().stream().sorted().map(Enum::name).collect(Collectors.toList()),
                 summary.getStatus().name(),
                 summary.getScoreSheetVersionRef(),
                 summary.getVersionNo(),
-                summary.isVersionPublished()
+                summary.isVersionPublished(),
+                // 品質線是整數（D-046、D-136）；草稿可以還沒有
+                summary.getQualityThreshold() == null ? null : summary.getQualityThreshold().intValueExact(),
+                summary.getInitialReviewWeight(),
+                summary.getRereviewWeight()
         );
     }
 }
