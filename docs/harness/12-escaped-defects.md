@@ -153,6 +153,15 @@ E-10、E-11 加起來，指出同一件事：白名單是一張表，但「哪�
 | E-14 | 評分題目的 `weight` 存檔後只剩兩位小數。實測：`PUT /score-sheets/{id}` 新增權重 `0.1234` 的題目，回 200；`GET /score-sheets/{id}/sections` 讀回 `0.12`。權重乘進題目分數（RC-INV-08），滿分 10 的 FIXED 題目應得 1.23，存檔後得 1.20。原因是 `V1__baseline_schema.sql` 161 行 `weight number(19,2)` | `score-sheet` 已立法；`ScoreItem.weight` 是 `decimal(4)`（`specs/score-sheet/model.yaml`，依據 `persistence-model.md` §5.7 的四位小數） | 驗收範例在 use case 層執行，權重都是整數（`"1"`、`"2"`）；HTTP 契約的 `weight` 只寫 `decimal`，不比精度；migration 不在律法清冊，與規格的型別沒有比對 | #372（D-147 第 2 點）：`V9` 把 `weight` 改成 `number(21,4)` | 修訂律法（D-147）：不變式 SS-INV-07 與兩個範例（權重 `0.1234` 讀回不變、滿分 10 得 1.23）。範例執行器每一步成功之後送出寫入並清空持久化脈絡，範例從此經過資料表讀回（W-9；之前整套範例看不到資料表的型別與限制）。migration 與規格精度的比對不另做偵測器（草稿 96 W-6），migration 列進清冊仍是 harness 缺口盤點第 4 項 |
 | E-15 | `SYSTEM_ADMIN` 讀抽選批次詳情（`GET /sampling-batches/{batchId}`），回應的 `selectedCases` 是 `null`，違反 HTTP 契約。實測：契約比對報告記為「[擋] … `$.data.selectedCases`：不可為 null」。程式照 SB-DET-02（D-086 第 12 點）不給抽中的案件；`specs/sampling-batch/http.yaml` 的 `GetSamplingBatchDetail` 只有一種形狀，`selectedCases` 是必填清單 | `sampling-batch` 已立法；SB-DET-02 與 `http.yaml` 都是律法，兩者互相矛盾 | 觀察式的契約比對只看得到測試打過的角色；沒有任何經過 HTTP 的測試以 `SYSTEM_ADMIN` 讀這支端點。D-137 的白名單檢查在 use case 層有範例（`sampling-batch/examples.yaml` 463 行），HTTP 層沒有 | #372（D-147 第 4 點）：`SYSTEM_ADMIN` 的回應不輸出 `selectedCases`；HTTP 測試以 `SYSTEM_ADMIN` 讀批次詳情 | 修訂律法（D-147）：HTTP 契約加上 `metadata` 形狀，形狀分開計算涵蓋，`SYSTEM_ADMIN` 的形狀從此一定要被觀察到。新增偵測器：`spec_lint` 檢查查詢的 `visible_to` 沒有的第一層欄位，在只有一種形狀的契約裡必須可以沒有值（只看第一層，見 D-147 守不到的） |
 
+## 2026-12-11
+
+逐支比對 use case 的輸出欄位表（`usecases.yaml`）與 HTTP 契約（`http.yaml`）第一層的欄位時找到的（草稿 97）。以暫時的 MockMvc 測試實測（`main` = `9f40ce7`，跑完刪除，沒有提交）。
+
+| # | 缺陷 | 當時的律法 | 為什麼沒被擋下 | 修正 | 對 harness 的回應 |
+|---|---|---|---|---|---|
+| E-16 | 專案詳情（`GET /review-projects/{projectId}`）沒有 `medicalRecordTypes`、`qualityThreshold`、`initialReviewWeight`、`rereviewWeight`。實測：以品質線 7、權重 0.7／0.3、病歷類型 `OUTPATIENT` 建立專案，詳情回應裡四個欄位都沒有。專案列表的每一項與詳情相同（D-062 第 1 點），同樣沒有 | `review-project` 已立法。`GetReviewProjectDetail` 的輸出欄位表有這四個欄位（D-043、D-133），`visible_to` 也列了；`http.yaml` 沒有（註解「api-spec §7.8 沒有寫回應；採程式現況」）。兩份律法互相矛盾，程式照 HTTP 契約 | use case 層的範例沒有斷言這四個欄位；HTTP 的契約比對只拿回應對 `http.yaml`；沒有任何檢查要求 use case 的輸出與 HTTP 契約一致 | 還沒有修 | 待裁決（草稿 97 的 W-1、W-2） |
+| E-17 | 開始複審（`POST /review-cases/{caseId}/start-rereview`）回 `data: null`，沒有 `submissionId`。實測：回應是 `{"success":true,"data":null,…}`；`RereviewApiTest` 要直接查資料表才拿得到複審的 `submissionId` | `review-case` 已立法。`StartRereview` 的輸出欄位表有 `submissionId`；`http.yaml` 寫 `data: 'null'`。開始初審（`StartInitialReview`）回 201 與 `submissionId` | 同 E-16 | 還沒有修 | 待裁決（草稿 97 的 W-1、W-3） |
+
 ## 之後怎麼記
 
 負責人 2026-11-27 裁決（草稿 48 的 L-3、L-4）：
