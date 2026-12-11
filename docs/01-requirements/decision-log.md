@@ -6328,7 +6328,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - **起因**：D-103 第 3 點說 RC-ACD-01～04 的執行器擴充「另列一題」，題目清單上沒有這一題；`docs/review/harness-gap-inventory-2026-12-07.md` 第九節順序 5。
 - **實測**（2026-12-11，本機，修法 PR 的內容）：驗收範例 680 個，失敗的正好是新增的 6 個，訊息都是「`execute` 沒有這些參數：role（現有參數：caseId、roleName、keyword）」；其餘 674 個通過，含走到 `findByUserId` 的 `GetCaseAssignmentContext` 範例與走 HTTP 的 `rejects_assignment_candidates_of_another_hospital`。執行器的自我測試 12 個通過，含新增的「沒宣告的操作呼叫原本的實作」。
-- **還沒有證實的**：6 個範例現在卡在參數名稱，還沒有走到 `returns` 的型別轉換與斷言。「`returns` 能轉成目錄項目」「6 個範例的期望值與程式的行為相符」要等建構 PR 才看得到；如果建構 PR 發現範例本身寫錯，要回來修法，不在建構 PR 改範例。
+- **範例的期望值已經對過程式**（2026-12-11，本機，建構 PR 的分支）：程式照第 2、6 點改完之後，6 個範例全部通過（`./gradlew check` 2210 個測試 0 失敗），`returns` 轉成目錄項目沒有問題。再逐條把程式弄壞 5 次（不在職的判斷、允許分派的判斷、與初審者相同、讀過初審、兩個原因代碼對調），每次都有對應的範例變紅（1、2、1、1、2 個）。本修法 PR 單獨看時，6 個範例是紅的，卡在參數名稱。
 - **沒有找到缺陷**：四條規則在不是律法的測試裡都有斷言（`ListCaseAssignmentCandidatesUseCaseTest`、`ReviewCaseQueryApiTest`），不記漏網。
 - **與既有裁決的關係**：D-084、D-103（這支查詢的立法與 `not_covered`）；D-065（埠的格式；本裁決收窄「替換」的範圍，不加新的格式鍵）；D-152 第 4 點對這支查詢的豁免，在 RC-ACD-01～04 移出 `not_covered` 之後不再適用，6 個範例的操作者是 `QUALITY_MANAGER`，滿足該檢查。
 - **守不到的**：`returns` 不看呼叫的參數，關鍵字篩選、依角色與院區查詢、排序都在轉接器裡，範例驗不到；`findByUserId` 仍走空資料表的後備分支，分派頁顯示的姓名沒有範例；HTTP 的回應是陣列，走 HTTP 的範例不能對內容斷言。
