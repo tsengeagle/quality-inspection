@@ -5030,6 +5030,24 @@ examples:
     given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
     when: { run: ReturnInitialReview, as: manager_h1, input: { caseId: "${c}", reason: "${text:256}" } }
     then: { result: REJECTED, code: VALIDATION_ERROR }
+  # ---------- 每支查詢的授權範例（D-152）：角色不符、院區不符各一個；允許的角色各一個成功的 ----------
+
+  - name: rejects_audit_trails_for_a_reviewer
+    basis: [RC-G-01]
+    when:
+      run: ListAuditTrails
+      as: reviewer_h1
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_assignment_candidates_of_another_hospital
+    basis: [RC-G-03]
+    given:
+      - use: case_in_PENDING_INITIAL_REVIEW
+    # 走 HTTP：這支 use case 的參數名稱（roleName）與規格的輸入（role）不同，run 步驟執行不了（草稿 99）
+    when:
+      http: { method: GET, path: "/review-cases/${c}/assignment-candidates", query: { role: REVIEWER } }
+      as: manager_h2
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
 
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
