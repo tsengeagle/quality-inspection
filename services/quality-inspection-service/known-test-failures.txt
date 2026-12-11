@@ -6,3 +6,12 @@
 # 本清單只能縮短。測試變綠後，在同一個修改裡把它從清單移除。
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
+
+# D-153：分派候選人的範例（RC-ACD-01～04）。程式的參數叫 roleName、回的是裸清單，
+# 與規格不同；建構 PR 照規格改完後移除這六行。
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/an_inactive_candidate_is_not_selectable
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/an_active_candidate_is_selectable_while_assignment_is_allowed
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/reviewer_candidates_are_blocked_once_the_initial_review_started
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rereviewer_candidates_are_blocked_before_the_rereview_stage
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/the_initial_reviewer_is_not_selectable_as_rereviewer
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/a_candidate_who_read_the_initial_review_is_not_selectable_as_rereviewer

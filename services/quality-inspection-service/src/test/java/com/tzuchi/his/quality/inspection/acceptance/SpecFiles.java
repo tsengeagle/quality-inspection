@@ -108,6 +108,31 @@ final class SpecFiles {
         return names("model.yaml", "ports");
     }
 
+    /** 所有 model.yaml 宣告的埠 → 宣告的操作名稱（D-153）：埠裡只有這些操作會被替換。 */
+    Map<String, Set<String>> declaredPortOperations() {
+        Map<String, Set<String>> out = new java.util.TreeMap<>();
+        for (Path directory : directories()) {
+            Path file = directory.resolve("model.yaml");
+            if (!Files.isRegularFile(file)) {
+                continue;
+            }
+            Object ports = load(file).get("ports");
+            for (Object port : ports instanceof List ? (List<?>) ports : new ArrayList<>()) {
+                if (!(port instanceof Map) || !(((Map<?, ?>) port).get("name") instanceof String)) {
+                    continue;
+                }
+                Set<String> names = out.computeIfAbsent((String) ((Map<?, ?>) port).get("name"), k -> new HashSet<>());
+                Object operations = ((Map<?, ?>) port).get("operations");
+                for (Object operation : operations instanceof List ? (List<?>) operations : new ArrayList<>()) {
+                    if (operation instanceof Map && ((Map<?, ?>) operation).get("name") instanceof String) {
+                        names.add((String) ((Map<?, ?>) operation).get("name"));
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
     /** spec-profile.yaml；不存在就是空的。 */
     Map<String, Object> profile() {
         Path file = root.resolve("spec-profile.yaml");

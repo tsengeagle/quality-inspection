@@ -192,6 +192,14 @@ invariants:
     status: decided
     source: [{ doc: docs/02-ddd/permission-matrix.md, section: "§5、§5.1" }]
 
+# 分派候選人來自外部的人員目錄（D-153）。只宣告查詢候選人的操作；
+# 同一個介面裡沒有宣告的操作（依使用者查一筆）不會被範例替換，照常執行。
+ports:
+  - name: AssignmentCandidateDirectory
+    term: 人員目錄
+    operations:
+      - { name: findCandidates, returns: "list<DirectoryEntry>" }
+
 deferred_behaviors:
   - 永久盲審的讀取遮罩（D-033）：案件詳情、提交明細、修正歷史都已立法（RC-DTV-03、RC-SBV-01、RC-VIS-02）；複審醫師執行的命令不回傳初審分數與 finalScore（RC-SRR-S4、RC-CLR-S3）。稽核與匯出依 D-071、D-055 第 6 點
   - 必答規則 CONDITIONAL 與 conditionExpression 的求值：必答題的檢查只看 ALWAYS_REQUIRED（D-014 延後 visibilityRule，D-085 第 7 點）

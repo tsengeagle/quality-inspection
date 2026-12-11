@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <ul>
  *   <li>規格的埠 X 對到介面 XPort，操作對到同名的方法。</li>
  *   <li>只有規格（model.yaml 的 ports）宣告過的埠會被替換；其他 bean 原樣返回。</li>
+ *   <li>埠裡只有宣告過的操作會被替換（D-153）；同一個介面沒有宣告的方法照常交給原本的實作。</li>
  *   <li>替換只在 spec_version 2 的範例執行期間生效（{@link #activate()} 到 {@link #deactivate()}）；
  *       其他時候呼叫照常交給原本的實作。</li>
  *   <li>生效期間，埠的操作只回傳範例用 returns 設定的值。沒有設定就執行到，丟 AssertionError 並記錄下來：
@@ -38,6 +39,8 @@ public final class AcceptancePorts implements BeanPostProcessor {
     private static final String SUFFIX = "Port";
 
     private final Set<String> declared;
+    /** 埠 → 宣告過的操作。沒有這個埠的項目時，整個介面的方法都替換（只給名稱的建構式）。 */
+    private final Map<String, Set<String>> operations = new LinkedHashMap<>();
     private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
     private final Map<String, Class<?>> interfaces = new ConcurrentHashMap<>();
     private final Map<String, Object> returns = new ConcurrentHashMap<>();
@@ -50,6 +53,12 @@ public final class AcceptancePorts implements BeanPostProcessor {
     /** @param declared 規格宣告的埠名稱（不含 Port） */
     public AcceptancePorts(Set<String> declared) {
         this.declared = new TreeSet<>(declared);
+    }
+
+    /** @param declared 規格宣告的埠名稱（不含 Port）→ 宣告的操作名稱；只有這些操作會被替換（D-153） */
+    public AcceptancePorts(Map<String, Set<String>> declared) {
+        this.declared = new TreeSet<>(declared.keySet());
+        declared.forEach((port, names) -> operations.put(port, new TreeSet<>(names)));
     }
 
     @Override
@@ -77,7 +86,7 @@ public final class AcceptancePorts implements BeanPostProcessor {
         }
         InvocationHandler handler = (proxy, method, args) -> {
             String port = portOf(method, ports);
-            if (port != null && active) {
+            if (port != null && active && replaces(port, method.getName())) {
                 String key = port + "." + method.getName();
                 Object value = returns.get(key);
                 if (value == null) {
@@ -93,6 +102,11 @@ public final class AcceptancePorts implements BeanPostProcessor {
             }
         };
         return Proxy.newProxyInstance(type.getClassLoader(), all, handler);
+    }
+
+    private boolean replaces(String port, String operation) {
+        Set<String> names = operations.get(port);
+        return names == null || names.contains(operation);
     }
 
     private static String portOf(Method method, Map<String, Class<?>> ports) {
@@ -123,6 +137,9 @@ public final class AcceptancePorts implements BeanPostProcessor {
     public void portReturns(String port, String operation, Object value) {
         if (!declared.contains(port)) {
             throw new RunnerProblem("埠 " + port + " 沒有在任何 model.yaml 的 ports 宣告，不能替換");
+        }
+        if (!replaces(port, operation)) {
+            throw new RunnerProblem("埠 " + port + " 沒有宣告操作 " + operation + "，不能替換");
         }
         Class<?> type = interfaces.get(port);
         if (type == null) {
