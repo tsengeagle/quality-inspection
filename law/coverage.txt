@@ -9,7 +9,7 @@
 # 前端（D-141）：只納入權限與可見性相關的檔案（路由守衛、路由設定、權限判斷、角色來源、案件列表每一列的按鈕）。
 #
 # 注意：已立法的 aggregate，範例只執行到 use case 層。HTTP 的回應由 HTTP 契約涵蓋（D-061）：共用層 specs/http-common.yaml，
-# aggregate 層 specs/<aggregate>/http.yaml。請求端（controller 與請求 dto）沒有律法涵蓋，仍列為暫准（D-061 Q-3）。
+# aggregate 層 specs/<aggregate>/http.yaml。請求端（controller 與請求 dto）由走 HTTP 的範例涵蓋（D-074、D-088、D-089）；後端已經沒有暫准的列。
 # 一個路徑符合多行時以最後一行為準，所以有契約的單一檔案寫在它所在目錄那一行的後面。
 
 @problem-side services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/domain/
