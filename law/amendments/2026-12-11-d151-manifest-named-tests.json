@@ -1,10 +1,11 @@
 {
   "id": "2026-12-11-d151-manifest-named-tests",
   "decision": "D-151",
-  "reason": "D-151：規格點名的三支後端測試（UpdatedAtContractIntegrationTest、EventDetailCharacterizationTest、RereviewSliceEventPropertiesTest）與執行 specs-ui 範例的 case-row-action-set.ui-rules.spec.ts 列進律法清冊，類別 gate。db/migration 是實作的一部分，不列。規格與程式不變",
+  "reason": "D-151：規格點名的三支後端測試（UpdatedAtContractIntegrationTest、EventDetailCharacterizationTest、RereviewSliceEventPropertiesTest）與執行 specs-ui 範例的 case-row-action-set.ui-rules.spec.ts 列進律法清冊，類別 gate。db/migration 是實作的一部分，不列。規格只改兩處 not_covered 的說明文字（原本寫這兩支測試不是律法路徑），規則、範例與程式不變",
   "drafted_by": "claude-code",
   "paths": [
     "docs/01-requirements/decision-log.md",
-    "law/manifest.txt"
+    "law/manifest.txt",
+    "specs/review-case/"
   ]
 }
