@@ -6366,3 +6366,34 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/examples.yaml`、`specs/review-project/examples.yaml`、`specs/sampling-batch/examples.yaml`（只改 `not_covered` 的說明文字）
 - `law/manifest.txt`（六列 `gate`）
 - 草稿 `docs/harness/101-unnamed-guarding-tests-draft.md`；建構 PR #388
+
+## D-155 — `not_covered` 分成缺口、到不了、說明三類；BOOLEAN 題目補範例
+
+### Status
+
+`accepted`（2026-12-11，負責人：「同意建議，先做 E、A、B」）
+
+### Decision
+
+1. **分類**：`not_covered` 每一筆加 `kind`。
+   - `gap`：規則存在，範例驗不了，交給範例以外的測試。只有這一類算缺口。
+   - `unreachable`：照規格的操作到不了：前面的規則一定先擋下，或沒有任何路徑做得出來。規則當作防禦性的檢查保留。
+   - `note`：說明，不對應任何規則；不能有 `rules`。
+2. **檢查**：設定檔寫 `not_covered_kind_required: true` 時，`spec_lint` 對擋下的 v2 目錄要求每一筆都有 `kind`、值是三種之一、`note` 沒有 `rules`；各類的筆數列在報告裡。分類對不對不檢查，靠人審。
+3. **現有的 24 筆**：`gap` 13、`unreachable` 6、`note` 4，另 1 筆（BOOLEAN）照第 4 點改成範例。逐筆的分類見各 `examples.yaml`。
+4. **BOOLEAN 題目補範例**：`review-case` 加一個準備步驟（一題 BOOLEAN，滿分 10、權重 0.5）與三個範例：`true` 得 5、`false` 得 0、其他值被 `VALIDATION_ERROR` 拒絕。`not_covered` 的「BOOLEAN 題目的作答檢查與計分」移除。`ScoreCalculationServiceTest` 仍留在律法清冊（D-154）。
+5. **`gap` 的 13 筆怎麼縮**（執行器加觀察點、讓範例擺出指名的破損狀態）不在本裁決，等變異測試試跑的數字（草稿 102）再定。
+
+### Relationship / Evidence
+
+- **起因**：D-065 第 13 點把做不出範例的情形交給「建構者的白箱測試」，D-103 要求留下理由；#388 補的五處沒有測試的斷言全部出在 `not_covered`。但 24 筆裡有 10 筆不是缺口，混在一起時 `not_covered` 的筆數不代表缺口的大小。
+- **實測**（2026-12-11，本機）：三個 BOOLEAN 範例通過，不用改程式。弄壞實驗兩次：拿掉 BOOLEAN 的作答檢查，`rejects_a_boolean_answer_that_is_neither_true_nor_false` 變紅；把 `true`、`false` 的得分對調，另外兩個變紅。做完已還原。`spec_lint` 通過，新增的 6 個檢查的測試通過。
+- **分類的依據**：我（起草者）讀各筆的理由判斷，沒有逐筆實驗「到不了」是否真的到不了；那些理由本身來自 D-083、D-084、D-085、D-094 當時的實測或推論。
+- **與既有裁決的關係**：D-103（`not_covered` 的 `rules` 與擋下）；D-152 第 4 點的豁免看的是 `rules`，不看 `kind`，不受影響；D-154（點名測試）。
+- **守不到的**：`unreachable` 寫錯（其實到得了）不會被發現；規格之後多了一條路徑讓它到得了，也沒有東西提醒要改分類。
+
+### Mapping
+
+- `harness-core/spec_lint.py` 與測試、`harness-core/README.md`、`specs/README.md`
+- `specs/spec-profile.yaml`（`not_covered_kind_required`）
+- `specs/review-case/examples.yaml`（準備步驟 `boolean_item_case`、三個範例、`kind`）、`specs/review-project/`、`specs/sampling-batch/`、`specs/score-sheet/` 的 `examples.yaml`（`kind`）

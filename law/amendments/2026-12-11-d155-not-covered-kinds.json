@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-11-d155-not-covered-kinds",
+  "decision": "D-155",
+  "reason": "D-155：not_covered 每一筆加 kind（gap、unreachable、note），spec_lint 由設定檔的 not_covered_kind_required 啟用檢查；現有 24 筆分成 gap 13、unreachable 6、note 4，另 1 筆（BOOLEAN 題目）改成三個範例。範例都是綠的，不用改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "harness-core/",
+    "specs/"
+  ]
+}
