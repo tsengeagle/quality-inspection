@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-12-d159-mutation-logic-gap-examples",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:406c9b9cc408d3480a3d38d70836dadff5797f7c42d21e1d4e2c70c340e790ce",
+  "reviewed_commit": "6fe35b39ac2fa5fd9c842c871fdcae48ee101927",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAED+j2oMU2vXb31Gwu4+vGCoaM9OW9T3CDBZUpY42U5j0xxf2z+Z69gx\neSNGLERekm5LxCAfpn0jubqGaTL1rzAHAQAAAno=\n-----END SSH SIGNATURE-----\n"
+}
