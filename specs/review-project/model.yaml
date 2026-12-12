@@ -99,6 +99,14 @@ deferred_attributes:
   - rereviewPolicy
   - effectivePeriod
 
+# 需求書列了、規格與程式都沒有的行為（D-150）。登記在這裡不是裁決將來要做。
+deferred_behaviors:
+  - 審查週期（需求書 §8.1、§9.3、§12.1）：專案沒有這個屬性，也沒有規則（D-150）
+  - 科別主檔（需求書 §9.2：代碼、名稱、啟用狀態）：用到科別的屬性都已延後（excludedDepartments；案件的 departmentId 見 D-146），主檔本身規格與程式都沒有（D-150）
+  - 院區主檔（需求書 §9.1：代碼、名稱、啟用狀態）：hospitalId 由外部系統提供，本系統沒有院區的資料與維護行為（D-150）
+  - 系統管理員維護共用參數與主檔，管理院區、帳號、角色與權限（需求書 §5.1）：沒有對應的行為（D-150）
+  - 同一院區可建立多個審查專案（需求書 §6 第 2 點）：建立專案不檢查同院區是否已有專案，但沒有規則寫明允許，也沒有範例（D-150）
+
 enums:
   - name: MedicalRecordType
     values: [OUTPATIENT, INPATIENT, EMERGENCY]

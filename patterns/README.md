@@ -50,7 +50,7 @@
 |---|:-:|:-:|:-:|---|
 | `backend/command-use-case/` 命令 use case | ✓ | — | ✓ | 部分（ARCH-02、ARCH-03） |
 | `backend/query-use-case/` 查詢 use case 與查詢埠 | ✓ | — | ✓ | 部分（ARCH-05 只管 `reporting`） |
-| `backend/domain-event/` domain 事件 | 草稿 | — | 草稿 | 部分（範例的 `emits`）。依據的 D-098 尚未生效 |
+| `backend/domain-event/` domain 事件 | 草稿 | — | 草稿 | 部分（範例的 `emits`）。依據的 D-098 已生效並建構（#236） |
 
 三個模式目前都只有四種形式的兩種到三種，**照論文的定義都還不算存在**。
 

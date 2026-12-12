@@ -5077,6 +5077,6 @@ not_covered:
   - rules: [RC-FIX-S7]
     reason: 沒有任何查詢輸出 initialFixedBy、initialFixedSubmissionId。固定者與被固定的提交只從稽核紀錄 INITIAL_REVIEW_FIXED 的操作者與 detail 看得到（RC-FIX-S6 有範例）；欄位本身由建構者的測試驗證（D-144）
   - item: updatedAt 不倒退、交易失敗時回復（RC-INV-09 的一部分）
-    reason: 範例的時鐘只能往前推，做不出比原值早的寫入；交易中途失敗也做不出來。由 UpdatedAtContractIntegrationTest 驗證（建構者的測試，不是律法路徑；D-144）。推進與不推進已有範例
+    reason: 範例的時鐘只能往前推，做不出比原值早的寫入；交易中途失敗也做不出來。由 UpdatedAtContractIntegrationTest 驗證（D-144；D-151 起列進律法清冊）。推進與不推進已有範例
   - item: 手工送複審的事件沒有 triggeredBySubmissionId、qualityThreshold（RC-SND-S2 的一部分）
-    reason: 執行器把 null 與沒有欄位視為相同，emits 的 with 也只比對列出的欄位；由 EventDetailCharacterizationTest 等建構者的測試驗證（D-144）。其餘部分有範例
+    reason: 執行器把 null 與沒有欄位視為相同，emits 的 with 也只比對列出的欄位；由 EventDetailCharacterizationTest（D-151 起列進律法清冊）等建構者的測試驗證（D-144）。其餘部分有範例
