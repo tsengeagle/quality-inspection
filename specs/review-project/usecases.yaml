@@ -97,6 +97,11 @@ usecases:
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
         status: decided
         source: [{ decision: D-149 }]
+      - id: RP-CRT-06
+        when: initialReviewWeight 或 rereviewWeight 有給，但小數超過兩位，或整數部分超過一位。只檢查格式；數值規則（RP-INV-02）到發布才檢查（RP-PUB-03）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-158 }, { decision: D-047 }]
     output:
       fields:
         - { name: projectId, type: id }
@@ -155,6 +160,11 @@ usecases:
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
         status: decided
         source: [{ decision: D-149 }]
+      - id: RP-UPD-07
+        when: initialReviewWeight 或 rereviewWeight 有給，但小數超過兩位，或整數部分超過一位。只檢查格式；數值規則（RP-INV-02）到發布才檢查（RP-PUB-03）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-158 }, { decision: D-047 }]
     success:
       state:
         - { id: RP-UPD-S1, text: name、description、medicalRecordTypes、qualityThreshold 被輸入整組取代（不是只改有給的欄位）, status: decided, source: [{ decision: D-040 }, { decision: D-046 }] }
