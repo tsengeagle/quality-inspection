@@ -3,7 +3,6 @@ package com.tzuchi.his.quality.inspection.domain.project;
 import com.tzuchi.his.quality.inspection.domain.common.DomainRuleViolationException;
 
 import java.math.BigDecimal;
-import java.util.Objects;
 
 /**
  * Immutable version snapshot for a ReviewProject.
@@ -83,23 +82,5 @@ public class ProjectVersion {
     public ProjectVersion publish() {
         return new ProjectVersion(this.versionNumber, true,
                 this.qualityThreshold, this.initialReviewWeight, this.rereviewWeight);
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        ProjectVersion that = (ProjectVersion) o;
-        return versionNumber == that.versionNumber && published == that.published;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(versionNumber, published);
-    }
-
-    @Override
-    public String toString() {
-        return "v" + versionNumber + (published ? " (published)" : " (draft)");
     }
 }
