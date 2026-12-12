@@ -67,6 +67,9 @@ python3 scripts/mutation/run_backend.py
 - 預設是 `examples`、`others` 兩輪，全部六批，依序跑。
 - 每完成一批印一行，並把耗時記在輸出目錄的 `timings.tsv`。
 - 可以隨時中斷（Ctrl-C）。重跑同一個指令，已經有結果的批次會跳過；跑到一半的那一批會從頭來。
+- 每一批的結果旁邊有一個 `<輪>__<批>.meta.json`，記下量的條件：commit、工作目錄有沒有未提交的修改、輪、被變異的範圍、
+  兩個逾時設定、init script 的雜湊。續跑前會核對；條件與上次不同（換了 commit、改了分批的 glob、改了逾時）、
+  沒有這個檔、或工作目錄有未提交的修改，腳本會停下來，不沿用舊結果。這時換一個 `--out` 目錄，或加 `--redo` 重跑。
 - 想分天跑：`--rounds examples` 先跑一輪，或 `--batches domain,reporting` 只跑幾批。
 - 核心多、記憶體夠（每個執行緒約 2 GB）可以不指定 `--threads`，用全部核心；要留資源做別的事就指定小一點。
 
@@ -82,7 +85,7 @@ python3 scripts/mutation/merge_report.py --out services/quality-inspection-servi
 |---|---|
 | `summary.md` | 各輪的殺死比例；每個變異「範例殺不殺得掉 × 其他測試殺不殺得掉」的四種分類，全部與依套件；拿掉授權、寫入、發事件呼叫的變異；耗時 |
 | `survivors.tsv` | 「都殺不掉」與「只有其他測試殺得掉」的逐筆清單 |
-| `<輪>__<批>.xml`、`.log` | pitest 的原始結果與執行紀錄 |
+| `<輪>__<批>.xml`、`.log`、`.meta.json` | pitest 的原始結果、執行紀錄、量的條件 |
 
 輸出目錄在 `build/` 底下，不進版控。要留下來就把 `summary.md`、`survivors.tsv`、`timings.tsv`
 連同步驟 1 的 commit 一起存到別處。
@@ -123,8 +126,9 @@ python3 scripts/mutation/run_backend.py --batch-file my-batches.txt
 
 - 分批檔取代預設的六批。沒有寫進去的類別不會被掃到，腳本不會檢查有沒有漏；細分一個套件時，要把它底下的類別全部分完。
   `套件.*` 會包含子套件，所以 `…reviewcase.*` 與 `…reviewcase.query.*` 一起寫會重複掃（結果不會錯，只是多花時間）。
-- 換了分批之後，舊批次的結果檔還留在輸出目錄，彙整時會一起算進去。同一個變異出現在兩批時，有一筆殺死就算殺死；
-  想要乾淨的結果就換一個 `--out` 目錄，或先刪掉舊的 `<輪>__<批>.xml`。
+- 換了分批之後，名稱不同的舊批次結果檔還留在輸出目錄，彙整時會一起算進去（名稱相同、glob 不同的，續跑時就會被擋下）。
+  同一個變異出現在兩批時，有一筆殺死就算殺死。想要乾淨的結果就換一個 `--out` 目錄。
+- 逾時設定也是量的條件。跑到一半改了 `--timeout-*`，已完成的批次要用 `--redo` 重跑，或換 `--out`。
 - 批次名稱不能有連續兩個底線（檔名用它分隔輪與批）。
 
 ## 怎麼讀結果
@@ -142,7 +146,9 @@ python3 scripts/mutation/run_backend.py --batch-file my-batches.txt
   所以分數到不了 100%，也不適合設門檻。
 - **只量測試與程式的關係**。程式與規格不一致、規格少一條規則，都看不出來。
 - **逾時算殺死**。機器忙的時候分數會虛高；`summary.md` 沒有把逾時分開列，要看就查 `.xml` 裡的 `TIMED_OUT`。
-- `merge_report.py` 把位置與改法完全相同的變異合併成一筆，筆數會比 pitest 自己報的少；合併時只要有一筆殺死就算殺死。
+- `merge_report.py` 用完整的變異身分對兩輪（類別、方法與簽章、行號、改法、說明、位元組碼裡的位置），筆數與 pitest 自己報的相同。
+  只有分批重疊、同一個變異被掃兩次時才會合併，合併時有一筆殺死就算殺死。
+- `summary.md` 開頭列出量的 commit；各批的 commit 不同、缺 `.meta.json`、或量的時候有未提交的修改，會印「注意」。
 - `summary.md` 的「資料類別」是依類別名稱猜的。
 - `unit` 那一輪的排除名單寫死在 init script 裡（四支放在 `application` 套件的整合測試）；那裡新增整合測試時，
   這一輪會變慢，但結果不會錯。
@@ -153,8 +159,8 @@ python3 scripts/mutation/run_backend.py --batch-file my-batches.txt
 |---|---|---|---|
 | 2026-12-11 | `unit`、`examples` 兩輪，`domain` 與 `application` | 雲端容器，4 核 | `unit` 2 分 39 秒；`examples` 三批共 119 分鐘。見草稿 102 |
 | 2026-12-12 | `examples`、`others` 兩輪，`reporting` 一批（83 個變異），用本目錄的腳本 | 雲端容器，4 核 | `examples` 2.3 分鐘、殺死 86%；`others` 3.1 分鐘、殺死 88%。整合與 HTTP 測試在 pitest 底下跑得起來；重跑時已完成的批次有跳過；彙整得到 76 筆 |
-
 | 2026-12-12 | `--batch-file`（兩批，其中一批細到類別名稱 `Get*`、`List*`）、`--timeout-const-ms`、`--timeout-factor`、`--threads` | 雲端容器，4 核 | 自訂的兩批跑完（33、222 個變異）；三個選項確認有傳進 pitest 的設定 |
+| 2026-12-12 | 續跑前的核對、彙整的變異身分（#395 審查之後的修正） | 雲端容器，4 核 | 條件相同會跳過；改 glob、改逾時、缺 `.meta.json` 都被擋下；彙整對缺 `.meta.json` 的批次印出注意。用試跑的四份結果重算：2019 筆，與 pitest 自己報的相同（修正前是 1903） |
 
 其餘十個批次的 `others` 輪還沒有在任何機器跑過，耗時未知。
 
