@@ -592,6 +592,20 @@ examples:
       as: manager_h1
     then: { result: SUCCESS, output: { "content[batchId=${b}]": { status: COMPLETED, executionMode: MANUAL } } }
 
+  # 三個批次、一頁兩筆、第二頁：只剩最早的那一個（D-159）。既有的範例是一頁一筆的第二頁，分不出位移算錯。
+  - name: lists_the_second_page_of_batches_with_two_per_page
+    basis: [SB-LST-04]
+    given:
+      - use: completed_batch
+      - advance: PT1H
+      - { run: ExecuteSampling, as: manager_h1, input: { projectId: "${p}" } }
+      - advance: PT1H
+      - { run: ExecuteSampling, as: manager_h1, input: { projectId: "${p}" } }
+    when: { run: ListSamplingBatches, as: manager_h1, input: { projectId: "${p}", page: 1, size: 2 } }
+    then:
+      result: SUCCESS
+      output: { page: 1, size: 2, totalElements: 3, totalPages: 2, content: [{ batchId: "${b}" }] }
+
 not_covered:
   - kind: gap
     item: 專案沒有已發布的版本
