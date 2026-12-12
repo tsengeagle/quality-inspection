@@ -292,7 +292,9 @@ class ReviewCaseApiTest {
 
         mockMvc.perform(post(BASE + "/c1/reopen")
                         .header("api-key", hmToken))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                // 沒有內容的端點也要有外殼（api-spec §4）
+                .andExpect(jsonPath("$.success").value(true));
     }
 
     @Test

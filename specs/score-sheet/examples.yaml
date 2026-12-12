@@ -1126,5 +1126,189 @@ examples:
       input: { scoreSheetId: "${s}", updateSections: [{ sectionId: S1, title: "${text:256}" }] }
     then: { result: REJECTED, code: VALIDATION_ERROR }
 
+  # ---------- 兩個章節、每個章節兩題（D-159）：原本的範例幾乎都只有一個章節一題，分不出「動到的是不是指定的那一個」 ----------
+
+  - name: removes_an_item_of_the_second_section_and_keeps_the_others
+    basis: [SS-UPD-S1, SS-UPD-03]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+      - run: UpdateScoreSheetDraft
+        as: manager_h1
+        input:
+          scoreSheetId: "${s}"
+          addSections:
+            - sectionId: S1
+              title: "完整性"
+              items:
+                - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: FIXED, maxScore: "20", weight: "1", requiredRule: ALWAYS_REQUIRED }
+                - { itemId: I2, code: signature, title: "簽章", scoreType: BOOLEAN, maxScore: "5", weight: "1", requiredRule: OPTIONAL }
+            - sectionId: S2
+              title: "正確性"
+              items:
+                - { itemId: I3, code: diagnosis, title: "診斷", scoreType: FIXED, maxScore: "10", weight: "1", requiredRule: OPTIONAL }
+                - { itemId: I4, code: coding, title: "編碼", scoreType: FIXED, maxScore: "10", weight: "1", requiredRule: OPTIONAL }
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input: { scoreSheetId: "${s}", removeItemIds: [I3] }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetScoreSheetSections
+        as: manager_h1
+        input: { scoreSheetId: "${s}" }
+        expect:
+          result: SUCCESS
+          output:
+            sections:
+              - sectionId: S1
+                items:
+                  - { itemId: I1 }
+                  - { itemId: I2 }
+              - sectionId: S2
+                items:
+                  - { itemId: I4 }
+
+  - name: renames_the_second_section_only
+    basis: [SS-UPD-S1, SS-UPD-02]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+      - run: UpdateScoreSheetDraft
+        as: manager_h1
+        input:
+          scoreSheetId: "${s}"
+          addSections:
+            - sectionId: S1
+              title: "完整性"
+              items:
+                - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: FIXED, maxScore: "20", weight: "1", requiredRule: ALWAYS_REQUIRED }
+                - { itemId: I2, code: signature, title: "簽章", scoreType: BOOLEAN, maxScore: "5", weight: "1", requiredRule: OPTIONAL }
+            - sectionId: S2
+              title: "正確性"
+              items:
+                - { itemId: I3, code: diagnosis, title: "診斷", scoreType: FIXED, maxScore: "10", weight: "1", requiredRule: OPTIONAL }
+                - { itemId: I4, code: coding, title: "編碼", scoreType: FIXED, maxScore: "10", weight: "1", requiredRule: OPTIONAL }
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input: { scoreSheetId: "${s}", updateSections: [{ sectionId: S2, title: "正確性（修訂）" }] }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetScoreSheetSections
+        as: manager_h1
+        input: { scoreSheetId: "${s}" }
+        expect:
+          result: SUCCESS
+          output:
+            sections:
+              - { sectionId: S1, title: "完整性" }
+              - { sectionId: S2, title: "正確性（修訂）" }
+
+  # 改題目的代碼時會比對其他章節的題目：別的章節有題目、代碼不重複，照樣成功。
+  - name: changes_the_code_of_an_item_while_another_section_has_items
+    basis: [SS-UPD-10, SS-UPD-S4]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+      - run: UpdateScoreSheetDraft
+        as: manager_h1
+        input:
+          scoreSheetId: "${s}"
+          addSections:
+            - sectionId: S1
+              title: "完整性"
+              items:
+                - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: FIXED, maxScore: "20", weight: "1", requiredRule: ALWAYS_REQUIRED }
+                - { itemId: I2, code: signature, title: "簽章", scoreType: BOOLEAN, maxScore: "5", weight: "1", requiredRule: OPTIONAL }
+            - sectionId: S2
+              title: "正確性"
+              items:
+                - { itemId: I3, code: diagnosis, title: "診斷", scoreType: FIXED, maxScore: "10", weight: "1", requiredRule: OPTIONAL }
+                - { itemId: I4, code: coding, title: "編碼", scoreType: FIXED, maxScore: "10", weight: "1", requiredRule: OPTIONAL }
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        updateItems:
+          - { itemId: I1, code: record-complete-v2, title: "病歷完整性（修訂）", scoreType: FIXED, maxScore: "20", requiredRule: ALWAYS_REQUIRED }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetScoreSheetSections
+        as: manager_h1
+        input: { scoreSheetId: "${s}" }
+        expect:
+          result: SUCCESS
+          output:
+            sections:
+              - sectionId: S1
+                items:
+                  - { itemId: I1, code: record-complete-v2, title: "病歷完整性（修訂）" }
+                  - { itemId: I2 }
+              - sectionId: S2
+                items:
+                  - { itemId: I3 }
+                  - { itemId: I4 }
+
+  - name: rejects_changing_the_code_of_an_item_to_one_used_in_another_section
+    basis: [SS-UPD-11, SS-INV-03]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+      - run: UpdateScoreSheetDraft
+        as: manager_h1
+        input:
+          scoreSheetId: "${s}"
+          addSections:
+            - sectionId: S1
+              title: "完整性"
+              items:
+                - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: FIXED, maxScore: "20", weight: "1", requiredRule: ALWAYS_REQUIRED }
+                - { itemId: I2, code: signature, title: "簽章", scoreType: BOOLEAN, maxScore: "5", weight: "1", requiredRule: OPTIONAL }
+            - sectionId: S2
+              title: "正確性"
+              items:
+                - { itemId: I3, code: diagnosis, title: "診斷", scoreType: FIXED, maxScore: "10", weight: "1", requiredRule: OPTIONAL }
+                - { itemId: I4, code: coding, title: "編碼", scoreType: FIXED, maxScore: "10", weight: "1", requiredRule: OPTIONAL }
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        updateItems:
+          - { itemId: I1, code: diagnosis, title: "病歷完整性", scoreType: FIXED, maxScore: "20", requiredRule: ALWAYS_REQUIRED }
+    then: { result: REJECTED, code: DUPLICATE_ITEM_CODE }
+
+  - name: rejects_renaming_an_unknown_section
+    basis: [SS-UPD-02]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input: { scoreSheetId: "${s}", updateSections: [{ sectionId: S9, title: "不存在" }] }
+    then: { result: REJECTED, code: SECTION_NOT_FOUND }
+
+  - name: rejects_adding_an_item_to_an_unknown_section
+    basis: [SS-UPD-02]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        addItems:
+          - { targetSectionId: S9, itemId: I2, code: other, title: "其他", scoreType: FIXED, maxScore: "5", requiredRule: OPTIONAL }
+    then: { result: REJECTED, code: SECTION_NOT_FOUND }
+
+  - name: rejects_sections_of_an_unknown_score_sheet
+    basis: [SS-G-02]
+    when: { run: GetScoreSheetSections, as: manager_h1, input: { scoreSheetId: "no-such-sheet" } }
+    then: { result: REJECTED, code: SCORE_SHEET_NOT_FOUND }
+
 not_covered:
   - { kind: note, item: "發布時的 snapshot 與 checksum（D-011）", reason: "屬於抽選與提交的規格" }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""彙整 run_backend.py 的結果：比對每個變異在各輪殺不殺得掉，寫出 summary.md 與 survivors.tsv。
+"""彙整 run_backend.py 的結果：比對每個變異在各輪殺不殺得掉，寫出 summary.md、survivors.tsv、manifest.json。
 
 一個變異的身分是：類別、方法、行號、改法、說明，加上 pitest 記的指令位置（indexes、blocks）。
 同一行可以有好幾個不同的變異，所以指令位置不能省。同一個變異出現在兩批時（分批重疊）才合併。
@@ -87,7 +87,7 @@ def main():
              "輪：%s。算作律法的是 `%s`。變異共 %d 筆。"
              % ("、".join("`%s`（%d 批）" % (n, len(rounds[n])) for n in names), law or "（沒有）", len(keys)), ""]
     # 每一批是在哪個 commit、什麼設定下量的（run_backend.py 寫的 .meta.json）
-    commits, unknown, dirty = set(), [], []
+    commits, unknown, dirty, batches = set(), [], [], {}
     for paths in rounds.values():
         for path in paths:
             meta = path[:-len(".xml")] + ".meta.json"
@@ -96,11 +96,44 @@ def main():
                 continue
             with open(meta, encoding="utf-8") as source:
                 info = json.load(source)
+            batches[os.path.basename(path)[:-len(".xml")]] = info
             commits.add(info.get("commit"))
             if info.get("uncommitted_changes"):
                 dirty.append(os.path.basename(path))
-    if len(commits) == 1 and not unknown:
-        lines += ["量的版本：`%s`。" % next(iter(commits)), ""]
+    # 量的時間與環境（舊版 run_backend.py 寫的 .meta.json 沒有 measured）
+    measured = [info["measured"] for info in batches.values() if info.get("measured")]
+
+    def distinct(key):
+        return sorted({str(m.get(key)) for m in measured if m.get(key) is not None})
+
+    commit = next(iter(commits)) if len(commits) == 1 and not unknown else None
+    source_of = {
+        "commit": commit or "、".join(sorted(str(c) for c in commits)) or "不明",
+        "uncommitted_changes": bool(dirty),
+        "started_at": min(distinct("started_at"), default=None),
+        "finished_at": max(distinct("finished_at"), default=None),
+        "java": distinct("java"), "pitest": distinct("pitest"), "os": distinct("os"),
+        "cpu_count": distinct("cpu_count"),
+    }
+
+    def shown(values):
+        return "、".join(values) if values else "沒有紀錄"
+
+    lines += ["## 這份報告量的是什麼", "", "| 項目 | 內容 |", "|---|---|",
+              "| 版本（commit） | %s |" % ("`%s`" % commit if commit else "**不是單一版本**，見下面的注意"),
+              "| 未提交的修改 | %s |" % ("**有**，見下面的注意" if dirty else "不明" if unknown else "沒有"),
+              "| 量的時間（UTC） | %s |" % ("%s ～ %s" % (source_of["started_at"], source_of["finished_at"])
+                                        if source_of["started_at"] else "沒有紀錄"),
+              "| JDK | %s |" % shown(source_of["java"]),
+              "| pitest | %s |" % shown(source_of["pitest"]),
+              "| 機器 | %s |" % ("%s；%s 核" % (shown(source_of["os"]), shown(source_of["cpu_count"]))
+                                 if source_of["os"] else "沒有紀錄"),
+              ""]
+    reused = sorted(tag for tag, info in batches.items() if (info.get("measured") or {}).get("gradle_reused"))
+    if reused:
+        lines.append("注意：這幾批是 Gradle 沿用上一次的結果、沒有重跑的，耗時與量的時間不是量測值：%s。" % "、".join(reused))
+    if batches and len(measured) < len(batches):
+        lines.append("注意：有 %d 批的 .meta.json 沒有量的時間與環境（舊版腳本跑的）。" % (len(batches) - len(measured)))
     if len(commits) > 1:
         lines.append("注意：各批不是在同一個 commit 量的（%s），不能放在一起比。" % "、".join(sorted(str(c) for c in commits)))
     if unknown:
@@ -150,11 +183,24 @@ def main():
     if os.path.exists(timings):
         lines += ["", "## 耗時（分鐘）", "", "| 輪 | 批 | 分鐘 |", "|---|---|---|"]
         with open(timings, encoding="utf-8") as source:
-            lines += ["| `%s` | %s | %s |" % tuple(row.rstrip("\n").split("\t")) for row in source if row.strip()]
+            # 第四、五欄（commit、完成時間）是後來加的；舊的列只有三欄
+            lines += ["| `%s` | %s | %s |" % tuple(row.rstrip("\n").split("\t")[:3])
+                      for row in source if row.strip() and not row.startswith("#")]
     with open(os.path.join(args.out, "summary.md"), "w", encoding="utf-8") as out:
         out.write("\n".join(lines) + "\n")
 
+    manifest = dict(source_of, rounds={n: len(rounds[n]) for n in names}, law_round=law, mutations=len(keys),
+                    categories={c: total[c] for c in order}, batches=batches,
+                    batches_without_meta=sorted(unknown))
+    with open(os.path.join(args.out, "manifest.json"), "w", encoding="utf-8") as out:
+        json.dump(manifest, out, ensure_ascii=False, indent=2, sort_keys=True)
+        out.write("\n")
+
     with open(os.path.join(args.out, "survivors.tsv"), "w", encoding="utf-8") as out:
+        # 這個檔常被單獨拿去判讀，行號跟版本綁在一起，所以自己帶來源。讀的程式要跳過 # 開頭的列
+        out.write("# commit=%s uncommitted_changes=%s measured=%s..%s rounds=%s mutations=%d\n"
+                  % (source_of["commit"], str(bool(dirty)).lower(), source_of["started_at"] or "unknown",
+                     source_of["finished_at"] or "unknown", ",".join(names), len(keys)))
         out.write("\t".join(["category", "kind", "class", "method", "line", "mutator", "description", "indexes"] + names) + "\n")
         for k in keys:
             c = category(k)
@@ -163,7 +209,7 @@ def main():
                                      k[4].split(".")[-1].replace("Mutator", ""),
                                      k[5].replace(PACKAGE.replace(".", "/"), ""), k[6]]
                                     + [results[n].get(k, "NOT_SCANNED") for n in names]) + "\n")
-    print("寫出 %s 與 survivors.tsv（%d 筆變異）" % (os.path.join(args.out, "summary.md"), len(keys)))
+    print("寫出 %s、survivors.tsv、manifest.json（%d 筆變異）" % (os.path.join(args.out, "summary.md"), len(keys)))
     for line in lines:
         if line.startswith("注意："):
             print(line)

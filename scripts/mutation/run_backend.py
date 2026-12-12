@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -88,6 +89,30 @@ def experiment(round_name, classes, args, init):
         "timeout_factor": args.timeout_factor or "1.25",
         "init_script_sha256": init_digest,
     }
+
+
+def environment(init, threads):
+    """量的時候的環境。只是紀錄，不拿來核對：換一台機器續跑是允許的，但耗時就不能放在一起比。"""
+    home = os.environ.get("JAVA_HOME")
+    try:
+        text = subprocess.run([os.path.join(home, "bin", "java") if home else "java", "-version"],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.decode(errors="replace")
+        java = next((line.strip() for line in text.splitlines() if "version" in line), "unknown")
+    except OSError:
+        java = "unknown"
+    with open(init, encoding="utf-8") as source:
+        found = re.search(r"pitestVersion\s*=\s*'([^']+)'", source.read())
+    return {
+        "java": java,
+        "pitest": found.group(1) if found else "unknown",
+        "os": "%s %s" % (platform.system(), platform.release()),
+        "cpu_count": os.cpu_count(),
+        "threads": threads or "預設",
+    }
+
+
+def utc(seconds):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(seconds))
 
 
 def read_batch_file(path):
@@ -171,6 +196,9 @@ def main():
             if os.path.exists(meta):
                 with open(meta, encoding="utf-8") as source:
                     previous = json.load(source)
+            # measured 是量的時間與環境，只是紀錄，不算條件
+            if previous is not None:
+                previous = {key: value for key, value in previous.items() if key != "measured"}
             if previous != current:
                 # 只看檔名就沿用，會把不同版本、不同範圍、不同設定的結果混在一起
                 if previous is None:
@@ -203,11 +231,18 @@ def main():
         if code == 0 and os.path.exists(report):
             shutil.copyfile(report, result)
             with open(meta, "w", encoding="utf-8") as out:
-                json.dump(current, out, ensure_ascii=False, indent=2, sort_keys=True)
+                # 輸入沒有變時 Gradle 不會重跑 pitest，直接沿用 build/ 裡上一次的報告：結果是對的，但耗時不是量測值
+                with open(log, encoding="utf-8", errors="replace") as source:
+                    reused = "> Task :pitest UP-TO-DATE" in source.read()
+                measured = dict(environment(init, args.threads), started_at=utc(started),
+                                finished_at=utc(time.time()), minutes=round(minutes, 1), gradle_reused=reused)
+                json.dump(dict(current, measured=measured), out, ensure_ascii=False, indent=2, sort_keys=True)
                 out.write("\n")
             with open(timings, "a", encoding="utf-8") as out:
-                out.write("%s\t%s\t%.1f\n" % (round_name, name, minutes))
-            print("[%d/%d] %s：完成，%.1f 分鐘" % (index, len(todo), tag, minutes), flush=True)
+                # 每一列自己帶版本與完成時間：這個檔會被單獨拿去看，--redo 之後也會有不同版本的列
+                out.write("%s\t%s\t%.1f\t%s\t%s\n" % (round_name, name, minutes, current["commit"], utc(time.time())))
+            print("[%d/%d] %s：完成，%.1f 分鐘%s" % (index, len(todo), tag, minutes,
+                                                 "（Gradle 沿用了上一次的結果，沒有重跑；耗時不是量測值）" if reused else ""), flush=True)
         else:
             failed.append(tag)
             print("[%d/%d] %s：失敗（結束代碼 %d，%.1f 分鐘）。看 %s 的最後幾十行"
