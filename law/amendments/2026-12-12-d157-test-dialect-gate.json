@@ -1,7 +1,7 @@
 {
   "id": "2026-12-12-d157-test-dialect-gate",
   "decision": "D-157",
-  "reason": "D-157：測試用的資料庫方言 H2OracleCompatibleDialect 列為 gate。它決定 ddl-auto=validate 比對 entity 與資料表的欄位型別時哪些算相同，由已是 gate 的 application-test.yml 指定；改弱它不用動任何律法路徑。同時記下 db/migration 與 application.yml 不列進清冊的理由，並把「測試改跑真的 Oracle」立為題目清單第 27 題",
+  "reason": "D-157：測試用的資料庫方言 H2OracleCompatibleDialect 列為 gate。它決定 ddl-auto=validate 比對 entity 與資料表的欄位型別時哪些算相同，由已是 gate 的 application-test.yml 指定；改弱它不用動任何律法路徑。同時記下 db/migration 與 application.yml 不列進清冊的理由，並把「在真的 Oracle 上驗證 schema」立為題目清單第 27 題（只驗 schema，其餘測試照舊）",
   "drafted_by": "claude-code",
   "paths": [
     "docs/01-requirements/decision-log.md",

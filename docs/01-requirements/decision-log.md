@@ -6432,7 +6432,7 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/examples.yaml`（34 個）、`specs/review-project/examples.yaml`（7 個）、`specs/score-sheet/examples.yaml`（1 個）、`specs/sampling-batch/examples.yaml`（登記 `RetrySamplingBatch`）
 - 草稿 `docs/harness/103-command-authorization-examples-draft.md`、`docs/harness/102-mutation-testing-trial-draft.md`（M-1）
 
-## D-157 — 測試用的資料庫方言列進律法清冊；測試改跑真的 Oracle 立題
+## D-157 — 測試用的資料庫方言列進律法清冊；在真的 Oracle 上驗證 schema 立題
 
 ### Status
 
@@ -6441,7 +6441,9 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 ### Decision
 
 1. **`H2OracleCompatibleDialect` 列為 gate（選項 A）**：只列這一個檔案。同目錄的 `OracleSchemaMigrationTest`、`DecimalColumnDeclarationTest` 不列：前者會隨資料表的增減而修改，列進清冊之後正常的建構也要修法。
-2. **測試改跑真的 Oracle（選項 E）**：立為題目清單第 27 題，不在這次做。它是根本的解法：測試跑在真的 Oracle 上，這個方言就不需要了。
+2. **在真的 Oracle 上驗證 schema（選項 E，負責人傾向 E1）**：立為題目清單第 27 題，不在這次做。方向是只把「migration 建得出資料表、entity 與資料表對得上」這一段放到真的 Oracle 上跑（一支測試或一個獨立的 CI 工作），補上 Oracle 特有的保留字、欄位型別、migration 語法。其餘的測試照舊跑在 H2 的 Oracle 相容模式，所以第 1 點的方言仍然需要。
+   - 這不是把測試升級成驗收測試：驗的東西沒有變，只是資料庫這一個替身換成真的。母體來源、人員目錄、身分仍是替身；在接近正式的環境做系統層的驗收是另一個題目，不在本裁決。
+   - 討論過、沒有選的做法：全部測試都跑在 Oracle（墊片可以拿掉，但 CI 時間明顯變長）；平常用 H2、定期用 Oracle 跑全部；把人工的 `live-run.js` 自動化（需要常駐的測試環境）。
 3. **`db/migration/` 與 `application.yml` 不列進清冊**：migration 的角色等同於程式碼，是解法側的實作；寫錯要靠閘門發現（測試環境的 `ddl-auto: validate`、`DecimalColumnDeclarationTest`），不是靠簽章。`application.yml` 是程式的設定，測試用的是已在清冊的 `application-test.yml`。
 
 ### Relationship / Evidence
