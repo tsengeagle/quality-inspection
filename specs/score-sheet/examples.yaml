@@ -1092,5 +1092,39 @@ examples:
     when: { run: PublishScoreSheetVersion, as: manager_h2, input: { scoreSheetId: "${s}" } }
     then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
 
+  # ---------- 章節改名（D-158）：原本沒有任何範例成功改過章節的標題 ----------
+
+  - name: renames_a_section_with_a_title_of_255_characters
+    basis: [SS-UPD-14, SS-UPD-S2]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input: { scoreSheetId: "${s}", updateSections: [{ sectionId: S1, title: "${text:255}" }] }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetScoreSheetSections
+        as: manager_h1
+        input: { scoreSheetId: "${s}" }
+        expect:
+          result: SUCCESS
+          output:
+            sections:
+              - sectionId: S1
+                title: "${text:255}"
+
+  - name: rejects_renaming_a_section_with_a_title_over_255_characters
+    basis: [SS-UPD-14]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input: { scoreSheetId: "${s}", updateSections: [{ sectionId: S1, title: "${text:256}" }] }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
 not_covered:
   - { kind: note, item: "發布時的 snapshot 與 checksum（D-011）", reason: "屬於抽選與提交的規格" }
