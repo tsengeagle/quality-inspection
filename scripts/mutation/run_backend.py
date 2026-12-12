@@ -6,6 +6,7 @@
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -38,6 +39,27 @@ def batches():
     return result
 
 
+def read_batch_file(path):
+    """自訂的分批。一行一批：「名稱 glob[,glob…]」，# 開頭是註解。glob 是 pitest 的 targetClasses 寫法，
+    可以細到類別，例如 com.….application.reviewcase.Get*。"""
+    result, seen = [], set()
+    with open(path, encoding="utf-8") as source:
+        for number, line in enumerate(source, 1):
+            line = line.split("#", 1)[0].strip()
+            if not line:
+                continue
+            parts = line.split(None, 1)
+            if len(parts) != 2 or not re.match(r"^[A-Za-z0-9_.-]+$", parts[0]) or "__" in parts[0]:
+                sys.exit("%s 第 %d 行：要寫成「名稱 glob[,glob…]」，名稱只能用英數、底線、點、連字號，不能有連續兩個底線" % (path, number))
+            if parts[0] in seen:
+                sys.exit("%s 第 %d 行：批次名稱 %s 重複" % (path, number, parts[0]))
+            seen.add(parts[0])
+            result.append((parts[0], [g.strip() for g in parts[1].split(",") if g.strip()]))
+    if not result:
+        sys.exit("%s 裡沒有任何批次" % path)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--rounds", default="examples,others",
@@ -45,6 +67,12 @@ def main():
     parser.add_argument("--batches", default="",
                         help="只跑這幾批，逗號分隔（預設全部）。用 --list 看有哪些")
     parser.add_argument("--threads", default="", help="同時跑幾個變異（預設是核心數）")
+    parser.add_argument("--batch-file", default="",
+                        help="自訂分批的檔案，取代預設的六批。先用 --list 印出預設的分批當範本")
+    parser.add_argument("--timeout-const-ms", default="",
+                        help="單一變異的逾時：固定加上的毫秒數（預設 60000）")
+    parser.add_argument("--timeout-factor", default="",
+                        help="單一變異的逾時：正常耗時的倍數（預設 1.25）")
     parser.add_argument("--out", default=os.path.join(SERVICE, "build", "reports", "mutation"),
                         help="結果的目錄（預設在 build/ 底下，不進版控）")
     parser.add_argument("--redo", action="store_true", help="已經有結果的批次也重跑")
@@ -52,8 +80,9 @@ def main():
     parser.add_argument("--list", action="store_true", help="列出批次後結束")
     args = parser.parse_args()
 
-    all_batches = batches()
+    all_batches = read_batch_file(args.batch_file) if args.batch_file else batches()
     if args.list:
+        # 輸出就是 --batch-file 的格式，可以存成檔案再改
         for name, classes in all_batches:
             print("%-24s %s" % (name, ",".join(classes)))
         return 0
@@ -84,6 +113,10 @@ def main():
                    "-DpitClasses=" + ",".join(classes)]
         if args.threads:
             command.append("-DpitThreads=" + args.threads)
+        if args.timeout_const_ms:
+            command.append("-DpitTimeoutConst=" + args.timeout_const_ms)
+        if args.timeout_factor:
+            command.append("-DpitTimeoutFactor=" + args.timeout_factor)
         command.append("pitest")
         print("[%d/%d] %s：開始（紀錄在 %s）" % (index, len(todo), tag, log), flush=True)
         started = time.time()

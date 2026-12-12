@@ -8,6 +8,9 @@
 // -DpitClasses= 被變異的類別（逗號分隔的 glob）；預設 domain 與 application
 // -DpitTag=     報告目錄 build/reports/pitest-<tag>；預設等於 pitRound
 // -DpitThreads= 同時跑幾個變異；預設是核心數
+// -DpitTimeoutConst=   單一變異的逾時：固定加上的毫秒數（預設 60000）
+// -DpitTimeoutFactor=  單一變異的逾時：正常耗時的倍數（預設 1.25，pitest 的預設值）
+//                      一個變異的上限 = 那些測試正常的耗時 × 倍數 + 固定毫秒數；超過算逾時（計入殺死）
 initscript {
     repositories { gradlePluginPortal(); mavenCentral() }
     dependencies { classpath 'info.solidsoft.gradle.pitest:gradle-pitest-plugin:1.15.0' }
@@ -30,7 +33,8 @@ allprojects { proj -> proj.plugins.withId('java') {
         // 與 build.gradle 的 test 相同的 profile。Spring 的測試每個 minion 都要建 context，記憶體給多一點
         jvmArgs = ['-Dspring.profiles.active=test', '-Xmx2g']
         // 一個變異跑的測試多（範例、整合測試），預設的逾時太短，會把慢的變異誤判成逾時
-        timeoutConstInMillis = 60000
+        timeoutConstInMillis = (System.getProperty('pitTimeoutConst') ?: '60000') as int
+        timeoutFactor = new BigDecimal(System.getProperty('pitTimeoutFactor') ?: '1.25')
         if (round == 'unit') {
             targetTests = ["${P}.domain.*", "${P}.application.*"]
             excludedTestClasses = ["${P}.application.reviewcase.SaveRereviewDraftIntegrityIntegrationTest",
