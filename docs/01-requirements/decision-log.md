@@ -6431,3 +6431,29 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/spec-profile.yaml`（註解）
 - `specs/review-case/examples.yaml`（34 個）、`specs/review-project/examples.yaml`（7 個）、`specs/score-sheet/examples.yaml`（1 個）、`specs/sampling-batch/examples.yaml`（登記 `RetrySamplingBatch`）
 - 草稿 `docs/harness/103-command-authorization-examples-draft.md`、`docs/harness/102-mutation-testing-trial-draft.md`（M-1）
+
+## D-157 — 測試用的資料庫方言列進律法清冊；在真的 Oracle 上驗證 schema 立題
+
+### Status
+
+`accepted`（2026-12-12，負責人對 `docs/review/harness-gap-inventory-2026-12-12.md` 第三節的這一項裁決：「同意 A+E」）
+
+### Decision
+
+1. **`H2OracleCompatibleDialect` 列為 gate（選項 A）**：只列這一個檔案。同目錄的 `OracleSchemaMigrationTest`、`DecimalColumnDeclarationTest` 不列：前者會隨資料表的增減而修改，列進清冊之後正常的建構也要修法。
+2. **在真的 Oracle 上驗證 schema（選項 E，負責人傾向 E1）**：立為題目清單第 27 題，不在這次做。方向是只把「migration 建得出資料表、entity 與資料表對得上」這一段放到真的 Oracle 上跑（一支測試或一個獨立的 CI 工作），補上 Oracle 特有的保留字、欄位型別、migration 語法。其餘的測試照舊跑在 H2 的 Oracle 相容模式，所以第 1 點的方言仍然需要。
+   - 這不是把測試升級成驗收測試：驗的東西沒有變，只是資料庫這一個替身換成真的。母體來源、人員目錄、身分仍是替身；在接近正式的環境做系統層的驗收是另一個題目，不在本裁決。
+   - 討論過、沒有選的做法：全部測試都跑在 Oracle（墊片可以拿掉，但 CI 時間明顯變長）；平常用 H2、定期用 Oracle 跑全部；把人工的 `live-run.js` 自動化（需要常駐的測試環境）。
+3. **`db/migration/` 與 `application.yml` 不列進清冊**：migration 的角色等同於程式碼，是解法側的實作；寫錯要靠閘門發現（測試環境的 `ddl-auto: validate`、`DecimalColumnDeclarationTest`），不是靠簽章。`application.yml` 是程式的設定，測試用的是已在清冊的 `application-test.yml`。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/harness-gap-inventory-2026-12-07.md` 第三節第 4 項列了三樣不在清冊的東西；2026-12-12 的現況核對照搬了「列進清冊」的建議，負責人指出 migration 等同於程式碼。
+- **為什麼方言不同**（2026-12-12 讀過內容）：它在 `src/test/`，由 `application-test.yml`（已是 gate）指定。它覆寫 `equivalentTypes`，目前只把 `NUMERIC`／`DECIMAL` 與整數、布林視為相同。這個方法是「entity 與資料表對不對得上」的判定標準；把它改成一律回傳相同，不用動任何律法路徑，型別不符就不會再讓測試啟動失敗。這符合清冊「改弱它，紅燈就會消失」的條件。
+- **沒有做的**：沒有實際把它改弱來驗證測試會不會照樣通過（弄壞實驗）；判斷來自讀程式。這個檔案自 2026-11-16 建立後沒有被修改過。
+- **與既有裁決的關係**：D-045（schema 由 Flyway 建立，測試以 H2 的 Oracle 相容模式驗證）；D-151、D-154（把個別的測試檔列進清冊的前例）。
+
+### Mapping
+
+- `law/manifest.txt`（一列）
+- `docs/harness/25-topic-backlog.md`（第 27 題）

@@ -77,6 +77,9 @@ services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspect
 services/quality-inspection-service/src/test/resources/archunit_ignore_patterns.txt   gate
 services/quality-inspection-service/src/test/resources/junit-platform.properties      gate
 services/quality-inspection-service/src/test/resources/application-test.yml           gate
+# 測試用的資料庫方言（D-157）：application-test.yml 指定用它。它的 equivalentTypes 決定 ddl-auto=validate
+# 比對 entity 與資料表的欄位型別時哪些算相同；改成一律相同，型別不符就不會再被擋下
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/infrastructure/persistence/H2OracleCompatibleDialect.java   gate
 services/quality-inspection-service/buildSrc/           gate
 services/quality-inspection-service/*.gradle            gate
 .gitattributes                          gate
