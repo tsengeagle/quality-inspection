@@ -43,6 +43,22 @@ class ScoreSheetVersionIdTest {
         }
     }
 
+    /** 版本號的每一個十進位數字（含 0 與 9）都要接受；最多九位數。 */
+    @Test
+    void versionNumbersWithAnyDecimalDigitRoundTrip() {
+        for (int versionNo : new int[] {9, 10, 19, 90, 109, 123456789, 999999999}) {
+            ScoreSheetVersionId parsed = ScoreSheetVersionId.parse(ScoreSheetVersionId.of("ss-123", versionNo)).orElseThrow();
+
+            assertEquals("ss-123", parsed.getScoreSheetId());
+            assertEquals(versionNo, parsed.getVersionNo());
+        }
+    }
+
+    @Test
+    void tenDigitVersionNumbersAreNotVersionIds() {
+        assertTrue(ScoreSheetVersionId.parse("ss-123:v1234567890").isEmpty());
+    }
+
     @Test
     void draftHasNoVersionIdUntilPublished() {
         ScoreSheetDefinition ss = ScoreSheetDefinition.createDraft("ss1", "p1");

@@ -4,8 +4,6 @@ import com.tzuchi.his.quality.inspection.application.reviewcase.query.AnswerDeta
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.SubmissionDetailView;
 import com.tzuchi.his.quality.inspection.application.reviewcase.query.SubmissionQueryPort;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.AnswerItem;
-import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.ReviewStage;
-import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.SubmissionStatus;
 import org.springframework.stereotype.Component;
 
 import javax.persistence.EntityManager;
@@ -18,11 +16,9 @@ import java.util.stream.Collectors;
 public class SubmissionQueryAdapter implements SubmissionQueryPort {
 
     private final EntityManager em;
-    private final ReviewSubmissionJpaRepository submissionRepository;
 
-    public SubmissionQueryAdapter(EntityManager em, ReviewSubmissionJpaRepository submissionRepository) {
+    public SubmissionQueryAdapter(EntityManager em) {
         this.em = em;
-        this.submissionRepository = submissionRepository;
     }
 
     @Override
@@ -32,12 +28,6 @@ public class SubmissionQueryAdapter implements SubmissionQueryPort {
             return Optional.empty();
         }
         return Optional.of(toDetailView(entity));
-    }
-
-    @Override
-    public boolean existsSubmittedRereview(String caseId) {
-        return submissionRepository.existsByCaseIdAndStageAndStatus(
-                caseId, ReviewStage.REREVIEW, SubmissionStatus.SUBMITTED);
     }
 
     private SubmissionDetailView toDetailView(ReviewSubmissionEntity e) {
