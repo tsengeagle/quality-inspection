@@ -529,4 +529,89 @@ class ScoreSheetApiTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.message", containsString("requiredRule")));
     }
+
+    // --- 更新草稿：請求本文裡 updateSections、updateItems、addItems 三段的每個欄位都要進到 use case ---
+    // 2026-12-12 的變異測試：這三段的輸入對應沒有任何 HTTP 測試執行過（把欄位的設定拿掉，沒有測試變紅）。
+
+    @Test
+    void updateDraft_updateSections_renamesTheSection() throws Exception {
+        String ssId = createScoreSheet(createProject());
+        addSectionToSheet(ssId);
+
+        putDraft(ssId, Map.of("updateSections", List.of(Map.of("sectionId", "sec1", "title", "Renamed"))));
+
+        mockMvc.perform(get(SS_BASE + "/" + ssId + "/sections").header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sections", hasSize(1)))
+                .andExpect(jsonPath("$.data.sections[0].sectionId").value("sec1"))
+                .andExpect(jsonPath("$.data.sections[0].title").value("Renamed"));
+    }
+
+    @Test
+    void updateDraft_updateItems_replacesEveryFieldOfTheItem() throws Exception {
+        String ssId = createScoreSheet(createProject());
+        addSectionToSheet(ssId);
+
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("itemId", "i1");
+        item.put("code", "C01-B");
+        item.put("title", "Item 1 revised");
+        item.put("scoreType", "RANGE");
+        item.put("maxScore", 8);
+        item.put("weight", 2.5);
+        item.put("requiredRule", "CONDITIONAL");
+        item.put("conditionExpression", "visitType == 'ER'");
+        putDraft(ssId, Map.of("updateItems", List.of(item)));
+
+        mockMvc.perform(get(SS_BASE + "/" + ssId + "/sections").header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sections[0].items", hasSize(1)))
+                .andExpect(jsonPath("$.data.sections[0].items[0].itemId").value("i1"))
+                .andExpect(jsonPath("$.data.sections[0].items[0].code").value("C01-B"))
+                .andExpect(jsonPath("$.data.sections[0].items[0].title").value("Item 1 revised"))
+                .andExpect(jsonPath("$.data.sections[0].items[0].scoreType").value("RANGE"))
+                .andExpect(jsonPath("$.data.sections[0].items[0].maxScore").value(8.0))
+                .andExpect(jsonPath("$.data.sections[0].items[0].weight").value(2.5))
+                .andExpect(jsonPath("$.data.sections[0].items[0].requiredRule").value("CONDITIONAL"))
+                .andExpect(jsonPath("$.data.sections[0].items[0].conditionExpression").value("visitType == 'ER'"));
+    }
+
+    @Test
+    void updateDraft_addItems_addsTheItemToTheExistingSection() throws Exception {
+        String ssId = createScoreSheet(createProject());
+        addSectionToSheet(ssId);
+
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("targetSectionId", "sec1");
+        item.put("itemId", "i2");
+        item.put("code", "C02");
+        item.put("title", "Item 2");
+        item.put("scoreType", "BOOLEAN");
+        item.put("maxScore", 5);
+        item.put("weight", 0.5);
+        item.put("requiredRule", "CONDITIONAL");
+        item.put("conditionExpression", "visitType == 'OPD'");
+        putDraft(ssId, Map.of("addItems", List.of(item)));
+
+        mockMvc.perform(get(SS_BASE + "/" + ssId + "/sections").header("api-key", hmToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sections", hasSize(1)))
+                .andExpect(jsonPath("$.data.sections[0].items", hasSize(2)))
+                .andExpect(jsonPath("$.data.sections[0].items[1].itemId").value("i2"))
+                .andExpect(jsonPath("$.data.sections[0].items[1].code").value("C02"))
+                .andExpect(jsonPath("$.data.sections[0].items[1].title").value("Item 2"))
+                .andExpect(jsonPath("$.data.sections[0].items[1].scoreType").value("BOOLEAN"))
+                .andExpect(jsonPath("$.data.sections[0].items[1].maxScore").value(5.0))
+                .andExpect(jsonPath("$.data.sections[0].items[1].weight").value(0.5))
+                .andExpect(jsonPath("$.data.sections[0].items[1].requiredRule").value("CONDITIONAL"))
+                .andExpect(jsonPath("$.data.sections[0].items[1].conditionExpression").value("visitType == 'OPD'"));
+    }
+
+    private void putDraft(String scoreSheetId, Map<String, Object> body) throws Exception {
+        mockMvc.perform(put(SS_BASE + "/" + scoreSheetId)
+                        .header("api-key", hmToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk());
+    }
 }
