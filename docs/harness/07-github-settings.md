@@ -4,6 +4,8 @@
 下列設定只有 repo 管理員能在 GitHub 上做。做完之前，P1、P6、P9 都只是「檔案存在」。
 
 > 2026-12-11 補記：這些設定已經做完，驗收紀錄在第三節。`main` 的必要檢查是 `check`、`law-check`、`law-selftest`、`frontend-check` 四項（當天讀 ruleset）。`spec-check` 還不是必要檢查：`spec_lint` 紅燈時 PR 仍然可以合併（`docs/review/harness-gap-inventory-2026-12-07.md` 第三節第 1 項），要負責人在 ruleset 加上。
+>
+> 2026-12-12 補記：負責人當天把 `spec-check` 加進必要檢查，現在是五項（讀 ruleset `14757824`，更新時間 2026-12-12T03:02Z）。當天用 #398 驗證過，見第三節的驗收紀錄。
 
 ## 一、main 的保護規則
 
@@ -16,7 +18,7 @@
 | Require a pull request before merging | 開 | P6 |
 | Require review from Code Owners | **不開**（見第二節） | P6 |
 | Required approvals | **0**（見第二節） | P6 |
-| Require status checks to pass | 開，加入四項：`check`、`law-check`、`law-selftest`、`frontend-check` | P1、P9 |
+| Require status checks to pass | 開，加入五項：`check`、`law-check`、`law-selftest`、`frontend-check`、`spec-check`（最後一項 2026-12-12 加入） | P1、P9 |
 | Require branches to be up to date before merging | 開 | P1 |
 | Block force pushes | 開 | P4 |
 | Require linear history | **不開**：它禁止 merge commit，而修法 PR 必須用 merge commit 合併（見下方） | P6 |
@@ -58,6 +60,7 @@ GitHub 不允許 PR 的作者核准自己的 PR。目前 CODEOWNERS 只有一個
 | 2026-11-18 | 第 3 項（用 `frontend-check` 驗證） | #77（驗證後關閉，未合併） | ruleset `main*` 改為 Active 後，開一個 PR 新增必定失敗的單元測試，`frontend-check` 失敗（`TOTAL: 1 FAILED, 224 SUCCESS`），其餘必要檢查通過 | 通過：負責人（repo 管理員）的 PR 頁面顯示「Required checks failing」「1 required failing」，合併按鈕無法使用。ruleset 原本是 `disabled`，所以先前紅燈下仍可合併；改為 Active 後生效。`check` 本身失敗的情況沒有另外驗證，機制相同 |
 | 2026-11-18 | 第 1 項 | #87（驗證後關閉，未合併） | 在 `interfaces/rest` 直接使用 `infrastructure` 的類別 | 通過：`check` 失敗（ARCH-01、ARCH-04 不在已知失敗清單上），`mergeable_state: blocked` |
 | 2026-11-18 | 第 2 項（改用簽章驗證） | #88（驗證後關閉，未合併、未簽章） | 修改 `decision-log.md`，附完整修法紀錄但不附簽章 | 通過：`law-check` 只有簽章一項未通過，`mergeable_state: blocked`。形式是簽章加必要檢查，不是 code owner 核准（第二節） |
+| 2026-12-12 | `spec-check` 列為必要檢查 | #398（驗證後關閉，未合併） | 只新增一個帶著合併衝突標記的文件，讓 `spec-check` 失敗、其他必要檢查通過 | 通過：`check`、`law-check`、`law-selftest`、`frontend-check` 成功，`spec-check` 失敗，`mergeable_state: blocked`（由 API 讀取） |
 | 2026-11-18 | 第 3 項（`check` 失敗的情況） | #87、#89 | 見上一列與 `03-harness-plan.md` 第六節 | 通過：`check` 失敗時 `mergeable_state: blocked`（由 API 讀取，沒有另外看頁面） |
 
 ## 四、必要檢查本身壞掉時的處置 SOP
