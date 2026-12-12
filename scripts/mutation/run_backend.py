@@ -70,7 +70,7 @@ def main():
 
     os.makedirs(args.out, exist_ok=True)
     gradlew = os.path.join(SERVICE, "gradlew.bat" if os.name == "nt" else "gradlew")
-    init = os.path.join(SERVICE, "gradle", "pitest.init.gradle")
+    init = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pitest.init.gradle")
     timings = os.path.join(args.out, "timings.tsv")
     failed = []
     for index, (round_name, name, classes) in enumerate(todo, 1):

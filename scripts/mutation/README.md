@@ -9,7 +9,7 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `services/quality-inspection-service/gradle/pitest.init.gradle` | 用 Gradle 的 init script 掛上 pitest，不改 `build.gradle` |
+| `scripts/mutation/pitest.init.gradle` | 用 Gradle 的 init script 掛上 pitest，不改 `build.gradle`。刻意不放在 `services/quality-inspection-service/gradle/`：那裡是律法路徑 |
 | `scripts/mutation/run_backend.py` | 分批執行，結果存檔，中斷後重跑會跳過已完成的批次 |
 | `scripts/mutation/merge_report.py` | 彙整各批的結果，寫出 `summary.md` 與 `survivors.tsv` |
 
