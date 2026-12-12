@@ -5420,6 +5420,56 @@ examples:
     when: { run: CloseWithoutRereview, as: manager_h2, input: { caseId: "${c}" } }
     then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
 
+  # ---------- 變異測試找到、沒有範例守的行為（D-158） ----------
+
+  # 空的清單是清空作答：草稿原本有作答，清空之後分數歸零。複審已有同樣的範例（a_rereview_draft_cleared_of_answers_is_scored_zero）。
+  - name: an_initial_draft_cleared_of_answers_is_scored_zero
+    basis: [RC-DRF-S1, RS-INV-06]
+    given:
+      - use: case_in_INITIAL_REVIEW_IN_PROGRESS
+      - run: SaveInitialReviewDraft
+        as: reviewer_h1
+        input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "20" }], comment: "初審評語" }
+    when:
+      run: SaveInitialReviewDraft
+      as: reviewer_h1
+      input: { caseId: "${c}", answers: [], comment: "初審評語" }
+    then:
+      result: SUCCESS
+      emits:
+        - { event: ReviewDraftSaved }
+    observe:
+      - run: GetSubmissionDetail
+        as: reviewer_h1
+        input: { submissionId: "${s1}" }
+        expect:
+          result: SUCCESS
+          output: { stage: INITIAL, status: DRAFT, totalScore: "0", comment: "初審評語" }
+
+  # 檢查的先後（D-085 第 8 點）：輸入的答案不合法，同時必答題沒有作答，回的是作答不合法。
+  - name: rejects_rereview_submit_with_an_invalid_answer_before_the_required_items
+    basis: [RC-SRR-10, RC-INV-07]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: SubmitRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: X9, answerValue: "1" }] } }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  - name: rejects_rereview_revision_with_an_invalid_answer_before_the_required_items
+    basis: [RC-RVR-10, RC-INV-07]
+    given:
+      - use: weighted_rereview_answered
+      - run: SubmitRereview
+        as: rereviewer_h1
+        input: { caseId: "${c}", submissionId: "${s2}", comment: "複審評語" }
+    when: { run: ReviseRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: X9, answerValue: "1" }], comment: "修正複審" } }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  # 院區的檢查在「草稿只有作者本人讀得到」（RC-SBD-04）之前：別的院區的管理者讀草稿，回的是院區不符。
+  - name: rejects_submission_detail_of_a_draft_of_another_hospital
+    basis: [RC-G-03]
+    given: [{ use: weighted_rereview_answered }]
+    when: { run: GetSubmissionDetail, as: manager_h2, input: { submissionId: "${s2}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
   - kind: gap
