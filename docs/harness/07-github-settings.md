@@ -4,6 +4,8 @@
 下列設定只有 repo 管理員能在 GitHub 上做。做完之前，P1、P6、P9 都只是「檔案存在」。
 
 > 2026-12-11 補記：這些設定已經做完，驗收紀錄在第三節。`main` 的必要檢查是 `check`、`law-check`、`law-selftest`、`frontend-check` 四項（當天讀 ruleset）。`spec-check` 還不是必要檢查：`spec_lint` 紅燈時 PR 仍然可以合併（`docs/review/harness-gap-inventory-2026-12-07.md` 第三節第 1 項），要負責人在 ruleset 加上。
+>
+> 2026-12-12 補記：負責人當天把 `spec-check` 加進必要檢查，現在是五項（讀 ruleset `14757824`，更新時間 2026-12-12T03:02Z）。只確認了設定值，沒有另外開一張會讓 `spec-check` 失敗的 PR 來驗證擋不擋得住。
 
 ## 一、main 的保護規則
 
@@ -16,7 +18,7 @@
 | Require a pull request before merging | 開 | P6 |
 | Require review from Code Owners | **不開**（見第二節） | P6 |
 | Required approvals | **0**（見第二節） | P6 |
-| Require status checks to pass | 開，加入四項：`check`、`law-check`、`law-selftest`、`frontend-check` | P1、P9 |
+| Require status checks to pass | 開，加入五項：`check`、`law-check`、`law-selftest`、`frontend-check`、`spec-check`（最後一項 2026-12-12 加入） | P1、P9 |
 | Require branches to be up to date before merging | 開 | P1 |
 | Block force pushes | 開 | P4 |
 | Require linear history | **不開**：它禁止 merge commit，而修法 PR 必須用 merge commit 合併（見下方） | P6 |

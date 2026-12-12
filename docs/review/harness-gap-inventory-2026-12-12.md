@@ -20,7 +20,7 @@
 | 還在，要先決定範圍 | 見第四節 | 前端、資料庫、偵測器三塊 |
 | 還在，較遠 | 見第五節 | 可攜性 8 項 |
 
-`spec-check` 仍然不是必要檢查（讀 ruleset `14757824`：必要檢查是 `check`、`law-check`、`law-selftest`、`frontend-check`）。只有負責人能設定。
+`spec-check`：負責人 2026-12-12 已列為必要檢查（讀 ruleset `14757824`：`check`、`law-check`、`law-selftest`、`frontend-check`、`spec-check`）。只確認了設定值，沒有用一張會失敗的 PR 驗證。
 
 ## 二、已經補上的
 
@@ -102,7 +102,7 @@
 
 | 順序 | 做什麼 | 要誰做 | 大小 |
 |---|---|---|---|
-| 1 | `spec-check` 列為必要檢查 | 負責人在 GitHub 設定 | 幾分鐘 |
+| 1 | `spec-check` 列為必要檢查 | 負責人 2026-12-12 已設定 | 完成 |
 | 2 | `db/migration/`、`application.yml`、`H2OracleCompatibleDialect` 列進清冊；`CODEOWNERS` 的註解 | 一張修法 PR | 小 |
 | 3 | `04-definition-of-enough.md` 第 32 行 | 文件 PR | 很小 |
 | 4 | 對 Oracle 重跑 `live-run.js`（D-123～D-155） | 要有 Oracle 的環境，雲端容器做不到 | 中 |
