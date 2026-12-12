@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-11-d151-manifest-named-tests",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:e7602d10e14772faf70d2d382f17e2bbbe636f8b06fad140e16ed8770e56a071",
+  "reviewed_commit": "168b357a1e74aec31822164af69ef7075ccd2133",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEArE8xaIp52ce7Am4pqSRO76V2j+RPq2V/Yujc+WNWkxs/nt65EnvNB\nytW9ZgTq/yJvP6/EuikxUCmkfa0E2PsMAQAAAkk=\n-----END SSH SIGNATURE-----\n"
+}
