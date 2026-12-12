@@ -6215,3 +6215,31 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/known-test-failures.txt`
 - `docs/harness/12-escaped-defects.md`（E-18）、草稿 `docs/harness/98-text-length-draft.md`
 - 後續：建構 PR（`V10`、驗證）
+
+## D-150 — 需求書列了、規格沒有也沒有延後登記的九項：登記延後
+
+### Status
+
+`accepted`（2026-12-11，負責人：「3.1 的 9 項先登記為延後處理」）
+
+### Decision
+
+1. `docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.1 節的九項，現在不做，登記在各自規格的 `deferred_behaviors`：
+   - 抽選批次：病歷來源的兩種模式（同步查詢、批次匯入；需求書 §8.2、§12.3、§6 第 11 點）；母體依專案的病歷類型篩選（§8.3）。
+   - 專案：審查週期（§8.1、§9.3、§12.1）；科別主檔（§9.2）；院區主檔（§9.1）；系統管理員維護共用參數與主檔、管理院區、帳號、角色與權限（§5.1）；同一院區可建立多個審查專案（§6 第 2 點）。
+   - 案件：系統自動分派初審醫師、自動指派複審醫師（§7.3 第 1 點、§7.4 第 2 點）；複審醫師輸入的結論與案件的最終結論（§5.4、§9.5）。
+2. 這不是裁決「將來要做」，也不是「從需求書拿掉」；需求書不改。每一項要不要做、屬不屬於本系統（院區主檔、科別主檔、帳號與權限可能由外部系統負責）、是不是有意不做（結論），留到重新考慮時逐項裁決。
+3. 「同一院區可建立多個審查專案」：程式現在允許。本裁決不立規則、不加範例，只登記規格沒有寫明。
+4. 規則、範例、HTTP 契約都不變，不用改程式。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.1 節。那九項在規格沒有規則，也沒有延後登記；延後登記是讓「沒做」看得見的唯一機制（同一份報告第六節）。
+- **事實的來源**：九項的現況照報告第 3.1 節。報告標「已核對」的是第 1、2、3、9 項，第 4～8 項報告標「沒有核對」；本裁決起草時沒有另外重查程式。
+- **與既有裁決的關係**：作法同 D-146（DDD 列了、規格與程式都沒有的屬性登記延後）。第 9 項的 `finalConclusion` 由 D-084 第 9 點移除（RC-INV-06），D-084 沒有處理需求書要不要結論。第 1、4 項與題目清單第 1 題（母體來源的介接）相關。
+- **守不到的**：延後清單是文字，沒有閘門檢查它與需求書是否一致；需求書的條目沒有編號，沒有辦法機械地追。
+
+### Mapping
+
+- `specs/sampling-batch/model.yaml`、`specs/review-project/model.yaml`、`specs/review-case/model.yaml`（`deferred_behaviors`）
+- `docs/harness/25-topic-backlog.md`
