@@ -1084,5 +1084,13 @@ examples:
       result: SUCCESS
       output: { versionNo: 1, published: true }
 
+  # ---------- 命令的授權拒絕（D-156）：每支命令的每一條授權前置檢查各一個 ----------
+
+  - name: rejects_publish_score_sheet_version_across_hospitals
+    basis: [SS-G-04]
+    given: [{ use: filled_sheet }]
+    when: { run: PublishScoreSheetVersion, as: manager_h2, input: { scoreSheetId: "${s}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
 not_covered:
   - { kind: note, item: "發布時的 snapshot 與 checksum（D-011）", reason: "屬於抽選與提交的規格" }

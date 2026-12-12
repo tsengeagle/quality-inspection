@@ -6397,3 +6397,37 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `harness-core/spec_lint.py` 與測試、`harness-core/README.md`、`specs/README.md`
 - `specs/spec-profile.yaml`（`not_covered_kind_required`）
 - `specs/review-case/examples.yaml`（準備步驟 `boolean_item_case`、三個範例、`kind`）、`specs/review-project/`、`specs/sampling-batch/`、`specs/score-sheet/` 的 `examples.yaml`（`kind`）
+
+## D-156 — 每支命令的授權範例：D-152 的兩項檢查擴到命令
+
+### Status
+
+`accepted`（2026-12-12，負責人對 `docs/harness/103-command-authorization-examples-draft.md` 的 C-1～C-6「全部照建議」。第 3 點的豁免方式與草稿寫的不同，見下）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 C-n）。
+
+1. **偵測器（C-1 選 A）**：`spec_lint` 的 D-152 第 1 項檢查擴到命令。每支命令的 `guards` 裡屬於授權拒絕的每一條（錯誤代碼的分類是 `denied`），要有一個範例是「這支命令被這個代碼拒絕」。
+2. **補範例（C-2）**：補上盤點到的 42 個：角色不符 20 個、院區不符 22 個（`review-case` 34、`review-project` 7、`score-sheet` 1）。
+3. **允許的角色（C-3 選 A）**：D-152 第 4 點的檢查也擴到命令：`actor.roles` 的每個角色，要有一個只有這個角色的操作者成功執行這支命令的範例。成功的情形照規格到不了的 use case 不要求，**用登記的**：`examples.yaml` 的 `not_covered` 裡 `kind: unreachable` 的項目可以寫 `usecases`，列出這種 use case。登記只免除成功的範例，第 1 點照樣檢查；登記了卻有成功的範例，擋下。目前只登記 `RetrySamplingBatch`（沒有任何行為會產生失敗的批次，D-086）。
+   - 草稿寫的豁免條件是「沒有任何成功規則的 use case 不要求」。實作時發現 30 支命令裡 23 支沒有明寫成功的規則（成功寫在 `success` 區塊，不是 `rules`），照那個條件會把它們全部豁免，這項檢查就沒有作用。所以改成明確登記。這一點在修法 PR 上提請負責人確認，簽章即確認。
+4. **被拒絕的角色、別的院區的角色不逐一要求（C-4 選 B）**：一支命令一個代表就算數，與 D-152 第 5、6 點相同；記為接受的風險。
+5. **分批（C-5）**：一張修法 PR（檢查與測試、說明文件、42 個範例、一筆登記）。範例都是綠的，沒有建構 PR。
+6. **設定檔（C-6 選 A）**：沿用 `role_denied_code`，啟用後查詢與命令都檢查，不另加鍵。
+
+### Relationship / Evidence
+
+- **起因**：草稿 102（pitest 試跑）的 M-1：把 use case 的授權呼叫拿掉的 96 個變異，驗收範例殺不掉 48 個，分布在 28 支 use case，其中 23 支是命令。D-152 第 7 點明寫命令沒有盤點。
+- **盤點**（草稿 103）：30 支命令、59 組「命令 × 授權的前置檢查」，17 組有範例、42 組沒有。醫師操作的 10 支命令一個都沒有。新的檢查在加範例之前擋下的正好是這 42 組，加上 `RetrySamplingBatch` 的成功範例 1 筆。
+- **實測**（2026-12-12，本機）：補完之後驗收範例全部通過，所以這 42 個情形程式都做對了，沒有找到缺陷，不記漏網。
+- **弄壞實驗**（2026-12-12，本機，草稿 103 第 1.5 節）：註解掉四個授權呼叫（`CancelReviewCaseUseCase` 的角色、`ReviseInitialReviewUseCase` 的院區、`ActivateReviewProjectUseCase` 的角色與院區），變紅的正好是 4 個新範例；原本的範例沒有一個變紅。
+- **與既有裁決的關係**：延伸 D-152（第 7 點的「不在這次」到此結束）；`not_covered` 的 `usecases` 延伸 D-155 的分類（`sampling-batch` 那一筆由 `note` 改為 `unreachable`，D-155 的筆數隨之變成 `note` 3、`unreachable` 7）；D-103 管命令自己的規則，包含「不是受指派的醫師」這類授權規則。
+- **守不到的**：只檢查規格寫了的拒絕；同一個代碼來自命令自己的規則時分不出來；被拒絕的角色與別的院區的角色只有代表；多角色的操作者不檢查；前置檢查的順序不檢查；`usecases` 的登記理由寫得對不對靠人審（有成功的範例時才會被擋）。
+
+### Mapping
+
+- `harness-core/spec_lint.py` 與測試（新增 `SpecLintCommandAuthorizationTest` 11 個；`SpecLintQueryAuthorizationTest` 有兩個斷言改成只看查詢的訊息）、`harness-core/README.md`、`specs/README.md`（`VERSION` 不變，同 D-152）
+- `specs/spec-profile.yaml`（註解）
+- `specs/review-case/examples.yaml`（34 個）、`specs/review-project/examples.yaml`（7 個）、`specs/score-sheet/examples.yaml`（1 個）、`specs/sampling-batch/examples.yaml`（登記 `RetrySamplingBatch`）
+- 草稿 `docs/harness/103-command-authorization-examples-draft.md`、`docs/harness/102-mutation-testing-trial-draft.md`（M-1）

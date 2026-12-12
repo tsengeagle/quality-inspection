@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-12-d156-command-authorization-examples",
+  "decision": "D-156",
+  "reason": "D-156（草稿 102 的 M-1、草稿 103）：D-152 對查詢的兩項授權範例檢查擴到命令。spec_lint 改為查詢與命令都檢查；not_covered 的 unreachable 項目可以用 usecases 登記成功的情形到不了的 use case（只登記 RetrySamplingBatch）。補 42 個命令被拒絕的範例（角色不符 20、院區不符 22），全部是綠的，不用改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "harness-core/",
+    "specs/"
+  ]
+}
