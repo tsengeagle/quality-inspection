@@ -124,7 +124,9 @@ class ReviewProjectApiTest {
 
         mockMvc.perform(post(BASE + "/" + projectId + "/publish")
                         .header("api-key", hmToken))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                // 沒有內容的端點也要有外殼（api-spec §4）
+                .andExpect(jsonPath("$.success").value(true));
     }
 
     @Test
@@ -280,7 +282,9 @@ class ReviewProjectApiTest {
 
         mockMvc.perform(post(BASE + "/" + projectId + "/activate")
                         .header("api-key", hmToken))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                // 沒有內容的端點也要有外殼（api-spec §4）
+                .andExpect(jsonPath("$.success").value(true));
     }
 
     @Test
@@ -322,7 +326,9 @@ class ReviewProjectApiTest {
 
         mockMvc.perform(post(BASE + "/" + projectId + "/deactivate")
                         .header("api-key", hmToken))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                // 沒有內容的端點也要有外殼（api-spec §4）
+                .andExpect(jsonPath("$.success").value(true));
     }
 
     @Test
