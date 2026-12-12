@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-12-d158-mutation-gap-examples",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:6289b5956435e6302010cccc6e1324c6b73cd286973f28ed0dbce499c6d80b3a",
+  "reviewed_commit": "3dc93d9a055e4ec8431351dce76a8ab72b489686",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBWKBzhIibPVi0o10MI2KatQ4XXQ9WRyLsXuVx4UqBB0S0QnXzLG0Zf\nRaQvYz1HoUudJBdD31qBXk62mULo05wOAQAAAnY=\n-----END SSH SIGNATURE-----\n"
+}
