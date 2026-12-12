@@ -11,7 +11,7 @@
 |---|---|
 | `scripts/mutation/pitest.init.gradle` | 用 Gradle 的 init script 掛上 pitest，不改 `build.gradle`。刻意不放在 `services/quality-inspection-service/gradle/`：那裡是律法路徑 |
 | `scripts/mutation/run_backend.py` | 分批執行，結果存檔，中斷後重跑會跳過已完成的批次 |
-| `scripts/mutation/merge_report.py` | 彙整各批的結果，寫出 `summary.md` 與 `survivors.tsv` |
+| `scripts/mutation/merge_report.py` | 彙整各批的結果，寫出 `summary.md`、`survivors.tsv`、`manifest.json` |
 
 ## 輪與批
 
@@ -89,7 +89,9 @@ python3 scripts/mutation/merge_report.py --out services/quality-inspection-servi
 | 檔案 | 內容 |
 |---|---|
 | `summary.md` | 各輪的殺死比例；每個變異「範例殺不殺得掉 × 其他測試殺不殺得掉」的四種分類，全部與依套件；拿掉授權、寫入、發事件呼叫的變異；耗時 |
-| `survivors.tsv` | 「都殺不掉」與「只有其他測試殺得掉」的逐筆清單 |
+| `survivors.tsv` | 「都殺不掉」與「只有其他測試殺得掉」的逐筆清單。第一列是 `#` 開頭的來源（commit、有沒有未提交的修改、量的時間、輪、筆數），讀的程式要跳過 |
+| `manifest.json` | 給程式讀的來源：commit、量的時間與環境、各輪的批數、四類的筆數、每一批的 `.meta.json` 內容。要比較兩次量測時讀這個 |
+| `timings.tsv` | 每完成一批加一列：輪、批、分鐘、commit、完成時間（UTC）。`--redo` 重跑的批次會多一列，不會蓋掉舊的 |
 | `<輪>__<批>.xml`、`.log`、`.meta.json` | pitest 的原始結果、執行紀錄、量的條件 |
 
 輸出目錄在 `build/` 底下，不進版控。要留下來就把 `summary.md`、`survivors.tsv`、`timings.tsv`
@@ -155,7 +157,9 @@ python3 scripts/mutation/run_backend.py --batch-file my-batches.txt
 - **逾時算殺死**。機器忙的時候分數會虛高；`summary.md` 沒有把逾時分開列，要看就查 `.xml` 裡的 `TIMED_OUT`。
 - `merge_report.py` 用完整的變異身分對兩輪（類別、方法與簽章、行號、改法、說明、位元組碼裡的位置），筆數與 pitest 自己報的相同。
   只有分批重疊、同一個變異被掃兩次時才會合併，合併時有一筆殺死就算殺死。
-- `summary.md` 開頭列出量的 commit；各批的 commit 不同、缺 `.meta.json`、或量的時候有未提交的修改，會印「注意」。
+- `summary.md` 開頭的「這份報告量的是什麼」列出 commit、有沒有未提交的修改、量的時間、JDK、pitest、機器；各批的 commit 不同、缺 `.meta.json`、或量的時候有未提交的修改，會印「注意」。量的時間與環境（`.meta.json` 的 `measured`）只是紀錄，續跑時不核對：換一台機器續跑是允許的，但耗時不能放在一起比。
+- 程式、測試、設定都沒有變時，Gradle 不會重跑 pitest，直接沿用 `build/` 裡上一次的報告（`--redo` 也一樣）。結果是對的，但那一批的耗時只有幾秒，不是量測值；執行時與 `summary.md` 都會註明。要重新量耗時，先刪掉 `build/reports/pitest-<輪>__<批>/`。
+- 範例的筆數沒有另外記：範例與程式在同一個 commit，版本已經涵蓋。
 - `summary.md` 的「資料類別」是依類別名稱猜的。
 - `unit` 那一輪的排除名單寫死在 init script 裡（四支放在 `application` 套件的整合測試）；那裡新增整合測試時，
   這一輪會變慢，但結果不會錯。
@@ -168,6 +172,7 @@ python3 scripts/mutation/run_backend.py --batch-file my-batches.txt
 | 2026-12-12 | `examples`、`others` 兩輪，`reporting` 一批（83 個變異），用本目錄的腳本 | 雲端容器，4 核 | `examples` 2.3 分鐘、殺死 86%；`others` 3.1 分鐘、殺死 88%。整合與 HTTP 測試在 pitest 底下跑得起來；重跑時已完成的批次有跳過；彙整得到 76 筆 |
 | 2026-12-12 | `--batch-file`（兩批，其中一批細到類別名稱 `Get*`、`List*`）、`--timeout-const-ms`、`--timeout-factor`、`--threads` | 雲端容器，4 核 | 自訂的兩批跑完（33、222 個變異）；三個選項確認有傳進 pitest 的設定 |
 | 2026-12-12 | 續跑前的核對、彙整的變異身分（#395 審查之後的修正） | 雲端容器，4 核 | 條件相同會跳過；改 glob、改逾時、缺 `.meta.json` 都被擋下；彙整對缺 `.meta.json` 的批次印出注意。用試跑的四份結果重算：2019 筆，與 pitest 自己報的相同（修正前是 1903） |
+| 2026-12-12 | 報告自己帶來源（commit、量的時間與環境） | 雲端容器，4 核，JDK 17 | `unit × domain` 實跑：`.meta.json` 有 `measured`；條件相同、以及舊格式（沒有 `measured`）的紀錄都照常跳過；`summary.md` 的來源表、`survivors.tsv` 的第一列、`manifest.json`、`timings.tsv` 的五欄都對得上；有未提交的修改時三處都標出來；Gradle 沿用舊結果時（0.1 分鐘）有註明，刪掉報告目錄後重跑是 1.3 分鐘、沒有註明 |
 | 2026-12-12 | 負責人的 macOS 開發機第一次執行 | macOS | 預設的 JDK 是 21，Gradle 7.6.4 編譯 init script 就失敗；改用 JDK 17 後 `unit` × `domain` 1.4 分鐘跑完。因此加了 JDK 版本的檢查，`unit` 那一輪改寫到獨立的目錄 |
 
 其餘十個批次的 `others` 輪還沒有在任何機器跑過，耗時未知。
