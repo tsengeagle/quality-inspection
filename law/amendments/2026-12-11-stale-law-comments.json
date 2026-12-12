@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-11-stale-law-comments",
+  "decision": "none",
+  "reason": "律法路徑裡三處過期的說明文字，只改註解與說明，不改任何檢查的行為：law/coverage.txt 檔頭（請求端已由 D-074、D-088、D-089 涵蓋，後端沒有暫准的列）、spec-check.yml 的註解（格式 v1 與 v2）、law/README.md（law-check 已在 GitHub 執行並且是必要檢查）。起因是 docs/review/harness-gap-inventory-2026-12-07.md 第七節；負責人 2026-12-11 同意處理",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/README.md",
+    ".github/workflows/spec-check.yml"
+  ]
+}

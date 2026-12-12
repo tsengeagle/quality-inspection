@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-11-d150-requirements-gaps-deferred",
+  "decision": "D-150",
+  "reason": "D-150：需求書列了、規格沒有也沒有延後登記的九項（病歷來源的兩種模式、母體依病歷類型篩選、審查週期、科別主檔、院區主檔、系統管理員維護主檔與帳號、同院區多個專案、自動分派、結論）登記在 deferred_behaviors。只加延後清單的文字，沒有規則與範例的變動，不用改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/",
+    "specs/review-project/",
+    "specs/sampling-batch/"
+  ]
+}

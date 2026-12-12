@@ -6215,3 +6215,58 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/known-test-failures.txt`
 - `docs/harness/12-escaped-defects.md`（E-18）、草稿 `docs/harness/98-text-length-draft.md`
 - 後續：建構 PR（`V10`、驗證）
+
+## D-150 — 需求書列了、規格沒有也沒有延後登記的九項：登記延後
+
+### Status
+
+`accepted`（2026-12-11，負責人：「3.1 的 9 項先登記為延後處理」）
+
+### Decision
+
+1. `docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.1 節的九項，現在不做，登記在各自規格的 `deferred_behaviors`：
+   - 抽選批次：病歷來源的兩種模式（同步查詢、批次匯入；需求書 §8.2、§12.3、§6 第 11 點）；母體依專案的病歷類型篩選（§8.3）。
+   - 專案：審查週期（§8.1、§9.3、§12.1）；科別主檔（§9.2）；院區主檔（§9.1）；系統管理員維護共用參數與主檔、管理院區、帳號、角色與權限（§5.1）；同一院區可建立多個審查專案（§6 第 2 點）。
+   - 案件：系統自動分派初審醫師、自動指派複審醫師（§7.3 第 1 點、§7.4 第 2 點）；複審醫師輸入的結論與案件的最終結論（§5.4、§9.5）。
+2. 這不是裁決「將來要做」，也不是「從需求書拿掉」；需求書不改。每一項要不要做、屬不屬於本系統（院區主檔、科別主檔、帳號與權限可能由外部系統負責）、是不是有意不做（結論），留到重新考慮時逐項裁決。
+3. 「同一院區可建立多個審查專案」：程式現在允許。本裁決不立規則、不加範例，只登記規格沒有寫明。
+4. 規則、範例、HTTP 契約都不變，不用改程式。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.1 節。那九項在規格沒有規則，也沒有延後登記；延後登記是讓「沒做」看得見的唯一機制（同一份報告第六節）。
+- **事實的來源**：九項的現況照報告第 3.1 節。報告標「已核對」的是第 1、2、3、9 項，第 4～8 項報告標「沒有核對」；本裁決起草時沒有另外重查程式。
+- **與既有裁決的關係**：作法同 D-146（DDD 列了、規格與程式都沒有的屬性登記延後）。第 9 項的 `finalConclusion` 由 D-084 第 9 點移除（RC-INV-06），D-084 沒有處理需求書要不要結論。第 1、4 項與題目清單第 1 題（母體來源的介接）相關。
+- **守不到的**：延後清單是文字，沒有閘門檢查它與需求書是否一致；需求書的條目沒有編號，沒有辦法機械地追。
+
+### Mapping
+
+- `specs/sampling-batch/model.yaml`、`specs/review-project/model.yaml`、`specs/review-case/model.yaml`（`deferred_behaviors`）
+- `docs/harness/25-topic-backlog.md`
+
+## D-151 — 規格點名的三支測試與執行頁面行為範例的測試列進律法清冊
+
+### Status
+
+`accepted`（2026-12-11，負責人：「harness 缺口先從 2 開始」；第 3 點是同日另外裁決：「migrate 應該是實作的一部分」）
+
+### Decision
+
+1. **後端三支測試列為 `gate`**：`UpdatedAtContractIntegrationTest`、`EventDetailCharacterizationTest`、`RereviewSliceEventPropertiesTest`。規格的 `not_covered` 或範例註解點名由它們驗證（RC-INV-09 的不倒退與交易失敗時回復；事件 `detail` 裡範例執行器分不出來的部分；稽核 `detail` 的數字格式）。列進清冊之後，改這三個檔案要修法紀錄與核准簽章。
+2. **前端執行頁面行為範例的測試列為 `gate`**：`case-row-action-set.ui-rules.spec.ts`。它執行 `specs-ui/` 產生的範例（D-141）；清冊原本只列了轉換腳本 `tools/ui-rules/`。
+3. **`db/migration/` 不列進律法清冊**：migration 是實作的一部分，與程式放在同一個建構 PR，依據的裁決照 D-097 宣告。資料表該是什麼樣子由規格決定；資料表與規格不一致，由經過資料表讀回的範例（D-147 第 9 點）發現。D-147 第 6 點的「migration 列進律法清冊另外處理」到此結案，不另外立題。
+4. 規則、範例、程式都不變。`specs/review-case/examples.yaml` 兩處 `not_covered` 的說明原本寫這兩支測試「不是律法路徑」，跟著改。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/harness-gap-inventory-2026-12-07.md` 第三節第 2、3 項與第九節順序 2。
+- **查到的事實**（2026-12-11，`main` = `a1bd0f8`）：四個檔案都存在，都不在清冊；`specs/review-case/examples.yaml` 點名了這三支後端測試。migration 的 `V9`（D-147）、`V10`（D-149）都是在建構 PR 與程式一起進來的。
+- **代價**：建構 PR 要改這四個檔案時，得先有修法 PR。2026-11-25 之後，三支後端測試各被改過 2 次。
+- **守不到的**：`not_covered` 寫「建構者的測試」「既有的整合測試」而沒有點名的規則（同一份報告第三節第 2 項的其餘各列）仍然只靠不是律法的測試守；列進清冊只管「改了要修法」，不檢查測試的內容夠不夠；資料表與規格的型別、長度、約束仍然沒有機械比對，只有經過資料表讀回的範例（D-147 第 9 點）看得到；改寫已經套用過的 migration 沒有律法擋。
+- **與既有裁決的關係**：D-141（`specs-ui/` 與轉換腳本）、D-144（RC-INV-09）、D-147 第 6 點（migration 列進清冊另外處理；由本裁決第 3 點結案）。
+
+### Mapping
+
+- `law/manifest.txt`
+- `specs/review-case/examples.yaml`（兩處 `not_covered` 的說明文字）
+- `docs/review/harness-gap-inventory-2026-12-07.md`（起因）

@@ -3,6 +3,8 @@
 `.github/CODEOWNERS` 和 `.github/workflows/backend-check.yml` 已在 repo 裡，但兩者本身沒有強制力。
 下列設定只有 repo 管理員能在 GitHub 上做。做完之前，P1、P6、P9 都只是「檔案存在」。
 
+> 2026-12-11 補記：這些設定已經做完，驗收紀錄在第三節。`main` 的必要檢查是 `check`、`law-check`、`law-selftest`、`frontend-check` 四項（當天讀 ruleset）。`spec-check` 還不是必要檢查：`spec_lint` 紅燈時 PR 仍然可以合併（`docs/review/harness-gap-inventory-2026-12-07.md` 第三節第 1 項），要負責人在 ruleset 加上。
+
 ## 一、main 的保護規則
 
 位置：Settings → Rules → Rulesets → New branch ruleset（或 Settings → Branches → Add rule）。目標分支：`main`。
