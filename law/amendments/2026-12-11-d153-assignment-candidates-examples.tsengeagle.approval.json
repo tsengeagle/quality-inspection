@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-11-d153-assignment-candidates-examples",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:bfa4296a47d869a87c795fc1b2bb181ff2d6dac8f0acd637c4f79f535d96945f",
+  "reviewed_commit": "ede2acb29a5f7e67962b695125297719686d88c5",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDiMEhh9F/KlVVSsl+uDX0Xnj6x9WWihZWFzivplVhnyK0aI8pAdCeE\npXwVw4Tm8pvnX2NzER7qWga58/efPcYHAQAAAlw=\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,331 @@
+category	class	method	line	mutator	description	unit_tests	examples_only
+neither	application.audit.GetCaseLifecycleUseCase	relatedToCase	69	BooleanFalseReturnVals	replaced boolean return with false for application/audit/GetCaseLifecycleUseCase::relatedToCase	SURVIVED	SURVIVED
+neither	application.common.ActorContext	getHospitalId	89	EmptyObjectReturnVals	replaced return value with Optional.empty for application/common/ActorContext::getHospitalId	NO_COVERAGE	NO_COVERAGE
+neither	application.project.CreateReviewProjectUseCase	parseMedicalRecordTypes	56	EmptyObjectReturnVals	replaced return value with Collections.emptySet for application/project/CreateReviewProjectUseCase::parseMedicalRecordTypes	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.AssignRereviewerUseCase	execute	51	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::checkRereviewerAssignable	SURVIVED	SURVIVED
+neither	application.reviewcase.AssignRereviewerUseCase	lambda$execute$0	47	NullReturnVals	replaced return value with null for application/reviewcase/AssignRereviewerUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.CaseDetailMetadataMapper	lambda$project$0	21	BooleanTrueReturnVals	replaced boolean return with true for application/reviewcase/CaseDetailMetadataMapper::lambda$project$0	SURVIVED	SURVIVED
+neither	application.reviewcase.CloseWithoutRereviewUseCase	lambda$execute$0	39	NullReturnVals	replaced return value with null for application/reviewcase/CloseWithoutRereviewUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.FixInitialReviewUseCase	lambda$execute$2	87	NullReturnVals	replaced return value with null for application/reviewcase/FixInitialReviewUseCase::lambda$execute$2	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetCaseAssignmentContextUseCase	resolveBlockedReason	134	EmptyObjectReturnVals	replaced return value with "" for application/reviewcase/GetCaseAssignmentContextUseCase::resolveBlockedReason	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseDetailUseCase	execute	60	NegateConditionals	negated conditional	SURVIVED	SURVIVED
+neither	application.reviewcase.GetReviewCaseDetailUseCase	execute	61	NegateConditionals	negated conditional	SURVIVED	SURVIVED
+neither	application.reviewcase.GetReviewCaseDetailUseCase	lambda$findLatestByStatus$3	174	BooleanTrueReturnVals	replaced boolean return with true for application/reviewcase/GetReviewCaseDetailUseCase::lambda$findLatestByStatus$3	SURVIVED	SURVIVED
+neither	application.reviewcase.GetReviewCaseDetailUseCase	resolveInitialBlockedReason	185	EmptyObjectReturnVals	replaced return value with "" for application/reviewcase/GetReviewCaseDetailUseCase::resolveInitialBlockedReason	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseDetailUseCase	resolveInitialBlockedReason	188	EmptyObjectReturnVals	replaced return value with "" for application/reviewcase/GetReviewCaseDetailUseCase::resolveInitialBlockedReason	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseDetailUseCase	resolveInitialBlockedReason	191	EmptyObjectReturnVals	replaced return value with "" for application/reviewcase/GetReviewCaseDetailUseCase::resolveInitialBlockedReason	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseDetailUseCase	resolveInitialBlockedReason	198	EmptyObjectReturnVals	replaced return value with "" for application/reviewcase/GetReviewCaseDetailUseCase::resolveInitialBlockedReason	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseDetailUseCase	resolveRereviewBlockedReason	210	EmptyObjectReturnVals	replaced return value with "" for application/reviewcase/GetReviewCaseDetailUseCase::resolveRereviewBlockedReason	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseDetailUseCase	resolveRereviewBlockedReason	213	EmptyObjectReturnVals	replaced return value with "" for application/reviewcase/GetReviewCaseDetailUseCase::resolveRereviewBlockedReason	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseDetailUseCase	resolveRereviewBlockedReason	219	EmptyObjectReturnVals	replaced return value with "" for application/reviewcase/GetReviewCaseDetailUseCase::resolveRereviewBlockedReason	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseScoreSheetUseCase	lambda$execute$1	63	NullReturnVals	replaced return value with null for application/reviewcase/GetReviewCaseScoreSheetUseCase::lambda$execute$1	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseScoreSheetUseCase	lambda$scoreSheetVersionOf$2	79	NullReturnVals	replaced return value with null for application/reviewcase/GetReviewCaseScoreSheetUseCase::lambda$scoreSheetVersionOf$2	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseScoreSheetUseCase	lambda$submittedBy$3	105	NegateConditionals	negated conditional	NO_COVERAGE	SURVIVED
+neither	application.reviewcase.GetReviewCaseScoreSheetUseCase	lambda$submittedBy$3	106	NegateConditionals	negated conditional	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseScoreSheetUseCase	lambda$submittedBy$3	107	NegateConditionals	negated conditional	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetReviewCaseScoreSheetUseCase	submittedBy	105	BooleanFalseReturnVals	replaced boolean return with false for application/reviewcase/GetReviewCaseScoreSheetUseCase::submittedBy	NO_COVERAGE	SURVIVED
+neither	application.reviewcase.GetRevisionHistoryUseCase	lambda$execute$0	43	NullReturnVals	replaced return value with null for application/reviewcase/GetRevisionHistoryUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.GetSubmissionDetailUseCase	execute	48	VoidMethodCall	removed call to application/common/ActorContext::requireReadScope	SURVIVED	SURVIVED
+neither	application.reviewcase.GetSubmissionDetailUseCase	lambda$execute$1	44	NullReturnVals	replaced return value with null for application/reviewcase/GetSubmissionDetailUseCase::lambda$execute$1	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.ListCaseAssignmentCandidatesUseCase	lambda$execute$0	49	NullReturnVals	replaced return value with null for application/reviewcase/ListCaseAssignmentCandidatesUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.ReassignRereviewerUseCase	execute	51	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::checkRereviewerReassignable	SURVIVED	SURVIVED
+neither	application.reviewcase.ReassignRereviewerUseCase	lambda$execute$0	47	NullReturnVals	replaced return value with null for application/reviewcase/ReassignRereviewerUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.ReviewReadAccessPolicy	assessHistoricalIdentity	97	NullReturnVals	replaced return value with null for application/reviewcase/ReviewReadAccessPolicy::assessHistoricalIdentity	SURVIVED	NO_COVERAGE
+neither	application.reviewcase.ReviewReadAccessPolicy	lambda$requireAccess$0	40	NegateConditionals	negated conditional	SURVIVED	SURVIVED
+neither	application.reviewcase.ReviewReadAccessPolicy	lambda$requireAccess$2	50	NegateConditionals	negated conditional	SURVIVED	SURVIVED
+neither	application.reviewcase.ReviewReadAccessPolicy	submitted	111	BooleanTrueReturnVals	replaced boolean return with true for application/reviewcase/ReviewReadAccessPolicy::submitted	SURVIVED	SURVIVED
+neither	application.reviewcase.ReviewReadAccessPolicy	submitted	111	NegateConditionals	negated conditional	SURVIVED	SURVIVED
+neither	application.reviewcase.ReviseInitialReviewUseCase	execute	66	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	SURVIVED	SURVIVED
+neither	application.reviewcase.ReviseInitialReviewUseCase	execute	136	VoidMethodCall	removed call to domain/reviewcase/ReviewCaseRepository::save	SURVIVED	SURVIVED
+neither	application.reviewcase.ReviseRereviewUseCase	execute	115	VoidMethodCall	removed call to application/reviewcase/ScoreCalculationService::requireValidAnswers	SURVIVED	SURVIVED
+neither	application.reviewcase.ReviseRereviewUseCase	execute	139	VoidMethodCall	removed call to domain/reviewcase/submission/ReviewSubmissionRepository::save	SURVIVED	SURVIVED
+neither	application.reviewcase.ReviseRereviewUseCase	lambda$execute$0	76	NullReturnVals	replaced return value with null for application/reviewcase/ReviseRereviewUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.ReviseRereviewUseCase	lambda$execute$2	111	NullReturnVals	replaced return value with null for application/reviewcase/ReviseRereviewUseCase::lambda$execute$2	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.ReviseRereviewUseCase	lambda$execute$3	131	NullReturnVals	replaced return value with null for application/reviewcase/ReviseRereviewUseCase::lambda$execute$3	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.RevisionChecks	lambda$requireRequiredItemsAnswered$2	44	BooleanTrueReturnVals	replaced boolean return with true for application/reviewcase/RevisionChecks::lambda$requireRequiredItemsAnswered$2	SURVIVED	SURVIVED
+neither	application.reviewcase.SaveInitialReviewDraftUseCase	execute	76	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::requireNotTerminal	SURVIVED	SURVIVED
+neither	application.reviewcase.SaveInitialReviewDraftUseCase	execute	116	VoidMethodCall	removed call to domain/reviewcase/submission/ReviewSubmission::updateDraft	SURVIVED	NO_COVERAGE
+neither	application.reviewcase.SaveInitialReviewDraftUseCase	execute	117	VoidMethodCall	removed call to domain/reviewcase/submission/ReviewSubmissionRepository::save	SURVIVED	NO_COVERAGE
+neither	application.reviewcase.SaveInitialReviewDraftUseCase	lambda$execute$1	88	NullReturnVals	replaced return value with null for application/reviewcase/SaveInitialReviewDraftUseCase::lambda$execute$1	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.SaveInitialReviewDraftUseCase	lambda$execute$2	137	NullReturnVals	replaced return value with null for application/reviewcase/SaveInitialReviewDraftUseCase::lambda$execute$2	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.SaveRereviewDraftUseCase	lambda$execute$0	69	NullReturnVals	replaced return value with null for application/reviewcase/SaveRereviewDraftUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.SaveRereviewDraftUseCase	lambda$execute$2	120	NullReturnVals	replaced return value with null for application/reviewcase/SaveRereviewDraftUseCase::lambda$execute$2	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.ScoreCalculationService	round	92	ConditionalsBoundary	changed conditional boundary	SURVIVED	SURVIVED
+neither	application.reviewcase.SendToRereviewUseCase	lambda$execute$0	39	NullReturnVals	replaced return value with null for application/reviewcase/SendToRereviewUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.StartInitialReviewUseCase	lambda$execute$1	80	NullReturnVals	replaced return value with null for application/reviewcase/StartInitialReviewUseCase::lambda$execute$1	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.StartInitialReviewUseCase	lambda$execute$2	91	NullReturnVals	replaced return value with null for application/reviewcase/StartInitialReviewUseCase::lambda$execute$2	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.StartInitialReviewUseCase	lambda$execute$3	103	BooleanTrueReturnVals	replaced boolean return with true for application/reviewcase/StartInitialReviewUseCase::lambda$execute$3	NO_COVERAGE	SURVIVED
+neither	application.reviewcase.StartRereviewUseCase	lambda$execute$0	46	NullReturnVals	replaced return value with null for application/reviewcase/StartRereviewUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.SubmitInitialReviewUseCase	execute	152	VoidMethodCall	removed call to domain/reviewcase/submission/ReviewSubmission::updateDraft	SURVIVED	SURVIVED
+neither	application.reviewcase.SubmitInitialReviewUseCase	lambda$execute$1	83	NullReturnVals	replaced return value with null for application/reviewcase/SubmitInitialReviewUseCase::lambda$execute$1	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.SubmitInitialReviewUseCase	lambda$execute$2	114	NullReturnVals	replaced return value with null for application/reviewcase/SubmitInitialReviewUseCase::lambda$execute$2	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.SubmitInitialReviewUseCase	lambda$execute$4	129	BooleanTrueReturnVals	replaced boolean return with true for application/reviewcase/SubmitInitialReviewUseCase::lambda$execute$4	SURVIVED	SURVIVED
+neither	application.reviewcase.SubmitInitialReviewUseCase	lambda$execute$6	141	NullReturnVals	replaced return value with null for application/reviewcase/SubmitInitialReviewUseCase::lambda$execute$6	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.SubmitRereviewUseCase	execute	131	VoidMethodCall	removed call to application/reviewcase/ScoreCalculationService::requireValidAnswers	SURVIVED	SURVIVED
+neither	application.reviewcase.SubmitRereviewUseCase	lambda$execute$0	77	NullReturnVals	replaced return value with null for application/reviewcase/SubmitRereviewUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.SubmitRereviewUseCase	lambda$execute$2	123	NullReturnVals	replaced return value with null for application/reviewcase/SubmitRereviewUseCase::lambda$execute$2	NO_COVERAGE	NO_COVERAGE
+neither	application.reviewcase.SubmitRereviewUseCase	lambda$execute$4	140	BooleanTrueReturnVals	replaced boolean return with true for application/reviewcase/SubmitRereviewUseCase::lambda$execute$4	SURVIVED	SURVIVED
+neither	application.reviewcase.SubmitRereviewUseCase	lambda$execute$7	163	NullReturnVals	replaced return value with null for application/reviewcase/SubmitRereviewUseCase::lambda$execute$7	NO_COVERAGE	NO_COVERAGE
+neither	application.sampling.ExecuteSamplingUseCase	execute	91	Math	Replaced integer subtraction with addition	SURVIVED	SURVIVED
+neither	application.sampling.ExportSamplingBatchResultUseCase	lambda$execute$1	30	NullReturnVals	replaced return value with null for application/sampling/ExportSamplingBatchResultUseCase::lambda$execute$1	NO_COVERAGE	NO_COVERAGE
+neither	application.sampling.GetSamplingBatchDetailUseCase	lambda$execute$1	30	NullReturnVals	replaced return value with null for application/sampling/GetSamplingBatchDetailUseCase::lambda$execute$1	NO_COVERAGE	NO_COVERAGE
+neither	application.sampling.GetSamplingExecuteContextUseCase	buildPostExecuteSummary	104	NegateConditionals	negated conditional	SURVIVED	NO_COVERAGE
+neither	application.sampling.GetSamplingExecuteContextUseCase	buildRuleSummary	124	NegateConditionals	negated conditional	SURVIVED	SURVIVED
+neither	application.sampling.GetSamplingExecuteContextUseCase	buildRuleSummary	129	EmptyObjectReturnVals	replaced return value with "" for application/sampling/GetSamplingExecuteContextUseCase::buildRuleSummary	SURVIVED	SURVIVED
+neither	application.sampling.GetSamplingExecuteContextUseCase	buildRuleSummary	131	NegateConditionals	negated conditional	SURVIVED	SURVIVED
+neither	application.sampling.GetSamplingExecuteContextUseCase	execute	40	NegateConditionals	negated conditional	SURVIVED	SURVIVED
+neither	application.sampling.GetSamplingExecuteContextUseCase	isExecuting	68	BooleanTrueReturnVals	replaced boolean return with true for application/sampling/GetSamplingExecuteContextUseCase::isExecuting	SURVIVED	SURVIVED
+neither	application.sampling.GetSamplingExecuteContextUseCase	isExecuting	68	NegateConditionals	negated conditional	SURVIVED	SURVIVED
+neither	application.sampling.PreviewSamplingPopulationUseCase	execute	50	Math	Replaced integer subtraction with addition	SURVIVED	SURVIVED
+neither	application.sampling.RetrySamplingBatchUseCase	execute	101	Math	Replaced integer subtraction with addition	SURVIVED	NO_COVERAGE
+neither	application.sampling.RetrySamplingBatchUseCase	execute	104	VoidMethodCall	removed call to domain/sampling/SamplingBatch::selectCases	SURVIVED	NO_COVERAGE
+neither	application.sampling.RetrySamplingBatchUseCase	execute	121	VoidMethodCall	removed call to domain/reviewcase/ReviewCaseRepository::saveAll	SURVIVED	NO_COVERAGE
+neither	application.sampling.RetrySamplingBatchUseCase	lambda$execute$1	73	NullReturnVals	replaced return value with null for application/sampling/RetrySamplingBatchUseCase::lambda$execute$1	NO_COVERAGE	NO_COVERAGE
+neither	application.scoresheet.GetScoreSheetSectionsUseCase	lambda$execute$0	30	NullReturnVals	replaced return value with null for application/scoresheet/GetScoreSheetSectionsUseCase::lambda$execute$0	NO_COVERAGE	NO_COVERAGE
+neither	application.scoresheet.UpdateScoreSheetDraftUseCase	convert	89	EmptyObjectReturnVals	replaced return value with Collections.emptyList for application/scoresheet/UpdateScoreSheetDraftUseCase::convert	SURVIVED	SURVIVED
+neither	application.scoresheet.UpdateScoreSheetDraftUseCase	lambda$execute$1	71	NullReturnVals	replaced return value with null for application/scoresheet/UpdateScoreSheetDraftUseCase::lambda$execute$1	NO_COVERAGE	SURVIVED
+neither	domain.project.ProjectVersion	equals	90	BooleanFalseReturnVals	replaced boolean return with false for domain/project/ProjectVersion::equals	NO_COVERAGE	NO_COVERAGE
+neither	domain.project.ProjectVersion	equals	90	NegateConditionals	negated conditional	NO_COVERAGE	NO_COVERAGE
+neither	domain.project.ProjectVersion	equals	91	BooleanTrueReturnVals	replaced boolean return with true for domain/project/ProjectVersion::equals	NO_COVERAGE	NO_COVERAGE
+neither	domain.project.ProjectVersion	equals	91	NegateConditionals	negated conditional	NO_COVERAGE	NO_COVERAGE
+neither	domain.project.ProjectVersion	equals	93	BooleanTrueReturnVals	replaced boolean return with true for domain/project/ProjectVersion::equals	NO_COVERAGE	NO_COVERAGE
+neither	domain.project.ProjectVersion	equals	93	NegateConditionals	negated conditional	NO_COVERAGE	NO_COVERAGE
+neither	domain.project.ProjectVersion	hashCode	98	PrimitiveReturns	replaced int return with 0 for domain/project/ProjectVersion::hashCode	NO_COVERAGE	NO_COVERAGE
+neither	domain.project.ProjectVersion	toString	103	EmptyObjectReturnVals	replaced return value with "" for domain/project/ProjectVersion::toString	NO_COVERAGE	NO_COVERAGE
+neither	domain.project.ProjectVersion	toString	103	NegateConditionals	negated conditional	NO_COVERAGE	NO_COVERAGE
+neither	domain.project.ProjectVersion	validateWeightsForPublish	47	ConditionalsBoundary	changed conditional boundary	SURVIVED	SURVIVED
+neither	domain.project.ProjectVersion	validateWeightsForPublish	50	ConditionalsBoundary	changed conditional boundary	SURVIVED	SURVIVED
+neither	domain.project.ProjectVersion	validateWeightsForPublish	51	ConditionalsBoundary	changed conditional boundary	SURVIVED	SURVIVED
+neither	domain.project.ReviewProject	requireBindable	220	VoidMethodCall	removed call to domain/project/ReviewProject::requireStatusDraft	SURVIVED	SURVIVED
+neither	domain.project.ReviewProject	updateDraft	194	VoidMethodCall	removed call to domain/project/ReviewProject::requireStatusDraft	SURVIVED	SURVIVED
+neither	domain.project.ReviewProject	updateDraft	201	VoidMethodCall	removed call to domain/project/ReviewProject::validateWeightFormat	SURVIVED	SURVIVED
+neither	domain.project.ReviewProject	updateDraft	202	VoidMethodCall	removed call to domain/project/ReviewProject::validateWeightFormat	SURVIVED	SURVIVED
+neither	domain.project.event.ScoreSheetBoundToProjectEvent	getScoreSheetId	19	EmptyObjectReturnVals	replaced return value with "" for domain/project/event/ScoreSheetBoundToProjectEvent::getScoreSheetId	NO_COVERAGE	SURVIVED
+neither	domain.reviewcase.ReviewCase	fixInitialReview	247	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::requireFixable	SURVIVED	SURVIVED
+neither	domain.reviewcase.ReviewerAssignment	equals	27	BooleanFalseReturnVals	replaced boolean return with false for domain/reviewcase/ReviewerAssignment::equals	NO_COVERAGE	NO_COVERAGE
+neither	domain.reviewcase.ReviewerAssignment	equals	28	BooleanTrueReturnVals	replaced boolean return with true for domain/reviewcase/ReviewerAssignment::equals	NO_COVERAGE	NO_COVERAGE
+neither	domain.reviewcase.ReviewerAssignment	hashCode	35	PrimitiveReturns	replaced int return with 0 for domain/reviewcase/ReviewerAssignment::hashCode	SURVIVED	NO_COVERAGE
+neither	domain.reviewcase.ReviewerAssignment	toString	40	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/ReviewerAssignment::toString	NO_COVERAGE	NO_COVERAGE
+neither	domain.reviewcase.event.RereviewerAssignedEvent	isReassignment	38	BooleanTrueReturnVals	replaced boolean return with true for domain/reviewcase/event/RereviewerAssignedEvent::isReassignment	NO_COVERAGE	SURVIVED
+neither	domain.reviewcase.submission.DraftContent	lambda$new$0	39	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/submission/DraftContent::lambda$new$0	SURVIVED	NO_COVERAGE
+neither	domain.reviewcase.submission.DraftContent	sameNumber	80	BooleanTrueReturnVals	replaced boolean return with true for domain/reviewcase/submission/DraftContent::sameNumber	SURVIVED	SURVIVED
+neither	domain.reviewcase.submission.DraftContent$Answer	compareValue	114	NegateConditionals	negated conditional	NO_COVERAGE	NO_COVERAGE
+neither	domain.reviewcase.submission.DraftContent$Answer	compareValue	114	PrimitiveReturns	replaced int return with 0 for domain/reviewcase/submission/DraftContent$Answer::compareValue	NO_COVERAGE	NO_COVERAGE
+neither	domain.reviewcase.submission.DraftContent$Answer	compareValue	116	PrimitiveReturns	replaced int return with 0 for domain/reviewcase/submission/DraftContent$Answer::compareValue	SURVIVED	NO_COVERAGE
+neither	domain.reviewcase.submission.ReviewSubmission	getAttachmentRefsJson	227	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/submission/ReviewSubmission::getAttachmentRefsJson	SURVIVED	SURVIVED
+neither	domain.sampling.SamplingBatch	getExcludedCount	191	PrimitiveReturns	replaced int return with 0 for domain/sampling/SamplingBatch::getExcludedCount	NO_COVERAGE	SURVIVED
+neither	domain.sampling.SamplingBatch	getFailureReason	195	EmptyObjectReturnVals	replaced return value with "" for domain/sampling/SamplingBatch::getFailureReason	NO_COVERAGE	SURVIVED
+neither	domain.sampling.SamplingBatch	reconstitute	93	NegateConditionals	negated conditional	NO_COVERAGE	SURVIVED
+neither	domain.scoresheet.ScoreSheetDefinition	lambda$findSection$4	203	BooleanTrueReturnVals	replaced boolean return with true for domain/scoresheet/ScoreSheetDefinition::lambda$findSection$4	SURVIVED	SURVIVED
+neither	domain.scoresheet.ScoreSheetDefinition	lambda$findSection$5	205	NullReturnVals	replaced return value with null for domain/scoresheet/ScoreSheetDefinition::lambda$findSection$5	NO_COVERAGE	NO_COVERAGE
+neither	domain.scoresheet.ScoreSheetDefinition	lambda$updateDraft$2	114	BooleanTrueReturnVals	replaced boolean return with true for domain/scoresheet/ScoreSheetDefinition::lambda$updateDraft$2	SURVIVED	SURVIVED
+neither	domain.scoresheet.ScoreSheetDefinition	updateDraft	154	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireNoDuplicates	SURVIVED	SURVIVED
+neither	domain.scoresheet.ScoreSheetDefinition	validateCrossSectionUniqueness	242	NegateConditionals	negated conditional	SURVIVED	NO_COVERAGE
+neither	domain.scoresheet.ScoreSheetSection	lambda$removeItem$2	66	BooleanTrueReturnVals	replaced boolean return with true for domain/scoresheet/ScoreSheetSection::lambda$removeItem$2	SURVIVED	SURVIVED
+neither	domain.scoresheet.ScoreSheetSection	updateTitle	56	VoidMethodCall	removed call to domain/scoresheet/ScoreItem::requireAtMost	SURVIVED	NO_COVERAGE
+neither	domain.scoresheet.ScoreSheetVersionId	lambda$parse$0	42	ConditionalsBoundary	changed conditional boundary	SURVIVED	SURVIVED
+neither	domain.scoresheet.ScoreSheetVersionId	parse	41	ConditionalsBoundary	changed conditional boundary	SURVIVED	SURVIVED
+onlyUnit	application.audit.AuditCaseStateQuery$CaseState	getRereviewerId	24	EmptyObjectReturnVals	replaced return value with "" for application/audit/AuditCaseStateQuery$CaseState::getRereviewerId	KILLED	SURVIVED
+onlyUnit	application.audit.GetCaseLifecycleUseCase	execute	42	VoidMethodCall	removed call to application/common/ActorContext::requireAnyRole	KILLED	SURVIVED
+onlyUnit	application.audit.GetCaseLifecycleUseCase	relatedToCase	65	NegateConditionals	negated conditional	KILLED	SURVIVED
+onlyUnit	application.audit.GetCaseLifecycleUseCase	relatedToCase	67	NegateConditionals	negated conditional	KILLED	SURVIVED
+onlyUnit	application.audit.ScoredDetailMask	lambda$visibleAfterHistory$4	71	BooleanTrueReturnVals	replaced boolean return with true for application/audit/ScoredDetailMask::lambda$visibleAfterHistory$4	KILLED	SURVIVED
+onlyUnit	application.common.ActorContext	lambda$requireHospitalId$0	53	NullReturnVals	replaced return value with null for application/common/ActorContext::lambda$requireHospitalId$0	KILLED	NO_COVERAGE
+onlyUnit	application.project.ActivateReviewProjectUseCase	execute	37	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.project.ActivateReviewProjectUseCase	execute	41	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.project.ActivateReviewProjectUseCase	lambda$execute$0	39	NullReturnVals	replaced return value with null for application/project/ActivateReviewProjectUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.project.BindScoreSheetToProjectUseCase	execute	58	VoidMethodCall	removed call to domain/project/ReviewProject::requireBindable	KILLED	SURVIVED
+onlyUnit	application.project.BindScoreSheetToProjectUseCase	lambda$execute$0	51	NullReturnVals	replaced return value with null for application/project/BindScoreSheetToProjectUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.project.DeactivateReviewProjectUseCase	execute	37	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.project.DeactivateReviewProjectUseCase	execute	41	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.project.DeactivateReviewProjectUseCase	lambda$execute$0	39	NullReturnVals	replaced return value with null for application/project/DeactivateReviewProjectUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.project.GetReviewProjectDetailUseCase	lambda$execute$0	25	NullReturnVals	replaced return value with null for application/project/GetReviewProjectDetailUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.project.PublishReviewProjectVersionUseCase	execute	37	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.project.PublishReviewProjectVersionUseCase	execute	41	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.project.PublishReviewProjectVersionUseCase	lambda$execute$0	39	NullReturnVals	replaced return value with null for application/project/PublishReviewProjectVersionUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.project.UpdateReviewProjectDraftUseCase	execute	45	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.AssignRereviewerUseCase	execute	45	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.AssignRereviewerUseCase	execute	48	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.AssignRereviewerUseCase	execute	59	VoidMethodCall	removed call to application/reviewcase/RereviewerAssignmentHistoryPort::append	KILLED	SURVIVED
+onlyUnit	application.reviewcase.CancelReviewCaseUseCase	execute	38	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.CancelReviewCaseUseCase	execute	48	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.CancelReviewCaseUseCase	lambda$execute$0	45	NullReturnVals	replaced return value with null for application/reviewcase/CancelReviewCaseUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.CaseDetailMetadataMapper	lambda$project$0	21	BooleanFalseReturnVals	replaced boolean return with false for application/reviewcase/CaseDetailMetadataMapper::lambda$project$0	KILLED	SURVIVED
+onlyUnit	application.reviewcase.CaseDetailMetadataMapper	project	20	NegateConditionals	negated conditional	KILLED	SURVIVED
+onlyUnit	application.reviewcase.CloseRereviewUseCase	execute	55	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.CloseRereviewUseCase	execute	60	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.CloseRereviewUseCase	lambda$execute$0	58	NullReturnVals	replaced return value with null for application/reviewcase/CloseRereviewUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.CloseWithoutRereviewUseCase	execute	37	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.CloseWithoutRereviewUseCase	execute	40	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.FixInitialReviewUseCase	execute	59	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.FixInitialReviewUseCase	execute	67	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.FixInitialReviewUseCase	lambda$execute$0	62	NullReturnVals	replaced return value with null for application/reviewcase/FixInitialReviewUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.GetCaseAssignmentContextUseCase	lambda$execute$0	32	NullReturnVals	replaced return value with null for application/reviewcase/GetCaseAssignmentContextUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.GetCaseAssignmentContextUseCase	lambda$resolveAssigneeSummary$1	69	NullReturnVals	replaced return value with null for application/reviewcase/GetCaseAssignmentContextUseCase::lambda$resolveAssigneeSummary$1	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.GetReviewCaseDetailUseCase	canFixInitialReview	229	BooleanTrueReturnVals	replaced boolean return with true for application/reviewcase/GetReviewCaseDetailUseCase::canFixInitialReview	KILLED	SURVIVED
+onlyUnit	application.reviewcase.GetReviewCaseDetailUseCase	execute	40	VoidMethodCall	removed call to application/common/ActorContext::requireAnyRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.GetReviewCaseDetailUseCase	resolveInitialBlockedReason	195	EmptyObjectReturnVals	replaced return value with "" for application/reviewcase/GetReviewCaseDetailUseCase::resolveInitialBlockedReason	KILLED	SURVIVED
+onlyUnit	application.reviewcase.GetRevisionHistoryUseCase	execute	39	VoidMethodCall	removed call to application/common/ActorContext::requireAnyRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.GetSubmissionDetailUseCase	execute	36	VoidMethodCall	removed call to application/common/ActorContext::requireAnyRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ListReviewCasesUseCase	execute	40	VoidMethodCall	removed call to application/common/ActorContext::requireAnyRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReassignRereviewerUseCase	execute	45	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReassignRereviewerUseCase	execute	48	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReassignRereviewerUseCase	execute	59	VoidMethodCall	removed call to application/reviewcase/RereviewerAssignmentHistoryPort::append	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReassignReviewCaseUseCase	execute	44	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReassignReviewCaseUseCase	lambda$execute$0	41	NullReturnVals	replaced return value with null for application/reviewcase/ReassignReviewCaseUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.ReopenInitialReviewUseCase	execute	37	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReopenInitialReviewUseCase	execute	43	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReopenInitialReviewUseCase	lambda$execute$0	40	NullReturnVals	replaced return value with null for application/reviewcase/ReopenInitialReviewUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.ReturnInitialReviewUseCase	execute	48	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReturnInitialReviewUseCase	lambda$execute$0	45	NullReturnVals	replaced return value with null for application/reviewcase/ReturnInitialReviewUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.ReviewReadAccessPolicy	requireAccess	80	VoidMethodCall	removed call to application/reviewcase/InitialReviewReaderPort::pinCaseVersion	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReviseInitialReviewUseCase	execute	60	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReviseInitialReviewUseCase	execute	67	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::requireNotTerminal	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReviseInitialReviewUseCase	execute	131	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::recordInitialReviewRevision	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReviseInitialReviewUseCase	lambda$execute$0	64	NullReturnVals	replaced return value with null for application/reviewcase/ReviseInitialReviewUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.ReviseInitialReviewUseCase	lambda$execute$2	104	NullReturnVals	replaced return value with null for application/reviewcase/ReviseInitialReviewUseCase::lambda$execute$2	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.ReviseRereviewUseCase	execute	73	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReviseRereviewUseCase	execute	78	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReviseRereviewUseCase	execute	79	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::requireNotTerminal	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ReviseRereviewUseCase	execute	127	VoidMethodCall	removed call to domain/reviewcase/submission/ReviewSubmission::markSuperseded	KILLED	SURVIVED
+onlyUnit	application.reviewcase.SaveInitialReviewDraftUseCase	execute	70	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.SaveInitialReviewDraftUseCase	execute	75	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.SaveInitialReviewDraftUseCase	execute	115	VoidMethodCall	removed call to application/reviewcase/SaveInitialReviewDraftUseCase::rejectIfUnchanged	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.SaveInitialReviewDraftUseCase	execute	119	VoidMethodCall	removed call to application/common/DomainEventPublisher::publish	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.SaveInitialReviewDraftUseCase	execute	123	NullReturnVals	replaced return value with null for application/reviewcase/SaveInitialReviewDraftUseCase::execute	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.SaveInitialReviewDraftUseCase	lambda$execute$0	73	NullReturnVals	replaced return value with null for application/reviewcase/SaveInitialReviewDraftUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.SaveRereviewDraftUseCase	execute	67	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.SaveRereviewDraftUseCase	execute	70	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.ScoreCalculationService	computeScore	144	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.ScoreCalculationService	computeScore	144	NullReturnVals	replaced return value with null for application/reviewcase/ScoreCalculationService::computeScore	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.ScoreCalculationService	requireValidValue	110	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.SendToRereviewUseCase	execute	37	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.SendToRereviewUseCase	execute	40	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.StartInitialReviewUseCase	execute	62	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.StartInitialReviewUseCase	execute	68	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.StartInitialReviewUseCase	lambda$execute$0	65	NullReturnVals	replaced return value with null for application/reviewcase/StartInitialReviewUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.StartRereviewUseCase	execute	44	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.StartRereviewUseCase	execute	47	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.SubmitInitialReviewUseCase	execute	69	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.SubmitInitialReviewUseCase	execute	76	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.reviewcase.SubmitInitialReviewUseCase	execute	120	VoidMethodCall	removed call to application/reviewcase/ScoreCalculationService::requireValidAnswers	KILLED	SURVIVED
+onlyUnit	application.reviewcase.SubmitInitialReviewUseCase	lambda$execute$0	73	NullReturnVals	replaced return value with null for application/reviewcase/SubmitInitialReviewUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.reviewcase.SubmitRereviewUseCase	execute	74	VoidMethodCall	removed call to application/common/ActorContext::requireRole	KILLED	SURVIVED
+onlyUnit	application.reviewcase.SubmitRereviewUseCase	execute	79	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.sampling.GetSamplingExecuteContextUseCase	buildPostExecuteSummary	88	NegateConditionals	negated conditional	KILLED	SURVIVED
+onlyUnit	application.sampling.GetSamplingExecuteContextUseCase	buildPostExecuteSummary	89	NullReturnVals	replaced return value with null for application/sampling/GetSamplingExecuteContextUseCase::buildPostExecuteSummary	KILLED	SURVIVED
+onlyUnit	application.sampling.GetSamplingExecuteContextUseCase	buildPostExecuteSummary	99	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.GetSamplingExecuteContextUseCase	buildPostExecuteSummary	108	NullReturnVals	replaced return value with null for application/sampling/GetSamplingExecuteContextUseCase::buildPostExecuteSummary	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.GetSamplingExecuteContextUseCase	execute	41	NegateConditionals	negated conditional	KILLED	SURVIVED
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	execute	83	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	execute	93	VoidMethodCall	removed call to domain/sampling/SamplingBatch::markRetryOf	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	execute	103	VoidMethodCall	removed call to domain/sampling/SamplingBatch::recordCandidateCount	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	execute	105	VoidMethodCall	removed call to domain/sampling/SamplingBatch::complete	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	execute	108	VoidMethodCall	removed call to domain/sampling/SamplingBatchRepository::save	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	execute	124	VoidMethodCall	removed call to application/common/DomainEventPublisher::publish	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	execute	126	VoidMethodCall	removed call to application/common/DomainEventPublisher::publish	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	execute	129	VoidMethodCall	removed call to application/common/DomainEventPublisher::publish	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	execute	132	VoidMethodCall	removed call to application/common/DomainEventPublisher::publish	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	execute	136	EmptyObjectReturnVals	replaced return value with "" for application/sampling/RetrySamplingBatchUseCase::execute	KILLED	NO_COVERAGE
+onlyUnit	application.sampling.RetrySamplingBatchUseCase	lambda$execute$2	111	NullReturnVals	replaced return value with null for application/sampling/RetrySamplingBatchUseCase::lambda$execute$2	KILLED	NO_COVERAGE
+onlyUnit	application.scoresheet.GetScoreSheetDetailUseCase	lambda$execute$0	27	NullReturnVals	replaced return value with null for application/scoresheet/GetScoreSheetDetailUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.scoresheet.GetScoreSheetVersionUseCase	lambda$execute$0	30	NullReturnVals	replaced return value with null for application/scoresheet/GetScoreSheetVersionUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	application.scoresheet.PublishScoreSheetVersionUseCase	execute	46	VoidMethodCall	removed call to application/common/ActorContext::requireHospitalScope	KILLED	SURVIVED
+onlyUnit	application.scoresheet.PublishScoreSheetVersionUseCase	lambda$execute$0	43	NullReturnVals	replaced return value with null for application/scoresheet/PublishScoreSheetVersionUseCase::lambda$execute$0	KILLED	NO_COVERAGE
+onlyUnit	domain.project.ReviewProject	<init>	60	VoidMethodCall	removed call to domain/project/ReviewProject::validateWeightFormat	KILLED	SURVIVED
+onlyUnit	domain.project.ReviewProject	<init>	61	VoidMethodCall	removed call to domain/project/ReviewProject::validateWeightFormat	KILLED	SURVIVED
+onlyUnit	domain.project.ReviewProject	bindScoreSheet	228	VoidMethodCall	removed call to domain/project/ReviewProject::requireBindable	KILLED	SURVIVED
+onlyUnit	domain.project.ReviewProject	create	70	NullReturnVals	replaced return value with null for domain/project/ReviewProject::create	KILLED	NO_COVERAGE
+onlyUnit	domain.project.ReviewProject	updateName	258	VoidMethodCall	removed call to domain/project/ReviewProject::requireDraft	KILLED	NO_COVERAGE
+onlyUnit	domain.project.ReviewProject	updateName	259	VoidMethodCall	removed call to domain/project/ReviewProject::validateName	KILLED	NO_COVERAGE
+onlyUnit	domain.project.ReviewProject	validateQualityThreshold	125	ConditionalsBoundary	changed conditional boundary	KILLED	SURVIVED
+onlyUnit	domain.project.ReviewProject	validateWeightFormat	113	ConditionalsBoundary	changed conditional boundary	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	assignRereviewer	335	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::checkRereviewerAssignable	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	closeAfterRereview	426	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::requireNotTerminal	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	getCancelReason	515	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/ReviewCase::getCancelReason	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	getCancelledAt	517	NullReturnVals	replaced return value with null for domain/reviewcase/ReviewCase::getCancelledAt	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	getClosedAt	518	NullReturnVals	replaced return value with null for domain/reviewcase/ReviewCase::getClosedAt	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	getInitialFixedBy	527	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/ReviewCase::getInitialFixedBy	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	getInitialFixedSubmissionId	528	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/ReviewCase::getInitialFixedSubmissionId	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	getReturnReason	516	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/ReviewCase::getReturnReason	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	reassignRereviewer	342	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::checkRereviewerReassignable	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	reconstitute	92	NullReturnVals	replaced return value with null for domain/reviewcase/ReviewCase::reconstitute	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.ReviewCase	recordInitialReviewRevision	483	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::requireNotTerminal	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	recordInitialReviewRevision	492	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::updateFinalScore	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewCase	recordRereviewRevision	444	VoidMethodCall	removed call to domain/reviewcase/ReviewCase::requireNotTerminal	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.ReviewerAssignment	equals	27	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.ReviewerAssignment	equals	28	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.ReviewerAssignment	equals	30	BooleanTrueReturnVals	replaced boolean return with true for domain/reviewcase/ReviewerAssignment::equals	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.ReviewerAssignment	equals	30	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.event.InitialReviewCompletedEvent	getProjectId	36	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/event/InitialReviewCompletedEvent::getProjectId	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.event.InitialReviewCompletedEvent	getQualityThreshold	40	NullReturnVals	replaced return value with null for domain/reviewcase/event/InitialReviewCompletedEvent::getQualityThreshold	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.event.InitialReviewCompletedEvent	getReviewerId	38	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/event/InitialReviewCompletedEvent::getReviewerId	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.event.InitialReviewCompletedEvent	getTotalScore	39	NullReturnVals	replaced return value with null for domain/reviewcase/event/InitialReviewCompletedEvent::getTotalScore	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.event.RereviewRevisedEvent	getNewSubmissionId	39	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/event/RereviewRevisedEvent::getNewSubmissionId	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.DraftContent	<init>	39	VoidMethodCall	removed call to java/util/List::sort	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.DraftContent	lambda$new$1	41	NullReturnVals	replaced return value with null for domain/reviewcase/submission/DraftContent::lambda$new$1	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.submission.DraftContent	number	68	NegateConditionals	negated conditional	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.DraftContent	number	72	NullReturnVals	replaced return value with null for domain/reviewcase/submission/DraftContent::number	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.DraftContent	sameAs	55	NegateConditionals	negated conditional	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.DraftContent	sameAs	57	BooleanTrueReturnVals	replaced boolean return with true for domain/reviewcase/submission/DraftContent::sameAs	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.submission.DraftContent	sameNumber	79	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.submission.DraftContent	sameNumber	82	BooleanTrueReturnVals	replaced boolean return with true for domain/reviewcase/submission/DraftContent::sameNumber	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.submission.DraftContent	sameNumber	82	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.submission.DraftContent	sameValue	88	NegateConditionals	negated conditional	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.DraftContent	sameValue	89	BooleanTrueReturnVals	replaced boolean return with true for domain/reviewcase/submission/DraftContent::sameValue	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.DraftContent	sameValue	91	BooleanFalseReturnVals	replaced boolean return with false for domain/reviewcase/submission/DraftContent::sameValue	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.submission.DraftContent	sameValue	91	BooleanTrueReturnVals	replaced boolean return with true for domain/reviewcase/submission/DraftContent::sameValue	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.submission.DraftContent	text	64	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/submission/DraftContent::text	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.DraftContent$Answer	compareValue	110	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.submission.DraftContent$Answer	compareValue	111	PrimitiveReturns	replaced int return with 0 for domain/reviewcase/submission/DraftContent$Answer::compareValue	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.submission.DraftContent$Answer	compareValue	113	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.reviewcase.submission.DraftContent$Answer	sameAs	120	BooleanTrueReturnVals	replaced boolean return with true for domain/reviewcase/submission/DraftContent$Answer::sameAs	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.ReviewSubmission	getCreatedAt	228	NullReturnVals	replaced return value with null for domain/reviewcase/submission/ReviewSubmission::getCreatedAt	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.ReviewSubmission	getUpdatedAt	229	NullReturnVals	replaced return value with null for domain/reviewcase/submission/ReviewSubmission::getUpdatedAt	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.ReviewSubmission	submit	144	VoidMethodCall	removed call to domain/reviewcase/submission/ReviewSubmission::requireDraft	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.ReviewSubmission	updateDraft	130	VoidMethodCall	removed call to domain/reviewcase/submission/ReviewSubmission::requireDraft	KILLED	SURVIVED
+onlyUnit	domain.reviewcase.submission.event.ReviewSubmissionRevisedEvent	getNewSubmissionId	33	EmptyObjectReturnVals	replaced return value with "" for domain/reviewcase/submission/event/ReviewSubmissionRevisedEvent::getNewSubmissionId	KILLED	SURVIVED
+onlyUnit	domain.sampling.SamplingBatch	complete	143	VoidMethodCall	removed call to domain/sampling/SamplingBatch::requireNotCompleted	KILLED	SURVIVED
+onlyUnit	domain.sampling.SamplingBatch	fail	154	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.sampling.SamplingBatch	getFinishedAt	187	NullReturnVals	replaced return value with null for domain/sampling/SamplingBatch::getFinishedAt	KILLED	SURVIVED
+onlyUnit	domain.sampling.SamplingBatch	getRetryOfBatchId	194	EmptyObjectReturnVals	replaced return value with "" for domain/sampling/SamplingBatch::getRetryOfBatchId	KILLED	SURVIVED
+onlyUnit	domain.sampling.SamplingBatch	markRetryOf	99	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.sampling.SamplingBatch	recordCandidateCount	107	VoidMethodCall	removed call to domain/sampling/SamplingBatch::requireNotCompleted	KILLED	SURVIVED
+onlyUnit	domain.sampling.SamplingBatch	recordCandidateCount	108	VoidMethodCall	removed call to domain/sampling/SamplingBatch::requireNonNegative	KILLED	SURVIVED
+onlyUnit	domain.sampling.SamplingBatch	recordCandidateCount	109	VoidMethodCall	removed call to domain/sampling/SamplingBatch::requireNonNegative	KILLED	SURVIVED
+onlyUnit	domain.sampling.SamplingBatch	recordCandidateCount	110	VoidMethodCall	removed call to domain/sampling/SamplingBatch::requireNonNegative	KILLED	SURVIVED
+onlyUnit	domain.sampling.SamplingBatch	selectCases	118	VoidMethodCall	removed call to domain/sampling/SamplingBatch::requireNotCompleted	KILLED	SURVIVED
+onlyUnit	domain.sampling.SamplingBatch	selectCases	130	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.sampling.event.SamplingBatchCompletedEvent	getExcludedCount	34	PrimitiveReturns	replaced int return with 0 for domain/sampling/event/SamplingBatchCompletedEvent::getExcludedCount	KILLED	SURVIVED
+onlyUnit	domain.sampling.event.SamplingCandidatesPreparedEvent	getExcludedCount	26	PrimitiveReturns	replaced int return with 0 for domain/sampling/event/SamplingCandidatesPreparedEvent::getExcludedCount	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	addSection	65	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireDraft	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	addSection	68	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireNewSectionId	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	addSection	71	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireNoDuplicates	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	addSection	72	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireNoDuplicates	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	lambda$updateDraft$1	102	BooleanFalseReturnVals	replaced boolean return with false for domain/scoresheet/ScoreSheetDefinition::lambda$updateDraft$1	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	101	VoidMethodCall	removed call to domain/scoresheet/ScoreItem::requireText	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	111	VoidMethodCall	removed call to domain/scoresheet/ScoreItem::requireText	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	128	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireElement	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	130	VoidMethodCall	removed call to domain/scoresheet/ScoreItem::requireText	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	132	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetSection::updateTitle	KILLED	NO_COVERAGE
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	137	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireElement	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	143	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireElement	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	148	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireElement	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	152	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireNewSectionId	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	153	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireNoDuplicates	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	161	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireElement	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	162	VoidMethodCall	removed call to domain/scoresheet/ScoreItem::requireText	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	166	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireNoDuplicates	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateDraft	167	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::requireNoDuplicates	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateItemInSections	219	VoidMethodCall	removed call to domain/scoresheet/ScoreSheetDefinition::validateCrossSectionUniqueness	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	updateItemInSections	221	ConditionalsBoundary	changed conditional boundary	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	validateCrossSectionUniqueness	249	NegateConditionals	negated conditional	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetDefinition	validateCrossSectionUniqueness	251	NegateConditionals	negated conditional	KILLED	NO_COVERAGE
+onlyUnit	domain.scoresheet.ScoreSheetRepository	lambda$findByVersionId$0	17	BooleanTrueReturnVals	replaced boolean return with true for domain/scoresheet/ScoreSheetRepository::lambda$findByVersionId$0	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetSection	<init>	20	VoidMethodCall	removed call to domain/scoresheet/ScoreItem::requireText	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetSection	<init>	21	VoidMethodCall	removed call to domain/scoresheet/ScoreItem::requireText	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetSection	lambda$addItem$0	39	BooleanFalseReturnVals	replaced boolean return with false for domain/scoresheet/ScoreSheetSection::lambda$addItem$0	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetSection	lambda$addItem$1	43	BooleanFalseReturnVals	replaced boolean return with false for domain/scoresheet/ScoreSheetSection::lambda$addItem$1	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetSection	updateTitle	55	VoidMethodCall	removed call to domain/scoresheet/ScoreItem::requireText	KILLED	NO_COVERAGE
+onlyUnit	domain.scoresheet.ScoreSheetVersionId	lambda$parse$0	42	BooleanTrueReturnVals	replaced boolean return with true for domain/scoresheet/ScoreSheetVersionId::lambda$parse$0	KILLED	SURVIVED
+onlyUnit	domain.scoresheet.ScoreSheetVersionId	parse	36	ConditionalsBoundary	changed conditional boundary	KILLED	SURVIVED
