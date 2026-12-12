@@ -30,7 +30,8 @@
 
 ## 前置條件
 
-- JDK 17，`JAVA_HOME` 指向它。
+- JDK 17，`JAVA_HOME` 指向它（macOS：`export JAVA_HOME=$(/usr/libexec/java_home -v 17)`）。不是 17 腳本會直接停下來；
+  這個專案的 Gradle 用比較新的 JDK 會失敗，訊息是 `Unsupported class file major version`。
 - 連得到 Gradle Plugin Portal 與 Maven Central（第一次要下載 pitest）。
 - 工作目錄是乾淨的 `main`（或你要量的那個 commit），而且 `./gradlew check` 是綠的。
   有測試本來就紅，pitest 會直接停下來。
@@ -57,6 +58,7 @@ python3 scripts/mutation/run_backend.py --rounds unit --batches domain
 ```
 
 看到「完成」就代表 pitest 下載得到、跑得起來。失敗時看訊息裡那個 `.log` 的最後幾十行。
+只跑 `unit` 那一輪時，結果寫在 `build/reports/mutation-check/`，不會混進步驟 3 的結果。
 
 ### 3. 完整執行
 
@@ -66,6 +68,9 @@ python3 scripts/mutation/run_backend.py
 
 - 預設是 `examples`、`others` 兩輪，全部六批，依序跑。
 - 每完成一批印一行，並把耗時記在輸出目錄的 `timings.tsv`。
+- 一批之內沒有進度百分比。另開一個終端機 `tail -f <那一批的 .log>` 看得到 pitest 走到哪個階段；
+  進入變異分析之後會安靜到整批結束。想要更密的進度就細分批次（見下面）。
+- 筆電不要睡眠（macOS 可以另開終端機跑 `caffeinate -i`）；睡眠再醒來，進行中的變異可能被判成逾時。
 - 可以隨時中斷（Ctrl-C）。重跑同一個指令，已經有結果的批次會跳過；跑到一半的那一批會從頭來。
 - 每一批的結果旁邊有一個 `<輪>__<批>.meta.json`，記下量的條件：commit、工作目錄有沒有未提交的修改、輪、被變異的範圍、
   兩個逾時設定、init script 的雜湊。續跑前會核對；條件與上次不同（換了 commit、改了分批的 glob、改了逾時）、
@@ -126,6 +131,8 @@ python3 scripts/mutation/run_backend.py --batch-file my-batches.txt
 
 - 分批檔取代預設的六批。沒有寫進去的類別不會被掃到，腳本不會檢查有沒有漏；細分一個套件時，要把它底下的類別全部分完。
   `套件.*` 會包含子套件，所以 `…reviewcase.*` 與 `…reviewcase.query.*` 一起寫會重複掃（結果不會錯，只是多花時間）。
+- 輸出目錄就是「一次量測」的單位：彙整讀的是目錄裡全部的 `<輪>__<批>.xml`，不管是哪一次執行產生的。
+  試跑、實驗請另外指定 `--out`。
 - 換了分批之後，名稱不同的舊批次結果檔還留在輸出目錄，彙整時會一起算進去（名稱相同、glob 不同的，續跑時就會被擋下）。
   同一個變異出現在兩批時，有一筆殺死就算殺死。想要乾淨的結果就換一個 `--out` 目錄。
 - 逾時設定也是量的條件。跑到一半改了 `--timeout-*`，已完成的批次要用 `--redo` 重跑，或換 `--out`。
@@ -161,6 +168,7 @@ python3 scripts/mutation/run_backend.py --batch-file my-batches.txt
 | 2026-12-12 | `examples`、`others` 兩輪，`reporting` 一批（83 個變異），用本目錄的腳本 | 雲端容器，4 核 | `examples` 2.3 分鐘、殺死 86%；`others` 3.1 分鐘、殺死 88%。整合與 HTTP 測試在 pitest 底下跑得起來；重跑時已完成的批次有跳過；彙整得到 76 筆 |
 | 2026-12-12 | `--batch-file`（兩批，其中一批細到類別名稱 `Get*`、`List*`）、`--timeout-const-ms`、`--timeout-factor`、`--threads` | 雲端容器，4 核 | 自訂的兩批跑完（33、222 個變異）；三個選項確認有傳進 pitest 的設定 |
 | 2026-12-12 | 續跑前的核對、彙整的變異身分（#395 審查之後的修正） | 雲端容器，4 核 | 條件相同會跳過；改 glob、改逾時、缺 `.meta.json` 都被擋下；彙整對缺 `.meta.json` 的批次印出注意。用試跑的四份結果重算：2019 筆，與 pitest 自己報的相同（修正前是 1903） |
+| 2026-12-12 | 負責人的 macOS 開發機第一次執行 | macOS | 預設的 JDK 是 21，Gradle 7.6.4 編譯 init script 就失敗；改用 JDK 17 後 `unit` × `domain` 1.4 分鐘跑完。因此加了 JDK 版本的檢查，`unit` 那一輪改寫到獨立的目錄 |
 
 其餘十個批次的 `others` 輪還沒有在任何機器跑過，耗時未知。
 
