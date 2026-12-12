@@ -5214,6 +5214,212 @@ examples:
         "candidates[userId=u-rr1]": { selectable: false, blockedReason: REREVIEWER_HAS_READ_INITIAL }
         "candidates[userId=u-rr2]": { selectable: true }
 
+  # ---------- 命令的授權拒絕（D-156）：每支命令的每一條授權前置檢查各一個 ----------
+
+  - name: rejects_start_initial_review_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when: { run: StartInitialReview, as: manager_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_start_initial_review_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when: { run: StartInitialReview, as: dual_role_h2, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_save_initial_review_draft_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: SaveInitialReviewDraft, as: manager_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "20" }] } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_save_initial_review_draft_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: SaveInitialReviewDraft, as: dual_role_h2, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "20" }] } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_submit_initial_review_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: answered_case }]
+    when: { run: SubmitInitialReview, as: manager_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_submit_initial_review_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: answered_case }]
+    when: { run: SubmitInitialReview, as: dual_role_h2, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_fix_initial_review_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: FixInitialReview, as: manager_h1, input: { caseId: "${c}", submissionId: "${s1}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_fix_initial_review_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: FixInitialReview, as: dual_role_h2, input: { caseId: "${c}", submissionId: "${s1}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_send_to_rereview_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: low_score_fixed_case }]
+    when: { run: SendToRereview, as: reviewer_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_send_to_rereview_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: low_score_fixed_case }]
+    when: { run: SendToRereview, as: manager_h2, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_assign_rereviewer_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: case_in_PENDING_REREVIEW }]
+    when: { run: AssignRereviewer, as: reviewer_h1, input: { caseId: "${c}", rereviewerId: u-rr1, dueAt: "2026-12-03T23:59:59Z" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_assign_rereviewer_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_PENDING_REREVIEW }]
+    when: { run: AssignRereviewer, as: manager_h2, input: { caseId: "${c}", rereviewerId: u-rr1, dueAt: "2026-12-03T23:59:59Z" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_start_rereview_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: StartRereview, as: manager_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_start_rereview_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: StartRereview, as: dual_role_h2, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_save_rereview_draft_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: SaveRereviewDraft, as: manager_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "10" }] } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_save_rereview_draft_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: SaveRereviewDraft, as: dual_role_h2, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "10" }] } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_submit_rereview_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: rereview_answered }]
+    when: { run: SubmitRereview, as: manager_h1, input: { caseId: "${c}", submissionId: "${s2}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_submit_rereview_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: rereview_answered }]
+    when: { run: SubmitRereview, as: dual_role_h2, input: { caseId: "${c}", submissionId: "${s2}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_close_rereview_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: rereview_submitted }]
+    when: { run: CloseRereview, as: manager_h1, input: { caseId: "${c}", submissionId: "${s2}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_close_rereview_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: rereview_submitted }]
+    when: { run: CloseRereview, as: dual_role_h2, input: { caseId: "${c}", submissionId: "${s2}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_revise_initial_review_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: ReviseInitialReview, as: manager_h1, input: { caseId: "${c}", submissionId: "${s1}", answers: [{ itemId: I1, answerValue: "20" }] } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_revise_initial_review_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: ReviseInitialReview, as: dual_role_h2, input: { caseId: "${c}", submissionId: "${s1}", answers: [{ itemId: I1, answerValue: "20" }] } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_revise_rereview_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: rereview_submitted }]
+    when: { run: ReviseRereview, as: manager_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "10" }] } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_revise_rereview_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: rereview_submitted }]
+    when: { run: ReviseRereview, as: dual_role_h2, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "10" }] } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_reassign_review_case_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when: { run: ReassignReviewCase, as: manager_h2, input: { caseId: "${c}", reviewerId: u-r2, dueAt: "2026-11-26T23:59:59Z" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_reassign_rereviewer_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: ReassignRereviewer, as: reviewer_h1, input: { caseId: "${c}", rereviewerId: u-rr2, dueAt: "2026-12-03T23:59:59Z" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_reassign_rereviewer_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: rereviewer_assigned }]
+    when: { run: ReassignRereviewer, as: manager_h2, input: { caseId: "${c}", rereviewerId: u-rr2, dueAt: "2026-12-03T23:59:59Z" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_return_initial_review_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: ReturnInitialReview, as: manager_h2, input: { caseId: "${c}", reason: "退回" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_reopen_initial_review_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: case_in_RETURNED }]
+    when: { run: ReopenInitialReview, as: reviewer_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_reopen_initial_review_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_RETURNED }]
+    when: { run: ReopenInitialReview, as: manager_h2, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_cancel_review_case_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when: { run: CancelReviewCase, as: reviewer_h1, input: { caseId: "${c}", reason: "取消" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_cancel_review_case_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when: { run: CancelReviewCase, as: manager_h2, input: { caseId: "${c}", reason: "取消" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_close_without_rereview_by_an_actor_without_the_role
+    basis: [RC-G-01]
+    given: [{ use: low_score_fixed_case }]
+    when: { run: CloseWithoutRereview, as: reviewer_h1, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_close_without_rereview_across_hospitals
+    basis: [RC-G-03]
+    given: [{ use: low_score_fixed_case }]
+    when: { run: CloseWithoutRereview, as: manager_h2, input: { caseId: "${c}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
   - kind: gap
