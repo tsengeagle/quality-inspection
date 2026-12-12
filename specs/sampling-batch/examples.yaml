@@ -594,8 +594,15 @@ examples:
 
 not_covered:
   - item: 專案沒有已發布的版本
-    reason: 用 use case 建立不出「啟用中卻沒有已發布版本」的專案（啟用需要已發布，RP-ACT 系列）；由建構者的白箱測試負責（D-065 第 13 點）
+    reason: >
+      用 use case 建立不出「啟用中卻沒有已發布版本」的專案（啟用需要已發布，RP-ACT 系列）（D-065 第 13 點）。
+      這個情形沒有對應的規則；程式回 INVALID_STATE_TRANSITION、不建立批次、不發事件，由
+      SamplingUseCaseTest#execute_activeProjectWithoutPublishedVersion_isRejectedAndCreatesNoBatch 照程式現況斷言（D-154；不在律法清冊）
   - rules: [SB-INV-01, SB-INV-02, SB-INV-05]
-    reason: 計數為負、選中多於合格、修改已完成的批次、重跑以外的批次帶 retryOfBatchId，從 use case 做不出來（抽選一次完成，計數由母體的筆數算出）；由單元測試驗證（D-086 第 7 點）
+    reason: >
+      計數為負、選中多於合格、修改已完成的批次、重跑以外的批次帶 retryOfBatchId，從 use case 做不出來（抽選一次完成，計數由母體的筆數算出）（D-086 第 7 點）。
+      由 SamplingBatchTest 驗證（D-154 起列進律法清冊）：#negativeEligibleOrExcludedCount_shouldThrow、
+      #complete_selectedExceedsEligible_shouldThrow、#completedBatch_isImmutable、#failedBatch_isImmutable、
+      #markRetryOf_nonRetryMode_shouldThrow
   - item: 重跑的成功路徑與失敗的批次
     reason: 沒有任何行為會產生 FAILED 的批次（D-086 第 1、2 點），列在 model.yaml 的 deferred_behaviors

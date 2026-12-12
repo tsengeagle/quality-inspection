@@ -63,6 +63,13 @@ services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspect
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/reviewcase/UpdatedAtContractIntegrationTest.java   gate
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/EventDetailCharacterizationTest.java                     gate
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/RereviewSliceEventPropertiesTest.java                    gate
+# not_covered 點名、專門守那幾條規則的小測試（D-154）
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/reporting/ExportScoreMaskingIntegrationTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/infrastructure/audit/AuditTrailListenerIntegrationTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/infrastructure/audit/ListAuditTrailsSideEffectsIntegrationTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/reviewcase/ScoreCalculationServiceTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/sampling/SamplingBatchTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/project/BindScoreSheetToProjectUseCaseTest.java   gate
 
 # 閘門：會改變測試或架構規則怎麼執行的設定檔。
 # 其中幾個現在不存在；列進來是因為只要有人新增，閘門的行為就會改變（2026-11-14 盤點）。

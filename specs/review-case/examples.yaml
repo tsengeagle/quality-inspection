@@ -5146,7 +5146,11 @@ examples:
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
   - item: 「複審指派歷史不完整」時的拒絕（RC-DET-03、RC-RVH-07 的後半）
-    reason: 只透過 use case 做不出指派歷史不完整的案件（要直接改資料）；由既有的整合測試驗證（D-055、D-142）
+    reason: >
+      只透過 use case 做不出指派歷史不完整的案件（要直接改資料）（D-055、D-142）。由測試驗證（D-154）：
+      PermanentBlindReviewReadApiTest#singleRoleFullReadersWithIncompleteHistoryAreDenied_D055、
+      RereviewerHistoryReadAccessApiTest#incompleteHistory_isDeniedOnAllPaths（介面層，只斷言狀態碼 403）、
+      ReviewReadAccessPolicyTest#incompleteHistory_deniedAsUnknown（斷言代碼）。這三支不在律法清冊
   - rules: [RC-RVI-06, RC-RVR-07]
     # D-085：修正過之後，舊的提交是 SUPERSEDED，先被 SUBMISSION_NOT_SUBMITTED 擋下；「已提交但不是目前有效」仍做不出來
     reason: 已被取代的提交先被 SUBMISSION_NOT_SUBMITTED 擋下，要做出「已提交但不是目前有效」的提交需要直接改資料（D-083）
@@ -5163,27 +5167,47 @@ not_covered:
   - rules: [RC-SBD-02]
     reason: 通過讀取範圍的複審醫師只有目前的複審醫師與提交過複審的人；改派只在複審開始前，所以目前的複審醫師不會遇到別人已提交的複審。不在範圍內的複審醫師先被 RC-SBD-01 擋下（D-084）
   - item: BOOLEAN 題目的作答檢查與計分（RC-INV-07、RC-INV-08 的一部分）
-    reason: 範例的評分表只有 FIXED 與 RANGE；由建構 PR 以單元測試驗證（D-085）。權重不是 1 時的四捨五入由 a_four_decimal_weight_is_used_when_scoring 涵蓋（D-147）。兩條規則的其餘部分有範例
+    reason: >
+      範例的評分表只有 FIXED 與 RANGE（D-085）。由 ScoreCalculationServiceTest 的四個 calculate_boolean… 方法驗證
+      （D-154 起列進律法清冊）；斷言在計分服務這一層。
+      權重不是 1 時的四捨五入由 a_four_decimal_weight_is_used_when_scoring 涵蓋（D-147）。兩條規則的其餘部分有範例
   - rules: [RC-SUB-04]
-    reason: 初審草稿保存時就檢查（RC-DRF-04），範例做不出不合法的初審草稿；由建構 PR 以單元測試驗證（D-085）
+    reason: >
+      初審草稿保存時就檢查（RC-DRF-04），範例做不出不合法的初審草稿（D-085）。由
+      SubmitInitialReviewUseCaseTest#execute_draftWithInvalidAnswer_isRejectedBeforeRequiredItems 驗證（D-154；不在律法清冊）
   - rules: [RC-STR-S4, RS-INV-05]
     reason: >
-      沒有任何查詢輸出提交的 basedOnScoreSheetVersionId；由建構 PR 以單元測試驗證（D-085）。
+      沒有任何查詢輸出提交的 basedOnScoreSheetVersionId（D-085）。由測試驗證（D-154；都不在律法清冊）：
+      StartRereviewUseCaseTest#execute_happyPath_shouldTransitionAndCreateDraft、
+      ReviewSubmissionTest#createRevision_inheritsFieldsFromOldSubmission。多數用記憶體的 repository。
       D-101 的查詢輸出的 scoreSheetVersionId 是案件的評分表版本，不是提交的，觀察不到
   - rules: [RC-INV-06]
-    reason: 執行器把 null 與沒有欄位視為相同，範例看不出欄位是否移除；由建構 PR 以單元測試與 migration 驗證（D-084 第 9 點）。輸出端由回應契約的封閉形狀擋多出來的欄位
+    reason: >
+      執行器把 null 與沒有欄位視為相同，範例看不出欄位是否移除。沒有測試斷言這一條（D-154 第 3 點，接受）：
+      三個欄位已經不在模型裡，儲存端的欄位已由 V7 移除（D-084 第 9 點）；再加回來要改模型，
+      輸出端由回應契約的封閉形狀擋多出來的欄位
   - rules: [RC-FIX-05]
     reason: 案件在 INITIAL_REVIEW_COMPLETED 時，初審的提交都已提交過；草稿只在 INITIAL_REVIEW_IN_PROGRESS 出現，那時固定先被 RC-FIX-03 擋下（D-085）。RC-FIX-04 已有範例
   - rules: [RC-RPT-10]
-    reason: 複審指派歷史不完整的案件用 use case 做不出來（指派一定寫歷史）；由既有的整合測試驗證（D-087 第 12 點）
+    reason: >
+      複審指派歷史不完整的案件用 use case 做不出來（指派一定寫歷史）（D-087 第 12 點）。由
+      ExportScoreMaskingIntegrationTest#incompleteHistory_isMasked 驗證（D-154 起列進律法清冊）
   - rules: [RC-RPT-13, RC-AUD-03]
     reason: >
-      讀取者紀錄與案件版本沒有查詢 use case 可以觀察。RC-RPT-13 由既有的整合測試驗證（D-087 第 12 點）；
-      RC-AUD-03 有沒有對應的整合測試，D-103 起草時沒有確認
+      讀取者紀錄與案件版本沒有查詢 use case 可以觀察（D-087 第 12 點）。由測試驗證（D-154 起都列進律法清冊）：
+      RC-RPT-13 是 ExportScoreMaskingIntegrationTest#exportWritesNoReaderRecordsAndDoesNotBumpTheCaseVersion
+      與 #exportLeavesNoAuditRecord（不發事件，以稽核紀錄的筆數不變斷言）；
+      RC-AUD-03 是 ListAuditTrailsSideEffectsIntegrationTest#readingAuditTrailsWritesNoReaderRecordAndDoesNotBumpTheCaseVersion
   - item: 稽核紀錄同時間時的順序（RC-LCY-05、RC-AUD-04 的排序部分）
-    reason: 範例比對清單時不比順序（specs/README.md 第四節）；由建構 PR 的整合測試驗證（D-092 第 4 點）
+    reason: >
+      範例比對清單時不比順序（specs/README.md 第四節）（D-092 第 4 點）。由
+      AuditTrailListenerIntegrationTest#eventsWithTheSameOccurredAt_areOrderedByTheOrderTheyWerePublished 驗證
+      （D-154 起列進律法清冊）；斷言在查詢的轉接器這一層，不經過 use case 或介面層
   - rules: [RC-FIX-S7]
-    reason: 沒有任何查詢輸出 initialFixedBy、initialFixedSubmissionId。固定者與被固定的提交只從稽核紀錄 INITIAL_REVIEW_FIXED 的操作者與 detail 看得到（RC-FIX-S6 有範例）；欄位本身由建構者的測試驗證（D-144）
+    reason: >
+      沒有任何查詢輸出 initialFixedBy、initialFixedSubmissionId。固定者與被固定的提交只從稽核紀錄 INITIAL_REVIEW_FIXED 的操作者與 detail 看得到（RC-FIX-S6 有範例）；欄位本身由
+      FixInitialReviewUseCaseTest#scoreAtOrBelowThreshold_recordsTheFixationAndStaysCompleted 與
+      RereviewApiTest#fixInitialReview_returnsTheFixationAndKeepsTheCaseForTheManager_D054 驗證（D-144、D-154；不在律法清冊）
   - item: updatedAt 不倒退、交易失敗時回復（RC-INV-09 的一部分）
     reason: 範例的時鐘只能往前推，做不出比原值早的寫入；交易中途失敗也做不出來。由 UpdatedAtContractIntegrationTest 驗證（D-144；D-151 起列進律法清冊）。推進與不推進已有範例
   - item: 手工送複審的事件沒有 triggeredBySubmissionId、qualityThreshold（RC-SND-S2 的一部分）

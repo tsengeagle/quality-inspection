@@ -6339,3 +6339,30 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/model.yaml`（`ports`）、`specs/review-case/examples.yaml`（6 個範例、`not_covered`）、`specs/README.md`
 - `services/quality-inspection-service/known-test-failures.txt`（6 行，建構 PR 移除）
 - 草稿 `docs/harness/99-assignment-candidates-examples-draft.md`
+
+## D-154 — `not_covered` 說「由測試驗證」的地方寫上測試的名稱；專門守規則的六支小測試列進律法清冊
+
+### Status
+
+`accepted`（2026-12-11，負責人對 `docs/harness/101-unnamed-guarding-tests-draft.md` 的 T-1～T-7 全部照建議裁決）
+
+### Decision
+
+1. **點名（T-1）**：`specs/*/examples.yaml` 的 `not_covered` 裡理由提到測試、卻沒有寫是哪一支的 12 筆（`review-case` 9、`review-project` 1、`sampling-batch` 2），改成寫出「類別#方法」，並寫明那支測試在不在律法清冊、斷言在哪一層。草稿盤點時是 13 筆；RC-ACD-01～04 那一筆已由 D-153 改成範例。
+2. **補測試（T-2、T-3、T-4 都選補）**：五處沒有測試的斷言由建構 PR #388 補上（依據 D-103）：RC-AUD-03、RC-RPT-13 的不發事件、SB-INV-01 的合格數與排除數為負、SB-INV-02 的 `FAILED`、「啟用中卻沒有已發布版本」的專案執行抽選。最後一項沒有對應的規則，測試照程式現況斷言（`INVALID_STATE_TRANSITION`、不建立批次、不發事件），`not_covered` 寫明。
+3. **RC-INV-06 不補測試（T-5 選 A）**：`not_covered` 改寫成「沒有測試斷言」。三個欄位已經不在模型裡；再加回來要改模型，輸出端由回應契約的封閉形狀擋。原本寫的「由單元測試與 migration 驗證」與現況不符。
+4. **列進清冊（T-6 選 B）**：專門守這些規則的小測試列為 `gate`：`ExportScoreMaskingIntegrationTest`、`AuditTrailListenerIntegrationTest`、`ListAuditTrailsSideEffectsIntegrationTest`（#388 新增）、`ScoreCalculationServiceTest`、`SamplingBatchTest`、`BindScoreSheetToProjectUseCaseTest`。草稿列的 `ListCaseAssignmentCandidatesUseCaseTest` 不列：D-153 之後 RC-ACD-01～04 由範例守。大的介面層測試類別與各 use case 的測試類別不列（常被建構 PR 改）。
+5. **順序（T-7）**：#388（建構）要先合併，本修法 PR 才合併：清冊新列的檔案有兩支是 #388 改的、一支是 #388 新增的，`not_covered` 點名的方法有六個是 #388 加的。順序反過來，#388 會變成要修法才能合併。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/harness-gap-inventory-2026-12-07.md` 第三節第 2 項、第九節順序 4。
+- **核對**（2026-12-11，本機）：點名的每一個方法，在 #388 的分支上以方法名稱逐一搜尋，都找得到。「這個斷言守得住這條規則」多數是讀程式的查證回報，沒有逐條做弄壞實驗；#388 的五處新斷言也沒有做。
+- **與既有裁決的關係**：D-151（規格點名的測試列進清冊，本裁決照同一個作法）；D-103（`not_covered` 的格式與各筆的出處）；D-153（RC-ACD-01～04 移出 `not_covered`）。
+- **守不到的**：列進清冊只管「改了要修法」，不檢查測試的內容夠不夠。沒有列進清冊的測試（指派歷史不完整的三支、RC-SUB-04、RC-STR-S4 與 RS-INV-05、RC-FIX-S7、抽選的白箱測試）被改弱或刪掉，沒有東西會發現；`not_covered` 寫的名稱也沒有程式核對它還存在。
+
+### Mapping
+
+- `specs/review-case/examples.yaml`、`specs/review-project/examples.yaml`、`specs/sampling-batch/examples.yaml`（只改 `not_covered` 的說明文字）
+- `law/manifest.txt`（六列 `gate`）
+- 草稿 `docs/harness/101-unnamed-guarding-tests-draft.md`；建構 PR #388

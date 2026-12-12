@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-11-d154-not-covered-named-tests",
+  "decision": "D-154",
+  "reason": "D-154：not_covered 說「由測試驗證」卻沒有點名的 12 筆寫上測試的類別與方法；RC-INV-06 改寫成沒有測試斷言；專門守這些規則的六支小測試列進律法清冊。只改說明文字與清冊，規則、範例、程式都不變。要等建構 PR #388 先合併",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "law/manifest.txt",
+    "specs/"
+  ]
+}
