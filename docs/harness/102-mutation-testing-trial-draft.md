@@ -322,7 +322,7 @@ pitest 產生 2019 個變異，兩輪的變異逐個對得上；以下都用 201
 
 **丙、到不了的防禦（20 筆）**：17 筆是「案件的專案找不到」「提交的評分表版本找不到」這一類的例外（D-101 第 7 點之 5：屬於資料毀損，不立規則）；另有案件詳情對專案院區的再次比對、批次重建時的 null 檢查、列表在沒有操作者時的判斷。
 
-**丁、沒有人呼叫的方法（17 筆）**：`ProjectVersion` 的 `equals`、`hashCode`、`toString`（11 筆），`ReviewerAssignment` 的同三個方法（4 筆），`SubmissionQueryPort.existsSubmittedRereview`（2 筆，只有宣告與實作，沒有呼叫的地方）。要不要刪是另一個決定，不在這份草稿。
+**丁、沒有人呼叫的方法（17 筆）**：`ProjectVersion` 的 `equals`、`hashCode`、`toString`（11 筆），`ReviewerAssignment` 的同三個方法（4 筆），`SubmissionQueryPort.existsSubmittedRereview`（2 筆，只有宣告與實作，沒有呼叫的地方）。處理結果：`ProjectVersion` 的三個方法與 `existsSubmittedRereview` 已刪（13 筆）；`ReviewerAssignment` 的三個方法負責人裁決留著（4 筆）——它是值物件，依值比較是合理的語意，而且 `ReviewerAssignmentTest` 有測試守著，只是沒有正式程式呼叫，所以變異報告裡這 4 筆會繼續存活，重跑時不用再判讀。
 
 **戊、輸出沒有斷言值（20 筆）**：抽選執行頁的內容 10 筆（是否執行中、規則摘要、失敗說明），兩個「為什麼不能操作」的代碼，匯出的結案時間，批次重讀後的已選案件，候選人排序的次序，列表的「等我處理」旗標等。併入草稿 104。
 
