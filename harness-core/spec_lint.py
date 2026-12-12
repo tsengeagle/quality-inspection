@@ -268,8 +268,10 @@ PROFILE_REQUIRED = ("actor_fields", "usecase_actor_fields", "error_categories", 
 # profile_version 2（D-065 第 5 點）：多兩項，一樣必填。spec_version 2 的規格需要它。
 # v2.1（D-074 第 5 點）：role_claims 選填，http 步驟需要它：範例的角色 → 請求的 api-key 裡的角色名稱
 # D-123：closed_output_roles 選填。列在這裡的角色讀得到的查詢，必須有封閉的範例
+# D-152：role_denied_code 選填。寫了就檢查每支查詢的授權範例；值是「角色不符」那條前置檢查的錯誤代碼
 PROFILE_SCHEMA_V2 = _map(dict(PROFILE_SCHEMA[1], clock_start="str", local_time_zone="str",
-                              role_claims=("named", "str"), closed_output_roles=_list("str")))
+                              role_claims=("named", "str"), closed_output_roles=_list("str"),
+                              role_denied_code="str"))
 PROFILE_REQUIRED_V2 = PROFILE_REQUIRED + ("clock_start", "local_time_zone")
 
 
@@ -507,6 +509,8 @@ class Aggregate:
         self.transitions = set() # 轉移的 id（v2 要有範例涵蓋）
         # D-123：只有一個角色的操作者成功執行的 use case：(Aggregate, 名稱, 角色, 範例, 斷言)
         self.single_role_runs = []
+        # D-152：範例的 when、observe 執行 use case 的紀錄：(Aggregate, 名稱, 操作者的角色, result, code, 範例)
+        self.runs = []
 
     def error(self, where, message):
         self.errors.append("%s：%s" % (where, message))
@@ -1182,6 +1186,42 @@ class Aggregate:
             self.error(where, "matrix 的欄名與 save 的變數同名：%s" % "、".join(sorted(clashes)))
         return out
 
+    def http_usecase(self, request):
+        """http 步驟對到本目錄 http.yaml 的哪一支 use case：(Aggregate, 名稱)；對不到時回傳 None。"""
+        contract = os.path.join(self.path, "http.yaml")
+        if not isinstance(request, dict) or not isinstance(request.get("path"), str) or not os.path.isfile(contract):
+            return None
+        try:
+            endpoints = (yaml.safe_load(read(contract)) or {}).get("endpoints") or []
+        except yaml.YAMLError:
+            return None
+        mine = request["path"].rstrip("/").split("/")
+        for endpoint in endpoints:
+            if not isinstance(endpoint, dict) or endpoint.get("method") != request.get("method"):
+                continue
+            theirs = str(endpoint.get("path", "")).rstrip("/").split("/")
+            if len(theirs) == len(mine) and all(
+                    t == m or (t.startswith("{") and t.endswith("}")) for t, m in zip(theirs, mine)):
+                name = endpoint.get("usecase")
+                return (self, name) if name in self.usecases else None
+        return None
+
+    def note_run(self, name, step, target, assertion, actors, expectations):
+        """D-152：記下範例的 when、observe 執行了哪支 use case、操作者的角色與結果。這裡不報問題。"""
+        if target is None or not isinstance(step, dict) or not isinstance(assertion, dict):
+            return
+        actor = actors.get(step.get("as")) if isinstance(step.get("as"), str) else None
+        roles = actor.get("roles") if isinstance(actor, dict) else None
+        if not isinstance(roles, list) or not all(isinstance(r, str) for r in roles):
+            return
+        merged = dict(assertion)
+        if "use_expect" in merged:
+            base = expectations.get(merged.pop("use_expect"))
+            if not isinstance(base, dict):
+                return
+            merged = dict(base, **merged)
+        self.runs.append((target[0], target[1], tuple(sorted(roles)), merged.get("result"), merged.get("code"), name))
+
     def expand_steps(self, steps, seen=frozenset()):
         """把 use 換成 fixture 的步驟，跨目錄的也展開。循環引用照原樣留著。"""
         out = []
@@ -1245,6 +1285,7 @@ class Aggregate:
                 observed = self.check_step_v2(where + " observe", step, needs, actors, expectations)
                 if isinstance(step, dict):
                     self.note_single_role_run(name, step, observed, step.get("expect"), actors, expectations)
+                    self.note_run(name, step, observed, step.get("expect"), actors, expectations)
             when = example.get("when")
             target = None
             is_http = isinstance(when, dict) and "http" in when
@@ -1267,6 +1308,8 @@ class Aggregate:
                 continue
             if not is_http:
                 self.note_single_role_run(name, when, target, then, actors, expectations)
+            self.note_run(name, when, self.http_usecase(when.get("http")) if is_http else target,
+                          then, actors, expectations)
             # D-065 第 12 點：情境相同時，result 或 code 不同才是「不可能同時通過」
             situation = canonical([self.expand_steps(example.get("given")), when, clock])
             verdict = (then.get("result"), then.get("code"))
@@ -1627,6 +1670,53 @@ def conflict_markers(repo):
     return scanned, source, found
 
 
+def check_query_authorization(aggregates, role_denied_code, all_roles, exempt):
+    """D-152：每支查詢的授權範例。範圍是擋下的 v2 目錄；範例可以寫在任何一個擋下的目錄。
+
+    一、查詢的 guards 裡，錯誤代碼屬於 denied 分類的每一條，要有一個範例是「這支查詢被這個代碼拒絕」。
+        角色不符那一條（role_denied_code），在 actor.roles 已經列了全部角色的查詢上寫不出範例，略過。
+    二、actor.roles 的每個角色，要有一個範例是只有這個角色的操作者成功執行這支查詢。
+        這支查詢有結果是 SUCCESS 的規則、而且全部列在 not_covered 時（成功的情形寫不出範例），略過。
+    """
+    strict = [agg for agg in aggregates if not agg.lenient]
+    runs = [run for agg in strict for run in agg.runs]
+    for agg in strict:
+        doc = agg.docs.get("usecases.yaml")
+        if agg.version != 2 or not isinstance(doc, dict):
+            continue
+        denied = {c.get("code") for c in doc.get("error_codes") or []
+                  if isinstance(c, dict) and c.get("category") == "denied"}
+        guard_codes = {g.get("id"): (g.get("outcome") or {}).get("code") for g in doc.get("guards") or []
+                       if isinstance(g, dict) and isinstance(g.get("outcome"), dict)}
+        for name, usecase in sorted(agg.usecases.items()):
+            if usecase.get("kind") != "query":
+                continue
+            where = "usecases.yaml %s" % name
+            actor = usecase.get("actor") if isinstance(usecase.get("actor"), dict) else {}
+            allowed = [r for r in actor.get("roles") or [] if isinstance(r, str)] \
+                if isinstance(actor.get("roles"), list) else []
+            mine = [run for run in runs if run[0] is agg and run[1] == name]
+            for guard in usecase.get("guards") or [] if isinstance(usecase.get("guards"), list) else []:
+                code = guard_codes.get(guard)
+                if code not in denied:
+                    continue
+                if code == role_denied_code and all_roles and set(all_roles) <= set(allowed):
+                    continue
+                if not any(run[3] == "REJECTED" and run[4] == code for run in mine):
+                    agg.error(where, "沒有範例是這支查詢被 %s 拒絕（%s）：授權的拒絕要逐支查詢寫範例（D-152）"
+                                     % (code, guard))
+            rules = [r for r in usecase.get("rules") or [] if isinstance(r, dict)] \
+                if isinstance(usecase.get("rules"), list) else []
+            succeeding = [r.get("id") for r in rules
+                          if isinstance(r.get("outcome"), dict) and r["outcome"].get("result") == "SUCCESS"]
+            if succeeding and all(rule_id in exempt for rule_id in succeeding):
+                continue
+            for role in allowed:
+                if not any(run[3] == "SUCCESS" and run[2] == (role,) for run in mine):
+                    agg.error(where, "%s 可以執行這支查詢，卻沒有以只有 %s 角色的操作者成功執行的範例（D-152）"
+                                     % (role, role))
+
+
 def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design_rel=None, testing_rel=None):
     if yaml is None:
         raise NotEvaluated("需要 PyYAML（pip install PyYAML）")
@@ -1711,6 +1801,12 @@ def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design
     # D-147：角色看不到的欄位，單一形狀的 HTTP 契約要允許它沒有值
     check_visible_to_http(aggregates)
     check_output_http(aggregates)
+    # D-152：每支查詢的授權範例
+    role_denied_code = ctx.profile.get("role_denied_code")
+    if isinstance(role_denied_code, str):
+        claims = ctx.profile.get("role_claims")
+        check_query_authorization(aggregates, role_denied_code,
+                                  sorted(claims) if isinstance(claims, dict) else [], exempt_strict)
     report, failed = [], False
     strict_count = 0
     for agg in aggregates:

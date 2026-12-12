@@ -138,6 +138,7 @@ specs/
 | 擋下（`spec_version: 2`，D-123） | 設定檔 `closed_output_roles` 列出的角色讀得到的查詢，沒有封閉的範例（第九節「封閉的範例」） |
 | 擋下（`spec_version: 2`，D-147） | 查詢的 `visible_to` 沒有的第一層欄位，在只有一種形狀的 HTTP 契約裡不可以沒有值（第九節「角色看得到的輸出」第 5 點） |
 | 擋下（`spec_version: 2`，D-148） | HTTP 契約 `data` 第一層的欄位與 use case 的輸出欄位表不一致，又沒有用 `output_names`、`output_from` 寫出對照（第七節第 1 點） |
+| 擋下（`spec_version: 2`，D-152） | 設定檔有 `role_denied_code` 時：查詢的 `guards` 裡授權的拒絕沒有「這支查詢被這個代碼拒絕」的範例；`actor.roles` 的角色沒有成功執行這支查詢的範例（第九節「查詢的授權範例」） |
 | 只列出 | `spec_version: 1` 的目錄與草稿裡沒有任何範例涵蓋的規則；`basis` 含 `proposed` 規則的範例 |
 
 「沒有範例的規則」原定在第 4 期完成後改為擋下，D-103 改為擋下 `spec_version: 2` 的目錄。擋下之後，一條規則要嘛有範例，要嘛在 `not_covered` 的 `rules` 留下不寫範例的理由。檢查程式不判斷理由寫得對不對、有沒有過期，也看不出範例只涵蓋了規則的一部分；這些靠人審。
@@ -295,8 +296,29 @@ use case：
 | `local_time_zone` | `UTC` 或「地區/城市」 | 只有 `profile_version: 2`，必填。範例時鐘的時區（D-075 第 7 點：只有這個用途，不再用來解讀不帶時區的時間）。本專案是 `Asia/Taipei` |
 
 | `closed_output_roles` | 字串清單，選填 | 只有 `profile_version: 2`。列在這裡的角色讀得到的每一支查詢，必須有封閉的範例（D-123，見下）。沒有寫就不檢查 |
+| `role_denied_code` | 字串，選填 | 只有 `profile_version: 2`。寫了就檢查每支查詢的授權範例（D-152，見下）；值是「角色不符」那條前置檢查的錯誤代碼。本專案是 `ROLE_DENIED` |
 
 `actor_fields`、`usecase_actor_fields`、`error_categories` 不可以是空的。設定檔也是封閉結構，不認得的欄位判為內容不合法。
+
+### 查詢的授權範例（D-152）
+
+共用的前置檢查（`guards`）只要有任何一個範例的 `basis` 引用就算涵蓋，所以某一支查詢從來沒有被拒絕過，涵蓋的檢查也看不出來（漏網 E-01）。設定檔有 `role_denied_code` 時，擋下的 `spec_version: 2` 目錄裡每一支查詢（`kind: query`）另外要符合兩項：
+
+1. **授權的拒絕逐支查詢寫範例。** 查詢的 `guards` 裡，錯誤代碼的 `category` 是 `denied` 的每一條，要有一個範例是「執行這支查詢，`result` 是 `REJECTED`、`code` 是那個代碼」。`when` 與 `observe` 的 `run` 步驟算數；`when` 的 `http` 步驟對到這支查詢的端點也算數。範例可以寫在任何一個擋下的目錄。
+2. **允許的角色各有一個成功的範例。** `actor.roles` 的每個角色，要有一個範例是只有這個角色的操作者執行這支查詢、`result` 是 `SUCCESS`。
+
+略過的情形：
+
+- 第 1 項的「角色不符」（代碼等於 `role_denied_code`）：查詢的 `actor.roles` 已經列了 `role_claims` 的全部角色時，沒有任何操作者觸發得了，不要求範例。
+- 第 2 項：這支查詢有 `outcome.result` 是 `SUCCESS` 的規則、而且全部列在 `not_covered` 的 `rules`（成功的情形寫不出範例）時，不要求。
+
+檢查不做的：
+
+- 只檢查 `guards`。查詢自己的拒絕規則（`rules` 裡的）由「每條規則要有範例或列在 `not_covered`」那一項管（D-103）。
+- 不要求每個被拒絕的角色各有範例，也不要求每個角色各有院區不符的範例；一支查詢一個代表就算數。
+- 認定的方式是「這支查詢被這個代碼拒絕」。同一個代碼也可能來自查詢自己的規則，這時檢查分不出來。
+- 命令（`kind: command`）不檢查。
+- 規格本身少一條拒絕規則，這項檢查看不出來；那要對照 `docs/02-ddd/permission-matrix.md`。
 
 ### 封閉的範例（D-123）
 

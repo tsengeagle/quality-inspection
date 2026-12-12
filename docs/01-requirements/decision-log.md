@@ -6270,3 +6270,38 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `law/manifest.txt`
 - `specs/review-case/examples.yaml`（兩處 `not_covered` 的說明文字）
 - `docs/review/harness-gap-inventory-2026-12-07.md`（起因）
+
+## D-152 — 每支查詢的授權範例：拒絕逐支寫、允許的角色各有成功的範例
+
+### Status
+
+`accepted`（2026-12-11，負責人對 `docs/harness/100-read-endpoint-authorization-examples-draft.md` 的 R-1～R-8 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 R-n）。
+
+1. **偵測器（R-1 選 A）**：`spec_lint` 加一項檢查。每支查詢的 `guards` 裡屬於授權拒絕的每一條（錯誤代碼的分類是 `denied`），要有一個範例是「這支查詢被這個代碼拒絕」。由設定檔的 `role_denied_code` 啟用。
+2. **補範例（R-2）**：補上盤點到的 9 組：評分表四支查詢的角色不符、其中兩支（章節、版本）的院區不符、稽核軌跡的角色不符、專案詳情的院區不符、分派候選人的院區不符。
+3. **觸發不了的拒絕（R-3 選 A）**：查詢的 `actor.roles` 已經列了全部角色時，「角色不符」那一條不要求範例。
+4. **允許的角色（R-4 選 A）**：`spec_lint` 再加一項：`actor.roles` 的每個角色，要有一個只有這個角色的操作者成功執行這支查詢的範例。補上 `AUDITOR` 的 6 個（專案詳情、專案列表、評分表四支查詢）。查詢的成功規則全部列在 `not_covered` 時不要求（目前只有 `ListCaseAssignmentCandidates`，等草稿 99）。
+5. **被拒絕的角色不逐一要求（R-5 選 B）**：一支查詢一個代表就算數。角色的檢查是共用的同一段判斷；記為接受的風險。
+6. **別的院區的其他角色不要求（R-6 選 B）**：理由同第 5 點。
+7. **範圍只有查詢（R-7 選 A）**：命令沒有盤點過，不在這次。
+8. **分批（R-8）**：一張修法 PR（檢查與測試、說明文件、15 個範例、E-01 的回應）。15 個範例都是綠的，沒有建構 PR。
+
+### Relationship / Evidence
+
+- **起因**：漏網 E-01 的回應「每個讀取端點都要有權限測試」一直沒有裁決；`docs/review/harness-gap-inventory-2026-12-07.md` 第九節順序 6。
+- **盤點**（草稿 100）：23 個讀取端點、53 組「端點 × 授權拒絕」，38 組有範例、1 組列在 `not_covered`、14 組兩者都沒有（實質 9 組，另 5 組觸發不了）。新的檢查在加範例之前擋下的正好是這 9 組，加上 `AUDITOR` 的 6 組。
+- **實測**（2026-12-11，本機）：補完之後驗收範例 674 個全部通過，所以這 15 個情形程式都做對了，沒有找到缺陷，不記漏網。
+- **起草時發現**：`ListCaseAssignmentCandidates` 的參數名稱是 `roleName`，規格的輸入是 `role`，`run` 步驟執行不了；它的院區不符範例因此走 HTTP。這件事記進草稿 99 的範圍。
+- **與既有裁決的關係**：D-103（每條規則要有範例或列在 `not_covered`）管查詢自己的規則，本裁決補上共用的前置檢查；D-123、D-137 只管 `SYSTEM_ADMIN`；D-142 補過三個讀取出口。
+- **守不到的**：只檢查規格寫了的拒絕，規格本身少一條規則（E-13 那一類）看不出來；同一個代碼來自查詢自己的規則時分不出來；被拒絕的角色與別的院區的角色只有代表；命令不檢查；多角色的操作者不檢查。
+
+### Mapping
+
+- `harness-core/spec_lint.py` 與測試、`harness-core/README.md`、`specs/README.md`（`VERSION` 不變，同 D-123、D-133、D-137、D-147、D-148）
+- `specs/spec-profile.yaml`（`role_denied_code`）
+- `specs/score-sheet/examples.yaml`（10 個，新增操作者 `auditor_h1`）、`specs/review-project/examples.yaml`（3 個）、`specs/review-case/examples.yaml`（2 個）
+- `docs/harness/12-escaped-defects.md`（E-01）、草稿 `docs/harness/100-read-endpoint-authorization-examples-draft.md`

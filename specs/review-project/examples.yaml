@@ -966,6 +966,40 @@ examples:
       as: manager_h1
       input: { projectId: "${p}", name: "住院品質審查", description: "${text:256}", medicalRecordTypes: [OUTPATIENT] }
     then: { result: REJECTED, code: VALIDATION_ERROR }
+  # ---------- 每支查詢的授權範例（D-152）：角色不符、院區不符各一個；允許的角色各一個成功的 ----------
+
+  - name: rejects_project_detail_from_another_hospital
+    basis: [RP-G-03]
+    given:
+      - use: draft_project
+    when:
+      run: GetReviewProjectDetail
+      as: manager_h2
+      input: { projectId: "${p}" }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: auditor_reads_the_project_detail
+    basis: [RP-G-01]
+    given:
+      - use: active_project
+    when:
+      run: GetReviewProjectDetail
+      as: auditor_h1
+      input: { projectId: "${p}" }
+    then:
+      result: SUCCESS
+      output: { projectId: "${p}", hospitalId: H-01, status: ACTIVE }
+
+  - name: auditor_lists_the_own_hospital_projects
+    basis: [RP-G-01, RP-LST-01]
+    given:
+      - use: draft_project
+    when:
+      run: ListReviewProjects
+      as: auditor_h1
+    then:
+      result: SUCCESS
+      output: { items: [{ projectId: "${p}", hospitalId: H-01 }] }
 
 not_covered:
   - rules: [RP-BND-03]
