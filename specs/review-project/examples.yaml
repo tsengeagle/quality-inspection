@@ -1001,6 +1001,50 @@ examples:
       result: SUCCESS
       output: { items: [{ projectId: "${p}", hospitalId: H-01 }] }
 
+  # ---------- 命令的授權拒絕（D-156）：每支命令的每一條授權前置檢查各一個 ----------
+
+  - name: rejects_update_review_project_draft_by_an_actor_without_the_role
+    basis: [RP-G-01]
+    given: [{ use: draft_project }]
+    when: { run: UpdateReviewProjectDraft, as: reviewer_h1, input: { projectId: "${p}", name: "改名", medicalRecordTypes: [OUTPATIENT] } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_publish_review_project_version_by_an_actor_without_the_role
+    basis: [RP-G-01]
+    given: [{ use: bound_project }]
+    when: { run: PublishReviewProjectVersion, as: reviewer_h1, input: { projectId: "${p}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_publish_review_project_version_across_hospitals
+    basis: [RP-G-03]
+    given: [{ use: bound_project }]
+    when: { run: PublishReviewProjectVersion, as: manager_h2, input: { projectId: "${p}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_activate_review_project_by_an_actor_without_the_role
+    basis: [RP-G-01]
+    given: [{ use: published_project }]
+    when: { run: ActivateReviewProject, as: reviewer_h1, input: { projectId: "${p}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_activate_review_project_across_hospitals
+    basis: [RP-G-03]
+    given: [{ use: published_project }]
+    when: { run: ActivateReviewProject, as: manager_h2, input: { projectId: "${p}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_deactivate_review_project_by_an_actor_without_the_role
+    basis: [RP-G-01]
+    given: [{ use: active_project }]
+    when: { run: DeactivateReviewProject, as: reviewer_h1, input: { projectId: "${p}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_deactivate_review_project_across_hospitals
+    basis: [RP-G-03]
+    given: [{ use: active_project }]
+    when: { run: DeactivateReviewProject, as: manager_h2, input: { projectId: "${p}" } }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
 not_covered:
   - kind: unreachable
     rules: [RP-BND-03]

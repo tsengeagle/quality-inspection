@@ -234,7 +234,9 @@ EXAMPLES_SCHEMA_V2 = _map({
         "matrix": _map({"columns": _list("str"), "key": _list("str"), "rows": _list(_list("any"))}),
         "given": _list(STEP_V2), "when": STEP_V2, "then": _map(THEN_FIELDS), "observe": _list(OBSERVE_STEP_V2),
     })),
-    "not_covered": _list(_map({"rules": _list("str"), "item": "str", "reason": "str", "kind": "str"})),
+    # D-156：usecases 是「成功的情形到不了」的 use case，只能寫在 kind: unreachable 的項目
+    "not_covered": _list(_map({"rules": _list("str"), "item": "str", "reason": "str", "kind": "str",
+                               "usecases": _list("str")})),
 })
 FILE_SCHEMAS_V2 = {"model.yaml": MODEL_SCHEMA_V2, "usecases.yaml": USECASES_SCHEMA_V2,
                    "examples.yaml": EXAMPLES_SCHEMA_V2}
@@ -269,7 +271,7 @@ PROFILE_REQUIRED = ("actor_fields", "usecase_actor_fields", "error_categories", 
 # v2.1（D-074 第 5 點）：role_claims 選填，http 步驟需要它：範例的角色 → 請求的 api-key 裡的角色名稱
 # D-123：closed_output_roles 選填。列在這裡的角色讀得到的查詢，必須有封閉的範例
 # D-155：not_covered_kind_required 選填。寫 true 時，擋下的 v2 目錄 not_covered 每一筆都要有 kind
-# D-152：role_denied_code 選填。寫了就檢查每支查詢的授權範例；值是「角色不符」那條前置檢查的錯誤代碼
+# D-152、D-156：role_denied_code 選填。寫了就檢查每支查詢與命令的授權範例；值是「角色不符」那條前置檢查的錯誤代碼
 PROFILE_SCHEMA_V2 = _map(dict(PROFILE_SCHEMA[1], clock_start="str", local_time_zone="str",
                               role_claims=("named", "str"), closed_output_roles=_list("str"),
                               role_denied_code="str", not_covered_kind_required="bool"))
@@ -501,6 +503,7 @@ class Aggregate:
         self.needs_outcome = set()
         self.covered = set()
         self.exempt = set()      # not_covered 的 rules 列出的規則 id（D-103）
+        self.unreachable_usecases = set()   # not_covered 的 usecases：成功的情形到不了的 use case（D-156）
         self.usecases = {}
         self.error_codes = set()
         self.guards = set()
@@ -1344,6 +1347,15 @@ class Aggregate:
                     if kind == "note" and entry.get("rules"):
                         self.error(where, "kind 是 note 的項目不能有 rules：note 是說明，不對應規則；"
                                           "有規則沒有範例，要寫 gap 或 unreachable（D-155）")
+            # D-156：成功的情形到不了的 use case。只接受 unreachable 的項目，名稱要是這份規格的 use case
+            for usecase in entry.get("usecases") or [] if isinstance(entry, dict) else []:
+                where = "examples.yaml not_covered 第 %d 項" % index
+                if entry.get("kind") != "unreachable":
+                    self.error(where, "usecases 只能寫在 kind 是 unreachable 的項目（D-156）")
+                elif usecase not in self.usecases:
+                    self.error(where, "usecases 只能放這份規格的 use case 名稱，%s 不是（D-156）" % (usecase,))
+                else:
+                    self.unreachable_usecases.add(usecase)
             for rule_id in entry.get("rules") or [] if isinstance(entry, dict) else []:
                 if rule_id not in all_ids:
                     self.error("examples.yaml not_covered 第 %d 項" % index,
@@ -1691,13 +1703,15 @@ def conflict_markers(repo):
     return scanned, source, found
 
 
-def check_query_authorization(aggregates, role_denied_code, all_roles, exempt):
-    """D-152：每支查詢的授權範例。範圍是擋下的 v2 目錄；範例可以寫在任何一個擋下的目錄。
+def check_usecase_authorization(aggregates, role_denied_code, all_roles, exempt):
+    """D-152（查詢）、D-156（命令）：每支 use case 的授權範例。範圍是擋下的 v2 目錄；範例可以寫在任何一個擋下的目錄。
 
-    一、查詢的 guards 裡，錯誤代碼屬於 denied 分類的每一條，要有一個範例是「這支查詢被這個代碼拒絕」。
-        角色不符那一條（role_denied_code），在 actor.roles 已經列了全部角色的查詢上寫不出範例，略過。
-    二、actor.roles 的每個角色，要有一個範例是只有這個角色的操作者成功執行這支查詢。
-        這支查詢有結果是 SUCCESS 的規則、而且全部列在 not_covered 時（成功的情形寫不出範例），略過。
+    一、use case 的 guards 裡，錯誤代碼屬於 denied 分類的每一條，要有一個範例是「這支 use case 被這個代碼拒絕」。
+        角色不符那一條（role_denied_code），在 actor.roles 已經列了全部角色的 use case 上寫不出範例，略過。
+    二、actor.roles 的每個角色，要有一個範例是只有這個角色的操作者成功執行這支 use case。略過的情形：
+        有結果是 SUCCESS 的規則、而且全部列在 not_covered 的 rules；
+        或這支 use case 列在 not_covered 的 usecases（成功的情形到不了，D-156）。
+        列為到不了、卻有成功的範例，是過期的登記，擋下。
     """
     strict = [agg for agg in aggregates if not agg.lenient]
     runs = [run for agg in strict for run in agg.runs]
@@ -1710,7 +1724,9 @@ def check_query_authorization(aggregates, role_denied_code, all_roles, exempt):
         guard_codes = {g.get("id"): (g.get("outcome") or {}).get("code") for g in doc.get("guards") or []
                        if isinstance(g, dict) and isinstance(g.get("outcome"), dict)}
         for name, usecase in sorted(agg.usecases.items()):
-            if usecase.get("kind") != "query":
+            # 訊息的用詞與裁決：查詢是 D-152，命令是 D-156
+            word, ruling = {"query": ("查詢", "D-152"), "command": ("命令", "D-156")}.get(usecase.get("kind"), (None, None))
+            if word is None:
                 continue
             where = "usecases.yaml %s" % name
             actor = usecase.get("actor") if isinstance(usecase.get("actor"), dict) else {}
@@ -1724,8 +1740,14 @@ def check_query_authorization(aggregates, role_denied_code, all_roles, exempt):
                 if code == role_denied_code and all_roles and set(all_roles) <= set(allowed):
                     continue
                 if not any(run[3] == "REJECTED" and run[4] == code for run in mine):
-                    agg.error(where, "沒有範例是這支查詢被 %s 拒絕（%s）：授權的拒絕要逐支查詢寫範例（D-152）"
-                                     % (code, guard))
+                    agg.error(where, "沒有範例是這支%s被 %s 拒絕（%s）：授權的拒絕要逐支%s寫範例（%s）"
+                                     % (word, code, guard, word, ruling))
+            if name in agg.unreachable_usecases:
+                succeeded = sorted({run[5] for run in mine if run[3] == "SUCCESS"})
+                if succeeded:
+                    agg.error(where, "列在 not_covered 的 usecases（成功的情形到不了），卻有成功執行的範例 %s：把登記拿掉（D-156）"
+                                     % succeeded[0])
+                continue
             rules = [r for r in usecase.get("rules") or [] if isinstance(r, dict)] \
                 if isinstance(usecase.get("rules"), list) else []
             succeeding = [r.get("id") for r in rules
@@ -1734,8 +1756,8 @@ def check_query_authorization(aggregates, role_denied_code, all_roles, exempt):
                 continue
             for role in allowed:
                 if not any(run[3] == "SUCCESS" and run[2] == (role,) for run in mine):
-                    agg.error(where, "%s 可以執行這支查詢，卻沒有以只有 %s 角色的操作者成功執行的範例（D-152）"
-                                     % (role, role))
+                    agg.error(where, "%s 可以執行這支%s，卻沒有以只有 %s 角色的操作者成功執行的範例（%s）"
+                                     % (role, word, role, ruling))
 
 
 def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design_rel=None, testing_rel=None):
@@ -1822,11 +1844,11 @@ def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design
     # D-147：角色看不到的欄位，單一形狀的 HTTP 契約要允許它沒有值
     check_visible_to_http(aggregates)
     check_output_http(aggregates)
-    # D-152：每支查詢的授權範例
+    # D-152、D-156：每支查詢與命令的授權範例
     role_denied_code = ctx.profile.get("role_denied_code")
     if isinstance(role_denied_code, str):
         claims = ctx.profile.get("role_claims")
-        check_query_authorization(aggregates, role_denied_code,
+        check_usecase_authorization(aggregates, role_denied_code,
                                   sorted(claims) if isinstance(claims, dict) else [], exempt_strict)
     report, failed = [], False
     strict_count = 0

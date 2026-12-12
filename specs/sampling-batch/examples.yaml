@@ -606,6 +606,9 @@ not_covered:
       由 SamplingBatchTest 驗證（D-154 起列進律法清冊）：#negativeEligibleOrExcludedCount_shouldThrow、
       #complete_selectedExceedsEligible_shouldThrow、#completedBatch_isImmutable、#failedBatch_isImmutable、
       #markRetryOf_nonRetryMode_shouldThrow
-  - kind: note
+  - kind: unreachable
+    usecases: [RetrySamplingBatch]
     item: 重跑的成功路徑與失敗的批次
-    reason: 沒有任何行為會產生 FAILED 的批次（D-086 第 1、2 點），列在 model.yaml 的 deferred_behaviors
+    reason: >
+      沒有任何行為會產生 FAILED 的批次（D-086 第 1、2 點），列在 model.yaml 的 deferred_behaviors。
+      所以重跑沒有成功的範例；授權的拒絕與「不是 FAILED」的拒絕都有範例（D-156）

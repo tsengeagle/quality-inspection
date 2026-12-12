@@ -1704,7 +1704,7 @@ class SpecLintQueryAuthorizationTest(unittest.TestCase):
     def test_role_guard_is_skipped_when_every_role_is_allowed(self):
         passed, report = self.lint()
         self.assertFalse(passed, report)
-        self.assertNotIn("被 ROLE_DENIED 拒絕", report)
+        self.assertNotIn("這支查詢被 ROLE_DENIED 拒絕", report)   # 命令另由 D-156 檢查
 
     def test_role_guard_needs_an_example_on_this_query(self):
         """RC-G-01 有別支 use case 的範例；這支查詢自己沒有被拒絕過，仍然要擋。"""
@@ -1728,7 +1728,7 @@ class SpecLintQueryAuthorizationTest(unittest.TestCase):
 
     def test_hospital_guard_example_present_is_not_reported(self):
         passed, report = self.lint()
-        self.assertNotIn("被 HOSPITAL_SCOPE_MISMATCH 拒絕", report)
+        self.assertNotIn("這支查詢被 HOSPITAL_SCOPE_MISMATCH 拒絕", report)   # 命令另由 D-156 檢查
 
     def test_roles_are_not_required_when_every_successful_rule_is_not_covered(self):
         """成功的情形寫不出範例（規則全部列在 not_covered）時，不要求角色的成功範例。"""
@@ -1752,6 +1752,104 @@ class SpecLintQueryAuthorizationTest(unittest.TestCase):
                       "    then: { result: REJECTED, code: ROLE_DENIED }\n")
         passed, report = self.lint()
         self.assertNotIn("ListReviewCases：沒有範例是這支查詢被 ROLE_DENIED 拒絕", report)
+
+
+class SpecLintCommandAuthorizationTest(unittest.TestCase):
+    """D-156：D-152 的兩項檢查擴到命令。樣本同 SpecLintV2Test：AssignReviewCase 兩種拒絕都有範例，
+    StartInitialReview、SaveInitialReviewDraft、SubmitInitialReview 都沒有。"""
+
+    FIXTURE = SpecLintV2Test.FIXTURE
+    setUp = SpecLintQueryAuthorizationTest.setUp
+    tearDown = SpecLintV2Test.tearDown
+    write, read, change, lint, assert_blocked = (SpecLintV2Test.write, SpecLintV2Test.read, SpecLintV2Test.change,
+                                                 SpecLintV2Test.lint, SpecLintV2Test.assert_blocked)
+    EXAMPLES = SpecLintQueryAuthorizationTest.EXAMPLES
+    USECASES = SpecLintQueryAuthorizationTest.USECASES
+    AUTHORIZATION = SpecLintQueryAuthorizationTest.AUTHORIZATION
+    ACROSS_HOSPITALS = SpecLintQueryAuthorizationTest.ACROSS_HOSPITALS
+    # 一支永遠不會成功的命令：沒有任何範例成功執行它
+    NEVER_SUCCEEDS = ("  - name: RetryCase\n"
+                      "    kind: command\n"
+                      "    summary: 測試用\n"
+                      "    actor: { roles: [HOSPITAL_MANAGER] }\n"
+                      "    input:\n"
+                      "      - { name: caseId, type: id, required: true }\n"
+                      "    guards: [RC-G-01]\n"
+                      "    output:\n"
+                      "      fields:\n"
+                      "        - { name: caseId, type: id }\n\n")
+
+    def add_command_that_never_succeeds(self):
+        self.change(self.USECASES, "  - name: GetRevisionHistory\n", self.NEVER_SUCCEEDS + "  - name: GetRevisionHistory\n")
+
+    def register(self, entry):
+        self.change(self.EXAMPLES, "not_covered:\n", "not_covered:\n" + entry)
+
+    def test_not_checked_without_the_profile_key(self):
+        self.write("specs/spec-profile.yaml", PROFILE_V2 + SpecLintHttpStepTest_ROLE_CLAIMS)
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_role_guard_needs_an_example_on_this_command(self):
+        """RC-G-01 有 AssignReviewCase 的範例；開始初審自己沒有被拒絕過，仍然要擋。"""
+        self.assert_blocked("usecases.yaml StartInitialReview：沒有範例是這支命令被 ROLE_DENIED 拒絕（RC-G-01）："
+                            "授權的拒絕要逐支命令寫範例（D-156）")
+
+    def test_hospital_guard_needs_an_example_on_this_command(self):
+        self.assert_blocked("usecases.yaml StartInitialReview：沒有範例是這支命令被 HOSPITAL_SCOPE_MISMATCH 拒絕（RC-G-03）")
+
+    def test_examples_on_this_command_are_enough(self):
+        self.change(self.EXAMPLES, self.ACROSS_HOSPITALS, self.ACROSS_HOSPITALS
+                    + "\n  - name: rejects_start_by_a_manager\n"
+                      "    basis: [RC-G-01]\n"
+                      "    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]\n"
+                      "    when: { run: StartInitialReview, as: manager_h1, input: { caseId: \"${c}\" } }\n"
+                      "    then: { result: REJECTED, code: ROLE_DENIED }\n"
+                      "\n  - name: rejects_start_across_hospitals\n"
+                      "    basis: [RC-G-03]\n"
+                      "    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]\n"
+                      "    when: { run: StartInitialReview, as: manager_h2, input: { caseId: \"${c}\" } }\n"
+                      "    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }\n")
+        passed, report = self.lint()
+        self.assertNotIn("usecases.yaml StartInitialReview：沒有範例是這支命令", report)
+        self.assertIn("usecases.yaml SubmitInitialReview：沒有範例是這支命令被 ROLE_DENIED 拒絕", report)
+
+    def test_a_command_with_both_examples_is_not_reported(self):
+        passed, report = self.lint()
+        self.assertNotIn("usecases.yaml AssignReviewCase：", report)
+
+    def test_each_allowed_role_needs_a_successful_example_on_a_command(self):
+        """命令多半沒有明寫成功的規則，仍然要求成功的範例。"""
+        self.add_command_that_never_succeeds()
+        self.assert_blocked("usecases.yaml RetryCase：HOSPITAL_MANAGER 可以執行這支命令，"
+                            "卻沒有以只有 HOSPITAL_MANAGER 角色的操作者成功執行的範例（D-156）")
+
+    def test_registered_unreachable_success_is_not_required(self):
+        self.add_command_that_never_succeeds()
+        self.register("  - kind: unreachable\n    usecases: [RetryCase]\n    reason: 測試用\n")
+        passed, report = self.lint()
+        self.assertNotIn("RetryCase：HOSPITAL_MANAGER 可以執行", report)
+        # 登記只免除成功的範例，授權的拒絕照樣要有
+        self.assertIn("usecases.yaml RetryCase：沒有範例是這支命令被 ROLE_DENIED 拒絕", report)
+
+    def test_registration_must_be_unreachable(self):
+        self.add_command_that_never_succeeds()
+        self.register("  - kind: gap\n    usecases: [RetryCase]\n    reason: 測試用\n")
+        self.assert_blocked("usecases 只能寫在 kind 是 unreachable 的項目（D-156）")
+        self.assertIn("RetryCase：HOSPITAL_MANAGER 可以執行", self.lint()[1])
+
+    def test_registration_must_name_a_use_case(self):
+        self.register("  - kind: unreachable\n    usecases: [NoSuchUseCase]\n    reason: 測試用\n")
+        self.assert_blocked("usecases 只能放這份規格的 use case 名稱，NoSuchUseCase 不是（D-156）")
+
+    def test_stale_registration_is_blocked(self):
+        """列為到不了，卻有成功的範例：登記過期了。"""
+        self.register("  - kind: unreachable\n    usecases: [AssignReviewCase]\n    reason: 測試用\n")
+        self.assert_blocked("usecases.yaml AssignReviewCase：列在 not_covered 的 usecases（成功的情形到不了），卻有成功執行的範例")
+
+    def test_registration_also_works_for_a_query(self):
+        self.register("  - kind: unreachable\n    usecases: [ListReviewCases]\n    reason: 測試用\n")
+        self.assert_blocked("usecases.yaml ListReviewCases：列在 not_covered 的 usecases")
 
 
 class SpecLintHttpStepTest(unittest.TestCase):

@@ -59,7 +59,7 @@ GitLab CI 的範本尚未實作。
 
 目錄的 `http.yaml` 每個端點 `data` 第一層的欄位，要等於那支 use case 的輸出欄位表；名稱不同時端點寫 `output_names`，`data` 直接是陣列時寫 `output_from`（D-148）。規則與限制見所在專案的 `specs/README.md`。
 
-`spec-profile.yaml` 有 `role_denied_code` 時，每支查詢（`kind: query`）要有授權的範例（D-152）：`guards` 裡錯誤代碼屬於 `denied` 分類的每一條，要有一個範例是這支查詢被那個代碼拒絕；`actor.roles` 的每個角色，要有一個範例是只有那個角色的操作者成功執行。沒有寫這一項就不檢查。規則與限制見所在專案的 `specs/README.md`。
+`spec-profile.yaml` 有 `role_denied_code` 時，每支查詢與命令（`kind: query`、`kind: command`）要有授權的範例（查詢 D-152，命令 D-156）：`guards` 裡錯誤代碼屬於 `denied` 分類的每一條，要有一個範例是這支 use case 被那個代碼拒絕；`actor.roles` 的每個角色，要有一個範例是只有那個角色的操作者成功執行。成功的情形到不了的 use case，在 `examples.yaml` 的 `not_covered` 用 `kind: unreachable` 的項目的 `usecases` 登記，就不要求成功的範例。沒有寫這一項就不檢查。規則與限制見所在專案的 `specs/README.md`。
 
 `spec-profile.yaml` 有 `not_covered_kind_required: true` 時，擋下的 v2 目錄 `not_covered` 每一筆要有 `kind`（D-155）：`gap`（規則存在、範例驗不了）、`unreachable`（照規格的操作到不了）、`note`（說明，不能有 `rules`）。各類的筆數列在報告裡。寫了 `kind` 的項目不論有沒有這一項都檢查值。分類對不對不檢查。
 

@@ -42,8 +42,8 @@ role_claims:
 # 本專案是 SYSTEM_ADMIN：它只能看白名單裡的欄位（permission-matrix.md §5.1）
 closed_output_roles: [SYSTEM_ADMIN]
 
-# 查詢的授權範例（D-152）：寫了這一項，每支查詢就要有
-# （一）guards 裡每一條授權的拒絕（錯誤代碼屬於 denied 分類）各一個「這支查詢被這個代碼拒絕」的範例；
+# 查詢與命令的授權範例（D-152、D-156）：寫了這一項，每支查詢與命令就要有
+# （一）guards 裡每一條授權的拒絕（錯誤代碼屬於 denied 分類）各一個「這支 use case 被這個代碼拒絕」的範例；
 # （二）actor.roles 的每個角色各一個「只有這個角色的操作者成功執行」的範例。
 # 值是「角色不符」那條前置檢查的錯誤代碼：actor.roles 已經列了 role_claims 全部角色的查詢，這一條寫不出範例，略過
 role_denied_code: ROLE_DENIED
