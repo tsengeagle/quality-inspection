@@ -27,25 +27,38 @@ public class ListCaseAssignmentCandidatesUseCase {
         this.readerPort = readerPort;
     }
 
-    public List<AssignmentCandidateView> execute(ActorContext actor, String caseId,
-                                                 String roleName,
-                                                 String keyword) {
+    /** 規格的輸出是一個欄位 candidates（D-153 第 2 點）；HTTP 層拆成陣列。 */
+    public static final class Result {
+        private final List<AssignmentCandidateView> candidates;
+
+        public Result(List<AssignmentCandidateView> candidates) {
+            this.candidates = List.copyOf(candidates);
+        }
+
+        public List<AssignmentCandidateView> getCandidates() {
+            return candidates;
+        }
+    }
+
+    public Result execute(ActorContext actor, String caseId,
+                          String role,
+                          String keyword) {
         actor.requireRole(DomainRole.HOSPITAL_MANAGER);
 
         AssignmentCaseSnapshotView snapshot = queryPort.findAssignmentSnapshotById(caseId)
                 .orElseThrow(() -> new ResourceNotFoundException("CASE_NOT_FOUND", "ReviewCase not found: " + caseId));
 
         actor.requireHospitalScope(snapshot.getHospitalId());
-        AssignmentCandidateRole role = parseRole(roleName);
+        AssignmentCandidateRole candidateRole = parseRole(role);
 
         // D-084 第 5 點：與分派頁共用同一份可執行動作的判斷
         List<String> allowedActions = GetCaseAssignmentContextUseCase.allowedActions(snapshot);
 
-        boolean actionAllowed = isActionAllowed(role, allowedActions);
+        boolean actionAllowed = isActionAllowed(candidateRole, allowedActions);
 
-        return candidateDirectoryPort.findCandidates(snapshot.getHospitalId(), role, keyword).stream()
-                .map(entry -> toCandidateView(snapshot, role, actionAllowed, entry))
-                .collect(Collectors.toList());
+        return new Result(candidateDirectoryPort.findCandidates(snapshot.getHospitalId(), candidateRole, keyword).stream()
+                .map(entry -> toCandidateView(snapshot, candidateRole, actionAllowed, entry))
+                .collect(Collectors.toList()));
     }
 
     /** RC-ACD-05（D-088 第 13 點）：role 沒有給或不認得，在角色、載入、院區範圍的檢查之後回 BAD_REQUEST。 */

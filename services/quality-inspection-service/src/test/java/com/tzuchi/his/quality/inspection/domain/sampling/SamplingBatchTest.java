@@ -154,6 +154,33 @@ class SamplingBatchTest {
                 () -> batch.recordCandidateCount(-1, 0, 0));
     }
 
+    /** SB-INV-01：合格數與排除數也不得為負。 */
+    @Test
+    void negativeEligibleOrExcludedCount_shouldThrow() {
+        SamplingBatch batch = createBatch("b1", "p1", ExecutionMode.MANUAL);
+
+        assertThrows(DomainRuleViolationException.class,
+                () -> batch.recordCandidateCount(0, -1, 0));
+        assertThrows(DomainRuleViolationException.class,
+                () -> batch.recordCandidateCount(0, 0, -1));
+    }
+
+    /** SB-INV-02：FAILED 的批次不再改變。 */
+    @Test
+    void failedBatch_isImmutable() {
+        SamplingBatch batch = createBatch("b1", "p1", ExecutionMode.MANUAL);
+        batch.fail("test error", Instant.now());
+
+        assertThrows(DomainStateConflictException.class,
+                () -> batch.recordCandidateCount(5, 5, 0));
+        assertThrows(DomainStateConflictException.class,
+                () -> batch.selectCases(List.of(
+                        new SelectedCaseRef("C1", "H1", MedicalRecordType.OUTPATIENT)
+                )));
+        assertThrows(DomainStateConflictException.class, () -> batch.complete(Instant.now()));
+        assertEquals(BatchStatus.FAILED, batch.getStatus());
+    }
+
     @Test
     void ruleSnapshot_nullProjectVersionId_shouldThrow() {
         assertThrows(NullPointerException.class, () ->
