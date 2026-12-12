@@ -23,10 +23,11 @@ public class ScoreItemEntity {
     @Column(name = "score_type", nullable = false)
     private String scoreType;
 
-    @Column(name = "max_score", nullable = false)
+    @Column(name = "max_score", nullable = false, precision = 19, scale = 2)
     private BigDecimal maxScore;
 
-    @Column(nullable = false)
+    // D-147：權重保留四位小數（SS-INV-07），資料表由 V9 改成 number(21,4)
+    @Column(nullable = false, precision = 21, scale = 4)
     private BigDecimal weight;
 
     @Column(name = "required_rule", nullable = false)
