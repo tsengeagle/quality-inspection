@@ -1,0 +1,117 @@
+# 後端的變異測試（pitest）
+
+把程式故意改錯一小處（一個「變異」），看測試會不會變紅。變紅是「殺死」，全綠是「存活」。
+背景、第一次試跑的結果與限制見 `docs/harness/102-mutation-testing-trial-draft.md`。
+
+這套東西不在 `check` 裡，也不是閘門；跑不跑、多久跑一次由負責人決定。
+
+## 檔案
+
+| 檔案 | 用途 |
+|---|---|
+| `services/quality-inspection-service/gradle/pitest.init.gradle` | 用 Gradle 的 init script 掛上 pitest，不改 `build.gradle` |
+| `scripts/mutation/run_backend.py` | 分批執行，結果存檔，中斷後重跑會跳過已完成的批次 |
+| `scripts/mutation/merge_report.py` | 彙整各批的結果，寫出 `summary.md` 與 `survivors.tsv` |
+
+## 輪與批
+
+一「輪」是用哪些測試去殺變異：
+
+| 輪 | 測試 | 意義 |
+|---|---|---|
+| `examples` | 只有 `AcceptanceExamplesTest`（`specs/` 的範例） | 律法守不守得住 |
+| `others` | `acceptance`、`architecture` 套件以外的全部測試（單元、整合、HTTP） | 建構者的測試守不守得住 |
+| `unit` | `domain`、`application` 測試套件裡不啟動 Spring 的測試 | 幾分鐘跑完，只用來確認環境 |
+
+一「批」是被變異的範圍，依套件分：`domain`、`application-reviewcase`、`application-rest`、
+`infrastructure`、`interfaces`、`reporting`（`python3 scripts/mutation/run_backend.py --list`）。
+
+完整的一次是 2 輪 × 6 批 = 12 個批次。
+
+## 前置條件
+
+- JDK 17，`JAVA_HOME` 指向它。
+- 連得到 Gradle Plugin Portal 與 Maven Central（第一次要下載 pitest）。
+- 工作目錄是乾淨的 `main`（或你要量的那個 commit），而且 `./gradlew check` 是綠的。
+  有測試本來就紅，pitest 會直接停下來。
+- Python 3.8 以上，不需要另外裝套件。
+- 跑的時候不要同時做別的重工作；CPU 被搶，變異會被誤判成逾時（逾時算殺死，分數會虛高）。
+
+Windows 用 `py -3` 或 `python` 取代下面的 `python3`；腳本會自己改用 `gradlew.bat`。
+
+## 步驟
+
+以下都在 repo 的根目錄執行。
+
+### 1. 記下量的是哪個版本
+
+```
+git status --short        # 應該沒有輸出
+git rev-parse HEAD
+```
+
+### 2. 確認環境（幾分鐘）
+
+```
+python3 scripts/mutation/run_backend.py --rounds unit --batches domain
+```
+
+看到「完成」就代表 pitest 下載得到、跑得起來。失敗時看訊息裡那個 `.log` 的最後幾十行。
+
+### 3. 完整執行
+
+```
+python3 scripts/mutation/run_backend.py
+```
+
+- 預設是 `examples`、`others` 兩輪，全部六批，依序跑。
+- 每完成一批印一行，並把耗時記在輸出目錄的 `timings.tsv`。
+- 可以隨時中斷（Ctrl-C）。重跑同一個指令，已經有結果的批次會跳過；跑到一半的那一批會從頭來。
+- 想分天跑：`--rounds examples` 先跑一輪，或 `--batches domain,reporting` 只跑幾批。
+- 核心多、記憶體夠（每個執行緒約 2 GB）可以不指定 `--threads`，用全部核心；要留資源做別的事就指定小一點。
+
+### 4. 彙整
+
+```
+python3 scripts/mutation/merge_report.py --out services/quality-inspection-service/build/reports/mutation
+```
+
+產出在同一個目錄：
+
+| 檔案 | 內容 |
+|---|---|
+| `summary.md` | 各輪的殺死比例；每個變異「範例殺不殺得掉 × 其他測試殺不殺得掉」的四種分類，全部與依套件；拿掉授權、寫入、發事件呼叫的變異；耗時 |
+| `survivors.tsv` | 「都殺不掉」與「只有其他測試殺得掉」的逐筆清單 |
+| `<輪>__<批>.xml`、`.log` | pitest 的原始結果與執行紀錄 |
+
+輸出目錄在 `build/` 底下，不進版控。要留下來就把 `summary.md`、`survivors.tsv`、`timings.tsv`
+連同步驟 1 的 commit 一起存到別處。
+
+每一批的 HTML 報告在 `services/quality-inspection-service/build/reports/pitest-<輪>__<批>/index.html`，
+可以逐行看哪個變異存活。
+
+## 怎麼讀結果
+
+| 分類 | 意思 | 通常的處理 |
+|---|---|---|
+| 兩邊都殺得掉 | 範例與建構者的測試都守 | 不用處理 |
+| 只有範例殺得掉 | 律法有守 | 不用處理 |
+| 只有其他測試殺得掉 | 律法沒有守，現在碰巧有測試守 | 看是不是該有範例的規則（例如授權）；是的話補範例 |
+| 都殺不掉 | 沒有東西守，或是等價變異 | 逐筆判讀；先看「拿掉呼叫」的 |
+
+## 已知的限制
+
+- **等價變異**：改了之後行為其實沒變（例如拿掉一個永遠會過的檢查），沒有測試殺得掉。工具分不出來，
+  所以分數到不了 100%，也不適合設門檻。
+- **只量測試與程式的關係**。程式與規格不一致、規格少一條規則，都看不出來。
+- **逾時算殺死**。機器忙的時候分數會虛高；`summary.md` 沒有把逾時分開列，要看就查 `.xml` 裡的 `TIMED_OUT`。
+- `merge_report.py` 把位置與改法完全相同的變異合併成一筆，筆數會比 pitest 自己報的少；合併時只要有一筆殺死就算殺死。
+- `summary.md` 的「資料類別」是依類別名稱猜的。
+- `unit` 那一輪的排除名單寫死在 init script 裡（四支放在 `application` 套件的整合測試）；那裡新增整合測試時，
+  這一輪會變慢，但結果不會錯。
+
+## 實測紀錄
+
+| 日期 | 範圍 | 機器 | 結果 |
+|---|---|---|---|
+| 2026-12-11 | `unit`、`examples` 兩輪，`domain` 與 `application` | 雲端容器，4 核 | `unit` 2 分 39 秒；`examples` 三批共 119 分鐘。見草稿 102 |
