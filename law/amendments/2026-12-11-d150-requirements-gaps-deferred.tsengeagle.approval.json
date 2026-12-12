@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-11-d150-requirements-gaps-deferred",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:aefeabd39c920384b05c1d3b61a112a7662725e87a8cb9db97edc1160be4aff4",
+  "reviewed_commit": "37be5435fd7afea50f335b940c07502f32c187fa",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDr0gTGkRqfct+pNse0Ktn3UuihagrZCKMfS64L7zgSp2ZCE4aj46rL\nlV0GfVZuXPMzXqWoXtC9xflQKIeNH5sLAQAAAkU=\n-----END SSH SIGNATURE-----\n"
+}
