@@ -1109,6 +1109,21 @@ examples:
         input: { projectId: "${p}" }
         expect: { result: SUCCESS, output: { initialReviewWeight: "9.99", rereviewWeight: "0.50" } }
 
+  # 相加為 1.00，但 rereviewWeight 不大於 0（D-159）。既有的範例只有 initialReviewWeight 是 0 的情形。
+  - name: rejects_publish_when_the_rereview_weight_is_zero
+    basis: [RP-PUB-03, RP-INV-02]
+    needs: [CreateScoreSheetDraft, UpdateScoreSheetDraft, PublishScoreSheetVersion]
+    given:
+      - use: bound_project
+      - run: UpdateReviewProjectDraft
+        as: manager_h1
+        input: { projectId: "${p}", name: "門診品質審查", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5, initialReviewWeight: "1.00", rereviewWeight: "0.00" }
+    when:
+      run: PublishReviewProjectVersion
+      as: manager_h1
+      input: { projectId: "${p}" }
+    then: { result: REJECTED, code: PROJECT_VERSION_NOT_PUBLISHABLE }
+
 not_covered:
   - kind: unreachable
     rules: [RP-BND-03]
