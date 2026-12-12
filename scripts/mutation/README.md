@@ -115,3 +115,12 @@ python3 scripts/mutation/merge_report.py --out services/quality-inspection-servi
 | 日期 | 範圍 | 機器 | 結果 |
 |---|---|---|---|
 | 2026-12-11 | `unit`、`examples` 兩輪，`domain` 與 `application` | 雲端容器，4 核 | `unit` 2 分 39 秒；`examples` 三批共 119 分鐘。見草稿 102 |
+| 2026-12-12 | `examples`、`others` 兩輪，`reporting` 一批（83 個變異），用本目錄的腳本 | 雲端容器，4 核 | `examples` 2.3 分鐘、殺死 86%；`others` 3.1 分鐘、殺死 88%。整合與 HTTP 測試在 pitest 底下跑得起來；重跑時已完成的批次有跳過；彙整得到 76 筆 |
+
+其餘十個批次的 `others` 輪還沒有在任何機器跑過，耗時未知。
+
+## 常見的訊息
+
+- `Project uses Spring, but the Arcmutate Spring plugin is not present`：pitest 在推銷付費的外掛，可以忽略，不影響結果。
+- `tests failing without mutation` 之類的訊息、而且很快就結束：基準不是綠的，先讓 `./gradlew check` 通過。
+- 某一批跑很久沒有輸出：正常，pitest 只在一批結束時寫報告。看得到 Java 行程在吃 CPU 就是還在跑。
