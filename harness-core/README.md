@@ -61,6 +61,8 @@ GitLab CI 的範本尚未實作。
 
 `spec-profile.yaml` 有 `role_denied_code` 時，每支查詢（`kind: query`）要有授權的範例（D-152）：`guards` 裡錯誤代碼屬於 `denied` 分類的每一條，要有一個範例是這支查詢被那個代碼拒絕；`actor.roles` 的每個角色，要有一個範例是只有那個角色的操作者成功執行。沒有寫這一項就不檢查。規則與限制見所在專案的 `specs/README.md`。
 
+`spec-profile.yaml` 有 `not_covered_kind_required: true` 時，擋下的 v2 目錄 `not_covered` 每一筆要有 `kind`（D-155）：`gap`（規則存在、範例驗不了）、`unreachable`（照規格的操作到不了）、`note`（說明，不能有 `rules`）。各類的筆數列在報告裡。寫了 `kind` 的項目不論有沒有這一項都檢查值。分類對不對不檢查。
+
 ## 合併衝突的標記
 
 `spec_lint.py` 每次都會另外掃一次整個專案（不只規格目錄），文字檔裡留著合併衝突的標記時判定未通過，報告列出檔案與行號。

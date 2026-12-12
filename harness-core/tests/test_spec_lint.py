@@ -1608,6 +1608,56 @@ SpecLintHttpStepTest_ROLE_CLAIMS = ("role_claims: { HOSPITAL_MANAGER: hospital_m
                                    "AUDITOR: auditor, SYSTEM_ADMIN: system_admin }\n")
 
 
+class SpecLintNotCoveredKindTest(unittest.TestCase):
+    """D-155：not_covered 的分類。樣本同 SpecLintV2Test；設定檔寫了 not_covered_kind_required: true 才要求。"""
+
+    FIXTURE = SpecLintV2Test.FIXTURE
+    tearDown = SpecLintV2Test.tearDown
+    write, read, change, lint, assert_blocked = (SpecLintV2Test.write, SpecLintV2Test.read, SpecLintV2Test.change,
+                                                 SpecLintV2Test.lint, SpecLintV2Test.assert_blocked)
+    EXAMPLES = "specs/review-case/examples.yaml"
+
+    def setUp(self):
+        SpecLintV2Test.setUp(self)
+
+    def require(self):
+        self.write("specs/spec-profile.yaml", PROFILE_V2 + "not_covered_kind_required: true\n")
+
+    def add(self, entry):
+        self.change(self.EXAMPLES, "not_covered:\n", "not_covered:\n" + entry)
+
+    def test_kind_is_optional_without_the_profile_key(self):
+        self.add("  - item: 測試用\n    reason: 測試用\n")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_a_written_kind_is_checked_even_without_the_profile_key(self):
+        self.add("  - kind: hole\n    item: 測試用\n    reason: 測試用\n")
+        self.assert_blocked("kind 必須是 gap、unreachable、note 其中之一，實際是 'hole'（D-155）")
+
+    def test_every_entry_needs_a_kind_when_required(self):
+        self.require()
+        self.add("  - item: 測試用\n    reason: 測試用\n")
+        self.assert_blocked("examples.yaml not_covered 第 1 項：kind 必須是 gap、unreachable、note 其中之一，實際是 None（D-155）")
+
+    def test_a_note_cannot_carry_rules(self):
+        self.require()
+        self.add("  - kind: note\n    rules: [RC-LST-01]\n    reason: 測試用\n")
+        self.assert_blocked("kind 是 note 的項目不能有 rules")
+
+    def test_counts_are_listed_per_kind(self):
+        self.add("  - kind: gap\n    item: 甲\n    reason: 測試用\n"
+                 "  - kind: unreachable\n    item: 乙\n    reason: 測試用\n"
+                 "  - kind: gap\n    item: 丙\n    reason: 測試用\n")
+        _, report = self.lint()
+        self.assertIn("not_covered 的分類（D-155）：gap 2 筆、unreachable 1 筆、note 0 筆", report)
+
+    def test_the_profile_key_must_be_a_boolean(self):
+        self.write("specs/spec-profile.yaml", PROFILE_V2 + "not_covered_kind_required: yes please\n")
+        with self.assertRaises(lint_module.NotEvaluated):
+            self.lint()
+
+
 class SpecLintQueryAuthorizationTest(unittest.TestCase):
     """D-152：每支查詢的授權範例。樣本同 SpecLintV2Test；設定檔寫了 role_denied_code 才檢查。"""
 

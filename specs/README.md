@@ -106,7 +106,7 @@ specs/
 | `input_pending` | 這一步的輸入要等另一份規格完成才寫得出來 |
 | `expect.output` | 部分比對：只比列出的欄位，集合不比順序 |
 | `derived_from` | 轉換自哪個 `EX-` 或 `TS-`，供追溯 |
-| `not_covered` | 目前無法用範例驗證的規則與原因 |
+| `not_covered` | 沒有範例的規則或情形，與原因。每一筆有 `kind`（D-155）：`gap` 是規則存在、範例驗不了、交給範例以外的測試，只有這一類算缺口；`unreachable` 是照規格的操作到不了（前面的規則一定先擋下，或沒有任何路徑做得出來）；`note` 是說明，不對應規則，不能有 `rules` |
 
 ## 五、型別詞彙
 
@@ -135,6 +135,7 @@ specs/
 | 只列出（`spec_version: 2`，D-065） | `given`、`when` 相同、`result` 與 `code` 也相同，但其餘斷言不同的兩個範例；斷言了 `proposed` 事件的範例 |
 | 擋下（`spec_version: 2`，D-103） | 沒有任何範例涵蓋、也沒有列在任何一份 `not_covered` 的 `rules` 的規則。跨目錄的紀錄算數；只在 `item` 的文字裡提到規則 id 不算 |
 | 只列出（`spec_version: 2`，D-103） | 沒有範例、列在 `not_covered` 的 `rules` 的規則 |
+| 擋下（`spec_version: 2`，D-155） | 設定檔有 `not_covered_kind_required: true` 時：`not_covered` 的項目沒有 `kind`、`kind` 不是三種之一、`note` 帶了 `rules`。寫了 `kind` 的項目不論設定檔都檢查值。各類的筆數只列出；分類對不對靠人審 |
 | 擋下（`spec_version: 2`，D-123） | 設定檔 `closed_output_roles` 列出的角色讀得到的查詢，沒有封閉的範例（第九節「封閉的範例」） |
 | 擋下（`spec_version: 2`，D-147） | 查詢的 `visible_to` 沒有的第一層欄位，在只有一種形狀的 HTTP 契約裡不可以沒有值（第九節「角色看得到的輸出」第 5 點） |
 | 擋下（`spec_version: 2`，D-148） | HTTP 契約 `data` 第一層的欄位與 use case 的輸出欄位表不一致，又沒有用 `output_names`、`output_from` 寫出對照（第七節第 1 點） |
@@ -259,7 +260,7 @@ use case：
 | `actors` | 名稱 → 欄位依 `spec-profile.yaml` 的 `actor_fields`（第九節）；本專案是 `user`、`roles`（字串清單）、`hospital` |
 | `fixtures` | 名稱 → `steps`（步驟的清單）、`needs`（字串清單） |
 | `examples[]` | `name`、`basis`、`derived_from`、`needs`（字串清單）、`given`（步驟的清單）、`when`（步驟）、`then`、`observe`（觀察步驟的清單） |
-| `not_covered[]` | `rules`（字串清單）、`item`、`reason` |
+| `not_covered[]` | `rules`（字串清單）、`item`、`reason`；版本 2 另有 `kind`（`gap`、`unreachable`、`note`；設定檔寫 `not_covered_kind_required: true` 時必填，D-155） |
 
 - 步驟：`run`、`as`、`input`（名稱 → 任意值）、`save`（名稱 → 字串）、`use`、`input_pending`。
 - 觀察步驟：步驟的欄位，加上 `expect`：`result`、`code`、`output`（名稱 → 任意值）。

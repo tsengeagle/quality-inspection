@@ -1085,4 +1085,4 @@ examples:
       output: { versionNo: 1, published: true }
 
 not_covered:
-  - { item: "發布時的 snapshot 與 checksum（D-011）", reason: "屬於抽選與提交的規格" }
+  - { kind: note, item: "發布時的 snapshot 與 checksum（D-011）", reason: "屬於抽選與提交的規格" }

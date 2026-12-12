@@ -1002,11 +1002,13 @@ examples:
       output: { items: [{ projectId: "${p}", hospitalId: H-01 }] }
 
 not_covered:
-  - rules: [RP-BND-03]
+  - kind: unreachable
+    rules: [RP-BND-03]
     reason: >
       評分表版本 id 在發布時才產生（D-050 第 1 點），範例拿不到「尚未發布的版本 id」。
       D-094 裁決不開放改版之後，沒有任何路徑做得出來；當作防禦性的檢查保留（D-103 第 5 點）
-  - rules: [RP-BND-S1]
+  - kind: gap
+    rules: [RP-BND-S1]
     reason: >
       只驗證到一部分：binding_a_published_score_sheet_allows_publishing 只觀察到「綁定後可以發布」。
       「參照等於輸入」與「重新綁定會取代舊值」都看不到，因為專案詳情的輸出沒有評分表版本參照（D-043），

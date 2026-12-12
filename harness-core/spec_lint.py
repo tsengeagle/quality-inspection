@@ -234,7 +234,7 @@ EXAMPLES_SCHEMA_V2 = _map({
         "matrix": _map({"columns": _list("str"), "key": _list("str"), "rows": _list(_list("any"))}),
         "given": _list(STEP_V2), "when": STEP_V2, "then": _map(THEN_FIELDS), "observe": _list(OBSERVE_STEP_V2),
     })),
-    "not_covered": _list(_map({"rules": _list("str"), "item": "str", "reason": "str"})),
+    "not_covered": _list(_map({"rules": _list("str"), "item": "str", "reason": "str", "kind": "str"})),
 })
 FILE_SCHEMAS_V2 = {"model.yaml": MODEL_SCHEMA_V2, "usecases.yaml": USECASES_SCHEMA_V2,
                    "examples.yaml": EXAMPLES_SCHEMA_V2}
@@ -268,10 +268,15 @@ PROFILE_REQUIRED = ("actor_fields", "usecase_actor_fields", "error_categories", 
 # profile_version 2（D-065 第 5 點）：多兩項，一樣必填。spec_version 2 的規格需要它。
 # v2.1（D-074 第 5 點）：role_claims 選填，http 步驟需要它：範例的角色 → 請求的 api-key 裡的角色名稱
 # D-123：closed_output_roles 選填。列在這裡的角色讀得到的查詢，必須有封閉的範例
+# D-155：not_covered_kind_required 選填。寫 true 時，擋下的 v2 目錄 not_covered 每一筆都要有 kind
 # D-152：role_denied_code 選填。寫了就檢查每支查詢的授權範例；值是「角色不符」那條前置檢查的錯誤代碼
 PROFILE_SCHEMA_V2 = _map(dict(PROFILE_SCHEMA[1], clock_start="str", local_time_zone="str",
                               role_claims=("named", "str"), closed_output_roles=_list("str"),
-                              role_denied_code="str"))
+                              role_denied_code="str", not_covered_kind_required="bool"))
+# D-155：not_covered 每一筆的分類。gap 是真的缺口（規則存在，範例驗不了，交給範例以外的測試）；
+# unreachable 是照規格的操作到不了的情形（前面的規則一定先擋下，或沒有任何路徑做得出來）；
+# note 是說明，不對應任何規則。設定檔寫了 not_covered_kind_required: true 就每一筆都要寫
+NOT_COVERED_KINDS = ("gap", "unreachable", "note")
 PROFILE_REQUIRED_V2 = PROFILE_REQUIRED + ("clock_start", "local_time_zone")
 
 
@@ -1325,13 +1330,29 @@ class Aggregate:
                     self.notes.append("%s：given、when 與範例 %s 相同，斷言的內容不同" % (where, other))
             else:
                 verdicts[situation] = (name, verdict, rest)
+        kind_required = (self.ctx.profile.get("not_covered_kind_required") is True
+                         and self.version == 2 and not self.lenient)
+        kinds = {}
         for index, entry in enumerate(self.as_list("examples.yaml not_covered", doc.get("not_covered")), 1):
+            # D-155：分類。gap 才是缺口；unreachable 與 note 不算
+            if isinstance(entry, dict) and (kind_required or "kind" in entry):
+                where, kind = "examples.yaml not_covered 第 %d 項" % index, entry.get("kind")
+                if kind not in NOT_COVERED_KINDS:
+                    self.error(where, "kind 必須是 %s 其中之一，實際是 %r（D-155）" % ("、".join(NOT_COVERED_KINDS), kind))
+                else:
+                    kinds[kind] = kinds.get(kind, 0) + 1
+                    if kind == "note" and entry.get("rules"):
+                        self.error(where, "kind 是 note 的項目不能有 rules：note 是說明，不對應規則；"
+                                          "有規則沒有範例，要寫 gap 或 unreachable（D-155）")
             for rule_id in entry.get("rules") or [] if isinstance(entry, dict) else []:
                 if rule_id not in all_ids:
                     self.error("examples.yaml not_covered 第 %d 項" % index,
                                "rules 只能放規則 id，%s 不是；其他的項目寫在 item" % (rule_id,))
                 elif isinstance(rule_id, str):
                     self.exempt.add(rule_id)
+        if kinds:
+            self.notes.append("not_covered 的分類（D-155）：%s" % "、".join(
+                "%s %d 筆" % (kind, kinds.get(kind, 0)) for kind in NOT_COVERED_KINDS))
         return covered
 
     def check_distinguishable(self, doc, fixtures):
