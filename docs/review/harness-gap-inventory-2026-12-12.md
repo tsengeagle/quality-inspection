@@ -103,16 +103,17 @@
 | 順序 | 做什麼 | 要誰做 | 大小 |
 |---|---|---|---|
 | 1 | `spec-check` 列為必要檢查 | 負責人 2026-12-12 已設定 | 完成 |
-| 2 | `CODEOWNERS` 的註解；`H2OracleCompatibleDialect` 列進清冊（讀過內容，建議列入，見下） | 一張修法 PR | 小 |
+| 2 | `H2OracleCompatibleDialect` 列進清冊 | D-157（#399，2026-12-12 合併） | 完成 |
+| 2a | `CODEOWNERS` 第 1 行的註解 | 一張修法 PR | 很小 |
 | 3 | `04-definition-of-enough.md` 第 32 行 | 文件 PR | 很小 |
-| 4 | 對 Oracle 重跑 `live-run.js`（D-123～D-155） | 要有 Oracle 的環境，雲端容器做不到 | 中 |
+| 4 | 對 Oracle 重跑 `live-run.js`（D-123～D-155） | 要有 Oracle 的環境，雲端容器做不到。另見題目清單第 27 題（D-157 第 2 點：只在真的 Oracle 上驗證 schema） | 中 |
 | 5 | CI 加跑 `build:production` | 修法 PR（workflow 是律法路徑） | 小 |
 | 6 | 前端的範圍與順序（題目清單第 22 題） | 負責人先決定 | 大 |
 | 7 | 後端的靜態分析、相依套件稽核 | 立題 | 中 |
 
 第 4 項值得注意：V9、V10 兩支 migration 與 D-147、D-149 的欄位變更都是 12-06 之後才有的，目前只在 H2 上驗證過。
 
-`H2OracleCompatibleDialect`（2026-12-12 讀過內容）：它在 `src/test/`，由已是閘門的 `application-test.yml` 指定。它覆寫 `equivalentTypes`，決定 `ddl-auto: validate` 比對欄位型別時哪些型別算相同；目前只放寬數字家族。把它改成一律回傳相同，entity 與資料表的型別不符就不會再被擋下，而且不需要動任何律法路徑。所以它符合清冊「改弱它，紅燈就會消失」的條件，建議列為 gate。同目錄的 `OracleSchemaMigrationTest`、`DecimalColumnDeclarationTest` 也不在清冊，要不要一起列由負責人決定。
+`H2OracleCompatibleDialect`（2026-12-12 讀過內容）：它在 `src/test/`，由已是閘門的 `application-test.yml` 指定。它覆寫 `equivalentTypes`，決定 `ddl-auto: validate` 比對欄位型別時哪些型別算相同；目前只放寬數字家族。把它改成一律回傳相同，entity 與資料表的型別不符就不會再被擋下，而且不需要動任何律法路徑。所以它符合清冊「改弱它，紅燈就會消失」的條件。負責人 2026-12-12 裁決只列這一個檔案（D-157）；同目錄的 `OracleSchemaMigrationTest`、`DecimalColumnDeclarationTest` 不列。
 
 另外記一個偵測器的缺口（不是立法的問題）：已經發布的 migration 被修改，測試不會發現，因為測試每次都從空的 H2 建起。正式環境有 Flyway 的 checksum 擋。還沒上線前優先度很低。
 
