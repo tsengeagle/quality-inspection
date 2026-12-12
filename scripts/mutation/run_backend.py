@@ -48,6 +48,32 @@ def git(*arguments):
         return None
 
 
+def java_major():
+    """Gradle 會用的那個 java 的主版本；找不到或看不懂回 None。找法與 gradlew 相同：先 JAVA_HOME，再 PATH。"""
+    home = os.environ.get("JAVA_HOME")
+    java = os.path.join(home, "bin", "java") if home else "java"
+    try:
+        text = subprocess.run([java, "-version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.decode(errors="replace")
+    except OSError:
+        return None
+    found = re.search(r'version "(\d+)(?:\.(\d+))?', text)
+    if not found:
+        return None
+    major = int(found.group(1))
+    return int(found.group(2)) if major == 1 and found.group(2) else major   # 1.8 是 Java 8
+
+
+def check_java():
+    """這個專案的 Gradle 不支援比較新的 JDK，錯誤訊息又看不出原因，所以開跑前先擋。"""
+    major = java_major()
+    where = "JAVA_HOME（%s）" % os.environ["JAVA_HOME"] if os.environ.get("JAVA_HOME") else "PATH 上的 java"
+    if major is None:
+        sys.exit("找不到可用的 Java（看的是 %s）。需要 JDK 17，並把 JAVA_HOME 指向它。" % where)
+    if major != 17:
+        sys.exit("需要 JDK 17，現在 %s 是 JDK %d。\n"
+                 "把 JAVA_HOME 指向 JDK 17 再跑，例如 macOS：export JAVA_HOME=$(/usr/libexec/java_home -v 17)" % (where, major))
+
+
 def experiment(round_name, classes, args, init):
     """一批結果是在什麼條件下量的。續跑時拿它核對，不同就不沿用舊的結果。執行緒數不影響結果，不算在內。"""
     with open(init, "rb") as source:
@@ -98,8 +124,9 @@ def main():
                         help="單一變異的逾時：固定加上的毫秒數（預設 60000）")
     parser.add_argument("--timeout-factor", default="",
                         help="單一變異的逾時：正常耗時的倍數（預設 1.25）")
-    parser.add_argument("--out", default=os.path.join(SERVICE, "build", "reports", "mutation"),
-                        help="結果的目錄（預設在 build/ 底下，不進版控）")
+    parser.add_argument("--out", default="",
+                        help="結果的目錄（預設是 build/reports/mutation，不進版控；"
+                             "只跑 unit 那一輪時是 build/reports/mutation-check，不與正式的結果混在一起）")
     parser.add_argument("--redo", action="store_true", help="已經有結果的批次也重跑")
     parser.add_argument("--keep-going", action="store_true", help="一批失敗後繼續跑下一批")
     parser.add_argument("--list", action="store_true", help="列出批次後結束")
@@ -122,6 +149,10 @@ def main():
             sys.exit("不認得的批次：%s（可用的是 %s）" % (b, "、".join(names)))
     todo = [(r, name, classes) for r in rounds for name, classes in all_batches if not wanted or name in wanted]
 
+    if not args.out:
+        # unit 那一輪只用來確認環境；它的結果留在正式的目錄裡，彙整時會被當成一輪算進去
+        args.out = os.path.join(SERVICE, "build", "reports", "mutation-check" if rounds == ["unit"] else "mutation")
+    check_java()
     os.makedirs(args.out, exist_ok=True)
     gradlew = os.path.join(SERVICE, "gradlew.bat" if os.name == "nt" else "gradlew")
     init = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pitest.init.gradle")
