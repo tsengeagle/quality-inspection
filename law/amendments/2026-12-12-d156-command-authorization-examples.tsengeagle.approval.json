@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-12-d156-command-authorization-examples",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:71b566d3f336e4ec5348e3feb6c697f47334d4a495ca164ff9a57bfe6bf6d391",
+  "reviewed_commit": "ff426c51dfd77b5d505227992784c91faa58e7fc",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAU8y/eKODFjyKzceKnrGpM/Px3GkpkKjpgv0qHIrBeMD0Y6z0dQ+Hy\n7RLmU24RmDq4XYn08L7ZZbirP1AAfL0IAQAAAm4=\n-----END SSH SIGNATURE-----\n"
+}
