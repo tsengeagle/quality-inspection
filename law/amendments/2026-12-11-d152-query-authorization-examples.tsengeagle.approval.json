@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-11-d152-query-authorization-examples",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:563a8adf00f97e259ed29c8620db71c8715d60a6e11ea58625c1e4c9efc9887f",
+  "reviewed_commit": "8a21c3a373fd3694eb1b731e44290a478b24abf7",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBduIA/x+oQnq0v4XoGgcJ6cxyPSY7AQjH8ov6C+1jwCSYiVNnvX8h+\nwG2ijONiRl4luIjrwRnHCYk6UBjdB84CAQAAAlU=\n-----END SSH SIGNATURE-----\n"
+}
