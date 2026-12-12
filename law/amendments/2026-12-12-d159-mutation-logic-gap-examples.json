@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-12-d159-mutation-logic-gap-examples",
+  "decision": "D-159",
+  "reason": "D-159：完整變異測試「都殺不掉」的邏輯類別判讀後，沒有測試守的行為。補 13 個範例（發布時複審權重是 0、必答題只看必答的題目 3、兩個章節的評分表 6、分頁的位移 2、查不存在的評分表的章節 1），既有的複審指派範例補 reassignment: false 的斷言。全部是綠的，不用改程式；弄壞實驗逐一確認擋得住",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/"
+  ]
+}

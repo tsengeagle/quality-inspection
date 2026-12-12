@@ -1538,7 +1538,7 @@ examples:
     then:
       result: SUCCESS
       emits:
-        - { event: RereviewerAssigned, with: { caseId: "${c}", rereviewerId: u-rr1, dueAt: "2026-12-03T23:59:59Z" } }
+        - { event: RereviewerAssigned, with: { caseId: "${c}", rereviewerId: u-rr1, dueAt: "2026-12-03T23:59:59Z", reassignment: false } }
 
   - name: rejects_the_initial_reviewer_as_rereviewer
     basis: [RC-ARR-03, RC-INV-05]
@@ -5469,6 +5469,97 @@ examples:
     given: [{ use: weighted_rereview_answered }]
     when: { run: GetSubmissionDetail, as: manager_h2, input: { submissionId: "${s2}" } }
     then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  # ---------- 必答題只看 ALWAYS_REQUIRED 的題目（D-159）----------
+  # 評分表有兩題：I1 必答、I2 不是必答（two_item_sheet_case）。只答 I1 就能提交、修正。
+  # 原本沒有任何範例在「有不是必答的題目沒作答」的情況下成功，把每一題都當成必答也不會被發現。
+
+  - name: submits_the_initial_review_without_answering_an_item_that_is_not_required
+    basis: [RC-SUB-03]
+    given:
+      - use: two_item_sheet_case
+      - run: AssignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" }
+      - run: StartInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+        save: { s1: submissionId }
+      - run: SaveInitialReviewDraft
+        as: reviewer_h1
+        input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "true" }], comment: "初審評語" }
+    when: { run: SubmitInitialReview, as: reviewer_h1, input: { caseId: "${c}" } }
+    then: { result: SUCCESS }
+    observe:
+      - run: GetSubmissionDetail
+        as: reviewer_h1
+        input: { submissionId: "${s1}" }
+        expect:
+          result: SUCCESS
+          output: { stage: INITIAL, status: SUBMITTED, totalScore: "10" }
+
+  - name: revises_the_initial_review_without_answering_an_item_that_is_not_required
+    basis: [RC-RVI-08]
+    given:
+      - use: two_item_sheet_case
+      - run: AssignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" }
+      - run: StartInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+        save: { s1: submissionId }
+      - run: SaveInitialReviewDraft
+        as: reviewer_h1
+        input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "true" }], comment: "初審評語" }
+      - { run: SubmitInitialReview, as: reviewer_h1, input: { caseId: "${c}" } }
+    when: { run: ReviseInitialReview, as: reviewer_h1, input: { caseId: "${c}", submissionId: "${s1}", answers: [{ itemId: I1, answerValue: "false" }], comment: "修正初審" } }
+    then: { result: SUCCESS }
+
+  # 初審 10 分大於品質線 5：固定之後自動進複審。
+  - name: submits_the_rereview_without_answering_an_item_that_is_not_required
+    basis: [RC-SRR-09]
+    given:
+      - use: two_item_sheet_case
+      - run: AssignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" }
+      - run: StartInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+        save: { s1: submissionId }
+      - run: SaveInitialReviewDraft
+        as: reviewer_h1
+        input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "true" }], comment: "初審評語" }
+      - { run: SubmitInitialReview, as: reviewer_h1, input: { caseId: "${c}" } }
+      - { run: FixInitialReview, as: reviewer_h1, input: { caseId: "${c}", submissionId: "${s1}" } }
+      - { run: AssignRereviewer, as: manager_h1, input: { caseId: "${c}", rereviewerId: u-rr1, dueAt: "2026-12-03T23:59:59Z" } }
+      - run: StartRereview
+        as: rereviewer_h1
+        input: { caseId: "${c}" }
+        save: { s2: submissionId }
+    when: { run: SubmitRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "true" }], comment: "複審評語" } }
+    then: { result: SUCCESS }
+
+  # ---------- 分頁的位移（D-159）----------
+  # 三個案件、一頁兩筆、第二頁：只剩一筆。既有的範例是一頁一筆的第二頁，頁碼乘或除每頁筆數結果相同，分不出位移算錯。
+  - name: lists_the_second_page_of_cases_with_two_per_page
+    basis: [RC-LST-09]
+    given:
+      - use: review-project.active_project
+      - port: sampling-batch.CandidateSource.queryCandidates
+        returns:
+          - { sourceCaseKey: MR-001, hospitalId: H-01, medicalRecordType: OUTPATIENT }
+          - { sourceCaseKey: MR-002, hospitalId: H-01, medicalRecordType: OUTPATIENT }
+          - { sourceCaseKey: MR-003, hospitalId: H-01, medicalRecordType: OUTPATIENT }
+      - run: sampling-batch.ExecuteSampling
+        as: manager_h1
+        input: { projectId: "${p}" }
+        save: { b: batchId }
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", page: 1, size: 2 } }
+    then:
+      result: SUCCESS
+      output: { page: 1, size: 2, totalElements: 3, totalPages: 2, content: [{}] }
 
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
