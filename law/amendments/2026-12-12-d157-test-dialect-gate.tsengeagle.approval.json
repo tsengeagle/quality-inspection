@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-12-d157-test-dialect-gate",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:1fc862d4bbaa471e7f5b0b294184b83d1d258d5a6fc4a170c61bf6dc81af2d33",
+  "reviewed_commit": "0833f08d5b4ddced4d20e8b9b7c08f7e00168f29",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECObAs3LnjbxbKyjrzAWa9Gj3cxdrgyK+efxqHYF5lZG87mI8sPSrLD\n7AGUeV622HpCXi+LZOn34AiDKbcXhU8PAQAAAnQ=\n-----END SSH SIGNATURE-----\n"
+}
