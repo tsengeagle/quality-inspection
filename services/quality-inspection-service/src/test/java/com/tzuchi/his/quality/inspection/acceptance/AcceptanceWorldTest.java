@@ -107,6 +107,26 @@ class AcceptanceWorldTest {
         assertEquals(1, real.fetched);
     }
 
+    /** D-153：只替換宣告過的操作；同一個介面沒有宣告的方法交給原本的實作，也不能設定 returns。 */
+    @Test
+    void onlyDeclaredOperationsAreReplaced() {
+        AcceptancePorts ports = new AcceptancePorts(
+                Collections.singletonMap("Quotes", Collections.singleton("fetch")));
+        RealQuotes real = new RealQuotes();
+        QuotesPort wrapped = (QuotesPort) ports.postProcessAfterInitialization(real, "quotes");
+
+        ports.activate();
+        ports.portReturns("Quotes", "fetch", Collections.emptyList());
+        assertTrue(wrapped.fetch("A").isEmpty());
+        assertEquals(0, real.fetched);
+        IllegalStateException thrown = assertThrows(IllegalStateException.class, wrapped::refresh);
+        assertEquals("real refresh", thrown.getMessage());
+        assertTrue(ports.takeUnconfiguredCalls().isEmpty());
+        RunnerProblem problem = assertThrows(RunnerProblem.class, () -> ports.portReturns("Quotes", "refresh", null));
+        assertTrue(problem.getMessage().contains("沒有宣告操作 refresh"));
+        ports.deactivate();
+    }
+
     @Test
     void reachingAnUnconfiguredOperationFailsAndIsRecorded() {
         AcceptancePorts ports = ports();

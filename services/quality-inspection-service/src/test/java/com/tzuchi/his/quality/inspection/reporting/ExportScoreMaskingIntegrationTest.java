@@ -37,6 +37,7 @@ class ExportScoreMaskingIntegrationTest {
     @Autowired private RereviewerAssignmentHistoryJpaRepository history;
     @Autowired private InitialReviewReaderJpaRepository readers;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private com.tzuchi.his.quality.inspection.infrastructure.audit.AuditTrailJpaRepository auditTrails;
 
     @BeforeEach
     void seed() {
@@ -165,5 +166,16 @@ class ExportScoreMaskingIntegrationTest {
 
         assertThat(readers.findAll()).isEmpty();
         assertThat(cases.findById("c").orElseThrow().getVersion()).isEqualTo(before);
+    }
+
+    /** RC-RPT-13：匯出不發事件。事件都會寫成稽核紀錄，所以看稽核紀錄的筆數。 */
+    @Test
+    void exportLeavesNoAuditRecord() {
+        save("c", CaseStatus.PENDING_REREVIEW, null);
+        long before = auditTrails.count();
+
+        assertThat(exportAs("mgr", DomainRole.HOSPITAL_MANAGER)).containsKey("c");
+
+        assertThat(auditTrails.count()).isEqualTo(before);
     }
 }

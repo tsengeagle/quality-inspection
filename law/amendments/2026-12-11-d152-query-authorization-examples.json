@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-11-d152-query-authorization-examples",
+  "decision": "D-152",
+  "reason": "D-152（漏網 E-01 的偵測器）：spec_lint 加兩項檢查，由設定檔的 role_denied_code 啟用：每支查詢的每一條授權前置檢查要有「這支查詢被拒絕」的範例；actor.roles 的每個角色要有成功執行的範例。補 15 個範例（9 個拒絕、6 個 AUDITOR 的成功），全部是綠的，不用改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "harness-core/",
+    "specs/"
+  ]
+}

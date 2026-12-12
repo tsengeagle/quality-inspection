@@ -1,6 +1,6 @@
 name: spec-check
 
-# 規格格式的檢查（格式 v1，見 specs/README.md）。
+# 規格格式的檢查（格式 v1 與 v2，見 specs/README.md）。
 # specs/ 底下的 aggregate 有問題就失敗；spec-draft/ 只列出問題，不讓檢查失敗。
 on:
   pull_request:

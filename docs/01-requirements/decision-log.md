@@ -6215,3 +6215,185 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `services/quality-inspection-service/known-test-failures.txt`
 - `docs/harness/12-escaped-defects.md`（E-18）、草稿 `docs/harness/98-text-length-draft.md`
 - 後續：建構 PR（`V10`、驗證）
+
+## D-150 — 需求書列了、規格沒有也沒有延後登記的九項：登記延後
+
+### Status
+
+`accepted`（2026-12-11，負責人：「3.1 的 9 項先登記為延後處理」）
+
+### Decision
+
+1. `docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.1 節的九項，現在不做，登記在各自規格的 `deferred_behaviors`：
+   - 抽選批次：病歷來源的兩種模式（同步查詢、批次匯入；需求書 §8.2、§12.3、§6 第 11 點）；母體依專案的病歷類型篩選（§8.3）。
+   - 專案：審查週期（§8.1、§9.3、§12.1）；科別主檔（§9.2）；院區主檔（§9.1）；系統管理員維護共用參數與主檔、管理院區、帳號、角色與權限（§5.1）；同一院區可建立多個審查專案（§6 第 2 點）。
+   - 案件：系統自動分派初審醫師、自動指派複審醫師（§7.3 第 1 點、§7.4 第 2 點）；複審醫師輸入的結論與案件的最終結論（§5.4、§9.5）。
+2. 這不是裁決「將來要做」，也不是「從需求書拿掉」；需求書不改。每一項要不要做、屬不屬於本系統（院區主檔、科別主檔、帳號與權限可能由外部系統負責）、是不是有意不做（結論），留到重新考慮時逐項裁決。
+3. 「同一院區可建立多個審查專案」：程式現在允許。本裁決不立規則、不加範例，只登記規格沒有寫明。
+4. 規則、範例、HTTP 契約都不變，不用改程式。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.1 節。那九項在規格沒有規則，也沒有延後登記；延後登記是讓「沒做」看得見的唯一機制（同一份報告第六節）。
+- **事實的來源**：九項的現況照報告第 3.1 節。報告標「已核對」的是第 1、2、3、9 項，第 4～8 項報告標「沒有核對」；本裁決起草時沒有另外重查程式。
+- **與既有裁決的關係**：作法同 D-146（DDD 列了、規格與程式都沒有的屬性登記延後）。第 9 項的 `finalConclusion` 由 D-084 第 9 點移除（RC-INV-06），D-084 沒有處理需求書要不要結論。第 1、4 項與題目清單第 1 題（母體來源的介接）相關。
+- **守不到的**：延後清單是文字，沒有閘門檢查它與需求書是否一致；需求書的條目沒有編號，沒有辦法機械地追。
+
+### Mapping
+
+- `specs/sampling-batch/model.yaml`、`specs/review-project/model.yaml`、`specs/review-case/model.yaml`（`deferred_behaviors`）
+- `docs/harness/25-topic-backlog.md`
+
+## D-151 — 規格點名的三支測試與執行頁面行為範例的測試列進律法清冊
+
+### Status
+
+`accepted`（2026-12-11，負責人：「harness 缺口先從 2 開始」；第 3 點是同日另外裁決：「migrate 應該是實作的一部分」）
+
+### Decision
+
+1. **後端三支測試列為 `gate`**：`UpdatedAtContractIntegrationTest`、`EventDetailCharacterizationTest`、`RereviewSliceEventPropertiesTest`。規格的 `not_covered` 或範例註解點名由它們驗證（RC-INV-09 的不倒退與交易失敗時回復；事件 `detail` 裡範例執行器分不出來的部分；稽核 `detail` 的數字格式）。列進清冊之後，改這三個檔案要修法紀錄與核准簽章。
+2. **前端執行頁面行為範例的測試列為 `gate`**：`case-row-action-set.ui-rules.spec.ts`。它執行 `specs-ui/` 產生的範例（D-141）；清冊原本只列了轉換腳本 `tools/ui-rules/`。
+3. **`db/migration/` 不列進律法清冊**：migration 是實作的一部分，與程式放在同一個建構 PR，依據的裁決照 D-097 宣告。資料表該是什麼樣子由規格決定；資料表與規格不一致，由經過資料表讀回的範例（D-147 第 9 點）發現。D-147 第 6 點的「migration 列進律法清冊另外處理」到此結案，不另外立題。
+4. 規則、範例、程式都不變。`specs/review-case/examples.yaml` 兩處 `not_covered` 的說明原本寫這兩支測試「不是律法路徑」，跟著改。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/harness-gap-inventory-2026-12-07.md` 第三節第 2、3 項與第九節順序 2。
+- **查到的事實**（2026-12-11，`main` = `a1bd0f8`）：四個檔案都存在，都不在清冊；`specs/review-case/examples.yaml` 點名了這三支後端測試。migration 的 `V9`（D-147）、`V10`（D-149）都是在建構 PR 與程式一起進來的。
+- **代價**：建構 PR 要改這四個檔案時，得先有修法 PR。2026-11-25 之後，三支後端測試各被改過 2 次。
+- **守不到的**：`not_covered` 寫「建構者的測試」「既有的整合測試」而沒有點名的規則（同一份報告第三節第 2 項的其餘各列）仍然只靠不是律法的測試守；列進清冊只管「改了要修法」，不檢查測試的內容夠不夠；資料表與規格的型別、長度、約束仍然沒有機械比對，只有經過資料表讀回的範例（D-147 第 9 點）看得到；改寫已經套用過的 migration 沒有律法擋。
+- **與既有裁決的關係**：D-141（`specs-ui/` 與轉換腳本）、D-144（RC-INV-09）、D-147 第 6 點（migration 列進清冊另外處理；由本裁決第 3 點結案）。
+
+### Mapping
+
+- `law/manifest.txt`
+- `specs/review-case/examples.yaml`（兩處 `not_covered` 的說明文字）
+- `docs/review/harness-gap-inventory-2026-12-07.md`（起因）
+
+## D-152 — 每支查詢的授權範例：拒絕逐支寫、允許的角色各有成功的範例
+
+### Status
+
+`accepted`（2026-12-11，負責人對 `docs/harness/100-read-endpoint-authorization-examples-draft.md` 的 R-1～R-8 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 R-n）。
+
+1. **偵測器（R-1 選 A）**：`spec_lint` 加一項檢查。每支查詢的 `guards` 裡屬於授權拒絕的每一條（錯誤代碼的分類是 `denied`），要有一個範例是「這支查詢被這個代碼拒絕」。由設定檔的 `role_denied_code` 啟用。
+2. **補範例（R-2）**：補上盤點到的 9 組：評分表四支查詢的角色不符、其中兩支（章節、版本）的院區不符、稽核軌跡的角色不符、專案詳情的院區不符、分派候選人的院區不符。
+3. **觸發不了的拒絕（R-3 選 A）**：查詢的 `actor.roles` 已經列了全部角色時，「角色不符」那一條不要求範例。
+4. **允許的角色（R-4 選 A）**：`spec_lint` 再加一項：`actor.roles` 的每個角色，要有一個只有這個角色的操作者成功執行這支查詢的範例。補上 `AUDITOR` 的 6 個（專案詳情、專案列表、評分表四支查詢）。查詢的成功規則全部列在 `not_covered` 時不要求（目前只有 `ListCaseAssignmentCandidates`，等草稿 99）。
+5. **被拒絕的角色不逐一要求（R-5 選 B）**：一支查詢一個代表就算數。角色的檢查是共用的同一段判斷；記為接受的風險。
+6. **別的院區的其他角色不要求（R-6 選 B）**：理由同第 5 點。
+7. **範圍只有查詢（R-7 選 A）**：命令沒有盤點過，不在這次。
+8. **分批（R-8）**：一張修法 PR（檢查與測試、說明文件、15 個範例、E-01 的回應）。15 個範例都是綠的，沒有建構 PR。
+
+### Relationship / Evidence
+
+- **起因**：漏網 E-01 的回應「每個讀取端點都要有權限測試」一直沒有裁決；`docs/review/harness-gap-inventory-2026-12-07.md` 第九節順序 6。
+- **盤點**（草稿 100）：23 個讀取端點、53 組「端點 × 授權拒絕」，38 組有範例、1 組列在 `not_covered`、14 組兩者都沒有（實質 9 組，另 5 組觸發不了）。新的檢查在加範例之前擋下的正好是這 9 組，加上 `AUDITOR` 的 6 組。
+- **實測**（2026-12-11，本機）：補完之後驗收範例 674 個全部通過，所以這 15 個情形程式都做對了，沒有找到缺陷，不記漏網。
+- **起草時發現**：`ListCaseAssignmentCandidates` 的參數名稱是 `roleName`，規格的輸入是 `role`，`run` 步驟執行不了；它的院區不符範例因此走 HTTP。這件事記進草稿 99 的範圍。
+- **與既有裁決的關係**：D-103（每條規則要有範例或列在 `not_covered`）管查詢自己的規則，本裁決補上共用的前置檢查；D-123、D-137 只管 `SYSTEM_ADMIN`；D-142 補過三個讀取出口。
+- **守不到的**：只檢查規格寫了的拒絕，規格本身少一條規則（E-13 那一類）看不出來；同一個代碼來自查詢自己的規則時分不出來；被拒絕的角色與別的院區的角色只有代表；命令不檢查；多角色的操作者不檢查。
+
+### Mapping
+
+- `harness-core/spec_lint.py` 與測試、`harness-core/README.md`、`specs/README.md`（`VERSION` 不變，同 D-123、D-133、D-137、D-147、D-148）
+- `specs/spec-profile.yaml`（`role_denied_code`）
+- `specs/score-sheet/examples.yaml`（10 個，新增操作者 `auditor_h1`）、`specs/review-project/examples.yaml`（3 個）、`specs/review-case/examples.yaml`（2 個）
+- `docs/harness/12-escaped-defects.md`（E-01）、草稿 `docs/harness/100-read-endpoint-authorization-examples-draft.md`
+
+
+## D-153 — 分派候選人的範例：程式照規格回 `candidates`，執行器只替換宣告過的埠操作
+
+### Status
+
+`accepted`（2026-12-11，負責人對 `docs/harness/99-assignment-candidates-examples-draft.md` 的 Q-1～Q-5 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 Q-n）；第 6 點是裁決之後起草 D-152 時發現、併入本裁決的。
+
+1. **做（Q-1 選 A）**：RC-ACD-01～04 改由範例驗證，從 `specs/review-case/examples.yaml` 的 `not_covered` 移除。
+2. **最外層的清單（Q-2 選 A）**：程式照規格改。`ListCaseAssignmentCandidates` 回帶 `candidates` 欄位的物件，controller 拆成陣列；HTTP 的回應不變。執行器與路徑語法不為此修改。
+3. **人員目錄的資料（Q-3 選 A）**：範例執行器只替換 `model.yaml` 的 `ports` 列出的操作；介面上沒有列出的方法，範例期間呼叫原本的實作。`review-case` 宣告埠 `AssignmentCandidateDirectory`，只列 `findCandidates`。這改掉一條現有的語意（原本是整個介面都替換）；`sampling-batch` 的母體來源只有一個操作，不受影響。
+4. **範例（Q-4）**：6 個。RC-ACD-01 兩個（不在職不可選；在職而且允許分派時可選，後者是草稿沒有列、起草時補的正向對照）、RC-ACD-02 兩個（初審開始後不能再選初審者；還沒到複審階段不能選複審者）、RC-ACD-03 一個、RC-ACD-04 一個。
+5. **分批（Q-5）**：本修法 PR（執行器、規格、6 個範例列進已知失敗清單、`specs/README.md`）→ 建構 PR（第 2、6 點的程式，移除凍結的失敗）。
+6. **參數名稱**：`execute` 的參數 `roleName` 改名為 `role`，與規格的輸入一致。建構 PR 一起做。
+
+### Relationship / Evidence
+
+- **起因**：D-103 第 3 點說 RC-ACD-01～04 的執行器擴充「另列一題」，題目清單上沒有這一題；`docs/review/harness-gap-inventory-2026-12-07.md` 第九節順序 5。
+- **實測**（2026-12-11，本機，修法 PR 的內容）：驗收範例 680 個，失敗的正好是新增的 6 個，訊息都是「`execute` 沒有這些參數：role（現有參數：caseId、roleName、keyword）」；其餘 674 個通過，含走到 `findByUserId` 的 `GetCaseAssignmentContext` 範例與走 HTTP 的 `rejects_assignment_candidates_of_another_hospital`。執行器的自我測試 12 個通過，含新增的「沒宣告的操作呼叫原本的實作」。
+- **範例的期望值已經對過程式**（2026-12-11，本機，建構 PR 的分支）：程式照第 2、6 點改完之後，6 個範例全部通過（`./gradlew check` 2210 個測試 0 失敗），`returns` 轉成目錄項目沒有問題。再逐條把程式弄壞 5 次（不在職的判斷、允許分派的判斷、與初審者相同、讀過初審、兩個原因代碼對調），每次都有對應的範例變紅（1、2、1、1、2 個）。本修法 PR 單獨看時，6 個範例是紅的，卡在參數名稱。
+- **沒有找到缺陷**：四條規則在不是律法的測試裡都有斷言（`ListCaseAssignmentCandidatesUseCaseTest`、`ReviewCaseQueryApiTest`），不記漏網。
+- **與既有裁決的關係**：D-084、D-103（這支查詢的立法與 `not_covered`）；D-065（埠的格式；本裁決收窄「替換」的範圍，不加新的格式鍵）；D-152 第 4 點對這支查詢的豁免，在 RC-ACD-01～04 移出 `not_covered` 之後不再適用，6 個範例的操作者是 `QUALITY_MANAGER`，滿足該檢查。
+- **守不到的**：`returns` 不看呼叫的參數，關鍵字篩選、依角色與院區查詢、排序都在轉接器裡，範例驗不到；`findByUserId` 仍走空資料表的後備分支，分派頁顯示的姓名沒有範例；HTTP 的回應是陣列，走 HTTP 的範例不能對內容斷言。
+
+### Mapping
+
+- `services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/`（`AcceptancePorts`、`SpecFiles`、`AcceptanceWorldConfiguration`、`AcceptanceWorldTest`）
+- `specs/review-case/model.yaml`（`ports`）、`specs/review-case/examples.yaml`（6 個範例、`not_covered`）、`specs/README.md`
+- `services/quality-inspection-service/known-test-failures.txt`（6 行，建構 PR 移除）
+- 草稿 `docs/harness/99-assignment-candidates-examples-draft.md`
+
+## D-154 — `not_covered` 說「由測試驗證」的地方寫上測試的名稱；專門守規則的六支小測試列進律法清冊
+
+### Status
+
+`accepted`（2026-12-11，負責人對 `docs/harness/101-unnamed-guarding-tests-draft.md` 的 T-1～T-7 全部照建議裁決）
+
+### Decision
+
+1. **點名（T-1）**：`specs/*/examples.yaml` 的 `not_covered` 裡理由提到測試、卻沒有寫是哪一支的 12 筆（`review-case` 9、`review-project` 1、`sampling-batch` 2），改成寫出「類別#方法」，並寫明那支測試在不在律法清冊、斷言在哪一層。草稿盤點時是 13 筆；RC-ACD-01～04 那一筆已由 D-153 改成範例。
+2. **補測試（T-2、T-3、T-4 都選補）**：五處沒有測試的斷言由建構 PR #388 補上（依據 D-103）：RC-AUD-03、RC-RPT-13 的不發事件、SB-INV-01 的合格數與排除數為負、SB-INV-02 的 `FAILED`、「啟用中卻沒有已發布版本」的專案執行抽選。最後一項沒有對應的規則，測試照程式現況斷言（`INVALID_STATE_TRANSITION`、不建立批次、不發事件），`not_covered` 寫明。
+3. **RC-INV-06 不補測試（T-5 選 A）**：`not_covered` 改寫成「沒有測試斷言」。三個欄位已經不在模型裡；再加回來要改模型，輸出端由回應契約的封閉形狀擋。原本寫的「由單元測試與 migration 驗證」與現況不符。
+4. **列進清冊（T-6 選 B）**：專門守這些規則的小測試列為 `gate`：`ExportScoreMaskingIntegrationTest`、`AuditTrailListenerIntegrationTest`、`ListAuditTrailsSideEffectsIntegrationTest`（#388 新增）、`ScoreCalculationServiceTest`、`SamplingBatchTest`、`BindScoreSheetToProjectUseCaseTest`。草稿列的 `ListCaseAssignmentCandidatesUseCaseTest` 不列：D-153 之後 RC-ACD-01～04 由範例守。大的介面層測試類別與各 use case 的測試類別不列（常被建構 PR 改）。
+5. **順序（T-7）**：#388（建構）要先合併，本修法 PR 才合併：清冊新列的檔案有兩支是 #388 改的、一支是 #388 新增的，`not_covered` 點名的方法有六個是 #388 加的。順序反過來，#388 會變成要修法才能合併。
+
+### Relationship / Evidence
+
+- **起因**：`docs/review/harness-gap-inventory-2026-12-07.md` 第三節第 2 項、第九節順序 4。
+- **核對**（2026-12-11，本機）：點名的每一個方法，在 #388 的分支上以方法名稱逐一搜尋，都找得到。「這個斷言守得住這條規則」多數是讀程式的查證回報，沒有逐條做弄壞實驗；#388 的五處新斷言也沒有做。
+- **與既有裁決的關係**：D-151（規格點名的測試列進清冊，本裁決照同一個作法）；D-103（`not_covered` 的格式與各筆的出處）；D-153（RC-ACD-01～04 移出 `not_covered`）。
+- **守不到的**：列進清冊只管「改了要修法」，不檢查測試的內容夠不夠。沒有列進清冊的測試（指派歷史不完整的三支、RC-SUB-04、RC-STR-S4 與 RS-INV-05、RC-FIX-S7、抽選的白箱測試）被改弱或刪掉，沒有東西會發現；`not_covered` 寫的名稱也沒有程式核對它還存在。
+
+### Mapping
+
+- `specs/review-case/examples.yaml`、`specs/review-project/examples.yaml`、`specs/sampling-batch/examples.yaml`（只改 `not_covered` 的說明文字）
+- `law/manifest.txt`（六列 `gate`）
+- 草稿 `docs/harness/101-unnamed-guarding-tests-draft.md`；建構 PR #388
+
+## D-155 — `not_covered` 分成缺口、到不了、說明三類；BOOLEAN 題目補範例
+
+### Status
+
+`accepted`（2026-12-11，負責人：「同意建議，先做 E、A、B」）
+
+### Decision
+
+1. **分類**：`not_covered` 每一筆加 `kind`。
+   - `gap`：規則存在，範例驗不了，交給範例以外的測試。只有這一類算缺口。
+   - `unreachable`：照規格的操作到不了：前面的規則一定先擋下，或沒有任何路徑做得出來。規則當作防禦性的檢查保留。
+   - `note`：說明，不對應任何規則；不能有 `rules`。
+2. **檢查**：設定檔寫 `not_covered_kind_required: true` 時，`spec_lint` 對擋下的 v2 目錄要求每一筆都有 `kind`、值是三種之一、`note` 沒有 `rules`；各類的筆數列在報告裡。分類對不對不檢查，靠人審。
+3. **現有的 24 筆**：`gap` 13、`unreachable` 6、`note` 4，另 1 筆（BOOLEAN）照第 4 點改成範例。逐筆的分類見各 `examples.yaml`。
+4. **BOOLEAN 題目補範例**：`review-case` 加一個準備步驟（一題 BOOLEAN，滿分 10、權重 0.5）與三個範例：`true` 得 5、`false` 得 0、其他值被 `VALIDATION_ERROR` 拒絕。`not_covered` 的「BOOLEAN 題目的作答檢查與計分」移除。`ScoreCalculationServiceTest` 仍留在律法清冊（D-154）。
+5. **`gap` 的 13 筆怎麼縮**（執行器加觀察點、讓範例擺出指名的破損狀態）不在本裁決，等變異測試試跑的數字（草稿 102）再定。
+
+### Relationship / Evidence
+
+- **起因**：D-065 第 13 點把做不出範例的情形交給「建構者的白箱測試」，D-103 要求留下理由；#388 補的五處沒有測試的斷言全部出在 `not_covered`。但 24 筆裡有 10 筆不是缺口，混在一起時 `not_covered` 的筆數不代表缺口的大小。
+- **實測**（2026-12-11，本機）：三個 BOOLEAN 範例通過，不用改程式。弄壞實驗兩次：拿掉 BOOLEAN 的作答檢查，`rejects_a_boolean_answer_that_is_neither_true_nor_false` 變紅；把 `true`、`false` 的得分對調，另外兩個變紅。做完已還原。`spec_lint` 通過，新增的 6 個檢查的測試通過。
+- **分類的依據**：我（起草者）讀各筆的理由判斷，沒有逐筆實驗「到不了」是否真的到不了；那些理由本身來自 D-083、D-084、D-085、D-094 當時的實測或推論。
+- **與既有裁決的關係**：D-103（`not_covered` 的 `rules` 與擋下）；D-152 第 4 點的豁免看的是 `rules`，不看 `kind`，不受影響；D-154（點名測試）。
+- **守不到的**：`unreachable` 寫錯（其實到得了）不會被發現；規格之後多了一條路徑讓它到得了，也沒有東西提醒要改分類。
+
+### Mapping
+
+- `harness-core/spec_lint.py` 與測試、`harness-core/README.md`、`specs/README.md`
+- `specs/spec-profile.yaml`（`not_covered_kind_required`）
+- `specs/review-case/examples.yaml`（準備步驟 `boolean_item_case`、三個範例、`kind`）、`specs/review-project/`、`specs/sampling-batch/`、`specs/score-sheet/` 的 `examples.yaml`（`kind`）

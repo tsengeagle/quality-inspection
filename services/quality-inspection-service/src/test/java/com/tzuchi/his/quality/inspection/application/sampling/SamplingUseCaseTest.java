@@ -165,6 +165,27 @@ class SamplingUseCaseTest {
         assertThrows(DomainRuleViolationException.class, () -> executeUseCase.execute(hospitalManagerActor, "p1"));
     }
 
+    /**
+     * 啟用中卻沒有已發布版本的專案：用 use case 做不出來（啟用需要已發布），只能直接重建。
+     * 規格沒有對應的規則；這裡照程式現況斷言（specs/sampling-batch/examples.yaml 的 not_covered）。
+     */
+    @Test
+    void execute_activeProjectWithoutPublishedVersion_isRejectedAndCreatesNoBatch() {
+        ReviewProject project = ReviewProject.reconstitute("p1", "H001", "Test", null, "ss-1",
+                EnumSet.of(MedicalRecordType.OUTPATIENT),
+                com.tzuchi.his.quality.inspection.domain.project.ProjectStatus.ACTIVE, 1, false,
+                new java.math.BigDecimal("7"), new java.math.BigDecimal("0.7"), new java.math.BigDecimal("0.3"));
+        projectRepo.save(project);
+
+        com.tzuchi.his.quality.inspection.domain.common.DomainStateConflictException e = assertThrows(
+                com.tzuchi.his.quality.inspection.domain.common.DomainStateConflictException.class,
+                () -> executeUseCase.execute(hospitalManagerActor, "p1"));
+
+        assertEquals("INVALID_STATE_TRANSITION", e.getErrorCode());
+        assertTrue(batchRepo.store.isEmpty());
+        assertTrue(eventPublisher.events.isEmpty());
+    }
+
     @Test
     void execute_unknownProject_shouldThrow404() {
         com.tzuchi.his.quality.inspection.domain.common.ResourceNotFoundException e = assertThrows(

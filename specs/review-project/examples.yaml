@@ -966,15 +966,52 @@ examples:
       as: manager_h1
       input: { projectId: "${p}", name: "住院品質審查", description: "${text:256}", medicalRecordTypes: [OUTPATIENT] }
     then: { result: REJECTED, code: VALIDATION_ERROR }
+  # ---------- 每支查詢的授權範例（D-152）：角色不符、院區不符各一個；允許的角色各一個成功的 ----------
+
+  - name: rejects_project_detail_from_another_hospital
+    basis: [RP-G-03]
+    given:
+      - use: draft_project
+    when:
+      run: GetReviewProjectDetail
+      as: manager_h2
+      input: { projectId: "${p}" }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: auditor_reads_the_project_detail
+    basis: [RP-G-01]
+    given:
+      - use: active_project
+    when:
+      run: GetReviewProjectDetail
+      as: auditor_h1
+      input: { projectId: "${p}" }
+    then:
+      result: SUCCESS
+      output: { projectId: "${p}", hospitalId: H-01, status: ACTIVE }
+
+  - name: auditor_lists_the_own_hospital_projects
+    basis: [RP-G-01, RP-LST-01]
+    given:
+      - use: draft_project
+    when:
+      run: ListReviewProjects
+      as: auditor_h1
+    then:
+      result: SUCCESS
+      output: { items: [{ projectId: "${p}", hospitalId: H-01 }] }
 
 not_covered:
-  - rules: [RP-BND-03]
+  - kind: unreachable
+    rules: [RP-BND-03]
     reason: >
       評分表版本 id 在發布時才產生（D-050 第 1 點），範例拿不到「尚未發布的版本 id」。
       D-094 裁決不開放改版之後，沒有任何路徑做得出來；當作防禦性的檢查保留（D-103 第 5 點）
-  - rules: [RP-BND-S1]
+  - kind: gap
+    rules: [RP-BND-S1]
     reason: >
       只驗證到一部分：binding_a_published_score_sheet_allows_publishing 只觀察到「綁定後可以發布」。
       「參照等於輸入」與「重新綁定會取代舊值」都看不到，因為專案詳情的輸出沒有評分表版本參照（D-043），
-      綁錯版本或重新綁定時保留舊值，這組範例都抓不到。要由實作端的白箱測試驗證，
-      或等有查詢能讀到這個參照時（例如抽選使用的評分表版本）再補範例
+      綁錯版本或重新綁定時保留舊值，這組範例都抓不到。由 BindScoreSheetToProjectUseCaseTest 的兩個
+      …_RPBNDS1 方法驗證（D-154 起列進律法清冊；用記憶體的 repository）。
+      等有查詢能讀到這個參照時（例如抽選使用的評分表版本）再補範例

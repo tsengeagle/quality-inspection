@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-11-d154-not-covered-named-tests",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:b95a37c997d486189fec89840d509c796302febc1e301cf0f3c390cacfdce4b3",
+  "reviewed_commit": "ba959e1b4e762cfccd716581f198416038b99f45",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEA7jjQVRN/iuuEpmjtpAMjWJbVbhYuSBgv4N3OYSrIC3CMRD9NAxnGt\nCVT61mMfpLa6S70wqIPDWA0dfEMH7b0CAQAAAmQ=\n-----END SSH SIGNATURE-----\n"
+}

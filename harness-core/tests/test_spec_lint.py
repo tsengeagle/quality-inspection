@@ -1604,6 +1604,156 @@ class SpecLintV2Test(unittest.TestCase):
         self.assertIn("相同，result 或 code 卻不同", report)
 
 
+SpecLintHttpStepTest_ROLE_CLAIMS = ("role_claims: { HOSPITAL_MANAGER: hospital_manager, REVIEWER: reviewer, REREVIEWER: rereviewer, "
+                                   "AUDITOR: auditor, SYSTEM_ADMIN: system_admin }\n")
+
+
+class SpecLintNotCoveredKindTest(unittest.TestCase):
+    """D-155：not_covered 的分類。樣本同 SpecLintV2Test；設定檔寫了 not_covered_kind_required: true 才要求。"""
+
+    FIXTURE = SpecLintV2Test.FIXTURE
+    tearDown = SpecLintV2Test.tearDown
+    write, read, change, lint, assert_blocked = (SpecLintV2Test.write, SpecLintV2Test.read, SpecLintV2Test.change,
+                                                 SpecLintV2Test.lint, SpecLintV2Test.assert_blocked)
+    EXAMPLES = "specs/review-case/examples.yaml"
+
+    def setUp(self):
+        SpecLintV2Test.setUp(self)
+
+    def require(self):
+        self.write("specs/spec-profile.yaml", PROFILE_V2 + "not_covered_kind_required: true\n")
+
+    def add(self, entry):
+        self.change(self.EXAMPLES, "not_covered:\n", "not_covered:\n" + entry)
+
+    def test_kind_is_optional_without_the_profile_key(self):
+        self.add("  - item: 測試用\n    reason: 測試用\n")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_a_written_kind_is_checked_even_without_the_profile_key(self):
+        self.add("  - kind: hole\n    item: 測試用\n    reason: 測試用\n")
+        self.assert_blocked("kind 必須是 gap、unreachable、note 其中之一，實際是 'hole'（D-155）")
+
+    def test_every_entry_needs_a_kind_when_required(self):
+        self.require()
+        self.add("  - item: 測試用\n    reason: 測試用\n")
+        self.assert_blocked("examples.yaml not_covered 第 1 項：kind 必須是 gap、unreachable、note 其中之一，實際是 None（D-155）")
+
+    def test_a_note_cannot_carry_rules(self):
+        self.require()
+        self.add("  - kind: note\n    rules: [RC-LST-01]\n    reason: 測試用\n")
+        self.assert_blocked("kind 是 note 的項目不能有 rules")
+
+    def test_counts_are_listed_per_kind(self):
+        self.add("  - kind: gap\n    item: 甲\n    reason: 測試用\n"
+                 "  - kind: unreachable\n    item: 乙\n    reason: 測試用\n"
+                 "  - kind: gap\n    item: 丙\n    reason: 測試用\n")
+        _, report = self.lint()
+        self.assertIn("not_covered 的分類（D-155）：gap 2 筆、unreachable 1 筆、note 0 筆", report)
+
+    def test_the_profile_key_must_be_a_boolean(self):
+        self.write("specs/spec-profile.yaml", PROFILE_V2 + "not_covered_kind_required: yes please\n")
+        with self.assertRaises(lint_module.NotEvaluated):
+            self.lint()
+
+
+class SpecLintQueryAuthorizationTest(unittest.TestCase):
+    """D-152：每支查詢的授權範例。樣本同 SpecLintV2Test；設定檔寫了 role_denied_code 才檢查。"""
+
+    FIXTURE = SpecLintV2Test.FIXTURE
+    tearDown = SpecLintV2Test.tearDown
+    write, read, change, lint, assert_blocked = (SpecLintV2Test.write, SpecLintV2Test.read, SpecLintV2Test.change,
+                                                 SpecLintV2Test.lint, SpecLintV2Test.assert_blocked)
+    EXAMPLES = "specs/review-case/examples.yaml"
+    USECASES = "specs/review-case/usecases.yaml"
+    ALL_ROLES = "actor: { roles: [HOSPITAL_MANAGER, REVIEWER, REREVIEWER, AUDITOR, SYSTEM_ADMIN] }"
+    AUTHORIZATION = PROFILE_V2 + SpecLintHttpStepTest_ROLE_CLAIMS + "role_denied_code: ROLE_DENIED\n"
+    ACROSS_HOSPITALS = ("  - name: rejects_history_across_hospitals\n"
+                        "    basis: [RC-G-03]\n"
+                        "    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]\n"
+                        "    when: { run: GetRevisionHistory, as: manager_h2, input: { caseId: \"${c}\" } }\n"
+                        "    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }\n")
+
+    def setUp(self):
+        SpecLintV2Test.setUp(self)
+        self.write("specs/spec-profile.yaml", self.AUTHORIZATION)
+
+    def only_managers(self, usecase):
+        """把一支查詢改成只有管理者能執行：角色的成功範例只剩管理者要有，其餘案例只看拒絕。"""
+        self.change(self.USECASES, "  - name: %s\n" % usecase, "  - name: %s#\n" % usecase)
+        head, _, tail = self.read(self.USECASES).partition("  - name: %s#\n" % usecase)
+        self.write(self.USECASES, head + "  - name: %s\n" % usecase
+                   + tail.replace(self.ALL_ROLES, "actor: { roles: [HOSPITAL_MANAGER] }", 1))
+
+    def test_not_checked_without_the_profile_key(self):
+        self.write("specs/spec-profile.yaml", PROFILE_V2 + SpecLintHttpStepTest_ROLE_CLAIMS)
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+
+    def test_role_denied_code_must_be_text(self):
+        self.write("specs/spec-profile.yaml",
+                   PROFILE_V2 + SpecLintHttpStepTest_ROLE_CLAIMS + "role_denied_code: [ROLE_DENIED]\n")
+        with self.assertRaises(lint_module.NotEvaluated):
+            self.lint()
+
+    def test_each_allowed_role_needs_a_successful_example(self):
+        self.assert_blocked("usecases.yaml ListReviewCases：REVIEWER 可以執行這支查詢，"
+                            "卻沒有以只有 REVIEWER 角色的操作者成功執行的範例（D-152）")
+
+    def test_role_guard_is_skipped_when_every_role_is_allowed(self):
+        passed, report = self.lint()
+        self.assertFalse(passed, report)
+        self.assertNotIn("被 ROLE_DENIED 拒絕", report)
+
+    def test_role_guard_needs_an_example_on_this_query(self):
+        """RC-G-01 有別支 use case 的範例；這支查詢自己沒有被拒絕過，仍然要擋。"""
+        self.only_managers("ListReviewCases")
+        self.assert_blocked("usecases.yaml ListReviewCases：沒有範例是這支查詢被 ROLE_DENIED 拒絕（RC-G-01）")
+
+    def test_role_guard_example_on_this_query_is_enough(self):
+        self.only_managers("ListReviewCases")
+        self.change(self.EXAMPLES, self.ACROSS_HOSPITALS, self.ACROSS_HOSPITALS
+                    + "\n  - name: rejects_listing_by_a_reviewer\n"
+                      "    basis: [RC-G-01]\n"
+                      "    when: { run: ListReviewCases, as: reviewer_h1 }\n"
+                      "    then: { result: REJECTED, code: ROLE_DENIED }\n")
+        passed, report = self.lint()
+        self.assertNotIn("ListReviewCases：沒有範例是這支查詢被 ROLE_DENIED 拒絕", report)
+
+    def test_hospital_guard_needs_an_example_on_this_query(self):
+        """E-01 的情形：院區的檢查有指派的範例，修訂歷程自己沒有。"""
+        self.change(self.EXAMPLES, self.ACROSS_HOSPITALS, "")
+        self.assert_blocked("usecases.yaml GetRevisionHistory：沒有範例是這支查詢被 HOSPITAL_SCOPE_MISMATCH 拒絕（RC-G-03）")
+
+    def test_hospital_guard_example_present_is_not_reported(self):
+        passed, report = self.lint()
+        self.assertNotIn("被 HOSPITAL_SCOPE_MISMATCH 拒絕", report)
+
+    def test_roles_are_not_required_when_every_successful_rule_is_not_covered(self):
+        """成功的情形寫不出範例（規則全部列在 not_covered）時，不要求角色的成功範例。"""
+        self.change(self.EXAMPLES, "not_covered:\n", "not_covered:\n  - rules: [RC-LST-01]\n    reason: 測試用\n")
+        passed, report = self.lint()
+        self.assertNotIn("usecases.yaml ListReviewCases：REVIEWER 可以執行", report)
+        self.assertIn("usecases.yaml GetRevisionHistory：REREVIEWER 可以執行", report)
+
+    def test_http_step_counts_for_the_endpoints_use_case(self):
+        self.only_managers("ListReviewCases")
+        self.write("specs/review-case/http.yaml",
+                   "spec_version: 2\nkind: http\naggregate: ReviewCase\nendpoints:\n"
+                   "  - usecase: ListReviewCases\n    method: GET\n    path: /review-cases\n"
+                   "    success: { status: 200, data: { content: list } }\n")
+        self.change(self.EXAMPLES, self.ACROSS_HOSPITALS, self.ACROSS_HOSPITALS
+                    + "\n  - name: rejects_listing_by_a_reviewer_over_http\n"
+                      "    basis: [RC-G-01]\n"
+                      "    when:\n"
+                      "      http: { method: GET, path: /review-cases }\n"
+                      "      as: reviewer_h1\n"
+                      "    then: { result: REJECTED, code: ROLE_DENIED }\n")
+        passed, report = self.lint()
+        self.assertNotIn("ListReviewCases：沒有範例是這支查詢被 ROLE_DENIED 拒絕", report)
+
+
 class SpecLintHttpStepTest(unittest.TestCase):
     """D-074（格式 v2.1）：when 的 http 步驟。沿用 v2 的回歸樣本，在 review-case 加一個請求端的範例再改壞。"""
 

@@ -59,6 +59,17 @@ services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspect
 services/quality-inspection-service/src/test/resources/archunit.properties                          gate
 # 驗收範例的執行器（第 4 期）：把 specs/ 的 examples.yaml 當成驗收測試執行。改弱它就能讓規格的紅燈消失
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/     gate
+# 規格點名、守著規則的測試（D-151）：規格的 not_covered 或範例註解寫明由這支測試驗證；改弱它，那條規則就沒有東西守
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/reviewcase/UpdatedAtContractIntegrationTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/EventDetailCharacterizationTest.java                     gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/RereviewSliceEventPropertiesTest.java                    gate
+# not_covered 點名、專門守那幾條規則的小測試（D-154）
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/reporting/ExportScoreMaskingIntegrationTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/infrastructure/audit/AuditTrailListenerIntegrationTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/infrastructure/audit/ListAuditTrailsSideEffectsIntegrationTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/reviewcase/ScoreCalculationServiceTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/sampling/SamplingBatchTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/project/BindScoreSheetToProjectUseCaseTest.java   gate
 
 # 閘門：會改變測試或架構規則怎麼執行的設定檔。
 # 其中幾個現在不存在；列進來是因為只要有人新增，閘門的行為就會改變（2026-11-14 盤點）。
@@ -87,6 +98,8 @@ frontends/quality-inspection-frontend/e2e/tsconfig.json       gate
 frontends/quality-inspection-frontend/tools/contract/         gate
 # 頁面行為規則（specs-ui/）的轉換腳本與它的測試（D-141）：改弱格式檢查或 --check 的比對，產生的檔案就能與規格不同步
 frontends/quality-inspection-frontend/tools/ui-rules/         gate
+# 執行頁面行為範例的測試（D-151）：讀 specs-ui/ 產生的範例逐一執行；改弱它，頁面行為規格的紅燈就會消失
+frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/components/case-row-action-set/case-row-action-set.ui-rules.spec.ts   gate
 # 凍結基線
 services/quality-inspection-service/known-test-failures.txt                         baseline
 services/quality-inspection-service/src/test/resources/archunit_store/              baseline

@@ -41,3 +41,15 @@ role_claims:
 # 以「只有這個角色」的操作者成功執行，並用 only 封閉輸出的最外層與第一層的物件欄位。
 # 本專案是 SYSTEM_ADMIN：它只能看白名單裡的欄位（permission-matrix.md §5.1）
 closed_output_roles: [SYSTEM_ADMIN]
+
+# 查詢的授權範例（D-152）：寫了這一項，每支查詢就要有
+# （一）guards 裡每一條授權的拒絕（錯誤代碼屬於 denied 分類）各一個「這支查詢被這個代碼拒絕」的範例；
+# （二）actor.roles 的每個角色各一個「只有這個角色的操作者成功執行」的範例。
+# 值是「角色不符」那條前置檢查的錯誤代碼：actor.roles 已經列了 role_claims 全部角色的查詢，這一條寫不出範例，略過
+role_denied_code: ROLE_DENIED
+
+# not_covered 的分類（D-155）：寫 true 時，每一筆都要有 kind。
+# gap：規則存在，範例驗不了，交給範例以外的測試。只有這一類算缺口。
+# unreachable：照規格的操作到不了（前面的規則一定先擋下，或沒有任何路徑做得出來）。
+# note：說明，不對應任何規則，不能有 rules。
+not_covered_kind_required: true

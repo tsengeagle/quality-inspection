@@ -173,7 +173,7 @@ public class ReviewCaseController {
                         @RequestParam(required = false) String keyword) {
                 // RC-ACD-05（D-088 第 13 點）：role 由 use case 檢查，角色、載入、院區範圍在前
                 List<AssignmentCandidateView> candidates = listCaseAssignmentCandidatesUseCase.execute(
-                                actor, caseId, role, keyword);
+                                actor, caseId, role, keyword).getCandidates();
                 return ResponseEntity.ok(ApiResponse.ok(candidates));
         }
 

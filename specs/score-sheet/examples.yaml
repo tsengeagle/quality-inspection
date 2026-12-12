@@ -9,6 +9,7 @@ actors:
   manager_h1:  { user: u-m1, roles: [HOSPITAL_MANAGER], hospital: H-01 }
   manager_h2:  { user: u-m2, roles: [HOSPITAL_MANAGER], hospital: H-02 }
   reviewer_h1: { user: u-r1, roles: [REVIEWER],         hospital: H-01 }
+  auditor_h1:  { user: u-au1, roles: [AUDITOR],         hospital: H-01 }
   admin:       { user: u-a1, roles: [SYSTEM_ADMIN],     hospital: H-09 }
 
 fixtures:
@@ -968,6 +969,120 @@ examples:
             items:
               - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: FIXED, maxScore: "20", requiredRule: CONDITIONAL, conditionExpression: "${text:256}" }
     then: { result: REJECTED, code: VALIDATION_ERROR }
+  # ---------- 每支查詢的授權範例（D-152）：角色不符、院區不符各一個；允許的角色各一個成功的 ----------
+
+  - name: rejects_detail_for_a_reviewer
+    basis: [SS-G-01]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: GetScoreSheetDetail
+      as: reviewer_h1
+      input: { scoreSheetId: "${s}" }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_list_for_a_reviewer
+    basis: [SS-G-01]
+    when:
+      run: ListScoreSheetSummaries
+      as: reviewer_h1
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_sections_for_a_reviewer
+    basis: [SS-G-01]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: GetScoreSheetSections
+      as: reviewer_h1
+      input: { scoreSheetId: "${s}" }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_version_for_a_reviewer
+    basis: [SS-G-01]
+    needs: [CreateReviewProject]
+    given:
+      - use: published_sheet
+    when:
+      run: GetScoreSheetVersion
+      as: reviewer_h1
+      input: { scoreSheetId: "${s}" }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_sections_from_another_hospital
+    basis: [SS-G-04]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: GetScoreSheetSections
+      as: manager_h2
+      input: { scoreSheetId: "${s}" }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: rejects_version_from_another_hospital
+    basis: [SS-G-04]
+    needs: [CreateReviewProject]
+    given:
+      - use: published_sheet
+    when:
+      run: GetScoreSheetVersion
+      as: manager_h2
+      input: { scoreSheetId: "${s}" }
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+
+  - name: auditor_reads_the_detail
+    basis: [SS-G-01]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: GetScoreSheetDetail
+      as: auditor_h1
+      input: { scoreSheetId: "${s}" }
+    then:
+      result: SUCCESS
+      output: { scoreSheetId: "${s}", sectionCount: 1, itemCount: 1 }
+
+  - name: auditor_lists_the_own_hospital
+    basis: [SS-G-01, SS-LST-01]
+    needs: [CreateReviewProject]
+    given:
+      - use: draft_sheet
+    when:
+      run: ListScoreSheetSummaries
+      as: auditor_h1
+    then:
+      result: SUCCESS
+      output: { items: [{ scoreSheetId: "${s}" }] }
+
+  - name: auditor_reads_the_sections
+    basis: [SS-G-01]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: GetScoreSheetSections
+      as: auditor_h1
+      input: { scoreSheetId: "${s}" }
+    then:
+      result: SUCCESS
+      output: { scoreSheetId: "${s}", "sections[sectionId=S1]": { title: 完整性 } }
+
+  - name: auditor_reads_the_version
+    basis: [SS-G-01]
+    needs: [CreateReviewProject]
+    given:
+      - use: published_sheet
+    when:
+      run: GetScoreSheetVersion
+      as: auditor_h1
+      input: { scoreSheetId: "${s}" }
+    then:
+      result: SUCCESS
+      output: { versionNo: 1, published: true }
 
 not_covered:
-  - { item: "發布時的 snapshot 與 checksum（D-011）", reason: "屬於抽選與提交的規格" }
+  - { kind: note, item: "發布時的 snapshot 與 checksum（D-011）", reason: "屬於抽選與提交的規格" }

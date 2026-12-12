@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-11-d155-not-covered-kinds",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:caba4ab8c9fb003203043d200fb390bad3f23f132dd73d0407c9c2e30f5f1422",
+  "reviewed_commit": "a4320a8c478480915c71df00e13356cb76a8ff0f",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAED3MKj971xeyivfpWTQoI2bBEsJvinkmjgp9BplV6h+YRulzCZgZTjU\nIkKCO4CRU92JAjlO9DQfk//mUV47qf8FAQAAAmc=\n-----END SSH SIGNATURE-----\n"
+}

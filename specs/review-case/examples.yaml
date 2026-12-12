@@ -234,6 +234,58 @@ fixtures:
         input: { caseId: "${c}" }
         save: { s1: submissionId }
 
+  # D-155：一個 BOOLEAN 題目（滿分 10、權重 0.5）的專案，已指派、已開始初審。true 得 10 × 0.5 = 5，false 得 0（RC-INV-08）。
+  boolean_item_case:
+    steps:
+      - run: review-project.CreateReviewProject
+        as: manager_h1
+        input: { name: "是非題計分", description: "2026 年度", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5 }
+        save: { p: projectId }
+      - run: score-sheet.CreateScoreSheetDraft
+        as: manager_h1
+        input: { projectId: "${p}" }
+        save: { s: scoreSheetId }
+      - run: score-sheet.UpdateScoreSheetDraft
+        as: manager_h1
+        input:
+          scoreSheetId: "${s}"
+          addSections:
+            - sectionId: S1
+              title: "完整性"
+              items:
+                - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: BOOLEAN, maxScore: "10", weight: "0.5", requiredRule: ALWAYS_REQUIRED }
+      - run: score-sheet.PublishScoreSheetVersion
+        as: manager_h1
+        input: { scoreSheetId: "${s}" }
+        save: { sv: scoreSheetVersionId }
+      - run: review-project.BindScoreSheetToProject
+        as: manager_h1
+        input: { projectId: "${p}", scoreSheetVersionId: "${sv}" }
+      - run: review-project.PublishReviewProjectVersion
+        as: manager_h1
+        input: { projectId: "${p}" }
+      - run: review-project.ActivateReviewProject
+        as: manager_h1
+        input: { projectId: "${p}" }
+      - port: sampling-batch.CandidateSource.queryCandidates
+        returns:
+          - { sourceCaseKey: MR-BOOL, hospitalId: H-01, medicalRecordType: OUTPATIENT }
+      - run: sampling-batch.ExecuteSampling
+        as: manager_h1
+        input: { projectId: "${p}" }
+        save: { b: batchId }
+      - run: ListReviewCases
+        as: manager_h1
+        input: { batchId: "${b}" }
+        save: { c: "content[0].caseId" }
+      - run: AssignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" }
+      - run: StartInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+        save: { s1: submissionId }
+
   low_score_fixed_case:
     steps:
       - use: low_score_completed_case
@@ -3681,6 +3733,25 @@ examples:
     when: { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "10" }] } }
     then: { result: SUCCESS, output: { totalScore: "1.23" } }
 
+  # D-155：BOOLEAN 題目的計分與作答檢查。原本列在 not_covered（範例的評分表沒有 BOOLEAN 題目）。
+  - name: a_true_boolean_answer_scores_the_weighted_full_score
+    basis: [RC-INV-08]
+    given: [{ use: boolean_item_case }]
+    when: { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "true" }] } }
+    then: { result: SUCCESS, output: { totalScore: "5" } }
+
+  - name: a_false_boolean_answer_scores_zero
+    basis: [RC-INV-08]
+    given: [{ use: boolean_item_case }]
+    when: { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "false" }] } }
+    then: { result: SUCCESS, output: { totalScore: "0" } }
+
+  - name: rejects_a_boolean_answer_that_is_neither_true_nor_false
+    basis: [RC-DRF-04, RC-INV-07]
+    given: [{ use: boolean_item_case }]
+    when: { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "yes" }] } }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
   - name: rejects_saving_an_initial_draft_with_an_unknown_item
     basis: [RC-DRF-04, RC-INV-07]
     given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
@@ -5030,53 +5101,197 @@ examples:
     given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
     when: { run: ReturnInitialReview, as: manager_h1, input: { caseId: "${c}", reason: "${text:256}" } }
     then: { result: REJECTED, code: VALIDATION_ERROR }
+  # ---------- 每支查詢的授權範例（D-152）：角色不符、院區不符各一個；允許的角色各一個成功的 ----------
+
+  - name: rejects_audit_trails_for_a_reviewer
+    basis: [RC-G-01]
+    when:
+      run: ListAuditTrails
+      as: reviewer_h1
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_assignment_candidates_of_another_hospital
+    basis: [RC-G-03]
+    given:
+      - use: case_in_PENDING_INITIAL_REVIEW
+    # 走 HTTP：這支 use case 的參數名稱（roleName）與規格的輸入（role）不同，run 步驟執行不了（草稿 99）
+    when:
+      http: { method: GET, path: "/review-cases/${c}/assignment-candidates", query: { role: REVIEWER } }
+      as: manager_h2
+    then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+  # ---------- 分派候選人（D-153）：候選人由人員目錄的埠提供，範例用 returns 設定 ----------
+
+  - name: an_inactive_candidate_is_not_selectable
+    basis: [RC-ACD-01]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-r2, displayName: 第二位初審醫師, displayLabel: 第二位初審醫師, role: REVIEWER, active: false }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-r2]": { active: false, selectable: false, blockedReason: CANDIDATE_INACTIVE }
+
+  - name: an_active_candidate_is_selectable_while_assignment_is_allowed
+    basis: [RC-ACD-01, RC-ACD-02]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-r2, displayName: 第二位初審醫師, displayLabel: 第二位初審醫師, role: REVIEWER, active: true }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-r2]": { active: true, selectable: true }
+
+  - name: reviewer_candidates_are_blocked_once_the_initial_review_started
+    basis: [RC-ACD-02]
+    given:
+      - use: case_in_INITIAL_REVIEW_IN_PROGRESS
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-r2, displayName: 第二位初審醫師, displayLabel: 第二位初審醫師, role: REVIEWER, active: true }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-r2]": { selectable: false, blockedReason: INITIAL_ASSIGNMENT_NOT_ALLOWED }
+
+  - name: rereviewer_candidates_are_blocked_before_the_rereview_stage
+    basis: [RC-ACD-02]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-rr1, displayName: 複審醫師, displayLabel: 複審醫師, role: REREVIEWER, active: true }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REREVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-rr1]": { selectable: false, blockedReason: REREVIEW_ASSIGNMENT_NOT_ALLOWED }
+
+  - name: the_initial_reviewer_is_not_selectable_as_rereviewer
+    basis: [RC-ACD-03]
+    given:
+      - use: case_in_PENDING_REREVIEW
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-r1, displayName: 初審醫師, displayLabel: 初審醫師, role: REREVIEWER, active: true }, { userId: u-rr1, displayName: 複審醫師, displayLabel: 複審醫師, role: REREVIEWER, active: true }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REREVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-r1]": { selectable: false, blockedReason: REREVIEWER_SAME_AS_REVIEWER }
+        "candidates[userId=u-rr1]": { selectable: true }
+
+  - name: a_candidate_who_read_the_initial_review_is_not_selectable_as_rereviewer
+    basis: [RC-ACD-04]
+    given:
+      - use: case_in_PENDING_REREVIEW
+      - { run: GetReviewCaseDetail, as: rr1_as_auditor_h1, input: { caseId: "${c}" } }
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-rr1, displayName: 複審醫師, displayLabel: 複審醫師, role: REREVIEWER, active: true }, { userId: u-rr2, displayName: 第二位複審醫師, displayLabel: 第二位複審醫師, role: REREVIEWER, active: true }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REREVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-rr1]": { selectable: false, blockedReason: REREVIEWER_HAS_READ_INITIAL }
+        "candidates[userId=u-rr2]": { selectable: true }
 
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
-  - item: 「複審指派歷史不完整」時的拒絕（RC-DET-03、RC-RVH-07 的後半）
-    reason: 只透過 use case 做不出指派歷史不完整的案件（要直接改資料）；由既有的整合測試驗證（D-055、D-142）
-  - rules: [RC-RVI-06, RC-RVR-07]
+  - kind: gap
+    item: 「複審指派歷史不完整」時的拒絕（RC-DET-03、RC-RVH-07 的後半）
+    reason: >
+      只透過 use case 做不出指派歷史不完整的案件（要直接改資料）（D-055、D-142）。由測試驗證（D-154）：
+      PermanentBlindReviewReadApiTest#singleRoleFullReadersWithIncompleteHistoryAreDenied_D055、
+      RereviewerHistoryReadAccessApiTest#incompleteHistory_isDeniedOnAllPaths（介面層，只斷言狀態碼 403）、
+      ReviewReadAccessPolicyTest#incompleteHistory_deniedAsUnknown（斷言代碼）。這三支不在律法清冊
+  - kind: unreachable
+    rules: [RC-RVI-06, RC-RVR-07]
     # D-085：修正過之後，舊的提交是 SUPERSEDED，先被 SUBMISSION_NOT_SUBMITTED 擋下；「已提交但不是目前有效」仍做不出來
     reason: 已被取代的提交先被 SUBMISSION_NOT_SUBMITTED 擋下，要做出「已提交但不是目前有效」的提交需要直接改資料（D-083）
-  - rules: [RC-RVR-05, RC-RDR-06, RC-SRR-06]
+  - kind: unreachable
+    rules: [RC-RVR-05, RC-RDR-06, RC-SRR-06]
     reason: >
       前一條規則（RC-RVR-02、RC-RDR-03、RC-SRR-03）已確認操作者是受指派的複審醫師；改派只在複審開始前（D-082），
       所以受派的醫師就是這份提交的醫師，做不出「受派、但不是提交者」
-  - rules: [RC-RDR-08, RC-SRR-08]
+  - kind: unreachable
+    rules: [RC-RDR-08, RC-SRR-08]
     reason: 複審草稿只有開始複審時的那一份，改派只在複審開始前，所以做不出「是草稿但不是目前有效」（D-085）。RC-CLR-07 已有範例
-  - item: 案件清單、詳情的逾期
+  - kind: note
+    item: 案件清單、詳情的逾期
     reason: 逾期只出現在儀表板與匯出的摘要（D-095 第 6 點），其他查詢沒有輸出欄位表示逾期
-  - item: 準備步驟的操作者讀過完整初審
+  - kind: note
+    item: 準備步驟的操作者讀過完整初審
     reason: 矩陣與觀察步驟裡 manager_h1、auditor_h1、reviewer_h1 的讀取會留下讀取者紀錄（D-055 第 5 點）。受派的複審醫師只有 u-rr1，它在準備步驟裡沒有讀過初審，所以不影響結果
-  - rules: [RC-ACD-01, RC-ACD-02, RC-ACD-03, RC-ACD-04]
-    reason: >
-      候選人來自人員目錄的埠（AssignmentCandidateDirectoryPort），範例執行器無法把 returns 轉成它的目錄項目，查詢的輸出又是最外層的清單，
-      路徑語法指不到。執行器的擴充另列一題（D-103 第 3 點）；在那之前由單元測試驗證（D-084）。RC-ACD-01 起草時沒有找到對應的單元測試
-  - rules: [RC-SBD-02]
+  - kind: unreachable
+    rules: [RC-SBD-02]
     reason: 通過讀取範圍的複審醫師只有目前的複審醫師與提交過複審的人；改派只在複審開始前，所以目前的複審醫師不會遇到別人已提交的複審。不在範圍內的複審醫師先被 RC-SBD-01 擋下（D-084）
-  - item: BOOLEAN 題目的作答檢查與計分（RC-INV-07、RC-INV-08 的一部分）
-    reason: 範例的評分表只有 FIXED 與 RANGE；由建構 PR 以單元測試驗證（D-085）。權重不是 1 時的四捨五入由 a_four_decimal_weight_is_used_when_scoring 涵蓋（D-147）。兩條規則的其餘部分有範例
-  - rules: [RC-SUB-04]
-    reason: 初審草稿保存時就檢查（RC-DRF-04），範例做不出不合法的初審草稿；由建構 PR 以單元測試驗證（D-085）
-  - rules: [RC-STR-S4, RS-INV-05]
+  - kind: gap
+    rules: [RC-SUB-04]
     reason: >
-      沒有任何查詢輸出提交的 basedOnScoreSheetVersionId；由建構 PR 以單元測試驗證（D-085）。
+      初審草稿保存時就檢查（RC-DRF-04），範例做不出不合法的初審草稿（D-085）。由
+      SubmitInitialReviewUseCaseTest#execute_draftWithInvalidAnswer_isRejectedBeforeRequiredItems 驗證（D-154；不在律法清冊）
+  - kind: gap
+    rules: [RC-STR-S4, RS-INV-05]
+    reason: >
+      沒有任何查詢輸出提交的 basedOnScoreSheetVersionId（D-085）。由測試驗證（D-154；都不在律法清冊）：
+      StartRereviewUseCaseTest#execute_happyPath_shouldTransitionAndCreateDraft、
+      ReviewSubmissionTest#createRevision_inheritsFieldsFromOldSubmission。多數用記憶體的 repository。
       D-101 的查詢輸出的 scoreSheetVersionId 是案件的評分表版本，不是提交的，觀察不到
-  - rules: [RC-INV-06]
-    reason: 執行器把 null 與沒有欄位視為相同，範例看不出欄位是否移除；由建構 PR 以單元測試與 migration 驗證（D-084 第 9 點）。輸出端由回應契約的封閉形狀擋多出來的欄位
-  - rules: [RC-FIX-05]
-    reason: 案件在 INITIAL_REVIEW_COMPLETED 時，初審的提交都已提交過；草稿只在 INITIAL_REVIEW_IN_PROGRESS 出現，那時固定先被 RC-FIX-03 擋下（D-085）。RC-FIX-04 已有範例
-  - rules: [RC-RPT-10]
-    reason: 複審指派歷史不完整的案件用 use case 做不出來（指派一定寫歷史）；由既有的整合測試驗證（D-087 第 12 點）
-  - rules: [RC-RPT-13, RC-AUD-03]
+  - kind: gap
+    rules: [RC-INV-06]
     reason: >
-      讀取者紀錄與案件版本沒有查詢 use case 可以觀察。RC-RPT-13 由既有的整合測試驗證（D-087 第 12 點）；
-      RC-AUD-03 有沒有對應的整合測試，D-103 起草時沒有確認
-  - item: 稽核紀錄同時間時的順序（RC-LCY-05、RC-AUD-04 的排序部分）
-    reason: 範例比對清單時不比順序（specs/README.md 第四節）；由建構 PR 的整合測試驗證（D-092 第 4 點）
-  - rules: [RC-FIX-S7]
-    reason: 沒有任何查詢輸出 initialFixedBy、initialFixedSubmissionId。固定者與被固定的提交只從稽核紀錄 INITIAL_REVIEW_FIXED 的操作者與 detail 看得到（RC-FIX-S6 有範例）；欄位本身由建構者的測試驗證（D-144）
-  - item: updatedAt 不倒退、交易失敗時回復（RC-INV-09 的一部分）
-    reason: 範例的時鐘只能往前推，做不出比原值早的寫入；交易中途失敗也做不出來。由 UpdatedAtContractIntegrationTest 驗證（建構者的測試，不是律法路徑；D-144）。推進與不推進已有範例
-  - item: 手工送複審的事件沒有 triggeredBySubmissionId、qualityThreshold（RC-SND-S2 的一部分）
-    reason: 執行器把 null 與沒有欄位視為相同，emits 的 with 也只比對列出的欄位；由 EventDetailCharacterizationTest 等建構者的測試驗證（D-144）。其餘部分有範例
+      執行器把 null 與沒有欄位視為相同，範例看不出欄位是否移除。沒有測試斷言這一條（D-154 第 3 點，接受）：
+      三個欄位已經不在模型裡，儲存端的欄位已由 V7 移除（D-084 第 9 點）；再加回來要改模型，
+      輸出端由回應契約的封閉形狀擋多出來的欄位
+  - kind: unreachable
+    rules: [RC-FIX-05]
+    reason: 案件在 INITIAL_REVIEW_COMPLETED 時，初審的提交都已提交過；草稿只在 INITIAL_REVIEW_IN_PROGRESS 出現，那時固定先被 RC-FIX-03 擋下（D-085）。RC-FIX-04 已有範例
+  - kind: gap
+    rules: [RC-RPT-10]
+    reason: >
+      複審指派歷史不完整的案件用 use case 做不出來（指派一定寫歷史）（D-087 第 12 點）。由
+      ExportScoreMaskingIntegrationTest#incompleteHistory_isMasked 驗證（D-154 起列進律法清冊）
+  - kind: gap
+    rules: [RC-RPT-13, RC-AUD-03]
+    reason: >
+      讀取者紀錄與案件版本沒有查詢 use case 可以觀察（D-087 第 12 點）。由測試驗證（D-154 起都列進律法清冊）：
+      RC-RPT-13 是 ExportScoreMaskingIntegrationTest#exportWritesNoReaderRecordsAndDoesNotBumpTheCaseVersion
+      與 #exportLeavesNoAuditRecord（不發事件，以稽核紀錄的筆數不變斷言）；
+      RC-AUD-03 是 ListAuditTrailsSideEffectsIntegrationTest#readingAuditTrailsWritesNoReaderRecordAndDoesNotBumpTheCaseVersion
+  - kind: gap
+    item: 稽核紀錄同時間時的順序（RC-LCY-05、RC-AUD-04 的排序部分）
+    reason: >
+      範例比對清單時不比順序（specs/README.md 第四節）（D-092 第 4 點）。由
+      AuditTrailListenerIntegrationTest#eventsWithTheSameOccurredAt_areOrderedByTheOrderTheyWerePublished 驗證
+      （D-154 起列進律法清冊）；斷言在查詢的轉接器這一層，不經過 use case 或介面層
+  - kind: gap
+    rules: [RC-FIX-S7]
+    reason: >
+      沒有任何查詢輸出 initialFixedBy、initialFixedSubmissionId。固定者與被固定的提交只從稽核紀錄 INITIAL_REVIEW_FIXED 的操作者與 detail 看得到（RC-FIX-S6 有範例）；欄位本身由
+      FixInitialReviewUseCaseTest#scoreAtOrBelowThreshold_recordsTheFixationAndStaysCompleted 與
+      RereviewApiTest#fixInitialReview_returnsTheFixationAndKeepsTheCaseForTheManager_D054 驗證（D-144、D-154；不在律法清冊）
+  - kind: gap
+    item: updatedAt 不倒退、交易失敗時回復（RC-INV-09 的一部分）
+    reason: 範例的時鐘只能往前推，做不出比原值早的寫入；交易中途失敗也做不出來。由 UpdatedAtContractIntegrationTest 驗證（D-144；D-151 起列進律法清冊）。推進與不推進已有範例
+  - kind: gap
+    item: 手工送複審的事件沒有 triggeredBySubmissionId、qualityThreshold（RC-SND-S2 的一部分）
+    reason: 執行器把 null 與沒有欄位視為相同，emits 的 with 也只比對列出的欄位；由 EventDetailCharacterizationTest（D-151 起列進律法清冊）等建構者的測試驗證（D-144）。其餘部分有範例

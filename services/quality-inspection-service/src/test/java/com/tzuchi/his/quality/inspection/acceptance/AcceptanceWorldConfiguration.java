@@ -21,7 +21,7 @@ public class AcceptanceWorldConfiguration {
     /** BeanPostProcessor 要在其他 bean 之前建立，所以是 static，自己讀規格宣告了哪些埠。 */
     @Bean
     public static AcceptancePorts acceptancePorts() {
-        return new AcceptancePorts(SpecFiles.fromSystemProperty().declaredPorts());
+        return new AcceptancePorts(SpecFiles.fromSystemProperty().declaredPortOperations());
     }
 
     @Bean
