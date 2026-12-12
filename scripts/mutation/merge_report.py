@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """彙整 run_backend.py 的結果：比對每個變異在各輪殺不殺得掉，寫出 summary.md 與 survivors.tsv。
 
-位置與改法完全相同的變異合併成一筆，所以筆數會比 pitest 自己報的少一些。
+一個變異的身分是：類別、方法、行號、改法、說明，加上 pitest 記的指令位置（indexes、blocks）。
+同一行可以有好幾個不同的變異，所以指令位置不能省。同一個變異出現在兩批時（分批重疊）才合併。
 """
 import argparse
 import collections
 import glob
+import json
 import os
 import re
 import sys
@@ -20,9 +22,12 @@ def load(paths):
     found = {}
     for path in paths:
         for node in ET.parse(path).getroot():
+            # 指令位置在 <indexes><index>、<blocks><block> 底下；少了它，同一行的不同變異會被併成一筆
             key = tuple(node.findtext(tag) or "" for tag in
                         ("mutatedClass", "mutatedMethod", "methodDescription", "lineNumber", "mutator",
-                         "index", "block", "description"))
+                         "description")) + (
+                ",".join(i.text or "" for i in node.findall("indexes/index")),
+                ",".join(b.text or "" for b in node.findall("blocks/block")))
             status = node.get("status")
             # 同一筆在兩批都出現時，殺死的優先
             if key not in found or status in KILLED:
@@ -79,8 +84,29 @@ def main():
 
     order = ["兩邊都殺得掉", "只有範例殺得掉", "只有其他測試殺得掉", "都殺不掉"]
     lines = ["# 變異測試彙整", "",
-             "輪：%s。算作律法的是 `%s`。變異共 %d 筆（相同位置與改法的已合併）。"
+             "輪：%s。算作律法的是 `%s`。變異共 %d 筆。"
              % ("、".join("`%s`（%d 批）" % (n, len(rounds[n])) for n in names), law or "（沒有）", len(keys)), ""]
+    # 每一批是在哪個 commit、什麼設定下量的（run_backend.py 寫的 .meta.json）
+    commits, unknown, dirty = set(), [], []
+    for paths in rounds.values():
+        for path in paths:
+            meta = path[:-len(".xml")] + ".meta.json"
+            if not os.path.exists(meta):
+                unknown.append(os.path.basename(path))
+                continue
+            with open(meta, encoding="utf-8") as source:
+                info = json.load(source)
+            commits.add(info.get("commit"))
+            if info.get("uncommitted_changes"):
+                dirty.append(os.path.basename(path))
+    if len(commits) == 1 and not unknown:
+        lines += ["量的版本：`%s`。" % next(iter(commits)), ""]
+    if len(commits) > 1:
+        lines.append("注意：各批不是在同一個 commit 量的（%s），不能放在一起比。" % "、".join(sorted(str(c) for c in commits)))
+    if unknown:
+        lines.append("注意：這幾批沒有 .meta.json，不知道是在什麼條件下量的：%s。" % "、".join(sorted(unknown)))
+    if dirty:
+        lines.append("注意：這幾批是在工作目錄有未提交的修改時量的：%s。" % "、".join(sorted(dirty)))
     missing = {n: sum(1 for k in keys if k not in results[n]) for n in names}
     for n in names:
         if missing[n]:
@@ -104,7 +130,7 @@ def main():
     removed = collections.defaultdict(collections.Counter)
     for k in keys:
         if k[4].endswith("VoidMethodCallMutator"):
-            target = k[7].replace("removed call to ", "").split("/")[-1]
+            target = k[5].replace("removed call to ", "").split("/")[-1]
             group = ("授權（ActorContext::require…）" if target.startswith("ActorContext::require")
                      else "寫入（Repository::save…）" if "Repository::save" in target
                      else "發事件（::publish）" if target.endswith("::publish") else "其他")
@@ -129,15 +155,18 @@ def main():
         out.write("\n".join(lines) + "\n")
 
     with open(os.path.join(args.out, "survivors.tsv"), "w", encoding="utf-8") as out:
-        out.write("\t".join(["category", "kind", "class", "method", "line", "mutator", "description"] + names) + "\n")
+        out.write("\t".join(["category", "kind", "class", "method", "line", "mutator", "description", "indexes"] + names) + "\n")
         for k in keys:
             c = category(k)
             if c in ("都殺不掉", "只有其他測試殺得掉"):
                 out.write("\t".join([c, "data" if is_data(k) else "logic", k[0].replace(PACKAGE, ""), k[1], k[3],
                                      k[4].split(".")[-1].replace("Mutator", ""),
-                                     k[7].replace(PACKAGE.replace(".", "/"), "")]
+                                     k[5].replace(PACKAGE.replace(".", "/"), ""), k[6]]
                                     + [results[n].get(k, "NOT_SCANNED") for n in names]) + "\n")
     print("寫出 %s 與 survivors.tsv（%d 筆變異）" % (os.path.join(args.out, "summary.md"), len(keys)))
+    for line in lines:
+        if line.startswith("注意："):
+            print(line)
     return 0
 
 
