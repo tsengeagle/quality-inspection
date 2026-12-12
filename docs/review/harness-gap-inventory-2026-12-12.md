@@ -39,8 +39,8 @@
 
 | 項目 | 現況 | 怎麼知道的 | 補法 |
 |---|---|---|---|
-| `db/migration/` 不在清冊 | 還是不在。現在有 V1～V10（12-07 時是 V1～V8） | 清冊搜尋 `db/migration` 0 筆 | 修法 PR，一列 |
-| `application.yml`、`H2OracleCompatibleDialect` 不在清冊 | 還是不在。清冊只有 `src/test/resources/` 的四個檔 | 清冊搜尋 | 同一張修法 PR |
+| `db/migration/` 不在清冊 | 還是不在。現在有 V1～V10（12-07 時是 V1～V8） | 清冊搜尋 `db/migration` 0 筆 | **不需要列入**（負責人 2026-12-12：migration 的角色等同於程式碼）。它是解法側的實作；寫錯要靠閘門發現（測試環境的 `ddl-auto: validate`、`DecimalColumnDeclarationTest`），不是靠簽章 |
+| `application.yml`、`H2OracleCompatibleDialect` 不在清冊 | 還是不在。清冊只有 `src/test/resources/` 的四個檔 | 清冊搜尋 | `application.yml` 是程式的設定，不需要列入。`H2OracleCompatibleDialect` 在 `src/test/`，由已是閘門的 `application-test.yml` 指定，可以討論；這次沒有讀它的內容 |
 | E2E 的檔案不在清冊 | 還是不在。清冊只有 `e2e/tsconfig.json`；`e2e/` 底下有 7 個 spec 檔，其中 3 個有 skip | 清冊搜尋；`find` 與搜尋 `skip`，沒有讀內容 | 要先決定 E2E 算不算律法 |
 | `.github/CODEOWNERS` 第 1 行「需要負責人核准才能合併」 | 還在；第 2 行有但書（要勾選 code owner 審查才有強制力）。ruleset 的 `require_code_owner_review` 是 false | 讀檔；讀 ruleset | 修法 PR 改註解，或開啟那個設定 |
 | `04-definition-of-enough.md` 第 32 行：驗收範例「還不能執行」 | 還在，沒有補記 | 讀檔 | 文件 PR |
@@ -103,7 +103,7 @@
 | 順序 | 做什麼 | 要誰做 | 大小 |
 |---|---|---|---|
 | 1 | `spec-check` 列為必要檢查 | 負責人 2026-12-12 已設定 | 完成 |
-| 2 | `db/migration/`、`application.yml`、`H2OracleCompatibleDialect` 列進清冊；`CODEOWNERS` 的註解 | 一張修法 PR | 小 |
+| 2 | `CODEOWNERS` 的註解；`H2OracleCompatibleDialect` 要不要列進清冊（先讀內容再決定） | 一張修法 PR | 小 |
 | 3 | `04-definition-of-enough.md` 第 32 行 | 文件 PR | 很小 |
 | 4 | 對 Oracle 重跑 `live-run.js`（D-123～D-155） | 要有 Oracle 的環境，雲端容器做不到 | 中 |
 | 5 | CI 加跑 `build:production` | 修法 PR（workflow 是律法路徑） | 小 |
@@ -111,6 +111,8 @@
 | 7 | 後端的靜態分析、相依套件稽核 | 立題 | 中 |
 
 第 4 項值得注意：V9、V10 兩支 migration 與 D-147、D-149 的欄位變更都是 12-06 之後才有的，目前只在 H2 上驗證過。
+
+另外記一個偵測器的缺口（不是立法的問題）：已經發布的 migration 被修改，測試不會發現，因為測試每次都從空的 H2 建起。正式環境有 Flyway 的 checksum 擋。還沒上線前優先度很低。
 
 ## 七、這次沒有重新核對的
 
