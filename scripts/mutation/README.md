@@ -1,0 +1,171 @@
+# 後端的變異測試（pitest）
+
+把程式故意改錯一小處（一個「變異」），看測試會不會變紅。變紅是「殺死」，全綠是「存活」。
+背景、第一次試跑的結果與限制見 `docs/harness/102-mutation-testing-trial-draft.md`。
+
+這套東西不在 `check` 裡，也不是閘門；跑不跑、多久跑一次由負責人決定。
+
+## 檔案
+
+| 檔案 | 用途 |
+|---|---|
+| `scripts/mutation/pitest.init.gradle` | 用 Gradle 的 init script 掛上 pitest，不改 `build.gradle`。刻意不放在 `services/quality-inspection-service/gradle/`：那裡是律法路徑 |
+| `scripts/mutation/run_backend.py` | 分批執行，結果存檔，中斷後重跑會跳過已完成的批次 |
+| `scripts/mutation/merge_report.py` | 彙整各批的結果，寫出 `summary.md` 與 `survivors.tsv` |
+
+## 輪與批
+
+一「輪」是用哪些測試去殺變異：
+
+| 輪 | 測試 | 意義 |
+|---|---|---|
+| `examples` | 只有 `AcceptanceExamplesTest`（`specs/` 的範例） | 律法守不守得住 |
+| `others` | `acceptance`、`architecture` 套件以外的全部測試（單元、整合、HTTP） | 建構者的測試守不守得住 |
+| `unit` | `domain`、`application` 測試套件裡不啟動 Spring 的測試 | 幾分鐘跑完，只用來確認環境 |
+
+一「批」是被變異的範圍，依套件分：`domain`、`application-reviewcase`、`application-rest`、
+`infrastructure`、`interfaces`、`reporting`（`python3 scripts/mutation/run_backend.py --list`）。
+
+完整的一次是 2 輪 × 6 批 = 12 個批次。
+
+## 前置條件
+
+- JDK 17，`JAVA_HOME` 指向它。
+- 連得到 Gradle Plugin Portal 與 Maven Central（第一次要下載 pitest）。
+- 工作目錄是乾淨的 `main`（或你要量的那個 commit），而且 `./gradlew check` 是綠的。
+  有測試本來就紅，pitest 會直接停下來。
+- Python 3.8 以上，不需要另外裝套件。
+- 跑的時候不要同時做別的重工作；CPU 被搶，變異會被誤判成逾時（逾時算殺死，分數會虛高）。
+
+Windows 用 `py -3` 或 `python` 取代下面的 `python3`；腳本會自己改用 `gradlew.bat`。
+
+## 步驟
+
+以下都在 repo 的根目錄執行。
+
+### 1. 記下量的是哪個版本
+
+```
+git status --short        # 應該沒有輸出
+git rev-parse HEAD
+```
+
+### 2. 確認環境（幾分鐘）
+
+```
+python3 scripts/mutation/run_backend.py --rounds unit --batches domain
+```
+
+看到「完成」就代表 pitest 下載得到、跑得起來。失敗時看訊息裡那個 `.log` 的最後幾十行。
+
+### 3. 完整執行
+
+```
+python3 scripts/mutation/run_backend.py
+```
+
+- 預設是 `examples`、`others` 兩輪，全部六批，依序跑。
+- 每完成一批印一行，並把耗時記在輸出目錄的 `timings.tsv`。
+- 可以隨時中斷（Ctrl-C）。重跑同一個指令，已經有結果的批次會跳過；跑到一半的那一批會從頭來。
+- 每一批的結果旁邊有一個 `<輪>__<批>.meta.json`，記下量的條件：commit、工作目錄有沒有未提交的修改、輪、被變異的範圍、
+  兩個逾時設定、init script 的雜湊。續跑前會核對；條件與上次不同（換了 commit、改了分批的 glob、改了逾時）、
+  沒有這個檔、或工作目錄有未提交的修改，腳本會停下來，不沿用舊結果。這時換一個 `--out` 目錄，或加 `--redo` 重跑。
+- 想分天跑：`--rounds examples` 先跑一輪，或 `--batches domain,reporting` 只跑幾批。
+- 核心多、記憶體夠（每個執行緒約 2 GB）可以不指定 `--threads`，用全部核心；要留資源做別的事就指定小一點。
+
+### 4. 彙整
+
+```
+python3 scripts/mutation/merge_report.py --out services/quality-inspection-service/build/reports/mutation
+```
+
+產出在同一個目錄：
+
+| 檔案 | 內容 |
+|---|---|
+| `summary.md` | 各輪的殺死比例；每個變異「範例殺不殺得掉 × 其他測試殺不殺得掉」的四種分類，全部與依套件；拿掉授權、寫入、發事件呼叫的變異；耗時 |
+| `survivors.tsv` | 「都殺不掉」與「只有其他測試殺得掉」的逐筆清單 |
+| `<輪>__<批>.xml`、`.log`、`.meta.json` | pitest 的原始結果、執行紀錄、量的條件 |
+
+輸出目錄在 `build/` 底下，不進版控。要留下來就把 `summary.md`、`survivors.tsv`、`timings.tsv`
+連同步驟 1 的 commit 一起存到別處。
+
+每一批的 HTML 報告在 `services/quality-inspection-service/build/reports/pitest-<輪>__<批>/index.html`，
+可以逐行看哪個變異存活。
+
+## 逾時與分批的調整
+
+這裡有兩種「逾時」，不要混在一起：
+
+| 種類 | 是什麼 | 怎麼調 |
+|---|---|---|
+| 單一變異的逾時 | pitest 對每個變異設的上限：那些測試正常的耗時 × 倍數 + 固定毫秒數。超過就把這個變異記為 `TIMED_OUT`（算殺死），繼續跑下一個。它的用途是擋下變異造成的無窮迴圈 | `--timeout-factor`（預設 1.25）、`--timeout-const-ms`（預設 60000） |
+| 一整批跑多久 | 沒有上限。腳本與 pitest 都不會因為一批跑太久而停下來。第一次試跑被停掉，是雲端容器對背景工作的兩小時限制，自己的機器沒有這個限制 | 不用調；想讓每一批短一點就細分批次 |
+
+逾時誤判太多（機器慢或很忙，`.xml` 裡 `TIMED_OUT` 很多）就把兩個值調大；調大只會讓真的卡住的變異多等一下。
+
+分批的基準是「被變異的類別」，預設依套件切成六批。切法不影響結果，只影響中斷時要重跑多少、每一批要跑多久。
+要細分就寫一個分批檔：
+
+```
+python3 scripts/mutation/run_backend.py --list > my-batches.txt     # 預設的六批，當範本
+```
+
+一行一批，「名稱 glob[,glob…]」，`#` 開頭是註解。glob 是類別的全名，可以細到類別名稱的開頭：
+
+```
+reviewcase-queries   com.tzuchi.his.quality.inspection.application.reviewcase.Get*,com.tzuchi.his.quality.inspection.application.reviewcase.List*
+reviewcase-query-dto com.tzuchi.his.quality.inspection.application.reviewcase.query.*
+```
+
+```
+python3 scripts/mutation/run_backend.py --batch-file my-batches.txt
+```
+
+注意：
+
+- 分批檔取代預設的六批。沒有寫進去的類別不會被掃到，腳本不會檢查有沒有漏；細分一個套件時，要把它底下的類別全部分完。
+  `套件.*` 會包含子套件，所以 `…reviewcase.*` 與 `…reviewcase.query.*` 一起寫會重複掃（結果不會錯，只是多花時間）。
+- 換了分批之後，名稱不同的舊批次結果檔還留在輸出目錄，彙整時會一起算進去（名稱相同、glob 不同的，續跑時就會被擋下）。
+  同一個變異出現在兩批時，有一筆殺死就算殺死。想要乾淨的結果就換一個 `--out` 目錄。
+- 逾時設定也是量的條件。跑到一半改了 `--timeout-*`，已完成的批次要用 `--redo` 重跑，或換 `--out`。
+- 批次名稱不能有連續兩個底線（檔名用它分隔輪與批）。
+
+## 怎麼讀結果
+
+| 分類 | 意思 | 通常的處理 |
+|---|---|---|
+| 兩邊都殺得掉 | 範例與建構者的測試都守 | 不用處理 |
+| 只有範例殺得掉 | 律法有守 | 不用處理 |
+| 只有其他測試殺得掉 | 律法沒有守，現在碰巧有測試守 | 看是不是該有範例的規則（例如授權）；是的話補範例 |
+| 都殺不掉 | 沒有東西守，或是等價變異 | 逐筆判讀；先看「拿掉呼叫」的 |
+
+## 已知的限制
+
+- **等價變異**：改了之後行為其實沒變（例如拿掉一個永遠會過的檢查），沒有測試殺得掉。工具分不出來，
+  所以分數到不了 100%，也不適合設門檻。
+- **只量測試與程式的關係**。程式與規格不一致、規格少一條規則，都看不出來。
+- **逾時算殺死**。機器忙的時候分數會虛高；`summary.md` 沒有把逾時分開列，要看就查 `.xml` 裡的 `TIMED_OUT`。
+- `merge_report.py` 用完整的變異身分對兩輪（類別、方法與簽章、行號、改法、說明、位元組碼裡的位置），筆數與 pitest 自己報的相同。
+  只有分批重疊、同一個變異被掃兩次時才會合併，合併時有一筆殺死就算殺死。
+- `summary.md` 開頭列出量的 commit；各批的 commit 不同、缺 `.meta.json`、或量的時候有未提交的修改，會印「注意」。
+- `summary.md` 的「資料類別」是依類別名稱猜的。
+- `unit` 那一輪的排除名單寫死在 init script 裡（四支放在 `application` 套件的整合測試）；那裡新增整合測試時，
+  這一輪會變慢，但結果不會錯。
+
+## 實測紀錄
+
+| 日期 | 範圍 | 機器 | 結果 |
+|---|---|---|---|
+| 2026-12-11 | `unit`、`examples` 兩輪，`domain` 與 `application` | 雲端容器，4 核 | `unit` 2 分 39 秒；`examples` 三批共 119 分鐘。見草稿 102 |
+| 2026-12-12 | `examples`、`others` 兩輪，`reporting` 一批（83 個變異），用本目錄的腳本 | 雲端容器，4 核 | `examples` 2.3 分鐘、殺死 86%；`others` 3.1 分鐘、殺死 88%。整合與 HTTP 測試在 pitest 底下跑得起來；重跑時已完成的批次有跳過；彙整得到 76 筆 |
+| 2026-12-12 | `--batch-file`（兩批，其中一批細到類別名稱 `Get*`、`List*`）、`--timeout-const-ms`、`--timeout-factor`、`--threads` | 雲端容器，4 核 | 自訂的兩批跑完（33、222 個變異）；三個選項確認有傳進 pitest 的設定 |
+| 2026-12-12 | 續跑前的核對、彙整的變異身分（#395 審查之後的修正） | 雲端容器，4 核 | 條件相同會跳過；改 glob、改逾時、缺 `.meta.json` 都被擋下；彙整對缺 `.meta.json` 的批次印出注意。用試跑的四份結果重算：2019 筆，與 pitest 自己報的相同（修正前是 1903） |
+
+其餘十個批次的 `others` 輪還沒有在任何機器跑過，耗時未知。
+
+## 常見的訊息
+
+- `Project uses Spring, but the Arcmutate Spring plugin is not present`：pitest 在推銷付費的外掛，可以忽略，不影響結果。
+- `tests failing without mutation` 之類的訊息、而且很快就結束：基準不是綠的，先讓 `./gradlew check` 通過。
+- 某一批跑很久沒有輸出：正常，pitest 只在一批結束時寫報告。看得到 Java 行程在吃 CPU 就是還在跑。
