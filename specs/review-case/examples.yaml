@@ -5048,6 +5048,100 @@ examples:
       http: { method: GET, path: "/review-cases/${c}/assignment-candidates", query: { role: REVIEWER } }
       as: manager_h2
     then: { result: REJECTED, code: HOSPITAL_SCOPE_MISMATCH }
+  # ---------- 分派候選人（D-153）：候選人由人員目錄的埠提供，範例用 returns 設定 ----------
+
+  - name: an_inactive_candidate_is_not_selectable
+    basis: [RC-ACD-01]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-r2, displayName: 第二位初審醫師, displayLabel: 第二位初審醫師, role: REVIEWER, active: false }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-r2]": { active: false, selectable: false, blockedReason: CANDIDATE_INACTIVE }
+
+  - name: an_active_candidate_is_selectable_while_assignment_is_allowed
+    basis: [RC-ACD-01, RC-ACD-02]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-r2, displayName: 第二位初審醫師, displayLabel: 第二位初審醫師, role: REVIEWER, active: true }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-r2]": { active: true, selectable: true }
+
+  - name: reviewer_candidates_are_blocked_once_the_initial_review_started
+    basis: [RC-ACD-02]
+    given:
+      - use: case_in_INITIAL_REVIEW_IN_PROGRESS
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-r2, displayName: 第二位初審醫師, displayLabel: 第二位初審醫師, role: REVIEWER, active: true }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-r2]": { selectable: false, blockedReason: INITIAL_ASSIGNMENT_NOT_ALLOWED }
+
+  - name: rereviewer_candidates_are_blocked_before_the_rereview_stage
+    basis: [RC-ACD-02]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-rr1, displayName: 複審醫師, displayLabel: 複審醫師, role: REREVIEWER, active: true }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REREVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-rr1]": { selectable: false, blockedReason: REREVIEW_ASSIGNMENT_NOT_ALLOWED }
+
+  - name: the_initial_reviewer_is_not_selectable_as_rereviewer
+    basis: [RC-ACD-03]
+    given:
+      - use: case_in_PENDING_REREVIEW
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-r1, displayName: 初審醫師, displayLabel: 初審醫師, role: REREVIEWER, active: true }, { userId: u-rr1, displayName: 複審醫師, displayLabel: 複審醫師, role: REREVIEWER, active: true }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REREVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-r1]": { selectable: false, blockedReason: REREVIEWER_SAME_AS_REVIEWER }
+        "candidates[userId=u-rr1]": { selectable: true }
+
+  - name: a_candidate_who_read_the_initial_review_is_not_selectable_as_rereviewer
+    basis: [RC-ACD-04]
+    given:
+      - use: case_in_PENDING_REREVIEW
+      - { run: GetReviewCaseDetail, as: rr1_as_auditor_h1, input: { caseId: "${c}" } }
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-rr1, displayName: 複審醫師, displayLabel: 複審醫師, role: REREVIEWER, active: true }, { userId: u-rr2, displayName: 第二位複審醫師, displayLabel: 第二位複審醫師, role: REREVIEWER, active: true }]
+    when:
+      run: ListCaseAssignmentCandidates
+      as: manager_h1
+      input: { caseId: "${c}", role: REREVIEWER }
+    then:
+      result: SUCCESS
+      output:
+        "candidates[userId=u-rr1]": { selectable: false, blockedReason: REREVIEWER_HAS_READ_INITIAL }
+        "candidates[userId=u-rr2]": { selectable: true }
 
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
@@ -5066,10 +5160,6 @@ not_covered:
     reason: 逾期只出現在儀表板與匯出的摘要（D-095 第 6 點），其他查詢沒有輸出欄位表示逾期
   - item: 準備步驟的操作者讀過完整初審
     reason: 矩陣與觀察步驟裡 manager_h1、auditor_h1、reviewer_h1 的讀取會留下讀取者紀錄（D-055 第 5 點）。受派的複審醫師只有 u-rr1，它在準備步驟裡沒有讀過初審，所以不影響結果
-  - rules: [RC-ACD-01, RC-ACD-02, RC-ACD-03, RC-ACD-04]
-    reason: >
-      候選人來自人員目錄的埠（AssignmentCandidateDirectoryPort），範例執行器無法把 returns 轉成它的目錄項目，查詢的輸出又是最外層的清單，
-      路徑語法指不到。執行器的擴充另列一題（D-103 第 3 點）；在那之前由單元測試驗證（D-084）。RC-ACD-01 起草時沒有找到對應的單元測試
   - rules: [RC-SBD-02]
     reason: 通過讀取範圍的複審醫師只有目前的複審醫師與提交過複審的人；改派只在複審開始前，所以目前的複審醫師不會遇到別人已提交的複審。不在範圍內的複審醫師先被 RC-SBD-01 擋下（D-084）
   - item: BOOLEAN 題目的作答檢查與計分（RC-INV-07、RC-INV-08 的一部分）

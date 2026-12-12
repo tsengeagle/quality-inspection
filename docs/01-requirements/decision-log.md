@@ -6305,3 +6305,37 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/spec-profile.yaml`（`role_denied_code`）
 - `specs/score-sheet/examples.yaml`（10 個，新增操作者 `auditor_h1`）、`specs/review-project/examples.yaml`（3 個）、`specs/review-case/examples.yaml`（2 個）
 - `docs/harness/12-escaped-defects.md`（E-01）、草稿 `docs/harness/100-read-endpoint-authorization-examples-draft.md`
+
+
+## D-153 — 分派候選人的範例：程式照規格回 `candidates`，執行器只替換宣告過的埠操作
+
+### Status
+
+`accepted`（2026-12-11，負責人對 `docs/harness/99-assignment-candidates-examples-draft.md` 的 Q-1～Q-5 全部照建議裁決）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 Q-n）；第 6 點是裁決之後起草 D-152 時發現、併入本裁決的。
+
+1. **做（Q-1 選 A）**：RC-ACD-01～04 改由範例驗證，從 `specs/review-case/examples.yaml` 的 `not_covered` 移除。
+2. **最外層的清單（Q-2 選 A）**：程式照規格改。`ListCaseAssignmentCandidates` 回帶 `candidates` 欄位的物件，controller 拆成陣列；HTTP 的回應不變。執行器與路徑語法不為此修改。
+3. **人員目錄的資料（Q-3 選 A）**：範例執行器只替換 `model.yaml` 的 `ports` 列出的操作；介面上沒有列出的方法，範例期間呼叫原本的實作。`review-case` 宣告埠 `AssignmentCandidateDirectory`，只列 `findCandidates`。這改掉一條現有的語意（原本是整個介面都替換）；`sampling-batch` 的母體來源只有一個操作，不受影響。
+4. **範例（Q-4）**：6 個。RC-ACD-01 兩個（不在職不可選；在職而且允許分派時可選，後者是草稿沒有列、起草時補的正向對照）、RC-ACD-02 兩個（初審開始後不能再選初審者；還沒到複審階段不能選複審者）、RC-ACD-03 一個、RC-ACD-04 一個。
+5. **分批（Q-5）**：本修法 PR（執行器、規格、6 個範例列進已知失敗清單、`specs/README.md`）→ 建構 PR（第 2、6 點的程式，移除凍結的失敗）。
+6. **參數名稱**：`execute` 的參數 `roleName` 改名為 `role`，與規格的輸入一致。建構 PR 一起做。
+
+### Relationship / Evidence
+
+- **起因**：D-103 第 3 點說 RC-ACD-01～04 的執行器擴充「另列一題」，題目清單上沒有這一題；`docs/review/harness-gap-inventory-2026-12-07.md` 第九節順序 5。
+- **實測**（2026-12-11，本機，修法 PR 的內容）：驗收範例 680 個，失敗的正好是新增的 6 個，訊息都是「`execute` 沒有這些參數：role（現有參數：caseId、roleName、keyword）」；其餘 674 個通過，含走到 `findByUserId` 的 `GetCaseAssignmentContext` 範例與走 HTTP 的 `rejects_assignment_candidates_of_another_hospital`。執行器的自我測試 12 個通過，含新增的「沒宣告的操作呼叫原本的實作」。
+- **範例的期望值已經對過程式**（2026-12-11，本機，建構 PR 的分支）：程式照第 2、6 點改完之後，6 個範例全部通過（`./gradlew check` 2210 個測試 0 失敗），`returns` 轉成目錄項目沒有問題。再逐條把程式弄壞 5 次（不在職的判斷、允許分派的判斷、與初審者相同、讀過初審、兩個原因代碼對調），每次都有對應的範例變紅（1、2、1、1、2 個）。本修法 PR 單獨看時，6 個範例是紅的，卡在參數名稱。
+- **沒有找到缺陷**：四條規則在不是律法的測試裡都有斷言（`ListCaseAssignmentCandidatesUseCaseTest`、`ReviewCaseQueryApiTest`），不記漏網。
+- **與既有裁決的關係**：D-084、D-103（這支查詢的立法與 `not_covered`）；D-065（埠的格式；本裁決收窄「替換」的範圍，不加新的格式鍵）；D-152 第 4 點對這支查詢的豁免，在 RC-ACD-01～04 移出 `not_covered` 之後不再適用，6 個範例的操作者是 `QUALITY_MANAGER`，滿足該檢查。
+- **守不到的**：`returns` 不看呼叫的參數，關鍵字篩選、依角色與院區查詢、排序都在轉接器裡，範例驗不到；`findByUserId` 仍走空資料表的後備分支，分派頁顯示的姓名沒有範例；HTTP 的回應是陣列，走 HTTP 的範例不能對內容斷言。
+
+### Mapping
+
+- `services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/`（`AcceptancePorts`、`SpecFiles`、`AcceptanceWorldConfiguration`、`AcceptanceWorldTest`）
+- `specs/review-case/model.yaml`（`ports`）、`specs/review-case/examples.yaml`（6 個範例、`not_covered`）、`specs/README.md`
+- `services/quality-inspection-service/known-test-failures.txt`（6 行，建構 PR 移除）
+- 草稿 `docs/harness/99-assignment-candidates-examples-draft.md`

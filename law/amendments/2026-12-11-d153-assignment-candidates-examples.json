@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-11-d153-assignment-candidates-examples",
+  "decision": "D-153",
+  "reason": "D-153：RC-ACD-01～04 改由範例驗證。範例執行器只替換 model.yaml 宣告過的埠操作；review-case 宣告人員目錄的埠（只列 findCandidates）；補 6 個範例並從 not_covered 移除這四條。6 個範例現在是紅的（程式的參數叫 roleName、回裸清單，與規格不同），列進已知失敗清單，由後續的建構 PR 改程式後移除",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "services/quality-inspection-service/known-test-failures.txt",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/",
+    "specs/"
+  ]
+}
