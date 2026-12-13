@@ -2080,6 +2080,29 @@ class SpecLintOutputValuesTest(unittest.TestCase):
         passed, report = self.lint()
         self.assertNotIn("usecases.yaml StartInitialReview：輸出欄位 submissionId", report)
 
+    def test_an_unquoted_timestamp_does_not_break_the_scan_for_variables(self):
+        """沒有加引號的時間會被 YAML 讀成 datetime；找 ${變數} 時不能因此中止（沒有開關時也一樣）。"""
+        self.write("specs/spec-profile.yaml", PROFILE_V2)
+        self.change(self.EXAMPLES, 'status: SUBMITTED, submittedAt: "2026-11-19T11:00:00Z" }',
+                    'status: SUBMITTED, submittedAt: 2026-11-19T11:00:00Z }')
+        passed, report = self.lint()
+        self.assertNotIn("內容的型別不合法", report)
+        self.assertTrue(passed, report)
+
+    def test_a_save_in_another_directorys_fixture_is_credited_to_that_directory(self):
+        """review-case、sampling-batch 的範例引用 review-project.active_project；裡面的 run 沒有寫目錄，
+        存下的 projectId（後面有用到）要算在 review-project 的 CreateReviewProject，不是在引用它的目錄找。"""
+        seen = []
+        original = lint_module.check_output_values
+        lint_module.check_output_values = lambda aggregates, mode: (seen.extend(aggregates), original(aggregates, mode))
+        try:
+            self.lint()
+        finally:
+            lint_module.check_output_values = original
+        credited = {(target.dirname, name): paths for agg in seen if agg.dirname != "review-project"
+                    for (target, name), paths in agg.asserted_outputs.items()}
+        self.assertIn("projectId", credited.get(("review-project", "CreateReviewProject"), set()))
+
     def test_condition_in_brackets_counts_as_asserting_that_field(self):
         """entries[stage=INITIAL] 斷言了 entries.stage。"""
         self.assertEqual(lint_module.output_value_paths("entries[stage=INITIAL].status"),

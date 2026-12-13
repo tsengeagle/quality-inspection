@@ -1281,6 +1281,18 @@ class Aggregate:
             out += owner.expand_steps(owner.fixtures[name].get("steps"), seen | {(owner.label, name)})
         return out
 
+    def expand_steps_with_owner(self, steps, seen=frozenset()):
+        """D-160：同 expand_steps，另外帶上每個步驟寫在哪個目錄：[(Aggregate, 步驟)]。"""
+        out = []
+        for step in steps if isinstance(steps, list) else []:
+            hit = self.resolve(step.get("use"), "fixtures") if isinstance(step, dict) and "use" in step else None
+            if hit is None or (hit[0].label, hit[1]) in seen:
+                out.append((self, step))
+                continue
+            owner, name = hit
+            out += owner.expand_steps_with_owner(owner.fixtures[name].get("steps"), seen | {(owner.label, name)})
+        return out
+
     def check_examples_v2(self, all_ids, proposed):
         doc = self.docs.get("examples.yaml")
         if not doc:
@@ -1328,13 +1340,16 @@ class Aggregate:
                     self.error(where, "clock.start 必須是帶時區的 ISO 8601 時間，實際是 %r" % (start,))
             for step in self.as_list(where + " given", example.get("given")):
                 self.check_step_v2(where + " given", step, needs, actors, expectations)
-            # D-160：save 的變數有沒有用到，看整個範例（fixture 展開之後）
-            given_steps = self.expand_steps(example.get("given"))
+            # D-160：save 的變數有沒有用到，看整個範例（fixture 展開之後）。
+            # 沒有加引號的時間會被 YAML 讀成 datetime，所以用 default=str（與 canonical 相同）。
+            # 別的目錄的 fixture 裡沒有寫目錄的 run，要在那個目錄找 use case，不是在引用它的這個目錄
+            given_steps = self.expand_steps_with_owner(example.get("given"))
             used_variables = set(VARIABLE_USE.findall(json.dumps(
-                [given_steps, example.get("when"), example.get("then"), example.get("observe")], ensure_ascii=False)))
-            for step in given_steps:
+                [[step for _, step in given_steps], example.get("when"), example.get("then"), example.get("observe")],
+                ensure_ascii=False, default=str)))
+            for owner, step in given_steps:
                 if isinstance(step, dict) and isinstance(step.get("run"), str):
-                    self.note_saved_outputs(step, self.resolve(step["run"], "usecases"), used_variables)
+                    self.note_saved_outputs(step, owner.resolve(step["run"], "usecases"), used_variables)
             for step in self.as_list(where + " observe", example.get("observe")):
                 observed = self.check_step_v2(where + " observe", step, needs, actors, expectations)
                 if isinstance(step, dict):
