@@ -15,7 +15,8 @@
      only、absent 不算（只管欄位在不在）。
   3. 一個葉欄位只要有斷言的路徑等於它或在它底下，就算有。只斷言到上層（例如 content: []）不算。
   4. save：另外記一欄。examples.yaml 裡任何有 run 與 save 的步驟（含 fixture 與 given）存下的路徑，
-     依 run 的名稱對到 use case（跨目錄時所有同名的 use case 都算）。http 步驟的 save 不算。
+     run 的名稱照 spec_lint 的規則解析（D-065 第 9 點：先在步驟所在的目錄找，<目錄>.<名稱> 才到別的目錄找），
+     記在（目錄, use case）上；不同目錄有同名的 use case 也不會混在一起。解析不到的不算。http 步驟的 save 不算。
      沒有檢查存下的變數後面有沒有用到。
 """
 import argparse
@@ -125,22 +126,23 @@ def main():
     finally:
         sys.stdout = stdout
 
-    saved_by_usecase = {}
+    saved_by_usecase = {}  # (aggregate 目錄, use case) → save 的路徑
 
-    def walk(node):
+    def walk(owner, node):
         if isinstance(node, dict):
             if isinstance(node.get("run"), str) and isinstance(node.get("save"), dict):
+                target = owner.resolve(node["run"], "usecases")  # 步驟寫在 owner 的 examples.yaml，就在 owner 解析
                 for path in node["save"].values():
-                    if isinstance(path, str):
-                        saved_by_usecase.setdefault(node["run"], set()).update(norm_paths(path))
+                    if target is not None and isinstance(path, str):
+                        saved_by_usecase.setdefault((target[0].dirname, target[1]), set()).update(norm_paths(path))
             for value in node.values():
-                walk(value)
+                walk(owner, value)
         elif isinstance(node, list):
             for value in node:
-                walk(value)
+                walk(owner, value)
 
     for agg in aggregates:
-        walk(agg.docs.get("examples.yaml"))
+        walk(agg, agg.docs.get("examples.yaml"))
 
     rows, undeclared = [], {}
     totals = {"query": [0, 0, 0, 0], "command": [0, 0, 0, 0]}
@@ -162,7 +164,7 @@ def main():
                 continue
             mine = [r for r in runs if r[0] == agg.dirname and r[1] == name]
             asserted = set().union(*[r[3] for r in mine]) if mine else set()
-            saved = saved_by_usecase.get(name, set())
+            saved = saved_by_usecase.get((agg.dirname, name), set())
             kind_of = "query" if usecase.get("kind") == "query" else "command"
             hit = lambda path, pool: any(p == path or p.startswith(path + ".") for p in pool)
             for path, (kind, unknown) in sorted(found.items()):
