@@ -48,6 +48,39 @@ class DraftContentTest {
     }
 
     @Test
+    void answerOrderDoesNotMatterWhenDifferentItemsHaveTheSameValue() {
+        // 兩題的答案值相同時，排序只能靠題目 id 分出先後（草稿 102 第 7.4a 節：第 39 行的變異）
+        DraftContent a = draft(List.of(raw("Q1", "1"), raw("Q2", "1")), null, "c");
+        DraftContent b = draft(List.of(raw("Q2", "1"), raw("Q1", "1")), null, "c");
+        assertTrue(a.sameAs(b));
+    }
+
+    @Test
+    void scoreOnOneSideOnlyIsAChange() {
+        // 一邊有分數、另一邊沒有，是有變更（草稿 102 第 7.4a 節：第 80 行的變異）
+        assertFalse(draft(List.of(), null, "c").sameAs(draft(List.of(), "10", "c")));
+        assertFalse(draft(List.of(), "10", "c").sameAs(draft(List.of(), null, "c")));
+        assertFalse(draft(List.of(raw("Q1", "true")), null, "c")
+                .sameAs(draft(List.of(scored("Q1", "true", "1")), null, "c")));
+    }
+
+    @Test
+    void duplicateItemsWithTextValuesAreComparedAsAMultiset() {
+        // 同一題目的兩筆文字答案交換順序，仍是相同內容（草稿 102 第 7.4a 節：第 116 行的變異）
+        DraftContent a = draft(List.of(raw("Q1", "a"), raw("Q1", "b")), null, "c");
+        assertTrue(a.sameAs(draft(List.of(raw("Q1", "b"), raw("Q1", "a")), null, "c")));
+        assertFalse(a.sameAs(draft(List.of(raw("Q1", "a"), raw("Q1", "a")), null, "c")));
+    }
+
+    @Test
+    void duplicateItemsMixingNumberAndTextAreComparedAsAMultiset() {
+        // 同一題目一筆是數字、一筆是文字，交換順序仍是相同內容（草稿 102 第 7.4a 節：第 114 行的變異）
+        DraftContent a = draft(List.of(raw("Q1", "1"), raw("Q1", "abc")), null, "c");
+        assertTrue(a.sameAs(draft(List.of(raw("Q1", "abc"), raw("Q1", "1")), null, "c")));
+        assertFalse(a.sameAs(draft(List.of(raw("Q1", "abc"), raw("Q1", "2")), null, "c")));
+    }
+
+    @Test
     void changedValueIsAChange() {
         assertFalse(draft(List.of(raw("Q1", "true")), null, "c").sameAs(draft(List.of(raw("Q1", "false")), null, "c")));
         assertFalse(draft(List.of(raw("Q1", "20")), null, "c").sameAs(draft(List.of(raw("Q1", "21")), null, "c")));
