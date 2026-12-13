@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-13-d160-output-value-assertions",
+  "decision": "D-160",
+  "reason": "D-160（草稿 104 的 V-1～V-6）：spec_lint 檢查輸出欄位表的每個欄位有沒有成功的範例斷言它的值，設定檔先寫 list（只列出）；save 存下而且有用到的算斷言；延後的行為與固定值在欄位上登記 unasserted（15 個）；補上六個型別與 SectionItem 的宣告；在既有的六個成功範例補 20 個有規則依據的斷言，全部是綠的，不用改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "harness-core/",
+    "specs/"
+  ]
+}

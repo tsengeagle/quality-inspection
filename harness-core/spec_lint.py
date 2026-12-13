@@ -184,7 +184,8 @@ MODEL_SCHEMA_V2 = _map({
     "deferred_attributes": _list("str"),
     "deferred_behaviors": _list("str"),
 })
-TYPE_FIELD = _map({"name": "str", "type": "str"})
+# D-160：unasserted 是「不要求範例斷言這個欄位的值」的理由（延後的行為、固定值）；物件欄位登記了，底下的欄位都算
+TYPE_FIELD = _map({"name": "str", "type": "str", "unasserted": "str"})
 USECASE_V2 = _map({
     "name": "str", "kind": ("enum", USECASE_KINDS), "summary": "str",
     "actor": ("profile", "usecase_actor_fields"),
@@ -259,6 +260,7 @@ TIME_ZONE = re.compile(r"^(UTC|[A-Za-z_]+(/[A-Za-z0-9_+\-]+)+)$")
 #
 # 操作者的欄位只能用這兩種型別；與欄位表的詞彙相同。
 PROFILE_FIELD_TYPES = {"str": "str", "str_list": _list("str")}
+OUTPUT_VALUE_MODES = ("list", "required")
 PROFILE_SCHEMA = _map({
     "kind": "str", "profile_version": "int",
     "actor_fields": ("named", ("enum", set(PROFILE_FIELD_TYPES))),
@@ -271,10 +273,12 @@ PROFILE_REQUIRED = ("actor_fields", "usecase_actor_fields", "error_categories", 
 # v2.1（D-074 第 5 點）：role_claims 選填，http 步驟需要它：範例的角色 → 請求的 api-key 裡的角色名稱
 # D-123：closed_output_roles 選填。列在這裡的角色讀得到的查詢，必須有封閉的範例
 # D-155：not_covered_kind_required 選填。寫 true 時，擋下的 v2 目錄 not_covered 每一筆都要有 kind
+# D-160：output_values 選填。list 是列出沒有成功的範例斷言過值的輸出欄位；required 是擋下
 # D-152、D-156：role_denied_code 選填。寫了就檢查每支查詢與命令的授權範例；值是「角色不符」那條前置檢查的錯誤代碼
 PROFILE_SCHEMA_V2 = _map(dict(PROFILE_SCHEMA[1], clock_start="str", local_time_zone="str",
                               role_claims=("named", "str"), closed_output_roles=_list("str"),
-                              role_denied_code="str", not_covered_kind_required="bool"))
+                              role_denied_code="str", not_covered_kind_required="bool",
+                              output_values=("enum", set(OUTPUT_VALUE_MODES))))
 # D-155：not_covered 每一筆的分類。gap 是真的缺口（規則存在，範例驗不了，交給範例以外的測試）；
 # unreachable 是照規格的操作到不了的情形（前面的規則一定先擋下，或沒有任何路徑做得出來）；
 # note 是說明，不對應任何規則。設定檔寫了 not_covered_kind_required: true 就每一筆都要寫
@@ -519,6 +523,8 @@ class Aggregate:
         self.single_role_runs = []
         # D-152：範例的 when、observe 執行 use case 的紀錄：(Aggregate, 名稱, 操作者的角色, result, code, 範例)
         self.runs = []
+        # D-160：成功的執行斷言到、或存下來而且後面有用到的輸出欄位路徑：(Aggregate, 名稱) -> 路徑的集合
+        self.asserted_outputs = {}
 
     def error(self, where, message):
         self.errors.append("%s：%s" % (where, message))
@@ -1230,6 +1236,39 @@ class Aggregate:
             merged = dict(base, **merged)
         self.runs.append((target[0], target[1], tuple(sorted(roles)), merged.get("result"), merged.get("code"), name))
 
+    def note_output_values(self, step, target, assertion, expectations, used_variables):
+        """D-160：記下成功的執行斷言了哪些輸出欄位的值。這裡不報問題。
+
+        output 的路徑算斷言；a[k=v].b 同時算 a.k 與 a.b；值是物件或物件清單時往下展開。
+        save 存下的路徑，變數在同一個範例裡有用到（${變數}）才算。only、absent 只管欄位在不在，不算。
+        """
+        if target is None or not isinstance(step, dict) or not isinstance(assertion, dict):
+            return
+        merged = dict(assertion)
+        if "use_expect" in merged:
+            base = expectations.get(merged.pop("use_expect"))
+            if not isinstance(base, dict):
+                return
+            merged = dict(base, **merged)
+        if merged.get("result") != "SUCCESS":
+            return
+        found = self.asserted_outputs.setdefault((target[0], target[1]), set())
+        output = merged.get("output")
+        for key, value in (output.items() if isinstance(output, dict) else []):
+            for path in output_value_paths(key):
+                found |= output_value_leaves(path, value)
+        self.note_saved_outputs(step, target, used_variables)
+
+    def note_saved_outputs(self, step, target, used_variables):
+        """D-160：步驟的 save 存下的輸出欄位，變數後面有用到才算。given 與 fixture 的步驟也算。"""
+        save = step.get("save") if isinstance(step, dict) else None
+        if target is None or not isinstance(save, dict):
+            return
+        found = self.asserted_outputs.setdefault((target[0], target[1]), set())
+        for variable, path in save.items():
+            if isinstance(path, str) and str(variable) in used_variables:
+                found |= output_value_paths(path)
+
     def expand_steps(self, steps, seen=frozenset()):
         """把 use 換成 fixture 的步驟，跨目錄的也展開。循環引用照原樣留著。"""
         out = []
@@ -1289,11 +1328,19 @@ class Aggregate:
                     self.error(where, "clock.start 必須是帶時區的 ISO 8601 時間，實際是 %r" % (start,))
             for step in self.as_list(where + " given", example.get("given")):
                 self.check_step_v2(where + " given", step, needs, actors, expectations)
+            # D-160：save 的變數有沒有用到，看整個範例（fixture 展開之後）
+            given_steps = self.expand_steps(example.get("given"))
+            used_variables = set(VARIABLE_USE.findall(json.dumps(
+                [given_steps, example.get("when"), example.get("then"), example.get("observe")], ensure_ascii=False)))
+            for step in given_steps:
+                if isinstance(step, dict) and isinstance(step.get("run"), str):
+                    self.note_saved_outputs(step, self.resolve(step["run"], "usecases"), used_variables)
             for step in self.as_list(where + " observe", example.get("observe")):
                 observed = self.check_step_v2(where + " observe", step, needs, actors, expectations)
                 if isinstance(step, dict):
                     self.note_single_role_run(name, step, observed, step.get("expect"), actors, expectations)
                     self.note_run(name, step, observed, step.get("expect"), actors, expectations)
+                    self.note_output_values(step, observed, step.get("expect"), expectations, used_variables)
             when = example.get("when")
             target = None
             is_http = isinstance(when, dict) and "http" in when
@@ -1318,6 +1365,8 @@ class Aggregate:
                 self.note_single_role_run(name, when, target, then, actors, expectations)
             self.note_run(name, when, self.http_usecase(when.get("http")) if is_http else target,
                           then, actors, expectations)
+            self.note_output_values(when, self.http_usecase(when.get("http")) if is_http else target,
+                                    then, expectations, used_variables)
             # D-065 第 12 點：情境相同時，result 或 code 不同才是「不可能同時通過」
             situation = canonical([self.expand_steps(example.get("given")), when, clock])
             verdict = (then.get("result"), then.get("code"))
@@ -1632,6 +1681,99 @@ def check_output_http(aggregates):
                                  "名稱不同時用 output_names 寫出對照" % field)
 
 
+VARIABLE_USE = re.compile(r"\$\{([^}]+)\}")
+PATH_SEGMENT = re.compile(r"[^.\[\]]+(?:\[[^\]]*\])*")
+
+
+def output_value_paths(path):
+    """D-160：一個斷言或 save 的路徑碰到的輸出欄位。a[k=v].b[0].c → {a.k, a.b.c}；索引與條件拿掉。"""
+    found, prefix = set(), []
+    for part in PATH_SEGMENT.findall(path) if isinstance(path, str) else []:
+        prefix.append(re.match(r"[^\[]+", part).group(0))
+        for condition in BRACKETED.findall(part):
+            if "=" in condition:
+                found.add(".".join(prefix + [condition[1:-1].split("=", 1)[0].strip()]))
+    if prefix:
+        found.add(".".join(prefix))
+    return found
+
+
+def output_value_leaves(base, value):
+    """D-160：斷言的值是物件或物件清單時，往下展開成路徑；其他的值就是 base 本身。"""
+    if isinstance(value, dict) and value:
+        return {leaf for key, inner in value.items() for path in output_value_paths(key)
+                for leaf in output_value_leaves("%s.%s" % (base, path), inner)}
+    if isinstance(value, list) and value and all(isinstance(item, dict) for item in value):
+        return {leaf for item in value for leaf in output_value_leaves(base, item)}
+    return {base}
+
+
+def output_leaf_fields(usecase, types):
+    """D-160：輸出欄位表（含 variants）照 output_types 展開到最底層。回傳 { 路徑: 是否登記了 unasserted }。
+
+    output_types 沒有宣告的物件型別當成一個葉欄位。上層登記了 unasserted，底下的欄位都算登記。
+    """
+    def walk(fields, prefix, exempt, seen, out):
+        for field in fields if isinstance(fields, list) else []:
+            if not isinstance(field, dict) or not isinstance(field.get("name"), str):
+                continue
+            path = prefix + field["name"]
+            waived = exempt or isinstance(field.get("unasserted"), str)
+            kind = field["type"].strip() if isinstance(field.get("type"), str) else ""
+            many = re.match(r"^(?:list|set)<(.+)>$", kind)
+            inner = many.group(1).strip() if many else kind
+            if inner in types and inner not in seen and not SCALAR_TYPE.match(inner):
+                walk(types[inner], path + ".", waived, seen + (inner,), out)
+            else:
+                out[path] = out.get(path, True) and waived
+        return out
+
+    output = usecase.get("output") if isinstance(usecase.get("output"), dict) else {}
+    tables = [output.get("fields")]
+    variants = output.get("variants") if isinstance(output.get("variants"), dict) else {}
+    tables += [v.get("fields") for v in variants.values() if isinstance(v, dict)]
+    out = {}
+    for table in tables:
+        walk(table, "", False, (), out)
+    return out
+
+
+def check_output_values(aggregates, mode):
+    """D-160：輸出欄位表的每個葉欄位，至少要有一個成功的範例斷言它的值。
+
+    mode 是 list 時只列出，required 時擋下。延後的行為、固定值在欄位上登記 unasserted（寫理由）就不要求；
+    登記了卻有範例斷言它，是問題（把登記拿掉）。存下來而且後面有用到的欄位（save）算斷言。
+    只斷言到上層（例如 content: []）不算斷言了底下的欄位。
+    """
+    asserted = {}
+    for agg in aggregates:
+        if not agg.lenient:
+            for key, paths in agg.asserted_outputs.items():
+                asserted.setdefault(key, set()).update(paths)
+    for agg in aggregates:
+        if agg.lenient or agg.version != 2:
+            continue
+        doc = agg.docs.get("usecases.yaml") or {}
+        types = doc.get("output_types") if isinstance(doc.get("output_types"), dict) else {}
+        for name, usecase in sorted(agg.usecases.items()):
+            where = "usecases.yaml %s" % name
+            hits = asserted.get((agg, name), set())
+            missing = []
+            for path, waived in sorted(output_leaf_fields(usecase, types).items()):
+                hit = any(p == path or p.startswith(path + ".") for p in hits)
+                if waived and hit:
+                    agg.error(where, "輸出欄位 %s 登記了 unasserted，卻有成功的範例斷言它的值：把登記拿掉（D-160）" % path)
+                elif not waived and not hit:
+                    missing.append(path)
+            if missing and mode == "required":
+                for path in missing:
+                    agg.error(where, "輸出欄位 %s 沒有任何成功的範例斷言它的值：補斷言，"
+                                     "或在欄位上登記 unasserted 並寫明理由（D-160）" % path)
+            elif missing:
+                agg.notes.append("%s：沒有成功的範例斷言過值的輸出欄位（D-160，%d 個）：%s"
+                                 % (where, len(missing), "、".join(missing)))
+
+
 def check_closed_outputs(aggregates, roles):
     """D-123：設定檔 closed_output_roles 列出的角色讀得到的查詢，必須有封閉的範例。
 
@@ -1850,6 +1992,9 @@ def lint(repo, specs_dir_rel, report_only, manifest_rel=DEFAULT_MANIFEST, design
         claims = ctx.profile.get("role_claims")
         check_usecase_authorization(aggregates, role_denied_code,
                                   sorted(claims) if isinstance(claims, dict) else [], exempt_strict)
+    # D-160：輸出欄位的值要有成功的範例斷言
+    if ctx.profile.get("output_values") in OUTPUT_VALUE_MODES:
+        check_output_values(aggregates, ctx.profile["output_values"])
     report, failed = [], False
     strict_count = 0
     for agg in aggregates:

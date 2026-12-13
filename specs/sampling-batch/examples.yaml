@@ -336,7 +336,9 @@ examples:
       result: SUCCESS
       output:
         content:
-          - { batchId: "${b}", projectId: "${p}", status: COMPLETED, executionMode: MANUAL, populationCount: 2, selectedCount: 2 }
+          # D-160：eligibleCount、excludedCount（SB-EXE-S8）、專案版本號（SB-EXE-S9）
+          - { batchId: "${b}", projectId: "${p}", status: COMPLETED, executionMode: MANUAL, populationCount: 2, selectedCount: 2,
+              eligibleCount: 2, excludedCount: 0, projectVersionNumber: 1 }
 
   # 輸入的 hospitalId 不採用：別院的管理員指定 H-01 也看不到。
   - name: hides_batches_of_other_hospitals
@@ -501,9 +503,17 @@ examples:
         detail.batchId: "${b}"
         detail.status: COMPLETED
         detail.selectedCount: 2
+        # D-160：與 manager_reads_the_full_detail 同一個批次、同樣的值（SB-EXP-01）
+        detail.projectId: "${p}"
+        detail.executionMode: MANUAL
+        detail.populationCount: 2
+        detail.eligibleCount: 2
+        detail.excludedCount: 0
+        detail.ruleSnapshot.scoreSheetVersionId: "${sv}"
+        detail.ruleSnapshot.projectVersionNumber: 1
         detail.selectedCases:
-          - { sourceCaseKey: MR-001 }
-          - { sourceCaseKey: MR-002 }
+          - { sourceCaseKey: MR-001, hospitalId: H-01, medicalRecordType: OUTPATIENT }
+          - { sourceCaseKey: MR-002, hospitalId: H-01, medicalRecordType: OUTPATIENT }
 
   - name: rejects_export_by_an_auditor
     basis: [SB-G-01]
