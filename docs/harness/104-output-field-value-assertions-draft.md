@@ -118,6 +118,24 @@
 
 **只寫不讀的欄位**：提交自己的 `updated_at`。領域物件會更新、保存時寫進資料表，但沒有任何查詢輸出它。負責人 2026-12-12 裁決留著當資料庫層的維運資訊；它不是輸出欄位，不在這份草稿要處理的範圍，記在這裡是因為判讀時一起查到。
 
+### 2.7 重算（2026-12-13，`main` = `fcf8a98`）
+
+2.2～2.4 量在 `575f0b86`，之後 D-156、D-158、D-159 補了範例。這次把算法寫成腳本留下來（原本的沒有留），在兩個版本各跑一次。
+
+- 腳本：`docs/review/tools-2026-12-13/output_field_assertions.py`（借用 `spec_lint` 的解析，沒有改它）。逐欄位的結果：同目錄的 `output-field-assertions-fcf8a98.tsv`。
+- 沒有執行任何測試。
+
+| | use case | 葉欄位 | 有範例斷言過值 | 沒有 |
+|---|---|---|---|---|
+| 2.2 的數字（`575f0b86`） | 38 | 328 | 222 | 106 |
+| 腳本，`575f0b86` | 38 | 331 | 224 | 107 |
+| 腳本，`fcf8a98` | 38 | 331 | 224（68%） | **107** |
+
+1. **腳本與 2.2 差 3 個葉欄位，來源查到了**：`GetReviewCaseDetail` 的 `variants.metadata`（`SYSTEM_ADMIN` 拿到的形狀）多出 `caseStatus`、`projectName`、`updatedAt`，2.2 沒有算 variants。前兩個有斷言、`projectName` 沒有，所以是 331／224／107。其餘 23 支 use case 的清單與 2.4 逐支相同。
+2. **三次修法沒有改變這份盤點**：兩個版本的葉欄位、有沒有斷言逐欄位相同，只有成功範例的個數變多（六支 use case 各多 1～2 個）。D-156、D-158、D-159 補的多半是被拒絕的範例，或成功但沒有多斷言輸出欄位的範例。所以 2.3、2.4 仍然是現況，只要在 `GetReviewCaseDetail` 加一個 `projectName`。
+3. **`save` 能補回的很少（V-2 的量）**：把 `examples.yaml` 裡所有 `run` 步驟的 `save`（含 fixture 與 `given`）算進去，107 個裡只有 7 個有被存下來：`StartRereview.submissionId`、`ReviseInitialReview.newSubmissionId`、`ReviseRereview.newSubmissionId`、`CreateReviewProject.projectId`、`ExecuteSampling.batchId`、`CreateScoreSheetDraft.scoreSheetId`、`PublishScoreSheetVersion.scoreSheetVersionId`。2.3 說識別碼那 28 個「高估」，實際上只有這 7 個；其餘的識別碼是查詢輸出裡的 `projectId`、`batchId` 這一類，沒有被存下來，也沒有被斷言。V-2 選 A 之後還剩 100 個。
+4. 這次的限制：`save` 沒有檢查存下的變數後面有沒有用到；走 HTTP 的步驟的 `save` 沒有算；「只斷言到上層」（例如 `content: []`）不算斷言了底下的欄位。
+
 ## 三、要裁決的題目
 
 題號只在本文件有效。
