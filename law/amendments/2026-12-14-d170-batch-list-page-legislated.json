@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-14-d170-batch-list-page-legislated",
+  "decision": "D-170",
+  "reason": "D-170 的修法 PR 2（三張裡的第三張）：建構 #440 合併之後，sampling-batch-list-page.component.ts、batch-table.component.ts、batch-filter-bar.component.ts 列進 law/coverage.txt（各新增 @problem-side 一行與 legislated 一行，指向 specs-ui/batch-list-page/）；執行器 sampling-batch-list-page.ui-rules.spec.ts 列進 law/manifest.txt（gate）。不改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}
