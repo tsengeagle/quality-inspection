@@ -3,6 +3,10 @@
 
 一個變異的身分是：類別、方法、行號、改法、說明，加上 pitest 記的指令位置（indexes、blocks）。
 同一行可以有好幾個不同的變異，所以指令位置不能省。同一個變異出現在兩批時（分批重疊）才合併。
+
+逾時、記憶體不足、執行錯誤照 pitest 的算法算殺死，但它們不是「測試變紅」：機器忙的時候，一個其實存活的變異
+也會逾時。所以另外列出來（summary.md 的一節、unreliable.tsv），並寫出只含那些類別的分批檔
+（recheck-<輪>.batch），讓 run_backend.py 單獨重跑；重跑的結果用 --recheck 併回來，以重跑的為準。
 """
 import argparse
 import collections
@@ -14,12 +18,19 @@ import sys
 import xml.etree.ElementTree as ET
 
 PACKAGE = "com.tzuchi.his.quality.inspection."
-KILLED = {"KILLED", "TIMED_OUT", "MEMORY_ERROR", "RUN_ERROR"}   # 逾時與記憶體不足算殺死，與 pitest 的算法相同
+UNRELIABLE = ("TIMED_OUT", "MEMORY_ERROR", "RUN_ERROR")          # 算殺死，但不是測試變紅
+KILLED = {"KILLED"} | set(UNRELIABLE)                            # 與 pitest 的算法相同
 DATA_CLASS = re.compile(r"(View|Summary|Ref|Snapshot|Record|Result|Item|Entry|Criteria|Page|Command|Input|Response|Request|Entity)$")
 
 
+def rank(status):
+    """同一筆出現在兩批時留哪一個：測試變紅的殺死最優先，其次是逾時與錯誤，最後是沒殺死。"""
+    return 2 if status == "KILLED" else 1 if status in KILLED else 0
+
+
 def load(paths):
-    found = {}
+    """回傳兩個表：變異 → 狀態、變異 → 殺死它的測試（沒有就是空字串）。"""
+    found, killers = {}, {}
     for path in paths:
         for node in ET.parse(path).getroot():
             # 指令位置在 <indexes><index>、<blocks><block> 底下；少了它，同一行的不同變異會被併成一筆
@@ -29,9 +40,29 @@ def load(paths):
                 ",".join(i.text or "" for i in node.findall("indexes/index")),
                 ",".join(b.text or "" for b in node.findall("blocks/block")))
             status = node.get("status")
-            # 同一筆在兩批都出現時，殺死的優先
-            if key not in found or status in KILLED:
+            if key not in found or rank(status) > rank(found[key]):
                 found[key] = status
+                killers[key] = node.findtext("killingTest") or ""
+    return found, killers
+
+
+def by_round(directory):
+    paths = {}
+    for path in sorted(glob.glob(os.path.join(directory, "*__*.xml"))):
+        paths.setdefault(os.path.basename(path).split("__")[0], []).append(path)
+    return paths
+
+
+def commits_of(paths):
+    """這些結果各是在哪個 commit 量的；沒有 .meta.json 的記成 None。"""
+    found = set()
+    for path in paths:
+        meta = path[:-len(".xml")] + ".meta.json"
+        if not os.path.exists(meta):
+            found.add(None)
+            continue
+        with open(meta, encoding="utf-8") as source:
+            found.add(json.load(source).get("commit"))
     return found
 
 
@@ -57,23 +88,57 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--out", required=True, help="run_backend.py 的輸出目錄")
     parser.add_argument("--law", default="examples", help="算作律法的那一輪（預設 examples）")
+    parser.add_argument("--recheck", default="",
+                        help="重跑結果的目錄（run_backend.py --batch-file <out>/recheck-<輪>.batch --out 這個目錄）。"
+                             "同一輪同一個變異以重跑的為準")
     args = parser.parse_args()
 
-    rounds = {}
-    for path in sorted(glob.glob(os.path.join(args.out, "*__*.xml"))):
-        rounds.setdefault(os.path.basename(path).split("__")[0], []).append(path)
+    rounds = by_round(args.out)
     if not rounds:
         sys.exit("%s 裡沒有結果（<輪>__<批>.xml）" % args.out)
-    results = {name: load(paths) for name, paths in rounds.items()}
+    results, killers = {}, {}
+    for name, paths in rounds.items():
+        results[name], killers[name] = load(paths)
     names = sorted(results)
     keys = sorted(set().union(*[set(r) for r in results.values()]))
     law = args.law if args.law in results else None
     others = [n for n in names if n != law]
 
-    def category(key):
-        """律法（範例）與其他測試各自殺不殺得掉。只有一輪時只分殺死與存活。"""
-        by_law = law is not None and verdict(results[law].get(key)) == "K"
-        by_other = any(verdict(results[n].get(key)) == "K" for n in others)
+    # 重跑的結果蓋掉原本的。只蓋同一輪、原本就掃到的變異；量的版本不同就不能混
+    changed, not_in_main, rechecked = [], 0, 0
+    if args.recheck:
+        again = by_round(args.recheck)
+        if not again:
+            sys.exit("%s 裡沒有重跑的結果（<輪>__<批>.xml）" % args.recheck)
+        main_commits = commits_of([p for paths in rounds.values() for p in paths])
+        again_commits = commits_of([p for paths in again.values() for p in paths])
+        if None in again_commits:
+            sys.exit("%s 裡有結果沒有 .meta.json，不知道是在哪個 commit 重跑的，不併入。" % args.recheck)
+        if again_commits != main_commits:
+            sys.exit("重跑的結果與原本的不是同一個 commit，不併入：原本是 %s，重跑是 %s。"
+                     % ("、".join(sorted(str(c) for c in main_commits)), "、".join(sorted(again_commits))))
+        for name, paths in sorted(again.items()):
+            if name not in results:
+                sys.exit("%s 裡有 `%s` 那一輪的結果，但 %s 沒有這一輪。" % (args.recheck, name, args.out))
+            statuses, again_killers = load(paths)
+            for key in sorted(statuses):
+                if key not in results[name]:
+                    not_in_main += 1
+                    continue
+                rechecked += 1
+                if statuses[key] != results[name][key]:
+                    changed.append((name, key, results[name][key], statuses[key], killers[name].get(key, "")))
+                results[name][key] = statuses[key]
+                killers[name][key] = again_killers.get(key, "")
+
+    def category(key, strict=False):
+        """律法（範例）與其他測試各自殺不殺得掉。只有一輪時只分殺死與存活。
+        strict：逾時與執行錯誤不算殺死，只算測試變紅的。"""
+        def kills(name):
+            status = results[name].get(key)
+            return status == "KILLED" if strict else verdict(status) == "K"
+        by_law = law is not None and kills(law)
+        by_other = any(kills(n) for n in others)
         if by_law and by_other:
             return "兩邊都殺得掉"
         if by_law:
@@ -144,13 +209,60 @@ def main():
     for n in names:
         if missing[n]:
             lines.append("注意：`%s` 有 %d 筆沒有掃到（那幾批還沒跑完？），下面把它們當作沒有殺死。" % (n, missing[n]))
-    lines += ["", "## 各輪", "", "| 輪 | 殺死 | 存活 | 沒有執行到 | 殺死的比例 |", "|---|---|---|---|---|"]
+    if args.recheck:
+        lines.append("注意：併入了 %s 的重跑結果（%d 筆，其中 %d 筆與原本不同）。見「重跑後改判」。"
+                     % (args.recheck, rechecked, len(changed)))
+        if not_in_main:
+            lines.append("注意：重跑的結果裡有 %d 筆是原本沒有掃到的變異，沒有併入。" % not_in_main)
+    statuses = {n: collections.Counter(results[n][k] for k in keys if k in results[n]) for n in names}
+    unreliable = {n: [k for k in keys if results[n].get(k) in UNRELIABLE] for n in names}
+    lines += ["", "## 各輪", "", "「殺死」含逾時與執行錯誤（pitest 的算法）；最後一欄是其中有幾筆。", "",
+              "| 輪 | 殺死 | 存活 | 沒有執行到 | 殺死的比例 | 其中逾時或執行錯誤 |", "|---|---|---|---|---|---|"]
     for n in names:
         count = collections.Counter(verdict(results[n].get(k)) for k in keys)
         scanned = count["K"] + count["S"] + count["N"]
-        lines.append("| `%s` | %d | %d | %d | %d%% |" % (n, count["K"], count["S"], count["N"],
-                                                       100 * count["K"] // max(scanned, 1)))
+        lines.append("| `%s` | %d | %d | %d | %d%% | %d |" % (n, count["K"], count["S"], count["N"],
+                                                            100 * count["K"] // max(scanned, 1), len(unreliable[n])))
     total = collections.Counter(category(k) for k in keys)
+    strict_total = collections.Counter(category(k, strict=True) for k in keys)
+
+    def outer_glob(key):
+        """重跑用的 glob：外層類別加 *，內部類別（Outer$Inner）一起掃。"""
+        return key[0].split("$")[0] + "*"
+
+    lines += ["", "## 靠逾時或執行錯誤算成殺死的", ""]
+    if not any(unreliable.values()):
+        lines.append("沒有。每一筆「殺死」都是測試變紅。")
+    else:
+        lines += ["這幾筆不是測試變紅：機器忙的時候，其實存活的變異也會逾時。逐筆在 `unreliable.tsv`。", "",
+                  "| 輪 | " + " | ".join(UNRELIABLE) + " | 類別數 |", "|---|" + "---|" * (len(UNRELIABLE) + 1)]
+        for n in names:
+            if unreliable[n]:
+                lines.append("| `%s` | %s | %d |" % (n, " | ".join(str(statuses[n][u]) for u in UNRELIABLE),
+                                                    len({outer_glob(k) for k in unreliable[n]})))
+        lines += ["", "如果這些都不算殺死，四類會是：" + "、".join("%s %d" % (c, strict_total[c]) for c in
+                                                       ["兩邊都殺得掉", "只有範例殺得掉", "只有其他測試殺得掉", "都殺不掉"])
+                  + "。真正的數字在這個與下面那張表之間。", "",
+                  "要確認就用少一點的執行緒單獨重跑那些類別，再併回來（`scripts/mutation/README.md` 的「逾時的複查」）："]
+        lines += ["", "```"]
+        for n in names:
+            if unreliable[n]:
+                lines.append("python3 scripts/mutation/run_backend.py --rounds %s --batch-file %s --threads 2 --out %s"
+                             % (n, os.path.join(args.out, "recheck-%s.batch" % n), os.path.join(args.out, "recheck")))
+        lines += ["python3 scripts/mutation/merge_report.py --out %s --recheck %s"
+                  % (args.out, os.path.join(args.out, "recheck")), "```"]
+    if args.recheck:
+        lines += ["", "## 重跑後改判", ""]
+        if not changed:
+            lines.append("重跑的 %d 筆與原本的結果都相同。" % rechecked)
+        else:
+            lines += ["重跑的 %d 筆裡有 %d 筆與原本不同，下面各表用的是重跑的結果。原本是 `KILLED` 卻改判的，"
+                      "代表那個測試不是每次都變紅，最後一欄是它。" % (rechecked, len(changed)), "",
+                      "| 輪 | 類別 | 方法 | 行 | 改法 | 原本 | 重跑 | 原本殺死它的測試 |", "|---|---|---|---|---|---|---|---|"]
+            for name, key, before, after, killer in changed:
+                lines.append("| `%s` | `%s` | %s | %s | %s | %s | %s | %s |"
+                             % (name, key[0].replace(PACKAGE, ""), key[1], key[3],
+                                key[4].split(".")[-1].replace("Mutator", ""), before, after, killer or "—"))
     lines += ["", "## 範例與其他測試的比對", "", "| 類別 | 筆數 |", "|---|---|"]
     lines += ["| %s | %d |" % (c, total[c]) for c in order]
     per_package = collections.defaultdict(collections.Counter)
@@ -191,16 +303,24 @@ def main():
 
     manifest = dict(source_of, rounds={n: len(rounds[n]) for n in names}, law_round=law, mutations=len(keys),
                     categories={c: total[c] for c in order}, batches=batches,
-                    batches_without_meta=sorted(unknown))
+                    batches_without_meta=sorted(unknown),
+                    statuses={n: dict(statuses[n]) for n in names},
+                    unreliable_kills={n: len(unreliable[n]) for n in names},
+                    categories_if_unreliable_not_killed={c: strict_total[c] for c in order})
+    if args.recheck:
+        manifest["recheck"] = {"directory": args.recheck, "rechecked": rechecked, "changed": len(changed),
+                               "not_in_main_run": not_in_main}
     with open(os.path.join(args.out, "manifest.json"), "w", encoding="utf-8") as out:
         json.dump(manifest, out, ensure_ascii=False, indent=2, sort_keys=True)
         out.write("\n")
 
+    header = ("# commit=%s uncommitted_changes=%s measured=%s..%s rounds=%s mutations=%d%s\n"
+              % (source_of["commit"], str(bool(dirty)).lower(), source_of["started_at"] or "unknown",
+                 source_of["finished_at"] or "unknown", ",".join(names), len(keys),
+                 " recheck=%d changed=%d" % (rechecked, len(changed)) if args.recheck else ""))
     with open(os.path.join(args.out, "survivors.tsv"), "w", encoding="utf-8") as out:
         # 這個檔常被單獨拿去判讀，行號跟版本綁在一起，所以自己帶來源。讀的程式要跳過 # 開頭的列
-        out.write("# commit=%s uncommitted_changes=%s measured=%s..%s rounds=%s mutations=%d\n"
-                  % (source_of["commit"], str(bool(dirty)).lower(), source_of["started_at"] or "unknown",
-                     source_of["finished_at"] or "unknown", ",".join(names), len(keys)))
+        out.write(header)
         out.write("\t".join(["category", "kind", "class", "method", "line", "mutator", "description", "indexes"] + names) + "\n")
         for k in keys:
             c = category(k)
@@ -209,7 +329,41 @@ def main():
                                      k[4].split(".")[-1].replace("Mutator", ""),
                                      k[5].replace(PACKAGE.replace(".", "/"), ""), k[6]]
                                     + [results[n].get(k, "NOT_SCANNED") for n in names]) + "\n")
-    print("寫出 %s、survivors.tsv、manifest.json（%d 筆變異）" % (os.path.join(args.out, "summary.md"), len(keys)))
+    # 全部的變異，每一輪的原始狀態與殺死它的測試。survivors.tsv 不列範例殺得掉的，
+    # 所以「這一筆上次為什麼算殺死」只有這個檔答得出來
+    with open(os.path.join(args.out, "mutations.tsv"), "w", encoding="utf-8") as out:
+        out.write(header)
+        out.write("\t".join(["category", "kind", "class", "method", "line", "mutator", "description", "indexes"]
+                            + names + ["%s_killing_test" % n for n in names]) + "\n")
+        for k in keys:
+            out.write("\t".join([category(k), "data" if is_data(k) else "logic", k[0].replace(PACKAGE, ""), k[1], k[3],
+                                 k[4].split(".")[-1].replace("Mutator", ""),
+                                 k[5].replace(PACKAGE.replace(".", "/"), ""), k[6]]
+                                + [results[n].get(k, "NOT_SCANNED") for n in names]
+                                + [killers[n].get(k, "").replace("\t", " ") for n in names]) + "\n")
+    # 逾時與執行錯誤的逐筆清單，以及給 run_backend.py 重跑用的分批檔（一輪一個；沒有就把舊的刪掉）
+    suspects = sorted({k for n in names for k in unreliable[n]})
+    with open(os.path.join(args.out, "unreliable.tsv"), "w", encoding="utf-8") as out:
+        out.write(header)
+        out.write("\t".join(["class", "method", "line", "mutator", "description", "indexes"] + names) + "\n")
+        for k in suspects:
+            out.write("\t".join([k[0].replace(PACKAGE, ""), k[1], k[3], k[4].split(".")[-1].replace("Mutator", ""),
+                                 k[5].replace(PACKAGE.replace(".", "/"), ""), k[6]]
+                                + [results[n].get(k, "NOT_SCANNED") for n in names]) + "\n")
+    for n in names:
+        batch = os.path.join(args.out, "recheck-%s.batch" % n)
+        if unreliable[n]:
+            with open(batch, "w", encoding="utf-8") as out:
+                out.write("# `%s` 那一輪逾時或執行錯誤的變異所在的類別（%d 筆）。merge_report.py 寫的，每次彙整會重寫。\n"
+                          % (n, len(unreliable[n])))
+                out.write("recheck %s\n" % ",".join(sorted({outer_glob(k) for k in unreliable[n]})))
+        elif os.path.exists(batch):
+            os.remove(batch)
+    print("寫出 %s、survivors.tsv、mutations.tsv、unreliable.tsv、manifest.json（%d 筆變異）"
+          % (os.path.join(args.out, "summary.md"), len(keys)))
+    for n in names:
+        if unreliable[n]:
+            print("注意：`%s` 有 %d 筆是靠逾時或執行錯誤算成殺死的，見 summary.md 的說明。" % (n, len(unreliable[n])))
     for line in lines:
         if line.startswith("注意："):
             print(line)
