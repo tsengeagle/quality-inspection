@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d162-output-field-values-batch-b",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:669805e1dc021f8211f710b521f434ed1fe033edace0fa981aed6b5460ac6b6c",
+  "reviewed_commit": "ae33967b2183dbfc34761cad9620355654d0dfd2",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECdMGntMvY9Lejd8BnVJCsyJndXQ71Hpjm9xoTqsGCJ3Mjv1d7i2cSl\nL/0ZYbk93pIZU93J8oXIoFOy1UQ1ETcCAQAAApE=\n-----END SSH SIGNATURE-----\n"
+}
