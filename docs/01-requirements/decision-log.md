@@ -6818,14 +6818,14 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 4. **UI-009、UI-010、UI-014 的路由（P-4 選 B）**：照程式現況立法。`/cases`、`/cases/:caseId`、`/cases/:caseId/revisions` 不檢查，未解析的登入脈絡也放行；能不能讀由後端決定。`ui-page-inventory.md` 的 UI-014 補上 `SYSTEM_ADMIN`（metadata）。
 5. **`requiresHospitalScope`（P-5 選 A）**：讓它有作用。UI-006（`/sampling/:projectId`）、UI-011（`/cases/:caseId/assign`）在登入脈絡沒有院區時導到 `/forbidden`。路由上與頁面政策重複的 `roles` 留著；規格只立結果，不規定寫法。
 6. **`ProjectionGuard`（P-6 選 A）**：不動。留在路由上、維持 `grandfathered`、規格不寫它。
-7. **多角色（P-7 選 A）**：照程式現況立法，但起草規格前先查後端，前後端不一致時回報、不直接立法。**查的結果（2026-12-14）不一致**：前端把同時持有 `HOSPITAL_MANAGER` 與 `SYSTEM_ADMIN` 的人擋在 UI-006、UI-011 之外；後端這兩頁的查詢與動作（`GetSamplingExecuteContext`、`ExecuteSampling`、`GetCaseAssignmentContext`、分派與改派）只檢查持有 `HOSPITAL_MANAGER`（`ActorContext.requireRole`；SB-G-01、RC-G-01 是「不具備任何一個角色」才拒絕），這種人後端會放行。所以這兩格（`HOSPITAL_MANAGER` 加 `SYSTEM_ADMIN` 進 UI-006、UI-011）**先不寫進規格**，等負責人決定哪一邊對。其他路由照聯集，沒有不一致。
+7. **多角色（P-7 選 A）**：照程式現況立法，但起草規格前先查後端，前後端不一致時回報、不直接立法。**查的結果（2026-12-14）不一致**：前端把同時持有 `HOSPITAL_MANAGER` 與 `SYSTEM_ADMIN` 的人擋在 UI-006、UI-011 之外；後端這兩頁的查詢與動作（`GetSamplingExecuteContext`、`ExecuteSampling`、`GetCaseAssignmentContext`、分派與改派）只檢查持有 `HOSPITAL_MANAGER`（`ActorContext.requireRole`；SB-G-01、RC-G-01 是「不具備任何一個角色」才拒絕），這種人後端會放行。負責人 2026-12-14 回報後裁決：**放行，照後端**。同時持有 `HOSPITAL_MANAGER` 與 `SYSTEM_ADMIN` 的人進得了 UI-006、UI-011（仍然要有院區，第 5 點）；所有路由都看角色的聯集。規格照這個寫；建構 PR 改前端的頁面政策（`access-control.model.ts` 的 `UI_006_SAMPLING_EXECUTE`、`UI_011_CASE_ASSIGNMENT` 不再要求 `FULL` 投影；這個檔案是 `grandfathered`，照 D-060 第 4 點由本點同意在暫准範圍內修改），改之前要查這兩個頁面政策還被哪裡用到，有別的影響時回報。這種人進去之後頁面裡看到什麼不在這一份。
 8. **PR 的順序（P-8 選 A）**：`frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts` 列進 `law/manifest.txt`（類別 `spec`），之後跟著 `specs-ui/` 在修法 PR 裡一起改。順序：①本修法（本裁決、清冊）→ ②修法（`specs-ui/route-access/rules.yaml` 與重新產生的檔案）→ ③建構（執行器、第 3 與第 5 點的程式修改、弄壞實驗）→ ④修法（6 個檔案改 `legislated`、執行器列為閘門）。執行器要檢查路由設定裡的每一條路由都出現在規格。
 
 ### Relationship / Evidence
 
 - **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-14 決定從路由權限開始。
 - **實測**（2026-12-14，`main` = `144420f`，草稿 111 第二節）：暫時的 Karma 測試拿真的路由設定與守衛，對 12 種登入脈絡 × 10 條路由逐一執行（ChromeHeadless，1 個測試通過），做完已刪除。沒有經過 Angular Router 的實際導航，沒有跑 E2E。
-- **對照權威文件（D-128）**：草稿 111 第三節 F-1～F-8。第 3、5 點是照文件改程式；第 4、6 點是照程式現況立法並改文件；第 7 點查到前後端不一致，沒有立法。
+- **對照權威文件（D-128）**：草稿 111 第三節 F-1～F-8。第 3、5 點是照文件改程式；第 4、6 點是照程式現況立法並改文件；第 7 點查到前後端不一致，負責人裁決照後端。
 - **是不是漏網**：這 7 個檔案是 `grandfathered`（D-141），當時沒有立法，不記漏網。
 - **第 4 點沒有驗證的前提**：守衛只取登入脈絡的第一個值；外殼晚送登入脈絡時，加條件可能把合法的使用者從 `/cases` 導到 `/forbidden`。這個時序沒有實測，是選 B 的理由之一。第 3 點也有同樣的風險（直接打作業頁的網址時）。
 - **與既有裁決的關係**：D-141（前端納入問題側；本裁決是它第 7 點的擴大）、D-151（執行頁面行為範例的測試列為閘門）、D-094 第 7 點（多角色讀案件內容一律拒絕；不涵蓋抽選執行與分派）、D-097。
@@ -6834,4 +6834,4 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 ### Mapping
 
 - 本修法：`law/manifest.txt`；草稿 `docs/harness/111-route-access-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題）
-- 之後：`specs-ui/route-access/rules.yaml`、`ui-rules.generated.ts`（修法 ②）；`cases-routing.module.ts`、`scope.guard.ts`、執行器（建構 ③）；`law/coverage.txt`、`law/manifest.txt`、`docs/05-ui/ui-page-inventory.md`（修法 ④）
+- 之後：`specs-ui/route-access/rules.yaml`、`ui-rules.generated.ts`（修法 ②）；`cases-routing.module.ts`、`scope.guard.ts`、`access-control.model.ts`、執行器（建構 ③）；`law/coverage.txt`、`law/manifest.txt`、`docs/05-ui/ui-page-inventory.md`（修法 ④）
