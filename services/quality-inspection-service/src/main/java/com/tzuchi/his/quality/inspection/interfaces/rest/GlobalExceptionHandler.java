@@ -10,15 +10,23 @@ import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.tzuchi.his.quality.inspection.interfaces.rest.dto.ApiResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+
+import javax.servlet.ServletException;
 
 import java.time.temporal.Temporal;
 import java.util.stream.Collectors;
@@ -109,16 +117,40 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error("BAD_REQUEST", "Invalid or missing request parameter: " + name));
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ApiResponse<Void>> handleIllegalArgument(IllegalArgumentException ex) {
-        log.warn("Unexpected IllegalArgumentException — likely a programming error", ex);
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error("INTERNAL_ERROR", "An unexpected error occurred"));
+    /** D-166 第 2 點：不存在的路徑（application.yml 讓 Spring 丟出 NoHandlerFoundException）。 */
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleNoHandler(NoHandlerFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiResponse.error("NOT_FOUND", "No such resource"));
     }
 
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<ApiResponse<Void>> handleIllegalState(IllegalStateException ex) {
-        log.warn("Unexpected IllegalStateException — likely a programming error", ex);
+    /** D-166 第 2 點：路徑存在，但不接受這個方法。 */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(ApiResponse.error("METHOD_NOT_ALLOWED", "Method " + ex.getMethod() + " is not supported here"));
+    }
+
+    /** D-166 第 2 點：請求本文的內容類型不接受。 */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .body(ApiResponse.error("UNSUPPORTED_MEDIA_TYPE", "Unsupported content type"));
+    }
+
+    /**
+     * D-166 第 1 點：沒有被其他處理器接住的例外，回 500 與回應外殼（http-common.yaml 的 unexpected_error），
+     * 訊息固定，不帶例外的細節；記錄帶堆疊。
+     * 框架自己的例外（ServletException，例如 406、少了必要的標頭）與標了 @ResponseStatus 的例外不在這裡：
+     * 原樣丟回，由 Spring 照它們自己的狀態碼處理（D-166 只裁決了 404、405、415）。
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception ex) throws Exception {
+        if (ex instanceof ServletException || ex instanceof ResponseStatusException
+                || AnnotatedElementUtils.hasAnnotation(ex.getClass(), ResponseStatus.class)) {
+            throw ex;
+        }
+        log.error("Unhandled exception", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error("INTERNAL_ERROR", "An unexpected error occurred"));
     }
