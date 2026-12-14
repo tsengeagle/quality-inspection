@@ -6870,6 +6870,9 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **與既有裁決的關係**：D-141、D-151、D-168（第 7 點的多角色、第 8 點的產生檔）、D-086（做不出 `FAILED`）、D-100（`SYSTEM_ADMIN` 的案件列表）。
 - **守不到的**：範例畫的是元件，不是整頁；按下「查看案件」導到哪裡、帶什麼參數寫在頁面元件；按下「重跑」之後的確認視窗與後端呼叫；`ROLE_PERMISSION_MAP` 對其他頁面的影響；「重跑」那幾列只對假資料成立。
 
+- **建構 PR**（2026-12-14，#437）：執行器 `batch-row-actions.ui-rules.spec.ts` 逐列執行 29 列，用真的登入脈絡服務、權限指令與角色權限表；三個按鈕加 `data-testid`。程式修改：`access-control.model.ts`（`SYSTEM_ADMIN` 取得 `VIEW_SAMPLING_BATCH_CASES`）、`batch-row-actions.component.ts`（「重跑」只看 `status`）。執行器對上未修改的行為是 6 條紅（`SYSTEM_ADMIN` 3 列；執行器固定給 `canRetry = false`，所以持有 `HOSPITAL_MANAGER`、批次 `FAILED` 的 3 列也紅），修改後前端單元測試 593 個通過、Playwright 22 個通過。弄壞實驗五個都變紅：拿掉 `SYSTEM_ADMIN` 的權限（第 12～14 列）、「重跑」改回看 `canRetry`（第 5、22、28 列）、「查看詳情」不停用（29 列）、給 `AUDITOR` 重跑權限（第 10、25 列）、「重跑」不看狀態（8 列）。
+- **修法 PR 2**（2026-12-14，#437 之後）：`batch-row-actions.component.ts` 列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/batch-list/`）；執行器列為閘門。
+
 ### Mapping
 
 - 本修法：`specs-ui/batch-list/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md`（§6.2、§6.3）；草稿 `docs/harness/112-batch-row-actions-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題）

@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-14-d169-batch-row-actions-legislated",
+  "decision": "D-169",
+  "reason": "D-169 的修法 PR 2（三張裡的第三張）：建構 #437 合併之後，batch-row-actions.component.ts 列進 law/coverage.txt（新增 @problem-side 一行與 legislated 一行，指向 specs-ui/batch-list/）；執行器 batch-row-actions.ui-rules.spec.ts 列進 law/manifest.txt（gate）。權限指令與 access-control.model.ts 維持暫准（D-169 第 1 點）。不改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}
