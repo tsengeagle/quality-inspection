@@ -80,6 +80,10 @@ services/quality-inspection-service/src/test/resources/application-test.yml     
 # 測試用的資料庫方言（D-157）：application-test.yml 指定用它。它的 equivalentTypes 決定 ddl-auto=validate
 # 比對 entity 與資料表的欄位型別時哪些算相同；改成一律相同，型別不符就不會再被擋下
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/infrastructure/persistence/H2OracleCompatibleDialect.java   gate
+# 在真的 Oracle 上驗證 schema（D-165）：讀資料字典，不列資料表，新增資料表不用改它。
+# 來回寫讀的共用類別用到幾個 entity 的欄位；那些欄位改名時要修法
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/infrastructure/persistence/OracleDatabaseSchemaTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/infrastructure/persistence/SchemaRoundTripTests.java   gate
 services/quality-inspection-service/buildSrc/           gate
 services/quality-inspection-service/*.gradle            gate
 .gitattributes                          gate

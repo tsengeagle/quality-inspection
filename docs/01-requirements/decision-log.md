@@ -6701,3 +6701,33 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/spec-profile.yaml`（`actor_fields.name`、`output_values: required`）、`specs/README.md`（操作者的 `name`）
 - 執行器：`services/quality-inspection-service/src/test/java/.../acceptance/` 的 `SpringUseCaseInvoker`、`SpringHttpInvoker`、`HttpInvoker`、`ExampleRunner`
 - 草稿 `docs/harness/106-remaining-output-field-values-draft.md`（第四節）；`docs/harness/25-topic-backlog.md`（未立題事項第 27 項）
+
+## D-165 — 在真的 Oracle 上驗證 schema
+
+### Status
+
+`accepted`（2026-12-14，負責人對 `docs/harness/108-oracle-schema-check-draft.md` O-1～O-6 的裁決：「同意建議」）
+
+### Decision
+
+1. **資料庫（O-1）**：`gvenzl/oracle-free:23.26.4-slim-faststart`（Oracle Database 23 Free），固定標籤。不是正式環境的版本（19c 以上，D-045）；院內 19c 上實際執行 migration 仍是部署前的人工步驟。
+2. **提供方式（O-2）**：GitHub Actions 的 service 容器與環境變數 `QI_ORACLE_URL`、`QI_ORACLE_USER`、`QI_ORACLE_PASSWORD`。測試只在 `QI_ORACLE_URL` 有值時執行；CI 的工作最後檢查測試結果檔存在、執行數大於 0、沒有跳過、沒有未通過。
+3. **跑什麼（O-3）**：`OracleDatabaseSchemaTest`：Flyway 從空的 schema 套用全部 migration；Hibernate 以正式的 `Oracle12cDialect` 做 `validate`（不經過 `H2OracleCompatibleDialect`）；表名、欄名讀 Oracle 的資料字典（`USER_TABLES`、`USER_TAB_COLUMNS`）比對保留字；來回寫讀（長文字、布林與集合、identity 與外鍵、分頁）與 H2 共用抽象類別 `SchemaRoundTripTests`。`OracleSchemaMigrationTest` 改為繼承它，行為不變。
+4. **時機（O-4）**：`backend-check` 新增工作 `oracle-schema`，只在 ubuntu，每個 PR 與 `main` 都跑、不設路徑篩選；設為必要檢查（GitHub 的分支保護設定，由負責人設定）。
+5. **驅動（O-5）**：`testRuntimeOnly 'com.oracle.database.jdbc:ojdbc11'`，版本由 Spring Boot 的 BOM 管理。正式部署的驅動不在本裁決。
+6. **清冊（O-6）**：`OracleDatabaseSchemaTest`、`SchemaRoundTripTests` 列為 `gate`。與 D-157 第 1 點不列 `OracleSchemaMigrationTest` 的理由不同：這兩支不列資料表；共用類別用到幾個 entity 的欄位，那些欄位改名時要修法。
+
+### Relationship / Evidence
+
+- **起因**：D-157 第 2 點；題目清單第 27 題。
+- **實測**（2026-12-14，`main` = `de4d286a`，Windows、Docker Desktop、JDK 17）：容器約 30 秒可以連線。`OracleDatabaseSchemaTest` 7 個全過（V1～V10 套用，V9、V10 第一次在 Oracle 上跑）；`OracleSchemaMigrationTest` 7 個照舊全過。沒有設定 Oracle 時 `./gradlew check` 2328 個，只有這 7 個跳過。
+- **弄壞實驗**（暫時加一支 V11，做完刪掉並重建 schema）：(a) 用保留字 `uid` 當欄名：Oracle 的 7 個都紅（migration 失敗），H2 的保留字檢查也紅；(b) 用 H2 接受、Oracle 不接受的 `ADD COLUMN`：Oracle 的 7 個都紅（`ORA-03050`），**H2 的 7 個照樣綠**——這是這次補上的。
+- **對照權威文件（D-128）**：D-045 第 5、6 點（schema 由 Flyway 建、以 H2 的 Oracle 相容模式驗證，「無法取代在院內 19c 實際執行」）；本裁決不改變它，只多一層。
+- **與既有裁決的關係**：D-045、D-157；D-125（`gate tests ran` 的作法）。
+- **守不到的**：19c；院內的字元集、表空間、權限；正式部署的驅動與連線；業務行為仍然只在 H2 上測。映像的授權（Oracle 的免費使用條款）負責人裁決時同意照建議，沒有逐條讀過。CI 上的實際時間等這張 PR 的檢查結果。
+
+### Mapping
+
+- `.github/workflows/backend-check.yml`（`oracle-schema`）、`services/quality-inspection-service/build.gradle`（驅動）、`law/manifest.txt`（兩列）
+- `services/quality-inspection-service/src/test/java/.../infrastructure/persistence/`：`OracleDatabaseSchemaTest`、`SchemaRoundTripTests`（新）、`OracleSchemaMigrationTest`（改為繼承），由先合併的建構 PR #426 加入；新的 gate 檔案要先在 `main` 才能列進清冊（`law_check` 的 P4 以 base 的清冊判斷）
+- 草稿 `docs/harness/108-oracle-schema-check-draft.md`；`docs/harness/25-topic-backlog.md`（第 27 題）
