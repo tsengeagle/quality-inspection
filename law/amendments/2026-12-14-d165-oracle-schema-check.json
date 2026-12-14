@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-14-d165-oracle-schema-check",
+  "decision": "D-165",
+  "reason": "草稿 108（負責人 2026-12-14 裁決 O-1～O-6 照建議）：在真的 Oracle（gvenzl/oracle-free:23.26.4-slim-faststart）上驗證 schema。OracleDatabaseSchemaTest（Flyway 套用全部 migration、正式 Oracle12cDialect 的 validate、資料字典的保留字檢查）與共用的 SchemaRoundTripTests（來回寫讀，H2 與 Oracle 各跑一次）由建構 PR #426 加入，這裡把兩支列 gate；backend-check 新增 oracle-schema 工作（service 容器、確認測試有執行沒有跳過）；build.gradle 加 testRuntimeOnly ojdbc11。實測 Oracle 7 個、H2 7 個全過，沒有 Oracle 時 check 2328 個只跳過這 7 個；弄壞實驗：保留字欄名兩邊都紅，H2 接受的 ADD COLUMN 只有 Oracle 紅",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    ".github/workflows/backend-check.yml",
+    "services/quality-inspection-service/build.gradle",
+    "law/manifest.txt"
+  ]
+}

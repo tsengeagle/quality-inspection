@@ -37,6 +37,8 @@ dependencies {
     implementation 'org.flywaydb:flyway-core'
 
     runtimeOnly 'com.h2database:h2'
+    // D-165：只給測試的 Oracle 驅動（OracleDatabaseSchemaTest）。正式部署的驅動不在這裡決定
+    testRuntimeOnly 'com.oracle.database.jdbc:ojdbc11'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.4.1'
