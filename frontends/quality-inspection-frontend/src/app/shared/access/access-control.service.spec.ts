@@ -38,7 +38,9 @@ describe('AccessControlService', () => {
     const service = new AccessControlService(actorContextService as unknown as ActorContextService);
 
     expect(service.canAccessPage('UI_007_BATCH_LIST')).toBeTrue();
-    expect(service.hasAnyPermission('VIEW_SAMPLING_BATCH_METRICS')).toBeFalse();
+    // D-170 第 3 點：批次的筆數不是案件的內容，SYSTEM_ADMIN 看得到件數；重跑仍然不行
+    expect(service.hasAnyPermission('VIEW_SAMPLING_BATCH_METRICS')).toBeTrue();
+    expect(service.hasAnyPermission('RETRY_SAMPLING_BATCH')).toBeFalse();
     expect(service.getProjectionType()).toBe('METADATA_ONLY');
   });
 

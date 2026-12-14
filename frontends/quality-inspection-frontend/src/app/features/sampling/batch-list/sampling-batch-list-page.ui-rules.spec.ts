@@ -1,0 +1,114 @@
+import { TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Params, Router } from '@angular/router';
+import { of } from 'rxjs';
+
+import { RawShellContextState } from '@core/actor-context/actor-context.model';
+import { ActorContextService } from '@core/actor-context/actor-context.service';
+import { SharedModule } from '@shared/shared.module';
+import { UI_RULES } from '../../../contract/ui-rules.generated';
+import { SamplingBatchSummaryItem, SamplingService } from '../services/sampling.service';
+import { BatchFilterBarComponent } from './components/batch-filter-bar/batch-filter-bar.component';
+import { BatchRowActionsComponent } from './components/batch-row-actions/batch-row-actions.component';
+import { BatchStatusTabComponent } from './components/batch-status-tab/batch-status-tab.component';
+import { BatchTableComponent } from './components/batch-table/batch-table.component';
+import { RetryConfirmModalComponent } from './components/retry-confirm-modal/retry-confirm-modal.component';
+import { SamplingBatchListPageComponent } from './sampling-batch-list-page.component';
+
+/**
+ * 頁面行為的範例（D-170）：specs-ui/batch-list-page/rules.yaml 的每一列，畫出整頁後比對。
+ * 登入脈絡服務、權限服務、頁面元件與子元件都是真的；只有 SamplingService 與 Router 是假的（D-170 第 2 點）。
+ * 規則改了就改 specs-ui/ 再執行 node tools/ui-rules/generate.js；這裡不手寫期望值。
+ *
+ * 送給後端的請求、後端回什麼、重跑的確認視窗不在這裡。
+ */
+function rawState(roles: string): RawShellContextState {
+  return {
+    userInfo: { userId: 'U-1', userName: 'User One', hospitalId: 'H-1' },
+    userRoles: roles.split('+'),
+    currentRole: null
+  };
+}
+
+const BATCH = {
+  batchId: 'B1',
+  batchName: 'B1',
+  status: 'COMPLETED',
+  createdAt: '2026-12-14T10:00:00+08:00',
+  populationCount: 9,
+  eligibleCount: 8,
+  excludedCount: 1,
+  selectedCount: 5,
+  canRetry: false
+} as SamplingBatchSummaryItem;
+
+async function open(roles: string, queryParams: Params) {
+  const actor = new ActorContextService({ rawState$: of(rawState(roles)), initialize: () => undefined });
+  actor.initialize();
+  const router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+  const sampling = jasmine.createSpyObj<SamplingService>('SamplingService', ['getBatches']);
+  sampling.getBatches.and.returnValue(of({ items: [BATCH], page: 0, size: 20, totalElements: 1, totalPages: 1 }));
+
+  await TestBed.configureTestingModule({
+    declarations: [
+      SamplingBatchListPageComponent,
+      BatchStatusTabComponent,
+      BatchFilterBarComponent,
+      BatchTableComponent,
+      BatchRowActionsComponent,
+      RetryConfirmModalComponent
+    ],
+    imports: [SharedModule, FormsModule],
+    providers: [
+      { provide: ActivatedRoute, useValue: { queryParams: of(queryParams) } },
+      { provide: Router, useValue: router },
+      { provide: SamplingService, useValue: sampling },
+      { provide: ActorContextService, useValue: actor }
+    ]
+  }).compileComponents();
+
+  const fixture = TestBed.createComponent(SamplingBatchListPageComponent);
+  fixture.detectChanges();
+  const root = fixture.nativeElement as HTMLElement;
+  return {
+    router,
+    sampling,
+    one: (id: string): HTMLElement | null => root.querySelector(`[data-testid="${id}"]`),
+    texts: (selector: string): string[] => Array.from(root.querySelectorAll(selector)).map(e => (e.textContent ?? '').trim())
+  };
+}
+
+describe('UI-007 整頁（specs-ui/batch-list-page）', () => {
+  const spec = UI_RULES['batch-list-page'];
+
+  it('has examples to run', () => {
+    expect(spec.rows.length).toBeGreaterThan(0);
+  });
+
+  spec.rows.forEach((row, index) => {
+    it(`第 ${index + 1} 列：${row.roles}、tab=${row.url_tab} → ${row.tabs}、選中 ${row.active_tab}`, async () => {
+      const page = await open(row.roles, row.url_tab === null ? {} : { tab: row.url_tab });
+
+      expect(page.one('batch-list-summary')?.textContent?.trim()).withContext('次標題').toBe(row.summary);
+      expect(page.one('batch-list-metadata-notice') !== null).withContext('metadata 的提示').toBe(row.notice);
+      expect(page.texts('[data-testid^="batch-tab-"]').join('/')).withContext('頁籤').toBe(row.tabs);
+      expect(page.texts('[data-testid^="batch-tab-"].active').join('/')).withContext('選中的頁籤').toBe(row.active_tab);
+      expect(page.sampling.getBatches.calls.mostRecent().args[0].status).withContext('交給查詢的狀態').toBe(row.query_status ?? '');
+      expect(page.one('batch-metric-retryable') !== null).withContext('可重跑批次摘要卡').toBe(row.retry_card);
+      expect(page.one('batch-filter-scope-hint') !== null).withContext('資料範圍的說明').toBe(row.scope_hint);
+      expect(page.one('batch-row-counts-B1') !== null).withContext('四個件數').toBe(row.counts);
+
+      // UI007-PAGE-05：狀態的篩選標籤跟著選中的頁籤；選中全部批次時沒有
+      const statusChips = page.texts('[data-testid="batch-active-filter-chip"]').filter(text => text.startsWith('狀態：'));
+      expect(statusChips).withContext('狀態的篩選標籤').toEqual(row.active_tab === '全部批次' ? [] : [`狀態：${row.active_tab}`]);
+    });
+  });
+
+  it('UI007-PAGE-08：按「查看案件」導到 /cases，帶那一列的 batchId', async () => {
+    const page = await open('HOSPITAL_MANAGER', {});
+
+    page.one('batch-row-view-cases')?.click();
+
+    expect(page.router.navigate).toHaveBeenCalledOnceWith(['/cases'], { queryParams: { batchId: 'B1' } });
+  });
+});
