@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-14-codeowners-comment-frontend-prod-build",
+  "decision": "none",
+  "reason": "harness 缺口盤點 2026-12-12 第六節第 2a、5 項，負責人 2026-12-14 指示一起做。(1) .github/CODEOWNERS 第 1 行寫「需要負責人核准才能合併」，與 ruleset 不符（require_code_owner_review 是 false，依 07-github-settings.md 第二節 2026-11-14 的裁決不開）；只改註解，寫明本檔沒有強制力、實際由 law-check 的簽章擋、律法範圍以清冊為準。路徑與負責人不變。(2) frontend-check 在 typecheck 之後加跑 npm run build:production：typecheck 用 development configuration（最佳化關閉），production configuration 的最佳化與 budgets（initial 超過 1mb 失敗）沒有任何檢查在跑。2026-12-14 在 main 60188164 本機（Node 18.17.1）實跑通過，約 56 秒，沒有 budgets 警告。不改 ruleset 的必要檢查名稱",
+  "drafted_by": "claude-code",
+  "paths": [
+    ".github/CODEOWNERS",
+    ".github/workflows/frontend-check.yml"
+  ]
+}

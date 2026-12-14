@@ -1,6 +1,6 @@
 name: frontend-check
 
-# 前端的型別檢查、單元測試與 E2E。與 backend-check 相同，不設 paths 篩選：
+# 前端的型別檢查、正式建置、單元測試與 E2E。與 backend-check 相同，不設 paths 篩選：
 # 之後要把這個檢查設為必要檢查，被篩掉的必要檢查會永遠停在等待中。
 on:
   pull_request:
@@ -64,6 +64,13 @@ jobs:
       # 與開發者、AI 在本機跑的是同一組 npm script（frontend-ui.instructions.md §5）
       - name: typecheck
         run: npm run typecheck
+
+      # 正式環境的建置（angular.json 的 production configuration：開啟最佳化與 buildOptimizer、
+      # initial 的 budgets 超過 1mb 就失敗）。typecheck 用的是 development configuration（兩者都關），
+      # 只有正式建置才會失敗的問題它看不到。
+      # 本機 Node 18 約 1 分鐘（2026-12-14）
+      - name: build (production)
+        run: npm run build:production
 
       # D-099 批 2：由 HTTP 契約產生前端型別的產生器，它自己的測試（讀 repo 根目錄的 specs/）
       - name: contract generator tests
