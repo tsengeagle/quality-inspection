@@ -20,8 +20,9 @@ export const casesRoutes: Routes = [
       requiresHospitalScope: true
     }
   }, // UI-011
-  { path: ':caseId/initial-review', component: InitialReviewPageComponent },  // UI-012
-  { path: ':caseId/rereview',       component: RereviewPageComponent },       // UI-013
+  // D-168 第 3 點（ROUTE-05）：作業頁只給持有對應角色的人進；是不是本案的醫師由後端的作業情境決定
+  { path: ':caseId/initial-review', component: InitialReviewPageComponent, data: { roles: ['REVIEWER'] } },   // UI-012
+  { path: ':caseId/rereview',       component: RereviewPageComponent,      data: { roles: ['REREVIEWER'] } }, // UI-013
   { path: ':caseId/revisions',      component: RevisionHistoryPageComponent } // UI-014
 ];
 
