@@ -57,7 +57,8 @@ export const ACCESS_PAGE_POLICIES: Record<AccessPage, AccessPagePolicy> = {
 };
 
 export const ROLE_PERMISSION_MAP: Record<CanonicalActorRole, AccessPermission[]> = {
-  SYSTEM_ADMIN: ['VIEW_SAMPLING_BATCH_LIST'],
+  // D-169 第 3 點（UI007-ROW-02）：SYSTEM_ADMIN 看得到批次列表的「查看案件」；進去之後是 metadata 視角
+  SYSTEM_ADMIN: ['VIEW_SAMPLING_BATCH_LIST', 'VIEW_SAMPLING_BATCH_CASES'],
   HOSPITAL_MANAGER: [
     'VIEW_SAMPLING_BATCH_LIST',
     'VIEW_SAMPLING_BATCH_METRICS',
