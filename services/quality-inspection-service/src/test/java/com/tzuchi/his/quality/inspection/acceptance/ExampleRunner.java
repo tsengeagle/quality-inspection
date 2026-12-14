@@ -858,8 +858,11 @@ public final class ExampleRunner {
             roleClaims.add((String) claims.get(role));
         }
         Object hospital = actor.get("hospital");
+        // D-164：操作者可以寫 name（登入權杖的 user_name）；沒有寫時與 user 相同
+        Object name = actor.containsKey("name") ? actor.get("name") : actor.get("user");
         return http.send(new HttpInvoker.Request((String) method, target, query, body, (String) raw,
-                false, String.valueOf(actor.get("user")), hospital == null ? null : String.valueOf(hospital), roleClaims));
+                false, String.valueOf(actor.get("user")), String.valueOf(name),
+                hospital == null ? null : String.valueOf(hospital), roleClaims));
     }
 
     /** 回應是 2xx 就是成功，值是外殼的 data；其他一律是被拒絕，代碼取自外殼的 error.code（D-074 第 8 點）。 */

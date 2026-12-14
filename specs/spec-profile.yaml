@@ -6,6 +6,8 @@ profile_version: 2
 # examples.yaml 的 actors：每個操作者允許的欄位與型別（str：字串；str_list：字串清單）
 actor_fields:
   user: str
+  # D-164：操作者的名稱（登入資訊的 user_name），稽核紀錄的 actorUserName 用它。沒有寫時與 user 相同
+  name: str
   roles: str_list
   hospital: str
 
@@ -58,4 +60,4 @@ not_covered_kind_required: true
 # 至少要有一個成功的範例斷言它的值；存下來（save）而且後面的步驟有用到也算。
 # list：只列出沒有的欄位，不擋。required：擋下。目前是 list，等補完之後再改（D-160 第 1 點）。
 # 延後的行為、固定值在欄位上登記 unasserted 並寫理由，就不要求；登記了卻有範例斷言它，兩種模式都擋
-output_values: list
+output_values: required
