@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d165-oracle-schema-check",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:d2b4bed6b9315354863d7222565b616ffd155466c1dffe27cab9f95e13350f76",
+  "reviewed_commit": "01f7c305b99ce0123dc5c0308942c4c6f9d221b9",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECQVZbhlUqbgddjc4mexrOOBQ39ZM3c+5n71qgmD9zc1OQoRr1WYiq4\nu5usVK24hHJBmNZGdiWDBo/EyMo54CIPAQAAAqI=\n-----END SSH SIGNATURE-----\n"
+}
