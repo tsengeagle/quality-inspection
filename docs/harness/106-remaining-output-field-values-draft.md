@@ -113,6 +113,7 @@ D-161 的作法：規則寫在決定時間的命令上，查詢的範例補斷�
 | 1 | 甲（已有規則，不用裁決） | `law/amendments/2026-12-14-output-field-values-batch-a.json` | 9（81 → 72） |
 | 2 | 乙、丙、己、庚（D-162） | `law/amendments/2026-12-14-d162-output-field-values-batch-b.json` | 47（72 → 25） |
 | 3 | 丁（D-163，草稿 107） | `law/amendments/2026-12-14-d163-work-context-values.json` | 17（25 → 8）；型別拆開後實際補了 27 個 |
+| 4 | 戊（D-164）；`output_values` 改成 `required` | `law/amendments/2026-12-14-d164-audit-output-values.json` | 8（8 → 0）；其中 `id` 2 個登記不要求 |
 
 第 1 批實測（2026-12-14，`main` = `f5d8cbe2`）：
 
@@ -133,3 +134,5 @@ D-161 的作法：規則寫在決定時間的命令上，查詢的範例補斷�
 弄壞實驗：改壞 15 處程式（改派初審與複審的指派時間、取消與兩種結案的時間、初審提交的 createdAt、projectVersionId 的形式、評分表列表的 itemCount、候選人的 role、作答的 derivedScore、分派頁的 sourceCaseKey 與 rereviewerDueAt、批次列表的 projectName、修訂歷程的 caseId、專案摘要的 description），新斷言的範例都變紅；另外變紅的是共用同一個摘要類別的詳情範例（評分表 7 個、專案 4 個）。程式已還原。
 
 第 3 批：見草稿 107 與 D-163。弄壞實驗改壞 9 處程式（初審的 editableSubmission、複審的 currentSubmission、「只看自己的提交」、hasDraft、closedRevisionException、initialSubmissionRevisionNo、複審脈絡的 finalScore 與 scoreSheetVersionId、latestRereviewSubmissionId），新範例 7 個都變紅，另有 1 個既有的 HTTP 範例變紅；程式已還原。
+
+第 4 批：見 D-164。`actorUserName` 起草時沒有想到的問題：範例的執行器把 userId 當名稱傳入，斷言分不出「寫的是名稱」與「誤寫成 userId」；負責人選擇讓範例的操作者能寫 `name`（執行器的修改）。

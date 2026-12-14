@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-14-d164-audit-output-values",
+  "decision": "D-164",
+  "reason": "草稿 106 戊類（負責人 2026-12-14 裁決 W-6、W-7 照建議；actorUserName 的驗法負責人選「讓範例的操作者能寫名稱」）：AuditEntry.id 登記 unasserted（放寬 D-160 第 3 點：系統產生、對外沒有意義、後續步驟用不到的識別碼）；新規則 RC-AUD-08（紀錄的所屬、院區、操作者的識別碼與名稱）、RC-LCY-07；執行器的操作者可以寫 name（SpringUseCaseInvoker 當成操作者名稱、SpringHttpInvoker 放進權杖的 user_name，沒寫時與 user 相同），spec-profile 的 actor_fields 加 name，README 說明；review-case 的 manager_h1、reviewer_h1 寫名稱；新增 4 個範例；spec-profile 的 output_values 改成 required。不改產品程式。spec_lint 通過、列出 0 個；acceptance 套件 992 個、harness-core 331 個全過；弄壞實驗（名稱寫成 userId、entityType／entityId、執行器不傳名稱）新範例都變紅，已還原",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/usecases.yaml",
+    "specs/review-case/examples.yaml",
+    "specs/spec-profile.yaml",
+    "specs/README.md",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/SpringUseCaseInvoker.java",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/SpringHttpInvoker.java",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/HttpInvoker.java",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/ExampleRunner.java"
+  ]
+}

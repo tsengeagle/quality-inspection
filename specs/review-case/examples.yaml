@@ -8,9 +8,10 @@ kind: examples
 aggregate: ReviewCase
 
 actors:
-  manager_h1:    { user: u-m1,  roles: [HOSPITAL_MANAGER],     hospital: H-01 }
+  # D-164：操作者的名稱（登入資訊的 user_name），稽核紀錄的 actorUserName 用它。沒有寫 name 的操作者，名稱與 user 相同
+  manager_h1:    { user: u-m1,  name: 王管理師,   roles: [HOSPITAL_MANAGER],     hospital: H-01 }
   manager_h2:    { user: u-m2,  roles: [HOSPITAL_MANAGER],     hospital: H-02 }
-  reviewer_h1:   { user: u-r1,  roles: [REVIEWER],             hospital: H-01 }
+  reviewer_h1:   { user: u-r1,  name: 林初審醫師, roles: [REVIEWER],             hospital: H-01 }
   reviewer2_h1:  { user: u-r2,  roles: [REVIEWER],             hospital: H-01 }
   rereviewer_h1: { user: u-rr1, roles: [REREVIEWER],           hospital: H-01 }
   rereviewer2_h1: { user: u-rr2, roles: [REREVIEWER],          hospital: H-01 }
@@ -5884,6 +5885,58 @@ examples:
         rereviewContext:
           { currentSubmission: null, editableSubmission: null, basedOnVersion: null,
             initialSubmissionId: "${s1}", initialTotalScore: "20", finalScore: "20.00" }
+
+  # ---------- 稽核紀錄的所屬與操作者（D-164）----------
+  - name: lifecycle_entries_belong_to_the_case
+    basis: [RC-LCY-07, RC-AUD-08]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: GetCaseLifecycle, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        "entries[*]": { entityType: ReviewCase, entityId: "${c}", hospitalId: H-01 }
+        "entries[action=ASSIGNED]": { actorUserId: u-m1, actorUserName: 王管理師 }
+        "entries[action=INITIAL_REVIEW_STARTED]": { actorUserId: u-r1, actorUserName: 林初審醫師 }
+
+  # HTTP 走登入權杖：user_name 是操作者的 name
+  - name: audit_trails_carry_the_actor_name_over_http
+    basis: [RC-AUD-08]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when:
+      http: { method: GET, path: /audit-trails, query: { aggregateType: ReviewCase, aggregateId: "${c}" } }
+      as: manager_h1
+    then:
+      result: SUCCESS
+      output:
+        "content[action=ASSIGNED]": { entityType: ReviewCase, entityId: "${c}", actorUserId: u-m1, actorUserName: 王管理師 }
+
+  - name: audit_trail_rows_belong_to_the_submission_and_name_the_actor
+    basis: [RC-AUD-08]
+    given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewSubmission, aggregateId: "${s1}" } }
+    then:
+      result: SUCCESS
+      output:
+        "content[*]": { entityType: ReviewSubmission, entityId: "${s1}", hospitalId: H-01, actorUserId: u-r1, actorUserName: 林初審醫師 }
+
+  # 其他目錄的 fixture 用那個目錄的操作者，沒有寫 name：名稱與 user 相同
+  - name: audit_trail_rows_of_a_project_a_batch_and_a_score_sheet
+    basis: [RC-AUD-08]
+    given: [{ use: case_in_SELECTED_PENDING_ASSIGNMENT }]
+    when: { run: ListAuditTrails, as: manager_h1, input: { aggregateType: ReviewProject, aggregateId: "${p}" } }
+    then:
+      result: SUCCESS
+      output:
+        "content[*]": { entityType: ReviewProject, entityId: "${p}", hospitalId: H-01, actorUserId: u-m1, actorUserName: u-m1 }
+    observe:
+      - run: ListAuditTrails
+        as: manager_h1
+        input: { aggregateType: SamplingBatch, aggregateId: "${b}" }
+        expect: { result: SUCCESS, output: { "content[*]": { entityType: SamplingBatch, entityId: "${b}", hospitalId: H-01 } } }
+      - run: ListAuditTrails
+        as: manager_h1
+        input: { aggregateType: ScoreSheetDefinition, aggregateId: "${s}" }
+        expect: { result: SUCCESS, output: { "content[*]": { entityType: ScoreSheetDefinition, entityId: "${s}", hospitalId: H-01 } } }
 
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明

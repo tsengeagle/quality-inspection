@@ -163,7 +163,9 @@ public final class SpringUseCaseInvoker implements UseCaseInvoker {
             }
         }
         Object hospital = actor.get("hospital");
-        return new ActorContext(user, user, roles, Optional.ofNullable(hospital == null ? null : String.valueOf(hospital)));
+        // D-164：操作者可以寫 name（登入資訊裡的名稱）；沒有寫時與 user 相同
+        String name = actor.containsKey("name") ? String.valueOf(actor.get("name")) : user;
+        return new ActorContext(user, name, roles, Optional.ofNullable(hospital == null ? null : String.valueOf(hospital)));
     }
 
     private static String errorCode(Throwable cause) {

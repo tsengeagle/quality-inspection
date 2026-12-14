@@ -6670,3 +6670,34 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - `specs/review-case/usecases.yaml`（型別 `InitialReviewPageContext`、`RereviewPageContext`；RC-DTC-05、RC-DTC-06、RC-DTC-07、RC-DTV-09）、`specs/review-case/examples.yaml`（新增 7 個範例）
 - 草稿 `docs/harness/107-work-context-values-draft.md`、`docs/harness/106-remaining-output-field-values-draft.md`（第四節）
+
+## D-164 — 稽核紀錄的所屬與操作者名稱、紀錄的 id 不要求斷言；輸出欄位的值改為擋下
+
+### Status
+
+`accepted`（2026-12-14。第 1、5 點是負責人對 `docs/harness/106-remaining-output-field-values-draft.md` W-6、W-7 的裁決「同意建議」；第 3 點是負責人 2026-12-14 對「範例怎麼驗 `actorUserName`」的選擇：「讓範例的操作者能寫名稱」）
+
+### Decision
+
+1. **紀錄的 `id` 不要求斷言（W-6 選 A，放寬 D-160 第 3 點）**：`unasserted` 原本只用於延後的行為與固定值；另外允許「系統產生、對外沒有意義、後續步驟也用不到的識別碼」。這次只登記 `AuditEntry.id`（稽核軌跡與案件生命週期共用）。之後要登記別的識別碼，同樣要寫明三個條件都成立。
+2. **紀錄的所屬（RC-AUD-08、RC-LCY-07）**：`entityType`、`entityId` 是紀錄所屬的 aggregate 與它的識別碼（`ReviewCase` 是 caseId、`ReviewSubmission` 是 submissionId、`ReviewProject` 是 projectId、`SamplingBatch` 是 batchId、`ScoreSheetDefinition` 是 scoreSheetId）；`hospitalId` 是那個 aggregate 的院區。案件生命週期每一筆都是 `ReviewCase` 與輸入的 caseId。
+3. **操作者名稱（RC-AUD-08）**：`actorUserId`、`actorUserName` 是執行那支 use case 的操作者在登入資訊裡的識別碼與名稱（登入權杖的 `user_id`、`user_name`）。範例要驗得出「寫的是名稱不是識別碼」，所以**執行器的操作者可以寫 `name`**：直接執行 use case 時當成操作者的名稱，走 HTTP 時放進登入權杖的 `user_name`；沒有寫時與 `user` 相同（原本的作法）。`spec-profile.yaml` 的 `actor_fields` 加上 `name`；`review-case` 的 `manager_h1`、`reviewer_h1` 寫了名稱。
+4. **不用改程式**（產品程式）：補的斷言都與程式相符。改的是執行器（律法清冊的 `gate`）。
+5. **改為擋下（W-7）**：`spec-profile.yaml` 的 `output_values` 從 `list` 改成 `required`。之後新增的輸出欄位沒有成功的範例斷言它的值、也沒有登記 `unasserted`，`spec_lint` 擋下。
+
+### Relationship / Evidence
+
+- **起因**：D-160 第 1 點；草稿 106 戊類（8 個）；W-6、W-7。至此草稿 106 的 81 個都處理完：甲 9 個（PR #420）、乙丙己庚 47 個（D-162）、丁 17 個（D-163，型別拆開後實際 27 個）、戊 8 個（本裁決，其中 `id` 2 個登記不要求）。
+- **實測**（2026-12-14，`main` = `de4d286a`，Windows、JDK 17）：讀出案件、提交、專案、批次、評分表五種紀錄的全部欄位：`entityType`、`entityId` 是所屬的 aggregate 與它的 id，`hospitalId` 是 H-01；範例的執行器原本把 userId 當名稱傳入（`SpringUseCaseInvoker`、`SpringHttpInvoker`），所以 `actorUserName` 都等於 `actorUserId`。程式（`TzJwtParser`）從登入權杖的 `user_name` 取名稱。
+- **弄壞實驗**：稽核紀錄寫入時把名稱寫成 userId、查詢時改掉 `entityType` 與 `entityId`：新範例 4 個都變紅（`entityType` 也牽動遮罩，另有 12 個既有範例變紅）；只把名稱寫成 userId：寫了名稱的 3 個範例變紅；執行器不傳名稱：同樣 3 個變紅。都已還原。
+- **對照權威文件（D-128）**：`http.yaml` 與 api-spec 的稽核軌跡只列出欄位；D-134 立了 `entityType` 的列舉，D-144 補了 `actorUserName` 的欄位，都沒有寫值。
+- **是不是漏網**：沒有找到缺陷，不記漏網。
+- **與既有裁決的關係**：D-160（第 3 點放寬，第 1 點的 `required`）；D-134、D-144；D-064（`actor_fields` 由設定檔決定）。
+- **守不到的**：登入權杖裡沒有 `user_name` 時的名稱（`TzJwtParser` 的行為）沒有範例；其他目錄的 fixture 的操作者沒有寫名稱。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（RC-AUD-08、RC-LCY-07；`AuditEntry.id` 的 `unasserted`）、`specs/review-case/examples.yaml`（`manager_h1`、`reviewer_h1` 的名稱；新增 4 個範例）
+- `specs/spec-profile.yaml`（`actor_fields.name`、`output_values: required`）、`specs/README.md`（操作者的 `name`）
+- 執行器：`services/quality-inspection-service/src/test/java/.../acceptance/` 的 `SpringUseCaseInvoker`、`SpringHttpInvoker`、`HttpInvoker`、`ExampleRunner`
+- 草稿 `docs/harness/106-remaining-output-field-values-draft.md`（第四節）；`docs/harness/25-topic-backlog.md`（未立題事項第 27 項）

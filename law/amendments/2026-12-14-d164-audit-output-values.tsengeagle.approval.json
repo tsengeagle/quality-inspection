@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d164-audit-output-values",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:e10a3a0a4951d678504c9b9a552cd696d9376a2d9acbdf97d8e036ad7b9565b2",
+  "reviewed_commit": "5d9f56574dd5fc3b3932b8c3ac804fec34b0042d",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEB2Yyz6w+FKjMg+wz/ZDdqUNiHvirLc2X+bVkyQCIPrebk55nbrt4wr\nKomNXlldifPU5lRp6Vt5AvzjOIw3YRAOAQAAAps=\n-----END SSH SIGNATURE-----\n"
+}
