@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d161-unruled-output-field-values",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:f0f1a94508c883be622a925378676d4f6a659d34fd99d645efc49a4684bf5312",
+  "reviewed_commit": "afc6e4f3729d9cb2bd85c9239e9893db4aa4fcde",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAPikvQ8MPfvGxu7hkZObEIVQH5BZ7/sS7OR1VThwVvV19bqB5hN4Zo\natRElFNGS1oiMeJ3vq4HlF6devIcwtIAAQAAAog=\n-----END SSH SIGNATURE-----\n"
+}
