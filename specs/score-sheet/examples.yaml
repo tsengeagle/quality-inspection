@@ -1310,5 +1310,27 @@ examples:
     when: { run: GetScoreSheetSections, as: manager_h1, input: { scoreSheetId: "no-such-sheet" } }
     then: { result: REJECTED, code: SCORE_SHEET_NOT_FOUND }
 
+  # D-162：兩個章節、三個題目（SS-LST-03）
+  - name: summary_counts_sections_and_items
+    basis: [SS-LST-03]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+      - run: UpdateScoreSheetDraft
+        as: manager_h1
+        input:
+          scoreSheetId: "${s}"
+          addSections:
+            - sectionId: S2
+              title: "正確性"
+              items:
+                - { itemId: I2, code: diagnosis-correct, title: "診斷正確", scoreType: FIXED, maxScore: "10", weight: "1", requiredRule: ALWAYS_REQUIRED }
+                - { itemId: I3, code: order-correct, title: "醫囑正確", scoreType: FIXED, maxScore: "10", weight: "1", requiredRule: ALWAYS_REQUIRED }
+      - { run: PublishScoreSheetVersion, as: manager_h1, input: { scoreSheetId: "${s}" } }
+    when: { run: ListScoreSheetSummaries, as: manager_h1 }
+    then:
+      result: SUCCESS
+      output: { "items[scoreSheetId=${s}]": { status: PUBLISHED, versionNo: 1, sectionCount: 2, itemCount: 3 } }
+
 not_covered:
   - { kind: note, item: "發布時的 snapshot 與 checksum（D-011）", reason: "屬於抽選與提交的規格" }

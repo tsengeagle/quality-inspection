@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-14-d162-output-field-values-batch-b",
+  "decision": "D-162",
+  "reason": "草稿 106 第 2 批（負責人 2026-12-14 裁決 W-1～W-7 照建議）：乙（照抄別處的值）、丙（時間）、己（分派候選人）、庚（作答分數）共 47 個輸出欄位補規則與範例斷言，不改程式。新規則：RC-STI-S7、RC-STR-S6、RC-ARR-S4、RC-RAS-S4、RC-RRR-S5、RC-CLR-S5、RC-CWR-S4、RC-CAN-S4、RC-DTV-08、RC-SBV-04、RC-ACX-08、RC-ACD-06、RC-RVH-08、RC-RPT-16、SB-EXE-S12、SB-EXE-S13、SB-CTX-06、SB-LST-06、RP-LST-03、SS-LST-03。新增 11 個範例、修改 6 個。spec_lint 列出的欄位 72 → 25（剩丁、戊兩類）。AcceptanceExamplesTest 761 個全過；弄壞 15 處程式，新斷言的範例都變紅，程式已還原",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/usecases.yaml",
+    "specs/review-case/examples.yaml",
+    "specs/review-project/usecases.yaml",
+    "specs/review-project/examples.yaml",
+    "specs/sampling-batch/usecases.yaml",
+    "specs/sampling-batch/examples.yaml",
+    "specs/score-sheet/usecases.yaml",
+    "specs/score-sheet/examples.yaml"
+  ]
+}

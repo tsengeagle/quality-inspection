@@ -279,12 +279,12 @@ examples:
       absent: [blockedReason, executedBatchId]
 
   - name: context_shows_the_latest_completed_batch
-    basis: [SB-CTX-04]
+    basis: [SB-CTX-04, SB-CTX-06]
     given: [{ use: completed_batch }]
     when: { run: GetSamplingExecuteContext, as: manager_h1, input: { projectId: "${p}" } }
     then:
       result: SUCCESS
-      output: { executedBatchId: "${b}" }
+      output: { executedBatchId: "${b}", projectName: 門診品質審查, versionNo: 1 }
       absent: [blockedReason]
 
   - name: context_of_a_project_not_activated
@@ -329,7 +329,7 @@ examples:
   # ---------- 批次列表（D-086 第 11 點） ----------
 
   - name: lists_batches_of_the_own_hospital
-    basis: [SB-LST-01]
+    basis: [SB-LST-01, SB-LST-06, SB-EXE-S13]
     given: [{ use: completed_batch }]
     when: { run: ListSamplingBatches, as: manager_h1 }
     then:
@@ -339,6 +339,9 @@ examples:
           # D-160：eligibleCount、excludedCount（SB-EXE-S8）、專案版本號（SB-EXE-S9）
           - { batchId: "${b}", projectId: "${p}", status: COMPLETED, executionMode: MANUAL, populationCount: 2, selectedCount: 2,
               eligibleCount: 2, excludedCount: 0, projectVersionNumber: 1 }
+        # D-162（SB-LST-06、SB-EXE-S13）
+        "content[*].projectName": 門診品質審查
+        "content[*].projectVersionId": "${p}-v1"
 
   # 輸入的 hospitalId 不採用：別院的管理員指定 H-01 也看不到。
   - name: hides_batches_of_other_hospitals
@@ -429,13 +432,14 @@ examples:
   # ---------- 批次詳情（D-086 第 8、12、13 點） ----------
 
   - name: manager_reads_the_full_detail
-    basis: [SB-DET-01, SB-DET-03, SB-EXE-S9, SB-INV-04, SB-EXE-S11]
+    basis: [SB-DET-01, SB-DET-03, SB-EXE-S9, SB-INV-04, SB-EXE-S11, SB-EXE-S13]
     given: [{ use: completed_batch }]
     when: { run: GetSamplingBatchDetail, as: manager_h1, input: { batchId: "${b}" } }
     then:
       result: SUCCESS
       output:
         batchId: "${b}"
+        ruleSnapshot.projectVersionId: "${p}-v1"
         projectId: "${p}"
         executionMode: MANUAL
         status: COMPLETED
@@ -505,6 +509,7 @@ examples:
       result: SUCCESS
       output:
         detail.batchId: "${b}"
+        detail.ruleSnapshot.projectVersionId: "${p}-v1"
         detail.status: COMPLETED
         detail.selectedCount: 2
         # D-160：與 manager_reads_the_full_detail 同一個批次、同樣的值（SB-EXP-01）

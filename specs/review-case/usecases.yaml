@@ -425,6 +425,7 @@ usecases:
         - { id: RC-STI-S5, text: 案件已有初審提交、它是 DRAFT、但它的醫師不是操作者（重開後改派）時，建立一份新的初審提交（同 RC-STI-S2），原本的提交維持 DRAFT、留在修正歷史, status: decided, source: [{ decision: D-081 }] }
         - { id: RC-STI-S3, text: InitialReviewStarted 帶有 caseId、submissionId 與 reviewerId, status: decided, source: [{ decision: D-067 }, { doc: docs/02-ddd/domain-events.md, section: "§6.3" }] }
         - { id: RC-STI-S6, text: "稽核 INITIAL_REVIEW_STARTED 的 detail 是 {\"reviewerId\":…,\"submissionId\":…}", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§2a" }] }
+        - { id: RC-STI-S7, text: 建立的提交 createdAt 是開始初審當時的時間；案件的 scoreSheetVersionRef 記下專案綁定的評分表版本（開始初審之前是 null）, status: decided, source: [{ decision: D-162 }, { rule: RS-INV-05 }, { doc: docs/02-ddd/domain-model.md, section: "§5.4" }] }
       emits:
         - { event: InitialReviewStarted, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.3" }] }
     output:
@@ -655,6 +656,7 @@ usecases:
         - { id: RC-ARR-S1, text: rereviewerId 等於輸入，status 維持 PENDING_REREVIEW, status: decided, source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.5" }, { scenario: TS-RR-001 }] }
         - { id: RC-ARR-S2, text: RereviewerAssigned 帶有 caseId、rereviewerId、dueAt, status: decided, source: [{ decision: D-070 }, { doc: docs/02-ddd/domain-events.md, section: "§6.6" }] }
         - { id: RC-ARR-S3, text: "稽核 detail 是 {\"rereviewerId\":…}，不帶 dueAt（事件本身有 dueAt）", status: decided, source: [{ decision: D-144 }, { doc: docs/02-ddd/domain-events.md, section: "§6.6" }] }
+        - { id: RC-ARR-S4, text: 複審醫師的 assignedAt 是指派當時的時間；rereviewerDueAt 等於輸入的 dueAt, status: decided, source: [{ decision: D-162 }, { doc: docs/03-contracts/api-spec.md, section: "§10.3" }] }
       emits:
         - { event: RereviewerAssigned, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.6" }] }
 
@@ -688,6 +690,7 @@ usecases:
         - { id: RC-STR-S4, text: 複審草稿的 basedOnScoreSheetVersionId 是案件的評分表版本（scoreSheetVersionRef）；修正照舊帶過去, status: decided, source: [{ decision: D-085 }] }
         - { id: RC-STR-S3, text: RereviewStarted 帶有 caseId、submissionId、rereviewerId, status: decided, source: [{ decision: D-070 }, { doc: docs/02-ddd/domain-events.md, section: "§6.7" }] }
         - { id: RC-STR-S5, text: "稽核 REREVIEW_STARTED 的 detail 是 {\"submissionId\":…}", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§2a" }] }
+        - { id: RC-STR-S6, text: 建立的提交 createdAt 是開始複審當時的時間, status: decided, source: [{ decision: D-162 }] }
       emits:
         - { event: RereviewStarted, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.7" }] }
     output:
@@ -920,6 +923,7 @@ usecases:
         - { id: RC-CLR-S2, text: ReviewCaseClosed 帶有 caseId 與 submissionId（結案時固定的那份複審提交）, status: decided, source: [{ decision: D-070 }, { decision: D-053 }, { doc: docs/02-ddd/domain-events.md, section: "§6.9" }] }
         - { id: RC-CLR-S3, text: 輸出沒有 finalScore, status: decided, source: [{ decision: D-033 }, { decision: D-053 }] }
         - { id: RC-CLR-S4, text: "稽核 CASE_CLOSED_AFTER_REREVIEW 的 detail 是 {\"submissionId\":…}（結案的複審提交），不帶分數", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§2a" }] }
+        - { id: RC-CLR-S5, text: 案件的 closedAt 是結案當時的時間, status: decided, source: [{ decision: D-162 }] }
       emits:
         - { event: ReviewCaseClosed, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.9" }, { decision: D-053 }] }
     output:
@@ -1127,6 +1131,7 @@ usecases:
         - { id: RC-RAS-S1, text: status 維持 PENDING_INITIAL_REVIEW；reviewerId、dueAt 等於輸入；原本的醫師不能再開始初審, status: decided, source: [{ decision: D-082 }] }
         - { id: RC-RAS-S2, text: 改派給原本的醫師也成功（只改期限），照樣發出事件, status: decided, source: [{ decision: D-082 }] }
         - { id: RC-RAS-S3, text: "ReviewCaseReassigned 帶有 caseId、previousReviewerId、newReviewerId、dueAt；稽核 detail 是 {\"previousReviewerId\":…,\"newReviewerId\":…,\"dueAt\":…}", status: decided, source: [{ decision: D-082 }, { doc: docs/02-ddd/domain-events.md, section: "§6.15" }] }
+        - { id: RC-RAS-S4, text: 初審醫師的 assignedAt 是改派當時的時間：案件詳情與分派頁顯示最後一次指派的時間，不是第一次, status: decided, source: [{ decision: D-162 }] }
       emits:
         - { event: ReviewCaseReassigned, status: decided, source: [{ decision: D-082 }, { doc: docs/02-ddd/domain-events.md, section: "§6.15" }] }
 
@@ -1171,6 +1176,7 @@ usecases:
         - { id: RC-RRR-S2, text: 改派給原本的複審醫師也成功（只改期限），照樣發出事件, status: decided, source: [{ decision: D-082 }] }
         - { id: RC-RRR-S3, text: RereviewerAssigned 帶有 caseId、rereviewerId、dueAt，reassignment 為 true（指派時為 false）, status: decided, source: [{ decision: D-070 }, { decision: D-082 }, { doc: docs/02-ddd/domain-events.md, section: "§6.6" }] }
         - { id: RC-RRR-S4, text: "稽核 detail 是 {\"rereviewerId\":…,\"reassignment\":true}，不帶 dueAt", status: decided, source: [{ decision: D-144 }, { doc: docs/02-ddd/domain-events.md, section: "§6.6" }] }
+        - { id: RC-RRR-S5, text: 複審醫師的 assignedAt 是改派當時的時間（同 RC-RAS-S4）, status: decided, source: [{ decision: D-162 }] }
       emits:
         - { event: RereviewerAssigned, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§6.6" }] }
 
@@ -1256,6 +1262,7 @@ usecases:
         - { id: RC-CAN-S1, text: 從任何還沒終止的狀態都可以取消，status = CANCELLED, status: decided, source: [{ decision: D-080 }, { decision: D-006 }] }
         - { id: RC-CAN-S2, text: ReviewCaseCancelled 帶有 caseId 與 reason, status: decided, source: [{ decision: D-080 }, { doc: docs/02-ddd/domain-events.md, section: "§6.11" }] }
         - { id: RC-CAN-S3, text: "稽核紀錄的 detail 是合法的 JSON {\"reason\":…}，reason 含引號、反斜線、換行時照樣跳脫", status: decided, source: [{ decision: D-080 }] }
+        - { id: RC-CAN-S4, text: 案件的 cancelledAt 是取消當時的時間；closedAt 維持 null, status: decided, source: [{ decision: D-162 }] }
       emits:
         - { event: ReviewCaseCancelled, status: decided, source: [{ decision: D-080 }, { doc: docs/02-ddd/domain-events.md, section: "§6.11" }] }
 
@@ -1282,6 +1289,7 @@ usecases:
         - { id: RC-CWR-S1, text: status = CLOSED；finalScore 是初審分數, status: decided, source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.9" }] }
         - { id: RC-CWR-S2, text: 發出 CaseClosedWithoutRereview（稽核 action CASE_CLOSED_WITHOUT_REREVIEW），帶有 caseId；不發 ReviewCaseClosed, status: decided, source: [{ decision: D-080 }] }
         - { id: RC-CWR-S3, text: "稽核 CASE_CLOSED_WITHOUT_REREVIEW 的 detail 是 {\"finalScore\":…}", status: decided, source: [{ decision: D-145 }, { doc: docs/02-ddd/domain-events.md, section: "§6.14" }] }
+        - { id: RC-CWR-S4, text: 案件的 closedAt 是結案當時的時間, status: decided, source: [{ decision: D-162 }] }
       emits:
         - { event: CaseClosedWithoutRereview, status: decided, source: [{ decision: D-080 }] }
 
@@ -1359,6 +1367,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ doc: docs/02-ddd/permission-matrix.md, section: "§5.1" }, { decision: D-067 }]
+      - id: RC-RVH-08
+        when: 通過前面的檢查
+        text: caseId 等於輸入
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-162 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§13.2" }]
@@ -1482,6 +1496,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "動作（僅本人）" }, { decision: D-161 }]
+      - id: RC-DTV-08
+        when: 輸出有這些欄位時（依投影，RC-DTV-04）
+        text: projectId、batchId、medicalRecordType、sourceCaseKey 是建立案件時記下的（SB-EXE-S2、SB-EXE-S12）；projectName 是專案的名稱（專案發布後不能改名，RP-UPD-01）；scoreSheetVersionRef 是 RC-STI-S7 記下的評分表版本；assignedAt 是最後一次指派初審醫師的時間（RC-ASG-S2、RC-RAS-S4）；closedAt、cancelledAt 是結案、取消的時間（RC-CLR-S5、RC-CWR-S4、RC-CAN-S4），沒有時是 null；submissions 與兩個脈絡的 basedOnVersion 的 submittedAt 是那一份提交送出的時間（RC-SUB-S2、RC-SRR-S2）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-162 }, { decision: D-160 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.2" }, { decision: D-084 }]
@@ -1630,6 +1650,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-055 }, { decision: D-084 }]
+      - id: RC-SBV-04
+        when: 輸出有這些欄位時（SYSTEM_ADMIN 沒有 createdAt 與作答，RC-SBV-01）
+        text: createdAt 是建立這份提交的時間（RC-STI-S7、RC-STR-S6）；answers 的 derivedScore 是那一題的分數（RC-INV-08）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-162 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§13.1" }, { decision: D-084 }]
@@ -1703,6 +1729,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-161 }]
+      - id: RC-ACX-08
+        when: 任何狀態
+        text: projectId、batchId、hospitalId、medicalRecordType、sourceCaseKey、projectName 與案件詳情相同（RC-DTV-08；hospitalId 是案件的院區）；reviewerDueAt 是初審期限、rereviewerDueAt 是複審期限，都是最後一次指派或改派輸入的 dueAt，沒有指派時是 null
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-162 }, { doc: docs/03-contracts/api-spec.md, section: "§10.3" }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.3" }]
@@ -1764,6 +1796,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-055 }, { decision: D-084 }]
+      - id: RC-ACD-06
+        when: 任何候選人
+        text: displayName、displayLabel、role 是人員目錄回傳的值
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-162 }, { decision: D-153 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.3" }]
@@ -2085,6 +2123,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-139 }]
+      - id: RC-RPT-16
+        when: 任何一列
+        text: closedAt 與案件詳情相同：結案的時間；沒有結案（包括已取消）是 null
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-162 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§15.2" }, { decision: D-057 }]
