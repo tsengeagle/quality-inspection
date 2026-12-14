@@ -3,7 +3,8 @@
 把程式故意改錯一小處（一個「變異」），看測試會不會變紅。變紅是「殺死」，全綠是「存活」。
 背景、第一次試跑的結果與限制見 `docs/harness/102-mutation-testing-trial-draft.md`。
 
-這套東西不在 `check` 裡，也不是閘門；跑不跑、多久跑一次由負責人決定。
+這套東西不在 `check` 裡，也不是閘門。負責人 2026-12-14 決定：不定期跑，手動、只跑必要的範圍（草稿 102 的 M-3）。
+平常用「增量」：只跑上一次紀錄之後有改動的部分，見下面的「增量」。
 
 ## 檔案
 
@@ -11,7 +12,9 @@
 |---|---|
 | `scripts/mutation/pitest.init.gradle` | 用 Gradle 的 init script 掛上 pitest，不改 `build.gradle`。刻意不放在 `services/quality-inspection-service/gradle/`：那裡是律法路徑 |
 | `scripts/mutation/run_backend.py` | 分批執行，結果存檔，中斷後重跑會跳過已完成的批次 |
-| `scripts/mutation/merge_report.py` | 彙整各批的結果，寫出 `summary.md`、`survivors.tsv`、`manifest.json` |
+| `scripts/mutation/merge_report.py` | 彙整各批的結果，寫出 `summary.md`、`survivors.tsv`、`mutations.tsv`、`state.tsv`、`manifest.json`；`--base` 疊在上一次的紀錄上 |
+| `scripts/mutation/plan.py` | 增量的計畫：從上一次的紀錄到現在改了什麼、要跑哪些類別，寫出分批檔 |
+| `scripts/mutation/record.py` | 把彙整過的結果存進 `docs/harness/mutation-runs/`，在 `ledger.tsv` 加一列 |
 
 ## 輪與批
 
@@ -90,7 +93,8 @@ python3 scripts/mutation/merge_report.py --out services/quality-inspection-servi
 |---|---|
 | `summary.md` | 各輪的殺死比例；每個變異「範例殺不殺得掉 × 其他測試殺不殺得掉」的四種分類，全部與依套件；拿掉授權、寫入、發事件呼叫的變異；耗時 |
 | `survivors.tsv` | 「都殺不掉」與「只有其他測試殺得掉」的逐筆清單。第一列是 `#` 開頭的來源（commit、有沒有未提交的修改、量的時間、輪、筆數），讀的程式要跳過 |
-| `mutations.tsv` | 全部的變異，一筆一列：四種分類、每一輪的原始狀態（`KILLED`、`TIMED_OUT`、`SURVIVED`、`NO_COVERAGE`…）、每一輪殺死它的測試。`survivors.tsv` 不列範例殺得掉的；要查「這一筆為什麼算殺死」、要逐筆比較兩次量測，用這個檔 |
+| `state.tsv` | 給程式讀的完整狀態：一輪一筆變異一列，變異的身分不省略（含方法簽章、指令位置），加上狀態、殺死它的測試、在哪個 commit 量的。下一次增量以它為底稿 |
+| `mutations.tsv` | 全部的變異，一筆一列：四種分類、每一輪的原始狀態（`KILLED`、`TIMED_OUT`、`SURVIVED`、`NO_COVERAGE`…）、每一輪殺死它的測試、每一輪在哪個 commit 量的（`<輪>_commit`）。`survivors.tsv` 不列範例殺得掉的；要查「這一筆為什麼算殺死」、要逐筆比較兩次量測，用這個檔 |
 | `unreliable.tsv` | 靠逾時、記憶體不足、執行錯誤算成殺死的變異，逐筆。見下面「逾時的複查」 |
 | `recheck-<輪>.batch` | 那一輪有上面這種變異時才有：只含那些類別的分批檔，給複查用 |
 | `manifest.json` | 給程式讀的來源：commit、量的時間與環境、各輪的批數、四類的筆數、每一批的 `.meta.json` 內容。要比較兩次量測時讀這個 |
@@ -103,6 +107,80 @@ python3 scripts/mutation/merge_report.py --out services/quality-inspection-servi
 
 每一批的 HTML 報告在 `services/quality-inspection-service/build/reports/pitest-<輪>__<批>/index.html`，
 可以逐行看哪個變異存活。
+
+## 增量
+
+只跑上一次紀錄之後有改動的部分，結果疊在上一次的紀錄上，得到完整的現況。紀錄存在 repo 的
+`docs/harness/mutation-runs/`（兩台電腦都拿得到），`ledger.tsv` 一次一列。
+
+### 第一次：整輪，然後存紀錄
+
+```
+python3 scripts/mutation/run_backend.py --out <目錄>
+python3 scripts/mutation/merge_report.py --out <目錄>
+python3 scripts/mutation/record.py --out <目錄> --note "第一次的整輪"
+```
+
+以前跑過、輸出目錄還在的（例如草稿 102 的 7.11 那一輪），可以不重跑：用這個版本的 `merge_report.py` 對那個目錄重新彙整
+（會寫出 `state.tsv`），再 `record.py`。那個 commit 要是現在 `HEAD` 的祖先。
+
+`record.py` 存好後提交 `docs/harness/mutation-runs/` 的變更（文件 PR，`Ruling: none`）。
+
+### 之後：先看計畫，再決定跑什麼
+
+```
+python3 scripts/mutation/plan.py                       # 只印計畫
+python3 scripts/mutation/plan.py --write next          # 寫出 next-examples.batch、next-others.batch，並印出要跑的指令
+```
+
+計畫列出每一輪要跑的類別與理由、估計的耗時（上次那些類別的筆數 × 上次那一輪每筆的平均）、建議整輪的理由、相鄰的類別。
+分批檔可以手改：刪掉不想跑的類別，或把相鄰類別那一行的 `#` 拿掉。然後照印出的指令跑：
+
+```
+python3 scripts/mutation/run_backend.py --rounds examples --batch-file next-examples.batch --out <目錄>
+python3 scripts/mutation/run_backend.py --rounds others --batch-file next-others.batch --out <目錄>
+python3 scripts/mutation/merge_report.py --out <目錄> --base docs/harness/mutation-runs/<上一次>
+python3 scripts/mutation/record.py --out <目錄> --note "為什麼跑、跑了什麼"
+```
+
+只想跑一輪就只跑那一行；沒跑的那一輪沿用底稿（改過的類別除外，見下表）。
+
+### 差異怎麼對到範圍
+
+| 從上一次的紀錄到現在改了什麼 | 這次要跑 |
+|---|---|
+| `src/main` 的類別（新增、修改） | 那些類別，每一輪 |
+| `src/main` 的類別被刪除 | 不用跑；彙整時從底稿拿掉 |
+| `specs/<目錄>/` 只有新增的行 | 不用跑：多了範例只會多殺，不會變差 |
+| `specs/<目錄>/` 有刪除或修改的行 | `examples` 輪，套件名稱有那個目錄對應的一段的類別（`plan.py` 的 `SPEC_AREAS`，例如 `review-case` → `reviewcase`、`submission`） |
+| `src/test` 的測試 | `others` 輪，與那支測試同一個套件的類別 |
+| 範例執行器（`acceptance/`）、`testfixture/`、init script、建置設定、`src/main/resources`、`src/test/resources`、`specs/` 最上層的設定 | 建議整輪（量的條件或共用的東西變了） |
+| 要跑的類別超過全部的 30% | 建議整輪 |
+
+「建議整輪」只是印出來，不會擋；跑不跑由負責人決定。
+
+### 彙整怎麼疊（`merge_report.py --base`）
+
+對底稿的每一輪、每一筆變異：
+
+| 情形 | 處理 |
+|---|---|
+| 類別的原始碼已經不在 | 拿掉 |
+| 這一輪這次有掃這個類別 | 以這次為準 |
+| 類別的原始碼改過，這一輪這次卻沒有掃 | 作廢（過期）：行號已經對不上。那個類別在那一輪算成沒有掃到，`summary.md` 會列出筆數 |
+| 其他 | 沿用底稿，記著它原本是在哪個 commit 量的 |
+
+要疊的條件：這次的每一批都在同一個 commit、有 `.meta.json`（用來知道掃了哪些類別）；底稿的 commit 是這次的祖先。
+不成立就停下來，改跑整輪。
+
+### 增量看不到的
+
+- **別的類別改了，沒改的類別結果也可能變**：例如 A 有一個檢查，原本拿掉它範例會變紅；之後 B 在呼叫 A 之前自己先做了同樣的檢查，
+  拿掉 A 的檢查範例就不會變紅了。A 沒改，增量不會重跑它，報告仍然說它被殺掉。相鄰的類別（直接引用改過的類別、或被它引用的）
+  就是為了這個列出來的；更遠的影響要靠偶爾跑整輪。
+- **規格的目錄對到套件是近似的**：範例走過的路很廣（`interfaces`、`infrastructure` 也會走到），只對到套件名稱有那一段的類別。
+  範例刪改得多時，跑整輪比較穩。
+- 相鄰的類別是看原始碼的文字找的（`import` 與同套件裡出現的名稱），不是解析 Java；會多抓，不太會漏抓直接的引用。
 
 ## 逾時的複查
 
@@ -203,6 +281,7 @@ python3 scripts/mutation/run_backend.py --batch-file my-batches.txt
 | 2026-12-12 | 續跑前的核對、彙整的變異身分（#395 審查之後的修正） | 雲端容器，4 核 | 條件相同會跳過；改 glob、改逾時、缺 `.meta.json` 都被擋下；彙整對缺 `.meta.json` 的批次印出注意。用試跑的四份結果重算：2019 筆，與 pitest 自己報的相同（修正前是 1903） |
 | 2026-12-12 | 報告自己帶來源（commit、量的時間與環境） | 雲端容器，4 核，JDK 17 | `unit × domain` 實跑：`.meta.json` 有 `measured`；條件相同、以及舊格式（沒有 `measured`）的紀錄都照常跳過；`summary.md` 的來源表、`survivors.tsv` 的第一列、`manifest.json`、`timings.tsv` 的五欄都對得上；有未提交的修改時三處都標出來；Gradle 沿用舊結果時（0.1 分鐘）有註明，刪掉報告目錄後重跑是 1.3 分鐘、沒有註明 |
 | 2026-12-12 | 負責人的 macOS 開發機第一次執行 | macOS | 預設的 JDK 是 21，Gradle 7.6.4 編譯 init script 就失敗；改用 JDK 17 後 `unit` × `domain` 1.4 分鐘跑完。因此加了 JDK 版本的檢查，`unit` 那一輪改寫到獨立的目錄 |
+| 2026-12-14 | 增量（`plan.py`、`merge_report.py --base`、`record.py`） | Windows 11，Python 3 | 自己的測試 27 個通過（新增 11 個，在暫存目錄建 git repo 走完整條路）；拿掉「過期」與「只新增範例不用跑」兩條判斷時各有測試變紅，還原後全綠。對真的 repo 以 `a6d9f062` 為底稿跑 `plan.py`（假的 `state.tsv`，沒有變異的筆數）：改過的類別 4 個，`examples` 輪 142 個類別（`specs/review-case/` 有刪改，整個 `reviewcase` 都列進來，超過 30% 印出建議整輪）、`others` 輪 70 個、相鄰 13 個，約 1 秒。沒有實際跑 pitest |
 
 其餘十個批次的 `others` 輪還沒有在任何機器跑過，耗時未知。
 
