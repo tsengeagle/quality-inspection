@@ -87,12 +87,12 @@ describe('BatchRowActionsComponent', () => {
     expect(text).not.toContain('重跑');
   });
 
-  it('hides business actions for metadata-only actors', () => {
+  it('keeps view-cases but hides retry for metadata-only actors (D-169 第 3 點)', () => {
     actorContextService.setRole('SYSTEM_ADMIN', null);
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).not.toContain('查看案件');
+    expect(text).toContain('查看案件');
     expect(text).not.toContain('重跑');
   });
 });

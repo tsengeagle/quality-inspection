@@ -10,6 +10,7 @@ import { AccessCheck } from '@shared/access/access-control.model';
       <button
         type="button"
         class="action-btn deferred"
+        data-testid="batch-row-detail"
         disabled
         title="Batch detail 已正式 deferred，等待 UI spec 定案。">
         查看詳情（Deferred）
@@ -19,6 +20,7 @@ import { AccessCheck } from '@shared/access/access-control.model';
         *appHasPermission="'VIEW_SAMPLING_BATCH_CASES'"
         type="button"
         class="action-btn"
+        data-testid="batch-row-view-cases"
         (click)="viewCases.emit(batch.batchId)">
         查看案件
       </button>
@@ -28,6 +30,7 @@ import { AccessCheck } from '@shared/access/access-control.model';
           *ngIf="canRetryBatch"
           type="button"
           class="action-btn retry"
+          data-testid="batch-row-retry"
           (click)="retryBatch.emit(batch.batchId)">
           重跑
         </button>
@@ -56,8 +59,9 @@ export class BatchRowActionsComponent {
   @Output() viewCases = new EventEmitter<string>();
   @Output() retryBatch = new EventEmitter<string>();
 
+  /** D-169 第 4 點（UI007-ROW-03）：只看批次是不是 FAILED；不看前端自己算的 canRetry */
   get canRetryBatch(): boolean {
-    return this.batch.status === 'FAILED' && this.batch.canRetry;
+    return this.batch.status === 'FAILED';
   }
 
   get retryAccessCheck(): AccessCheck {
