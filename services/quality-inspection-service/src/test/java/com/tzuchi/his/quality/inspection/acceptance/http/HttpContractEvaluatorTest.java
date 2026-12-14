@@ -648,6 +648,30 @@ class HttpContractEvaluatorTest {
         assertTrue(both.loadProblems().stream().anyMatch(p -> p.contains("data 或 variants 其中一個")), both.loadProblems().toString());
     }
 
+    // D-166：沒有被接住的例外的代碼與狀態碼
+    @Test
+    void unexpectedErrorIsReadFromTheCommonLayer() {
+        HttpContract c = HttpContract.parse(COMMON + "\nunexpected_error: { code: INTERNAL_ERROR, status: 500 }\n",
+                Map.of("thing", HTTP), Map.of("thing", USECASES), Map.of("thing", MODEL));
+        assertEquals(List.of(), c.loadProblems());
+        assertEquals(Map.entry("INTERNAL_ERROR", 500), c.unexpectedError().orElseThrow());
+        assertTrue(contract(HTTP, USECASES).unexpectedError().isEmpty(), "沒有寫時是 empty");
+    }
+
+    @Test
+    void unexpectedErrorMustNotAlsoBeATransportCode() {
+        HttpContract c = HttpContract.parse(COMMON + "\nunexpected_error: { code: MISSING_API_KEY, status: 500 }\n",
+                Map.of("thing", HTTP), Map.of("thing", USECASES), Map.of("thing", MODEL));
+        assertTrue(c.loadProblems().stream().anyMatch(p -> p.contains("不可以也列在 transport_codes")), c.loadProblems().toString());
+    }
+
+    @Test
+    void unexpectedErrorNeedsCodeAndIntegerStatus() {
+        HttpContract c = HttpContract.parse(COMMON + "\nunexpected_error: { code: INTERNAL_ERROR, status: '500' }\n",
+                Map.of("thing", HTTP), Map.of("thing", USECASES), Map.of("thing", MODEL));
+        assertTrue(c.loadProblems().stream().anyMatch(p -> p.contains("unexpected_error 要有 code 與整數 status")), c.loadProblems().toString());
+    }
+
     @Test
     void useCaseSpecsInFormatV2AreReadable() {
         HttpContract c = HttpContract.parse(COMMON, Map.of("thing", HTTP),

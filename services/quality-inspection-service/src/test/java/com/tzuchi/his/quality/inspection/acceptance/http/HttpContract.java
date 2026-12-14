@@ -122,6 +122,7 @@ public final class HttpContract {
     private final List<Endpoint> endpoints = new ArrayList<>();
     private final Map<String, Integer> statusByCategory = new HashMap<>();
     private final Map<String, Integer> transportCodes = new TreeMap<>();
+    private Map.Entry<String, Integer> unexpectedError;   // D-166：沒有被接住的例外（code, status）
     private final Map<String, Map<String, String>> codeCategories = new HashMap<>();   // aggregate -> code -> category
     private final Map<String, Map<String, Set<String>>> enums = new HashMap<>();       // aggregate -> 列舉的寫法（名稱，或 目錄.名稱）-> values
     /** D-120：每一個列舉，鍵是「目錄.名稱」。 */
@@ -229,6 +230,8 @@ public final class HttpContract {
 
     public List<String> loadProblems() { return Collections.unmodifiableList(loadProblems); }
     public List<Endpoint> endpoints() { return Collections.unmodifiableList(endpoints); }
+    /** D-166：http-common.yaml 的 unexpected_error；沒有寫時是 empty。 */
+    public Optional<Map.Entry<String, Integer>> unexpectedError() { return Optional.ofNullable(unexpectedError); }
     Object successEnvelope() { return successEnvelope; }
     Object errorEnvelope() { return errorEnvelope; }
     Map<String, Set<String>> enumsOf(String aggregate) { return enums.getOrDefault(aggregate, Map.of()); }
@@ -296,6 +299,18 @@ public final class HttpContract {
                     transportCodes.put((String) m.get("code"), (Integer) m.get("status"));
                 } else {
                     loadProblems.add("http-common.yaml：transport_codes 每一項要有 code 與整數 status：" + t);
+                }
+            }
+            // D-166：沒有被接住的例外。不可以同時列在 transport_codes（範例不能寫它）
+            if (c.containsKey("unexpected_error")) {
+                Map<?, ?> u = map(c.get("unexpected_error"));
+                if (u.get("code") instanceof String && u.get("status") instanceof Integer) {
+                    unexpectedError = Map.entry((String) u.get("code"), (Integer) u.get("status"));
+                    if (transportCodes.containsKey(unexpectedError.getKey())) {
+                        loadProblems.add("http-common.yaml：unexpected_error 的 " + unexpectedError.getKey() + " 不可以也列在 transport_codes");
+                    }
+                } else {
+                    loadProblems.add("http-common.yaml：unexpected_error 要有 code 與整數 status：" + c.get("unexpected_error"));
                 }
             }
         }

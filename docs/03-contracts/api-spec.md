@@ -145,10 +145,12 @@ Accept: application/json
 | `BAD_REQUEST`          |         400 | request 格式錯誤或欄位缺漏 |
 | `UNAUTHORIZED`         |         401 | 未登入或憑證失效          |
 | `FORBIDDEN`            |         403 | 無權限或超出資料範圍        |
-| `NOT_FOUND`            |         404 | 資源不存在             |
+| `NOT_FOUND`            |         404 | 資源不存在；不存在的路徑也用它（D-166） |
+| `METHOD_NOT_ALLOWED`   |         405 | 路徑存在，但不接受這個方法（D-166） |
+| `UNSUPPORTED_MEDIA_TYPE` |       415 | 請求本文的內容類型不接受（D-166） |
 | `CONFLICT`             |         409 | 與目前狀態衝突           |
 | `UNPROCESSABLE_ENTITY` |         422 | 業務規則不允許           |
-| `INTERNAL_ERROR`       |         500 | 未預期系統錯誤           |
+| `INTERNAL_ERROR`       |         500 | 未預期系統錯誤；訊息固定，不帶例外的細節（D-166） |
 
 ### 4.2 業務錯誤碼
 

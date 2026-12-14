@@ -153,7 +153,7 @@ specs/
 
 | 檔案 | `kind` | 內容 |
 |---|---|---|
-| `specs/http-common.yaml` | `http-common` | 跨 aggregate 的共用層：`base_path`、回應外殼 `envelope.success`／`envelope.error`、`status_by_category`（錯誤分類對應的狀態碼：規格只寫分類，規則 7；分類對到哪個 HTTP 狀態碼由這裡決定）、`transport_codes`（不屬於任何 use case 的錯誤代碼與狀態碼） |
+| `specs/http-common.yaml` | `http-common` | 跨 aggregate 的共用層：`base_path`、回應外殼 `envelope.success`／`envelope.error`、`status_by_category`（錯誤分類對應的狀態碼：規格只寫分類，規則 7；分類對到哪個 HTTP 狀態碼由這裡決定）、`transport_codes`（不屬於任何 use case 的錯誤代碼與狀態碼）、`unexpected_error`（沒有被接住的例外的代碼與狀態碼；不在 `transport_codes`，範例不能寫它，D-166） |
 | `specs/<aggregate>/http.yaml` | `http` | `endpoints`：每一項有 `usecase`、`method`、`path`、`success.status`、`success.data`；可以另有 `output_names`、`output_from`（D-148，規則 1） |
 
 規則：

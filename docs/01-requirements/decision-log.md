@@ -6731,3 +6731,34 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `.github/workflows/backend-check.yml`（`oracle-schema`）、`services/quality-inspection-service/build.gradle`（驅動）、`law/manifest.txt`（兩列）
 - `services/quality-inspection-service/src/test/java/.../infrastructure/persistence/`：`OracleDatabaseSchemaTest`、`SchemaRoundTripTests`（新）、`OracleSchemaMigrationTest`（改為繼承），由先合併的建構 PR #426 加入；新的 gate 檔案要先在 `main` 才能列進清冊（`law_check` 的 P4 以 base 的清冊判斷）
 - 草稿 `docs/harness/108-oracle-schema-check-draft.md`；`docs/harness/25-topic-backlog.md`（第 27 題）
+
+## D-166 — 未處理的例外與框架的錯誤回應改成回應外殼
+
+### Status
+
+`accepted`（2026-12-14，負責人對 `docs/harness/109-unhandled-error-envelope-draft.md` U-1～U-4 的裁決：「都按建議裁決」）
+
+### Decision
+
+1. **未預期的例外（U-1 選 A）**：沒有被其他處理器接住的例外，回 500 與回應外殼，`error.code` 是 `INTERNAL_ERROR`，訊息固定，不帶例外的細節（訊息、類別、堆疊、SQL 錯誤）。`IllegalArgumentException`、`IllegalStateException` 的兩個處理器併進兜底，行為不變。記錄層級統一成 `ERROR`，帶堆疊。
+2. **框架自己產生的錯誤（U-2 選 A）**：狀態碼不變，回應改成回應外殼。不存在的路徑 404 `NOT_FOUND`、方法不符 405 `METHOD_NOT_ALLOWED`、內容類型不符 415 `UNSUPPORTED_MEDIA_TYPE`；三個代碼列進 `http-common.yaml` 的 `transport_codes` 與 `api-spec.md` §4.1。
+3. **寫進律法的方式（U-3 選 A）**：`http-common.yaml` 新增 `unexpected_error: { code: INTERNAL_ERROR, status: 500 }`，**不列進** `transport_codes`：契約範圍內不應觀察到它，範例不能寫它。`HttpContract` 載入時檢查它要有代碼與整數狀態碼、不可以同時列在 `transport_codes`；`HttpContractFilesTest` 檢查規格有寫它。
+4. **怎麼測（U-4 選 A）**：建構 PR 加一支在真的伺服器（隨機埠）上跑的 HTTP 測試：讓 use case 丟出 `RuntimeException`、`NullPointerException`、資料庫例外，斷言 500、回應外殼、`unexpected_error` 的代碼、訊息固定、回應裡沒有例外的訊息；另外打不存在的路徑、錯的方法、錯的內容類型。代碼與狀態碼從 `http-common.yaml` 讀，不寫死。這支測試先不列進清冊。
+5. **前端不用改**：它照回應外殼讀錯誤（`error.error?.error?.code`）。
+
+### Relationship / Evidence
+
+- **起因**：D-149 第 5 點；題目清單第 29 題（原「還沒有立題的事項」第 25 項）。
+- **實測**（2026-12-14，草稿 109 第二節）：`RuntimeException`、NPE、`DataIntegrityViolationException`、`QueryTimeoutException` 與 404、405、415 都回 Spring Boot 預設的 `{timestamp,status,error,path}`；沒有洩漏例外訊息（`include-message` 預設 `never`），但不是回應外殼、沒有 `error.code`。
+- **弄壞實驗（修法這一半）**：拿掉 `http-common.yaml` 的 `unexpected_error`，`HttpContractFilesTest` 變紅；`HttpContract` 的三個載入情形各有單元測試。已還原。
+- **對照權威文件（D-128）**：`api-spec.md` §4.1 原本就有 `INTERNAL_ERROR`（500，未預期系統錯誤）與 `NOT_FOUND`（404）；`http-common.yaml` 原本的註解「INTERNAL_ERROR 刻意不列：契約範圍內不應觀察到它」保留，改成指向 `unexpected_error`。
+- **是不是漏網**：`GlobalExceptionHandler` 是 `legislated`（依據 `specs/http-common.yaml`），但律法原本沒有寫未處理的例外要回什麼，不算違反律法；D-149 起草時已經登記。不記漏網。
+- **與既有裁決的關係**：D-061（回應外殼、`transport_codes`）、D-023（401）、D-149 第 5 點。
+- **守不到的**：閘道在服務前面產生的錯誤；回應已經開始寫出之後才發生的例外；哪些例外其實應該是 409 或 422（兜底只保證形狀）。
+
+### Mapping
+
+- `specs/http-common.yaml`（`transport_codes` 三列、`unexpected_error`）、`specs/README.md`（第七節）、`docs/03-contracts/api-spec.md`（§4.1）
+- 執行器：`services/quality-inspection-service/src/test/java/.../acceptance/http/` 的 `HttpContract`、`HttpContractFilesTest`、`HttpContractEvaluatorTest`
+- 建構：`GlobalExceptionHandler`、新的 HTTP 測試
+- 草稿 `docs/harness/109-unhandled-error-envelope-draft.md`；`docs/harness/25-topic-backlog.md`（第 29 題）
