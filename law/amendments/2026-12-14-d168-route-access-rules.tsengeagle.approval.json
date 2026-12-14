@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d168-route-access-rules",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:226c36140d3d1ccab1baf3358c11c306397982ab82cb3d45f8f2bf8e5e2bc9e1",
+  "reviewed_commit": "3ea6589718dba1ee92030c75ca8de961caa44790",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECyyc7yw1iSaoTf3aEyJEukJ9sdkAgss1I/Ugl/op4jjbjtdywS9AbT\nI+hb7A660Lo7nJ0ekYpWqUxU6PwI47QOAQAAAro=\n-----END SSH SIGNATURE-----\n"
+}
