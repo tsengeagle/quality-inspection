@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-14-output-field-values-batch-a",
+  "decision": "D-160",
+  "reason": "草稿 106 第 1 批（甲類，負責人 2026-12-14 裁決 W-1～W-7 照建議；甲類已有規則，依 D-160 第 4 點直接補）：9 個輸出欄位補範例斷言，不改規則與程式。GetCaseAssignmentContext 的 currentReviewer、currentRereviewer 的 displayName、displayLabel、assignedAt（RC-ACX-06，範例裡人員目錄找不到，斷言用 userId 的那一半）；GetRevisionHistory 的 entries.supersededBySubmissionId（RS-INV-04）；ListAuditTrails 的 content.hospitalId（RC-AUD-06、RC-AUD-07）；GetReviewProjectDetail 的 scoreSheetVersionRef（RP-BND-S1）。spec_lint 列出的欄位 81 → 72。AcceptanceExamplesTest 750 個全過；弄壞 4 處程式，新斷言的 6 個範例變紅，程式已還原",
+  "drafted_by": "claude-code",
+  "paths": [
+    "specs/review-case/examples.yaml",
+    "specs/review-project/examples.yaml"
+  ]
+}

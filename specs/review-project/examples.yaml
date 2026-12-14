@@ -323,7 +323,7 @@ examples:
         input: { projectId: "${p}" }
         expect:
           result: SUCCESS
-          output: { status: DRAFT, versionNo: 1, versionPublished: false }
+          output: { status: DRAFT, versionNo: 1, versionPublished: false, scoreSheetVersionRef: "${sv}" }
       - run: PublishReviewProjectVersion
         as: manager_h1
         input: { projectId: "${p}" }
