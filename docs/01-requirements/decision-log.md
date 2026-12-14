@@ -6641,3 +6641,32 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-project/usecases.yaml`（RP-LST-03）、`specs/review-project/examples.yaml`（新增 1 個範例）
 - `specs/score-sheet/usecases.yaml`（SS-LST-03）、`specs/score-sheet/examples.yaml`（新增 1 個範例）
 - 草稿 `docs/harness/106-remaining-output-field-values-draft.md`（第四節）
+
+## D-163 — 作業頁脈絡的提交參照與初審資料、案件最新的提交：值的規則，並把脈絡的型別拆成兩個
+
+### Status
+
+`accepted`（2026-12-14，負責人對 `docs/harness/107-work-context-values-draft.md` 第三節 P-1～P-4：「同意建議」）
+
+### Decision
+
+1. **型別（P-1 選 A）**：`usecases.yaml` 的 `ReviewPageContext` 拆成 `InitialReviewPageContext`、`RereviewPageContext`，欄位照 `http.yaml`（D-084）。初審脈絡沒有 `initialReviewerId`、`initialTotalScore`、`finalScore`（原本誤列）；兩個脈絡補上 `hasDraft`、`hasSubmittedBase`、`readonly`、`scoreSheetVersionId`，複審脈絡另補 `closedRevisionException`、`initialSubmissionId`、`initialSubmissionRevisionNo`、`initialReviewerName`、`initialSubmittedAt`。
+2. **提交參照（RC-DTC-05）**：脈絡只看操作者自己的提交。`editableSubmission` 是自己的草稿，`basedOnVersion` 是自己的 `SUBMITTED` 提交，`currentSubmission` 有草稿時是草稿、否則是 `basedOnVersion`；管理者、稽核三個都是 null。
+3. **衍生的旗標（RC-DTC-06）**：`hasDraft`、`hasSubmittedBase` 分別等於 `editableSubmission`、`basedOnVersion` 不是 null；`readonly` 與 `blocked` 相同；`scoreSheetVersionId` 是案件的 `scoreSheetVersionRef`；`closedRevisionException` 一律 false（D-032）；`initialReviewerName` 一律 null（D-093 第 4 點）。
+4. **複審脈絡的初審資料（RC-DTC-07；P-3 選 A，照程式）**：取目前有效的初審提交（`SUBMITTED`，不限醫師）。還沒有時，`initialSubmissionId` 是案件的 `latestInitialSubmissionId`（可能是草稿）、`initialReviewerId` 是案件的 `reviewerId`、`initialTotalScore` 是案件的 `initialReviewScore`，版本與時間是 null。`finalScore` 與案件的 `finalScore` 相同。
+5. **案件最新的提交（RC-DTV-09；P-2 選 A，照程式）**：`latestInitialSubmissionId`、`latestRereviewSubmissionId` 指向該階段最新的提交，包括草稿：開始時就指向草稿，修正後改指新提交，重開改派後指向新醫師的草稿。
+6. **不用改程式**：補的斷言都與程式相符。
+
+### Relationship / Evidence
+
+- **起因**：草稿 106 丁類（D-162 第 10 點，W-5）。
+- **實測**（2026-12-14，`main` = `05c1ad18`，Windows、JDK 17）：10 種情形讀出兩個脈絡與 `latest*SubmissionId` 的全部內容（草稿 107 第一節）。
+- **對照權威文件（D-128）**：UI-012、UI-013 的各模式作答來源（草稿、上一版已提交、本人最近的 `currentSubmission`）與固定初審的目標 `basedOnVersion` 一致；UI-010 第 8.3、8.4 節與 api-spec §10.2 沒有說最新的提交包不包括草稿；`http.yaml` 的兩個脈絡形狀不同，規格的型別與它不一致（第 1 點更正）。
+- **是不是漏網**：沒有找到缺陷，不記漏網。型別的錯是規格的錯，程式與 `http.yaml` 一致。
+- **與既有裁決的關係**：D-084（作業頁脈絡）；D-032（結案後沒有例外修正）；D-033（盲審，RC-DTV-03）；D-093（`initialReviewerName`）；D-160、D-162。
+- **守不到的**：同時具備 `REVIEWER`、`REREVIEWER` 的醫師讀自己案件時的參照；複審第 2 版之後的參照（程式與初審相同）。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（型別 `InitialReviewPageContext`、`RereviewPageContext`；RC-DTC-05、RC-DTC-06、RC-DTC-07、RC-DTV-09）、`specs/review-case/examples.yaml`（新增 7 個範例）
+- 草稿 `docs/harness/107-work-context-values-draft.md`、`docs/harness/106-remaining-output-field-values-draft.md`（第四節）

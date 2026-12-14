@@ -5760,6 +5760,131 @@ examples:
       result: SUCCESS
       output: { "candidates[userId=u-r2]": { displayName: 第二位初審醫師, displayLabel: "u-r2 | 第二位初審醫師", role: REVIEWER } }
 
+  # ---------- 作業頁脈絡的提交參照與初審資料（D-163，草稿 107）----------
+  # 脈絡只看操作者自己的提交（RC-DTC-05）；latest*SubmissionId 包括草稿（RC-DTV-09）。
+
+  - name: work_contexts_have_nothing_before_the_initial_review_starts
+    basis: [RC-DTC-05, RC-DTC-06, RC-DTC-07, RC-DTV-09]
+    given: [{ use: case_in_PENDING_INITIAL_REVIEW }]
+    when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        latestInitialSubmissionId: null
+        latestRereviewSubmissionId: null
+        initialReviewContext:
+          { hasDraft: false, hasSubmittedBase: false, readonly: true, scoreSheetVersionId: null,
+            currentSubmission: null, editableSubmission: null, basedOnVersion: null }
+        rereviewContext:
+          { hasDraft: false, hasSubmittedBase: false, closedRevisionException: false, readonly: true, scoreSheetVersionId: null,
+            currentSubmission: null, editableSubmission: null, basedOnVersion: null,
+            initialSubmissionId: null, initialSubmissionRevisionNo: null, initialReviewerId: u-r1, initialReviewerName: null,
+            initialTotalScore: null, initialSubmittedAt: null, finalScore: null }
+
+  - name: work_contexts_of_an_initial_draft
+    basis: [RC-DTC-05, RC-DTC-06, RC-DTC-07, RC-DTV-09]
+    given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
+    when: { run: GetReviewCaseDetail, as: reviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        latestInitialSubmissionId: "${s1}"
+        latestRereviewSubmissionId: null
+        initialReviewContext:
+          { hasDraft: true, hasSubmittedBase: false, readonly: false, scoreSheetVersionId: "${sv}",
+            currentSubmission: { submissionId: "${s1}", revisionNo: 1, status: DRAFT, submittedAt: null },
+            editableSubmission: { submissionId: "${s1}", revisionNo: 1, status: DRAFT, submittedAt: null },
+            basedOnVersion: null }
+        # 還沒有已送出的初審：initialSubmissionId 是案件指向的草稿，版本與時間是 null（RC-DTC-07）
+        rereviewContext:
+          { hasDraft: false, hasSubmittedBase: false, readonly: true, scoreSheetVersionId: "${sv}",
+            currentSubmission: null, editableSubmission: null, basedOnVersion: null,
+            initialSubmissionId: "${s1}", initialSubmissionRevisionNo: null, initialReviewerId: u-r1,
+            initialTotalScore: null, initialSubmittedAt: null, finalScore: null }
+
+  - name: work_contexts_after_the_initial_review_is_revised
+    basis: [RC-DTC-05, RC-DTC-06, RC-DTC-07, RC-DTV-09]
+    given:
+      - use: low_score_completed_case
+      - advance: PT1H
+      - { run: ReviseInitialReview, as: reviewer_h1, input: { caseId: "${c}", submissionId: "${s1}", answers: [{ itemId: I1, answerValue: "3" }], comment: "修正" }, save: { s2: newSubmissionId } }
+    when: { run: GetReviewCaseDetail, as: reviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        latestInitialSubmissionId: "${s2}"
+        initialReviewContext:
+          { hasDraft: false, hasSubmittedBase: true,
+            currentSubmission: { submissionId: "${s2}", revisionNo: 2, status: SUBMITTED, submittedAt: "2026-11-19T10:00:00Z" },
+            editableSubmission: null,
+            basedOnVersion: { submissionId: "${s2}", revisionNo: 2, status: SUBMITTED } }
+        rereviewContext:
+          { initialSubmissionId: "${s2}", initialSubmissionRevisionNo: 2, initialReviewerId: u-r1,
+            initialTotalScore: "3", initialSubmittedAt: "2026-11-19T10:00:00Z", finalScore: "3" }
+
+  - name: initial_work_context_follows_the_new_reviewer_after_reopen_and_reassign
+    basis: [RC-DTC-05, RC-DTV-09]
+    given:
+      - use: answered_case
+      - { run: ReturnInitialReview, as: manager_h1, input: { caseId: "${c}", reason: "需補充病歷資料" } }
+      - { run: ReopenInitialReview, as: manager_h1, input: { caseId: "${c}" } }
+      - { run: ReassignReviewCase, as: manager_h1, input: { caseId: "${c}", reviewerId: u-r2, dueAt: "2026-11-28T23:59:59Z" } }
+      - { run: StartInitialReview, as: reviewer2_h1, input: { caseId: "${c}" }, save: { s2: submissionId } }
+    when: { run: GetReviewCaseDetail, as: reviewer2_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        latestInitialSubmissionId: "${s2}"
+        # u-r1 的舊草稿還在 submissions 裡，但不是操作者的，不算
+        initialReviewContext:
+          { hasDraft: true, currentSubmission: { submissionId: "${s2}", status: DRAFT }, editableSubmission: { submissionId: "${s2}" }, basedOnVersion: null }
+
+  - name: work_contexts_of_a_rereview_draft
+    basis: [RC-DTC-05, RC-DTC-06, RC-DTC-07, RC-DTV-09]
+    given: [{ use: case_in_REREVIEW_IN_PROGRESS }]
+    when: { run: GetReviewCaseDetail, as: rereviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        latestInitialSubmissionId: "${s1}"
+        latestRereviewSubmissionId: "${s2}"
+        initialReviewContext: { hasDraft: false, hasSubmittedBase: false, currentSubmission: null, editableSubmission: null, basedOnVersion: null }
+        rereviewContext:
+          { hasDraft: true, hasSubmittedBase: false, closedRevisionException: false, readonly: false, scoreSheetVersionId: "${sv}",
+            currentSubmission: { submissionId: "${s2}", revisionNo: 1, status: DRAFT, submittedAt: null },
+            editableSubmission: { submissionId: "${s2}", revisionNo: 1, status: DRAFT },
+            basedOnVersion: null,
+            initialSubmissionId: "${s1}", initialSubmissionRevisionNo: 1, initialReviewerId: u-r1, initialReviewerName: null,
+            initialSubmittedAt: "2026-11-19T09:00:00Z" }
+      absent: ["rereviewContext.initialTotalScore", "rereviewContext.finalScore"]
+
+  - name: work_contexts_of_a_submitted_rereview
+    basis: [RC-DTC-05, RC-DTC-06]
+    given: [{ use: rereview_submitted }]
+    when: { run: GetReviewCaseDetail, as: rereviewer_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        rereviewContext:
+          { hasDraft: false, hasSubmittedBase: true, readonly: false,
+            currentSubmission: { submissionId: "${s2}", revisionNo: 1, status: SUBMITTED, submittedAt: "2026-11-19T09:00:00Z" },
+            editableSubmission: null,
+            basedOnVersion: { submissionId: "${s2}", revisionNo: 1, status: SUBMITTED, submittedAt: "2026-11-19T09:00:00Z" } }
+
+  - name: work_contexts_show_a_manager_no_submission_of_the_own
+    basis: [RC-DTC-05, RC-DTC-07, RC-DTV-09]
+    given: [{ use: rereview_submitted }]
+    when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        latestInitialSubmissionId: "${s1}"
+        latestRereviewSubmissionId: "${s2}"
+        initialReviewContext: { currentSubmission: null, editableSubmission: null, basedOnVersion: null }
+        rereviewContext:
+          { currentSubmission: null, editableSubmission: null, basedOnVersion: null,
+            initialSubmissionId: "${s1}", initialTotalScore: "20", finalScore: "20.00" }
+
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
   - kind: gap
