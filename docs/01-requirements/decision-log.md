@@ -6831,6 +6831,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **與既有裁決的關係**：D-141（前端納入問題側；本裁決是它第 7 點的擴大）、D-151（執行頁面行為範例的測試列為閘門）、D-094 第 7 點（多角色讀案件內容一律拒絕；不涵蓋抽選執行與分派）、D-097。
 - **守不到的**：範例執行的是守衛與路由設定，不是瀏覽器裡的導航（路由的順序、延遲載入、登入脈絡的時序）；路由放行之後頁面裡看得到什麼；沒有列在範例的角色組合。
 
+- **修法 PR 2**（2026-12-14，#432 之後）：加入 `specs-ui/route-access/rules.yaml`（規則 ROUTE-01～07，範例 90 列：10 條路由 × 9 種登入脈絡）與重新產生的 `ui-rules.generated.ts`。在建構 PR 之前沒有被執行。其中 18 列寫的是裁決要的行為、程式還沒有做到：UI-006、UI-011 各 2 列（`HOSPITAL_MANAGER` 沒有院區要擋下；`HOSPITAL_MANAGER` 加 `SYSTEM_ADMIN` 要放行），UI-012、UI-013 各 7 列（沒有對應角色的要擋下）。其餘 72 列與 2026-12-14 的實測相同。
+
 ### Mapping
 
 - 本修法：`law/manifest.txt`；草稿 `docs/harness/111-route-access-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題）

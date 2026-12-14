@@ -138,5 +138,581 @@ export const UI_RULES = {
         "assign": false
       }
     ]
+  },
+  "route-access": {
+    "page": "ROUTES",
+    "component": "route-guards",
+    "rules": [
+      {
+        "id": "ROUTE-01",
+        "text": "進不了的路由導到 /forbidden，不停在空白頁"
+      },
+      {
+        "id": "ROUTE-02",
+        "text": "同時持有多個角色的人看角色的聯集：其中一個角色進得了，就進得了"
+      },
+      {
+        "id": "ROUTE-03",
+        "text": "UI-007（/sampling/batches）、UI-015（/reports/dashboard）、UI-017（/reports/export）要持有 HOSPITAL_MANAGER、AUDITOR、SYSTEM_ADMIN 其中一個"
+      },
+      {
+        "id": "ROUTE-04",
+        "text": "UI-006（/sampling/:projectId）、UI-011（/cases/:caseId/assign）要持有 HOSPITAL_MANAGER，而且登入脈絡有院區；同時持有 SYSTEM_ADMIN 不影響"
+      },
+      {
+        "id": "ROUTE-05",
+        "text": "UI-012（/cases/:caseId/initial-review）要持有 REVIEWER，UI-013（/cases/:caseId/rereview）要持有 REREVIEWER；是不是本案的醫師、案件狀態對不對由後端決定，路由不查"
+      },
+      {
+        "id": "ROUTE-06",
+        "text": "UI-009（/cases）、UI-010（/cases/:caseId）、UI-014（/cases/:caseId/revisions）的路由不檢查，還沒有登入脈絡時也放行；能不能讀由後端決定"
+      },
+      {
+        "id": "ROUTE-07",
+        "text": "還沒有登入脈絡時，進不了任何有條件的路由"
+      }
+    ],
+    "rows": [
+      {
+        "route": "/sampling/batches",
+        "roles": "none",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/sampling/batches",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/sampling/batches",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": false,
+        "result": "allow"
+      },
+      {
+        "route": "/sampling/batches",
+        "roles": "REVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/sampling/batches",
+        "roles": "REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/sampling/batches",
+        "roles": "AUDITOR",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/sampling/batches",
+        "roles": "SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/sampling/batches",
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/sampling/batches",
+        "roles": "REVIEWER+REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/sampling/:projectId",
+        "roles": "none",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/sampling/:projectId",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/sampling/:projectId",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/sampling/:projectId",
+        "roles": "REVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/sampling/:projectId",
+        "roles": "REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/sampling/:projectId",
+        "roles": "AUDITOR",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/sampling/:projectId",
+        "roles": "SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/sampling/:projectId",
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/sampling/:projectId",
+        "roles": "REVIEWER+REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases",
+        "roles": "none",
+        "hospital": false,
+        "result": "allow"
+      },
+      {
+        "route": "/cases",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": false,
+        "result": "allow"
+      },
+      {
+        "route": "/cases",
+        "roles": "REVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases",
+        "roles": "REREVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases",
+        "roles": "AUDITOR",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases",
+        "roles": "SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases",
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases",
+        "roles": "REVIEWER+REREVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId",
+        "roles": "none",
+        "hospital": false,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": false,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId",
+        "roles": "REVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId",
+        "roles": "REREVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId",
+        "roles": "AUDITOR",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId",
+        "roles": "SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId",
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId",
+        "roles": "REVIEWER+REREVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/assign",
+        "roles": "none",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/assign",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/assign",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/assign",
+        "roles": "REVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/assign",
+        "roles": "REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/assign",
+        "roles": "AUDITOR",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/assign",
+        "roles": "SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/assign",
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/assign",
+        "roles": "REVIEWER+REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/initial-review",
+        "roles": "none",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/initial-review",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/initial-review",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/initial-review",
+        "roles": "REVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/initial-review",
+        "roles": "REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/initial-review",
+        "roles": "AUDITOR",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/initial-review",
+        "roles": "SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/initial-review",
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/initial-review",
+        "roles": "REVIEWER+REREVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/rereview",
+        "roles": "none",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/rereview",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/rereview",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/rereview",
+        "roles": "REVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/rereview",
+        "roles": "REREVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/rereview",
+        "roles": "AUDITOR",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/rereview",
+        "roles": "SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/rereview",
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/cases/:caseId/rereview",
+        "roles": "REVIEWER+REREVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/revisions",
+        "roles": "none",
+        "hospital": false,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/revisions",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/revisions",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": false,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/revisions",
+        "roles": "REVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/revisions",
+        "roles": "REREVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/revisions",
+        "roles": "AUDITOR",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/revisions",
+        "roles": "SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/revisions",
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/cases/:caseId/revisions",
+        "roles": "REVIEWER+REREVIEWER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/dashboard",
+        "roles": "none",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/reports/dashboard",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/dashboard",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": false,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/dashboard",
+        "roles": "REVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/reports/dashboard",
+        "roles": "REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/reports/dashboard",
+        "roles": "AUDITOR",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/dashboard",
+        "roles": "SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/dashboard",
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/dashboard",
+        "roles": "REVIEWER+REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/reports/export",
+        "roles": "none",
+        "hospital": false,
+        "result": "forbidden"
+      },
+      {
+        "route": "/reports/export",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/export",
+        "roles": "HOSPITAL_MANAGER",
+        "hospital": false,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/export",
+        "roles": "REVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/reports/export",
+        "roles": "REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      },
+      {
+        "route": "/reports/export",
+        "roles": "AUDITOR",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/export",
+        "roles": "SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/export",
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "hospital": true,
+        "result": "allow"
+      },
+      {
+        "route": "/reports/export",
+        "roles": "REVIEWER+REREVIEWER",
+        "hospital": true,
+        "result": "forbidden"
+      }
+    ]
   }
 } as const;

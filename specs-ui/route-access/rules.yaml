@@ -1,0 +1,127 @@
+# 頁面行為的規則與範例（D-141、D-168）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 路由權限：哪一種登入脈絡進得了哪一條路由。由路由設定（四個 *-routing.module.ts）與守衛決定。
+# 進得了路由之後頁面裡看得到什麼、後端給不給資料，不在這一份。
+spec_version: 1
+kind: ui-rules
+page: ROUTES
+component: route-guards
+sources:
+  - { decision: D-168 }
+  - { doc: docs/02-ddd/permission-matrix.md, section: "§4、§7" }
+  - { doc: docs/05-ui/ui-page-inventory.md }
+
+rules:
+  - { id: ROUTE-01, text: 進不了的路由導到 /forbidden，不停在空白頁, source: [{ decision: D-168 }] }
+  - { id: ROUTE-02, text: 同時持有多個角色的人看角色的聯集：其中一個角色進得了，就進得了, source: [{ decision: D-168 }] }
+  - { id: ROUTE-03, text: UI-007（/sampling/batches）、UI-015（/reports/dashboard）、UI-017（/reports/export）要持有 HOSPITAL_MANAGER、AUDITOR、SYSTEM_ADMIN 其中一個, source: [{ decision: D-168 }, { doc: docs/02-ddd/permission-matrix.md, section: "§4" }] }
+  - { id: ROUTE-04, text: UI-006（/sampling/:projectId）、UI-011（/cases/:caseId/assign）要持有 HOSPITAL_MANAGER，而且登入脈絡有院區；同時持有 SYSTEM_ADMIN 不影響, source: [{ decision: D-168 }] }
+  - { id: ROUTE-05, text: UI-012（/cases/:caseId/initial-review）要持有 REVIEWER，UI-013（/cases/:caseId/rereview）要持有 REREVIEWER；是不是本案的醫師、案件狀態對不對由後端決定，路由不查, source: [{ decision: D-168 }, { doc: docs/02-ddd/permission-matrix.md, section: "§4" }] }
+  - { id: ROUTE-06, text: UI-009（/cases）、UI-010（/cases/:caseId）、UI-014（/cases/:caseId/revisions）的路由不檢查，還沒有登入脈絡時也放行；能不能讀由後端決定, source: [{ decision: D-168 }] }
+  - { id: ROUTE-07, text: 還沒有登入脈絡時，進不了任何有條件的路由, source: [{ decision: D-168 }] }
+
+examples:
+  columns: [route, roles, hospital, result]
+  # roles：登入者持有的角色，多個用 + 連接；none 是還沒有登入脈絡（沒有帳號、角色、院區）。
+  # hospital：登入脈絡有沒有院區。result：allow 是放行，forbidden 是導到 /forbidden。
+  # 每一條路由九列，順序相同。路由設定裡的每一條路由（轉址的除外）都要出現在這裡（D-168 第 8 點）。
+  rows:
+    - [/sampling/batches,              none,                           false, forbidden]
+    - [/sampling/batches,              HOSPITAL_MANAGER,               true,  allow]
+    - [/sampling/batches,              HOSPITAL_MANAGER,               false, allow]
+    - [/sampling/batches,              REVIEWER,                       true,  forbidden]
+    - [/sampling/batches,              REREVIEWER,                     true,  forbidden]
+    - [/sampling/batches,              AUDITOR,                        true,  allow]
+    - [/sampling/batches,              SYSTEM_ADMIN,                   true,  allow]
+    - [/sampling/batches,              HOSPITAL_MANAGER+SYSTEM_ADMIN,  true,  allow]
+    - [/sampling/batches,              REVIEWER+REREVIEWER,            true,  forbidden]
+
+    - [/sampling/:projectId,           none,                           false, forbidden]
+    - [/sampling/:projectId,           HOSPITAL_MANAGER,               true,  allow]
+    - [/sampling/:projectId,           HOSPITAL_MANAGER,               false, forbidden]
+    - [/sampling/:projectId,           REVIEWER,                       true,  forbidden]
+    - [/sampling/:projectId,           REREVIEWER,                     true,  forbidden]
+    - [/sampling/:projectId,           AUDITOR,                        true,  forbidden]
+    - [/sampling/:projectId,           SYSTEM_ADMIN,                   true,  forbidden]
+    - [/sampling/:projectId,           HOSPITAL_MANAGER+SYSTEM_ADMIN,  true,  allow]
+    - [/sampling/:projectId,           REVIEWER+REREVIEWER,            true,  forbidden]
+
+    - [/cases,                         none,                           false, allow]
+    - [/cases,                         HOSPITAL_MANAGER,               true,  allow]
+    - [/cases,                         HOSPITAL_MANAGER,               false, allow]
+    - [/cases,                         REVIEWER,                       true,  allow]
+    - [/cases,                         REREVIEWER,                     true,  allow]
+    - [/cases,                         AUDITOR,                        true,  allow]
+    - [/cases,                         SYSTEM_ADMIN,                   true,  allow]
+    - [/cases,                         HOSPITAL_MANAGER+SYSTEM_ADMIN,  true,  allow]
+    - [/cases,                         REVIEWER+REREVIEWER,            true,  allow]
+
+    - [/cases/:caseId,                 none,                           false, allow]
+    - [/cases/:caseId,                 HOSPITAL_MANAGER,               true,  allow]
+    - [/cases/:caseId,                 HOSPITAL_MANAGER,               false, allow]
+    - [/cases/:caseId,                 REVIEWER,                       true,  allow]
+    - [/cases/:caseId,                 REREVIEWER,                     true,  allow]
+    - [/cases/:caseId,                 AUDITOR,                        true,  allow]
+    - [/cases/:caseId,                 SYSTEM_ADMIN,                   true,  allow]
+    - [/cases/:caseId,                 HOSPITAL_MANAGER+SYSTEM_ADMIN,  true,  allow]
+    - [/cases/:caseId,                 REVIEWER+REREVIEWER,            true,  allow]
+
+    - [/cases/:caseId/assign,          none,                           false, forbidden]
+    - [/cases/:caseId/assign,          HOSPITAL_MANAGER,               true,  allow]
+    - [/cases/:caseId/assign,          HOSPITAL_MANAGER,               false, forbidden]
+    - [/cases/:caseId/assign,          REVIEWER,                       true,  forbidden]
+    - [/cases/:caseId/assign,          REREVIEWER,                     true,  forbidden]
+    - [/cases/:caseId/assign,          AUDITOR,                        true,  forbidden]
+    - [/cases/:caseId/assign,          SYSTEM_ADMIN,                   true,  forbidden]
+    - [/cases/:caseId/assign,          HOSPITAL_MANAGER+SYSTEM_ADMIN,  true,  allow]
+    - [/cases/:caseId/assign,          REVIEWER+REREVIEWER,            true,  forbidden]
+
+    - [/cases/:caseId/initial-review,  none,                           false, forbidden]
+    - [/cases/:caseId/initial-review,  HOSPITAL_MANAGER,               true,  forbidden]
+    - [/cases/:caseId/initial-review,  HOSPITAL_MANAGER,               false, forbidden]
+    - [/cases/:caseId/initial-review,  REVIEWER,                       true,  allow]
+    - [/cases/:caseId/initial-review,  REREVIEWER,                     true,  forbidden]
+    - [/cases/:caseId/initial-review,  AUDITOR,                        true,  forbidden]
+    - [/cases/:caseId/initial-review,  SYSTEM_ADMIN,                   true,  forbidden]
+    - [/cases/:caseId/initial-review,  HOSPITAL_MANAGER+SYSTEM_ADMIN,  true,  forbidden]
+    - [/cases/:caseId/initial-review,  REVIEWER+REREVIEWER,            true,  allow]
+
+    - [/cases/:caseId/rereview,        none,                           false, forbidden]
+    - [/cases/:caseId/rereview,        HOSPITAL_MANAGER,               true,  forbidden]
+    - [/cases/:caseId/rereview,        HOSPITAL_MANAGER,               false, forbidden]
+    - [/cases/:caseId/rereview,        REVIEWER,                       true,  forbidden]
+    - [/cases/:caseId/rereview,        REREVIEWER,                     true,  allow]
+    - [/cases/:caseId/rereview,        AUDITOR,                        true,  forbidden]
+    - [/cases/:caseId/rereview,        SYSTEM_ADMIN,                   true,  forbidden]
+    - [/cases/:caseId/rereview,        HOSPITAL_MANAGER+SYSTEM_ADMIN,  true,  forbidden]
+    - [/cases/:caseId/rereview,        REVIEWER+REREVIEWER,            true,  allow]
+
+    - [/cases/:caseId/revisions,       none,                           false, allow]
+    - [/cases/:caseId/revisions,       HOSPITAL_MANAGER,               true,  allow]
+    - [/cases/:caseId/revisions,       HOSPITAL_MANAGER,               false, allow]
+    - [/cases/:caseId/revisions,       REVIEWER,                       true,  allow]
+    - [/cases/:caseId/revisions,       REREVIEWER,                     true,  allow]
+    - [/cases/:caseId/revisions,       AUDITOR,                        true,  allow]
+    - [/cases/:caseId/revisions,       SYSTEM_ADMIN,                   true,  allow]
+    - [/cases/:caseId/revisions,       HOSPITAL_MANAGER+SYSTEM_ADMIN,  true,  allow]
+    - [/cases/:caseId/revisions,       REVIEWER+REREVIEWER,            true,  allow]
+
+    - [/reports/dashboard,             none,                           false, forbidden]
+    - [/reports/dashboard,             HOSPITAL_MANAGER,               true,  allow]
+    - [/reports/dashboard,             HOSPITAL_MANAGER,               false, allow]
+    - [/reports/dashboard,             REVIEWER,                       true,  forbidden]
+    - [/reports/dashboard,             REREVIEWER,                     true,  forbidden]
+    - [/reports/dashboard,             AUDITOR,                        true,  allow]
+    - [/reports/dashboard,             SYSTEM_ADMIN,                   true,  allow]
+    - [/reports/dashboard,             HOSPITAL_MANAGER+SYSTEM_ADMIN,  true,  allow]
+    - [/reports/dashboard,             REVIEWER+REREVIEWER,            true,  forbidden]
+
+    - [/reports/export,                none,                           false, forbidden]
+    - [/reports/export,                HOSPITAL_MANAGER,               true,  allow]
+    - [/reports/export,                HOSPITAL_MANAGER,               false, allow]
+    - [/reports/export,                REVIEWER,                       true,  forbidden]
+    - [/reports/export,                REREVIEWER,                     true,  forbidden]
+    - [/reports/export,                AUDITOR,                        true,  allow]
+    - [/reports/export,                SYSTEM_ADMIN,                   true,  allow]
+    - [/reports/export,                HOSPITAL_MANAGER+SYSTEM_ADMIN,  true,  allow]
+    - [/reports/export,                REVIEWER+REREVIEWER,            true,  forbidden]

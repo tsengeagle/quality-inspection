@@ -19,3 +19,5 @@
 改了 `rules.yaml` 之後，在前端的目錄執行 `node tools/ui-rules/generate.js` 重新產生 `src/app/contract/ui-rules.generated.ts`；`npm run contract:check` 會比對兩者是否同步，CI 也執行它。
 
 第一份是 `case-list/`（UI-009 §4.2.2 每一列的按鈕），是試寫（D-141 第 7 點）。
+
+第二份是 `route-access/`（D-168）：哪一種登入脈絡進得了哪一條路由。它不是單一頁面，`page` 填 `ROUTES`、`component` 填 `route-guards`；一列是一種登入脈絡進一條路由。產生的 `ui-rules.generated.ts` 是律法（D-168 第 8 點），跟著 `rules.yaml` 在同一個修法 PR 裡改。
