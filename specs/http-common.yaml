@@ -35,10 +35,18 @@ status_by_category:
   conflict: 409
   rule_violation: 422
 
-# 不屬於任何 use case 的錯誤代碼（api-spec §4.1；401 的 UNAUTHORIZED 依 D-023）。INTERNAL_ERROR（500）刻意不列：契約範圍內不應觀察到它。
+# 不屬於任何 use case 的錯誤代碼（api-spec §4.1；401 的 UNAUTHORIZED 依 D-023）。INTERNAL_ERROR（500）刻意不列：契約範圍內不應觀察到它（見 unexpected_error）。
 transport_codes:
   - { code: BAD_REQUEST,  status: 400 }
   - { code: UNAUTHORIZED, status: 401 }
   - { code: CONFLICT,     status: 409 }
+# D-166 第 2 點：框架自己產生的錯誤也回回應外殼，狀態碼不變。不存在的路徑、方法不符、內容類型不符。
+  - { code: NOT_FOUND,              status: 404 }
+  - { code: METHOD_NOT_ALLOWED,     status: 405 }
+  - { code: UNSUPPORTED_MEDIA_TYPE, status: 415 }
 # D-073 第 3 點：請求本文的時間不帶時區、無法讀成時間點（憲法草案第一條第 2 點）。在進入 use case 之前就拒絕，不屬於任何 use case。
   - { code: VALIDATION_ERROR, status: 400 }
+
+# D-166 第 1、3 點：沒有被任何處理器接住的例外。契約範圍內不應觀察到，所以不列進 transport_codes（範例不能寫它）；
+# 出現時回應仍是 envelope.error，error.code 是這裡的 code，狀態碼是這裡的 status，訊息固定、不帶例外的細節。
+unexpected_error: { code: INTERNAL_ERROR, status: 500 }

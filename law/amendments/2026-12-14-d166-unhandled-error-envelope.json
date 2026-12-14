@@ -1,0 +1,14 @@
+{
+  "id": "2026-12-14-d166-unhandled-error-envelope",
+  "decision": "D-166",
+  "reason": "草稿 109（負責人 2026-12-14 裁決 U-1～U-4 照建議）：http-common.yaml 的 transport_codes 新增 NOT_FOUND 404、METHOD_NOT_ALLOWED 405、UNSUPPORTED_MEDIA_TYPE 415（框架的錯誤也回回應外殼）；新增 unexpected_error（INTERNAL_ERROR 500，不列進 transport_codes，範例不能寫它）；README 第七節與 api-spec §4.1 說明。HttpContract 載入並檢查 unexpected_error（要有代碼與整數狀態碼、不可同時是 transport code），HttpContractFilesTest 檢查規格有寫它，HttpContractEvaluatorTest 加 3 個載入的測試。acceptance 套件 995 個全過、spec_lint 通過；弄壞實驗：拿掉 unexpected_error，HttpContractFilesTest 變紅，已還原。程式的修改在之後的建構 PR",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/http-common.yaml",
+    "specs/README.md",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/http/HttpContract.java",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/http/HttpContractFilesTest.java",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/acceptance/http/HttpContractEvaluatorTest.java"
+  ]
+}
