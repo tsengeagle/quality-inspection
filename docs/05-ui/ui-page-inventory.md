@@ -69,7 +69,7 @@
 | UI-011 | 案件分派頁 | 案件與審查作業 | HOSPITAL_MANAGER | Action |
 | UI-012 | 初審作業頁 | 案件與審查作業 | REVIEWER | Action |
 | UI-013 | 複審作業頁 | 案件與審查作業 | REREVIEWER | Action |
-| UI-014 | Revision 歷程頁 | 案件與審查作業 | HOSPITAL_MANAGER, REVIEWER, REREVIEWER, AUDITOR | History |
+| UI-014 | Revision 歷程頁 | 案件與審查作業 | HOSPITAL_MANAGER, REVIEWER, REREVIEWER, AUDITOR, SYSTEM_ADMIN（metadata） | History |
 | UI-015 | Dashboard 頁 | 查詢與報表 | HOSPITAL_MANAGER, AUDITOR, SYSTEM_ADMIN | Summary |
 | UI-016 | 稽核查詢頁 | 查詢與報表 | AUDITOR, HOSPITAL_MANAGER, SYSTEM_ADMIN | Query |
 | UI-017 | 報表匯出頁 | 查詢與報表 | HOSPITAL_MANAGER, AUDITOR, SYSTEM_ADMIN | Action |
@@ -505,6 +505,7 @@
 - `REVIEWER`
 - `REREVIEWER`
 - `AUDITOR`
+- `SYSTEM_ADMIN`（僅 metadata；D-168 第 4 點）
 
 ### 主要內容
 - stage
@@ -667,7 +668,7 @@ phase_2_pages:
 
 | 角色               | 主要使用頁                                                                                  |
 | ---------------- | -------------------------------------------------------------------------------------- |
-| SYSTEM_ADMIN     | UI-001, UI-007, UI-008, UI-009, UI-010, UI-015, UI-016, UI-017 [metadata only]         |
+| SYSTEM_ADMIN     | UI-001, UI-007, UI-008, UI-009, UI-010, UI-014, UI-015, UI-016, UI-017 [metadata only] |
 | HOSPITAL_MANAGER | UI-001 ~ UI-011, UI-014, UI-015, UI-016, UI-017                                        |
 | REVIEWER         | UI-009, UI-010, UI-012, UI-014                                                         |
 | REREVIEWER       | UI-009, UI-010, UI-013, UI-014                                                         |
