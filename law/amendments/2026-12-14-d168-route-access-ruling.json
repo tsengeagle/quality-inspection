@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-14-d168-route-access-ruling",
+  "decision": "D-168",
+  "reason": "題目清單第 22 題的第一個範圍（路由權限）：D-168 的裁決，並把 specs-ui/ 產生的 ui-rules.generated.ts 列進律法清冊（類別 spec）。原因：frontend-check 的 generate.js --check 比對 specs-ui/ 與這個檔案；它不在清冊時，新增規格的修法 PR 帶它會被 P4 擋下、不帶則同步比對變紅。規格、範例與程式這一張都不變",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "law/manifest.txt"
+  ]
+}
