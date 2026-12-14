@@ -1,0 +1,55 @@
+# 頁面行為的規則與範例（D-141、D-169）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 抽選批次列表（UI-007）每一列的三個按鈕。頁面其餘部分（頁籤、篩選列、表格欄位、摘要卡、重跑的確認視窗）、
+# 按鈕按下去之後導到哪裡，不在這一份。
+spec_version: 1
+kind: ui-rules
+page: UI-007
+component: batch-row-actions
+sources:
+  - { decision: D-169 }
+  - { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.5、§6、§7" }
+  - { doc: docs/02-ddd/permission-matrix.md, section: "§4、§6" }
+
+rules:
+  - { id: UI007-ROW-01, text: 「查看詳情」永遠顯示、永遠停用（批次詳情還沒有開放）；不看角色、不看批次狀態, source: [{ decision: D-169 }, { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.5" }] }
+  - { id: UI007-ROW-02, text: 「查看案件」給持有 HOSPITAL_MANAGER、AUDITOR、SYSTEM_ADMIN 其中一個的人；不看批次狀態，五種狀態都顯示, source: [{ decision: D-169 }, { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.5" }] }
+  - { id: UI007-ROW-03, text: 「重跑」只給持有 HOSPITAL_MANAGER 的人，而且批次是 FAILED；不看院區（列表只有本院的批次，重跑時後端再檢查一次：SB-LST-01、SB-G-05）, source: [{ decision: D-169 }, { doc: docs/02-ddd/permission-matrix.md, section: "§6" }] }
+  - { id: UI007-ROW-04, text: 同時持有多個角色的人看角色的聯集；同時持有 SYSTEM_ADMIN 不影響「重跑」, source: [{ decision: D-169 }, { decision: D-168 }] }
+  - { id: UI007-ROW-05, text: 還沒有登入脈絡、或只持有 REVIEWER、REREVIEWER 的人，只有停用的「查看詳情」, source: [{ decision: D-169 }] }
+
+examples:
+  columns: [roles, status, detail, view_cases, retry]
+  # roles：登入者持有的角色，多個用 + 連接；none 是還沒有登入脈絡（沒有帳號、角色、院區）。
+  # status：批次的狀態（SamplingBatchStatus）。detail：disabled 是看得到但停用。view_cases、retry：看不看得到。
+  # 真的後端現在做不出 FAILED 的批次（D-086 第 1 點），FAILED 那幾列用假資料執行。
+  rows:
+    - [none,                           COMPLETED,              disabled, false, false]
+    - [none,                           FAILED,                 disabled, false, false]
+    - [none,                           STARTED,                disabled, false, false]
+    - [HOSPITAL_MANAGER,               COMPLETED,              disabled, true,  false]
+    - [HOSPITAL_MANAGER,               FAILED,                 disabled, true,  true]
+    - [HOSPITAL_MANAGER,               STARTED,                disabled, true,  false]
+    - [HOSPITAL_MANAGER,               COLLECTING_CANDIDATES,  disabled, true,  false]
+    - [HOSPITAL_MANAGER,               SAMPLING,               disabled, true,  false]
+    - [AUDITOR,                        COMPLETED,              disabled, true,  false]
+    - [AUDITOR,                        FAILED,                 disabled, true,  false]
+    - [AUDITOR,                        STARTED,                disabled, true,  false]
+    - [SYSTEM_ADMIN,                   COMPLETED,              disabled, true,  false]
+    - [SYSTEM_ADMIN,                   FAILED,                 disabled, true,  false]
+    - [SYSTEM_ADMIN,                   STARTED,                disabled, true,  false]
+    - [REVIEWER,                       COMPLETED,              disabled, false, false]
+    - [REVIEWER,                       FAILED,                 disabled, false, false]
+    - [REVIEWER,                       STARTED,                disabled, false, false]
+    - [REREVIEWER,                     COMPLETED,              disabled, false, false]
+    - [REREVIEWER,                     FAILED,                 disabled, false, false]
+    - [REREVIEWER,                     STARTED,                disabled, false, false]
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN,  COMPLETED,              disabled, true,  false]
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN,  FAILED,                 disabled, true,  true]
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN,  STARTED,                disabled, true,  false]
+    - [AUDITOR+SYSTEM_ADMIN,           COMPLETED,              disabled, true,  false]
+    - [AUDITOR+SYSTEM_ADMIN,           FAILED,                 disabled, true,  false]
+    - [AUDITOR+SYSTEM_ADMIN,           STARTED,                disabled, true,  false]
+    - [HOSPITAL_MANAGER+AUDITOR,       COMPLETED,              disabled, true,  false]
+    - [HOSPITAL_MANAGER+AUDITOR,       FAILED,                 disabled, true,  true]
+    - [HOSPITAL_MANAGER+AUDITOR,       STARTED,                disabled, true,  false]

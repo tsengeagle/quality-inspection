@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-14-d169-batch-row-actions-rules",
+  "decision": "D-169",
+  "reason": "D-169 的修法 PR 1：裁決 D-169（UI-007 每一列按鈕的頁面行為規格，草稿 112 的 P-1～P-9 都照建議）；新增 specs-ui/batch-list/rules.yaml（規則 UI007-ROW-01～05，範例 29 列）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第三份；頁面規格 UI-007 §6.2、§6.3 補一句。不改程式；執行器在之後的建構 PR。29 列裡 3 列是裁決要的行為、程式還沒有做到（只持有 SYSTEM_ADMIN 的「查看案件」），其餘 26 列與實測相同",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}
