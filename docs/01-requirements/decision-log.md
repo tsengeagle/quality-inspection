@@ -6917,3 +6917,39 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/batch-list-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md`（§5.2、§5.4）；草稿 `docs/harness/113-batch-list-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 29～33 項）
 - 之後：三個元件、執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+
+## D-171 — UI-009 頁面其餘部分的頁面行為規格（前端頁面全面寫 spec 的第四個範圍）
+
+### Status
+
+`accepted`（2026-12-14，負責人對 `docs/harness/114-case-list-page-spec-draft.md` P-1～P-10 的裁決：「都照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。
+
+1. **立法的檔案（P-1 選 A）**：`case-list-page.component.ts`、`case-work-queue-table.component.ts` 兩個，在規格與執行器都進 `main` 之後列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/case-list-page/`）。`case-work-queue-filter-bar` 沒有判斷，不列。
+2. **不先抽函式（P-2 選 A）**：與 D-170 第 2 點相同。執行器畫整頁：真的登入脈絡服務、頁面元件與子元件，只有 `CasesService`、`ReviewProjectsService`、`Router` 是假的。假的回應由範例的 `response` 欄決定。
+3. **metadata 視角怎麼判定（P-3 選 A）**：回應是 `METADATA_ONLY`，或登入者持有 `SYSTEM_ADMIN`，任何一個成立就是。沒有案件時 `SYSTEM_ADMIN` 也看得到提示與「唯讀（metadata-only）」的標示。
+4. **多角色（P-4 選 A）**：照後端（RC-LST-03）：持有 `SYSTEM_ADMIN` 就是 metadata 視角，不管還有什麼角色。「我管理的專案」給持有 `HOSPITAL_MANAGER` 而且沒有 `SYSTEM_ADMIN` 的人；「我的佇列」給持有醫師角色的人，含同時持有 `SYSTEM_ADMIN` 的。**已知的結果**：同時持有 `HOSPITAL_MANAGER` 與 `SYSTEM_ADMIN` 的人在列表上沒有「指派」（UI009-ROW-05），從列表走不到案件分派頁，雖然他進得了那一頁（D-168 第 7 點）。這與 UI-007 取聯集（D-170 第 4 點）不同，因為兩個端點的後端規則不同。
+5. **預設頁籤（P-5 選 A）**：照現況：持有 `SYSTEM_ADMIN` 是「所有案件」；否則持有 `HOSPITAL_MANAGER` 是「我管理的專案」（預設狀態待分派）；否則持有醫師角色是「我的佇列」；其他是「所有案件」。同時是管理者與醫師的人預設「我管理的專案」。
+6. **網址的 `tab`（P-6 選 A）**：登入者看不到的頁籤、不認得的值，都改用預設頁籤，網址的狀態不沿用。頁面規格 §4.2.1 第 6 點從「我管理的專案」擴大到三個頁籤。
+7. **稽核的標示（P-7 選 A）**：視角的標示有四種：metadata 視角「唯讀（metadata-only）」；否則持有 `HOSPITAL_MANAGER`「管理者視角」；否則持有醫師角色「審查佇列」；其他（就是稽核）「查詢視角」。範例斷言標示的字。頁面規格 §4.1 的五種次標題留作之後的方向。
+8. **走不到的登入脈絡（P-8 選 A）**：沒有解析的登入脈絡不列，與 D-170 第 9 點相同。
+9. **不屬於權限與可見性的缺陷（P-9 選 A）**：不放進這份規格。草稿 114 的 F-8（沒有分頁）、F-9（查詢失敗沒有處理）各列進題目清單「還沒有立題的事項」；F-7、F-10 合成一項「UI-009 的整理」。
+10. **格式與 PR 的順序（P-10 選 A）**：`specs-ui/case-list-page/rules.yaml`，欄位 `[roles, response, url_tab, tabs, active_tab, query, project_filter, created_filter, notice, mode, content_columns]`。①本修法（本裁決、規格、重新產生的 `ui-rules.generated.ts`、頁面規格 §4.2.1 的補充、題目清單）→ ②建構（執行器、第 3、6、7 點的程式修改、改現有測試、弄壞實驗）→ ③修法（兩個檔案列為 `legislated`、執行器列為閘門）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-14 指定第四個範圍是 UI-009 其餘部分。
+- **實測**（2026-12-14，`main` = `9c63bdc5`，草稿 114 第二節）：暫時的 Karma 測試畫整頁，17 種登入脈絡、12 種網址參數（ChromeHeadless，1 個測試通過），做完已刪除。沒有在瀏覽器裡操作，沒有對執行中的後端驗證，沒有跑 E2E。
+- **對照權威文件（D-128）**：草稿 114 第三節，對照頁面規格 UI-009、`permission-matrix.md` §4（UI-009）與 §5.1、後端 `ListReviewCases`（RC-LST-01～15）與 `ListReviewCasesUseCase.java`。
+- **這份規格在建構之前沒有被執行**。21 列裡 6 列是裁決要的行為、程式還沒有做到：`AUDITOR` 的 2 列（標示，第 7 點；其中 1 列還有網址的 `tab`，第 6 點）、`SYSTEM_ADMIN` 沒有案件的 1 列（第 3 點）、`HOSPITAL_MANAGER` 與 `SYSTEM_ADMIN` 開 `MY_QUEUE` 各 1 列、`REVIEWER` 開不認得的值 1 列（第 6 點）。其餘 15 列與 2026-12-14 的實測相同。
+- **是不是漏網**：兩個檔案都不在 `law/coverage.txt`，當時沒有立法，不記漏網。第 9 點的缺陷也一樣。
+- **與既有裁決的關係**：D-141、D-170（第 2、6、9 點的做法）、D-168（第 7 點）、D-100（metadata 形狀）、D-109（我的佇列）、D-117（專案的篩選）、D-140（建立日期的篩選）。
+- **守不到的**：執行器裡的 `CasesService`、`ReviewProjectsService` 是假的；假的回應「持有 `SYSTEM_ADMIN` 就給 metadata」是照 RC-LST-03 寫的，後端那一邊由 `specs/review-case/` 的範例守；頁面開著時身分改變、按了狀態按鈕之後的查詢、日期的換算由現有的單元測試守，不在範例裡；第 9 點的缺陷在立題之前沒有範例守著。
+
+### Mapping
+
+- 本修法：`specs-ui/case-list-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui009案件列表頁.md`（§4.2.1）；草稿 `docs/harness/114-case-list-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 34～36 項）
+- 之後：兩個元件、執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
