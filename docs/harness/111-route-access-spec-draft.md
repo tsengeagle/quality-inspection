@@ -62,6 +62,26 @@
 | F-7 | 同時持有 `HOSPITAL_MANAGER` 與 `SYSTEM_ADMIN` 的人進 UI-006、UI-011 | 頁面規格沒有寫多角色。D-094 第 7 點定案的是「多角色讀案件內容一律拒絕」，沒有說抽選執行與分派 | 擋下（頁面政策要 `FULL` 投影，持有 `SYSTEM_ADMIN` 就是 `METADATA_ONLY`）。後端對這種人的行為這次沒有查 |
 | F-8 | `ProjectionGuard` | `ui-route-module-map.md` 列了 projection guard | 沒有任何路由用到它，實際上不做事 |
 
+### 3.1 對照 `docs/02-ddd/permission-matrix.md`（2026-12-14 補，裁決之後）
+
+上面的表只對照了頁面規格與 `ui-route-module-map.md`，漏了 `AGENTS.md` §5.0.2 指定要逐項對照的 `permission-matrix.md`（它的權威高於 `docs/05-ui/`）。這是起草時的疏漏，由 #432 的自動審查指出。補上之後的結果：
+
+| 頁面 | `permission-matrix.md` §4（SA / HM / REV / REREV / AUD） | 與 D-168 的關係 |
+|---|---|---|
+| UI-006 | N / Y / N / N / N | 單一角色與實測一致 |
+| UI-007 | R / Y / N / N / Y | 一致 |
+| UI-009 | R / Y / Y / Y / Y | 五個角色都可以進，一致。矩陣沒有寫「未解析」與「沒有角色的帳號」；D-168 第 4 點照程式現況放行 |
+| UI-010 | R / Y / Y / Y / Y | 同上 |
+| UI-011 | N / Y / N / N / N | 單一角色與實測一致 |
+| UI-012 | N / N / Y / N / N | 與頁面規格相同；程式沒有擋（F-1）。D-168 第 3 點照文件改 |
+| UI-013 | N / N / N / Y / N | 同上（F-2） |
+| UI-014 | R / Y / Y / Y / Y | 有 `SYSTEM_ADMIN`（metadata），與頁面規格 §4.1 一致；`ui-page-inventory.md` 少列，D-168 第 4 點補上 |
+| UI-015、UI-017 | R / Y / N / N / Y | 一致 |
+
+- §7「角色不符頁面 → route guard deny」：與 D-168 第 3 點（UI-012、UI-013 加角色條件）方向一致。UI-009、UI-010、UI-014 五個角色都可以進，沒有「角色不符」的情形。
+- **與第 7 點（多角色）有關、裁決時沒有呈現給負責人的**：矩陣 §4 的 UI-006、UI-011 對 `SYSTEM_ADMIN` 是 **N**，§9 第 1 項寫「`SYSTEM_ADMIN` 在 UI-006/UI-011 是否允許 metadata-readonly 落地入口（目前採 N）」。矩陣是一個角色一欄，沒有寫同時持有兩個角色時怎麼合成；D-094 第 7 點的多角色拒絕只涵蓋讀案件內容。所以矩陣沒有直接否定「同時持有 `HOSPITAL_MANAGER` 與 `SYSTEM_ADMIN` 的人放行」，但負責人裁決放行時沒有看到這一列。只持有 `SYSTEM_ADMIN` 的人仍然進不了這兩頁（實測與矩陣一致），D-168 沒有改變這一點。
+- 沒有找到其他不一致。
+
 F-1、F-2 補充：作業頁進去之後，內容由後端的作業情境決定（`pageMode`、`blockedReason`，或 403）。所以現在的實際行為是「路由放行、頁面裡顯示不能作業」，不是資料外洩；但與頁面規格寫的「不可進入」不同。頁面裡怎麼顯示這次沒有查。
 
 ## 四、要裁決的事
