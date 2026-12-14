@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d170-batch-list-page-rules",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:637f4c0f61455af537dbfb99c6eff1e0c20dc851caaff89f9c8cb081d9afbdde",
+  "reviewed_commit": "86f509ee8b2bed0d453c39b6b44aaab8e9b7972a",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDpLduznJDBtg7Ml/86/eb9PNsImU3DK/gUMcuQFPoCjb8tqpJSAPgv\n4WzUfdFIbPtD+fCwly0KRqOXPFG0tDoCAQAAAtM=\n-----END SSH SIGNATURE-----\n"
+}
