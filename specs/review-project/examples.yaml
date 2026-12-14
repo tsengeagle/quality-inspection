@@ -104,6 +104,27 @@ examples:
             initialReviewWeight: "0.50"
             rereviewWeight: "0.50"
 
+  # D-167 第 8 點：同一院區可以有多個專案，名稱相同也可以（需求書 §6 第 2 點）。
+  - name: creates_a_second_project_in_the_same_hospital
+    basis: [RP-CRT-S6]
+    given:
+      - use: draft_project
+    when:
+      run: CreateReviewProject
+      as: manager_h1
+      input: { name: "門診品質審查", description: "第二個", medicalRecordTypes: [INPATIENT] }
+      save: { p2: projectId }
+    then:
+      result: SUCCESS
+    observe:
+      - run: ListReviewProjects
+        as: manager_h1
+        expect:
+          result: SUCCESS
+          output:
+            "items[projectId=${p}]": { hospitalId: H-01, name: "門診品質審查", description: "2026 年度", medicalRecordTypes: [OUTPATIENT] }
+            "items[projectId=${p2}]": { hospitalId: H-01, name: "門診品質審查", description: "第二個", medicalRecordTypes: [INPATIENT] }
+
   - name: rejects_create_by_a_non_manager
     basis: [RP-G-01]
     derived_from: [TS-PV-002]
