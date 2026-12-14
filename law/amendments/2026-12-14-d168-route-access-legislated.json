@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-14-d168-route-access-legislated",
+  "decision": "D-168",
+  "reason": "D-168 的修法 PR 3（四張裡的第四張）：建構 #434 合併之後，4 個路由設定與 role.guard.ts、scope.guard.ts 在 law/coverage.txt 改 legislated，指向 specs-ui/route-access/；執行器 src/app/guards/route-access.ui-rules.spec.ts 列進 law/manifest.txt（gate）；ui-page-inventory.md 的 UI-014 補上 SYSTEM_ADMIN（僅 metadata，D-168 第 4 點）。projection.guard.ts、access-control.service.ts、access-control.model.ts 維持暫准（D-168 第 1 點）。不改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md",
+    "docs/05-ui/ui-page-inventory.md"
+  ]
+}

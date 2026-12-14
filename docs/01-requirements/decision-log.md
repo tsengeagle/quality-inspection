@@ -6832,6 +6832,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **守不到的**：範例執行的是守衛與路由設定，不是瀏覽器裡的導航（路由的順序、延遲載入、登入脈絡的時序）；路由放行之後頁面裡看得到什麼；沒有列在範例的角色組合。
 
 - **修法 PR 2**（2026-12-14，#432 之後）：加入 `specs-ui/route-access/rules.yaml`（規則 ROUTE-01～07，範例 90 列：10 條路由 × 9 種登入脈絡）與重新產生的 `ui-rules.generated.ts`。在建構 PR 之前沒有被執行。其中 18 列寫的是裁決要的行為、程式還沒有做到：UI-006、UI-011 各 2 列（`HOSPITAL_MANAGER` 沒有院區要擋下；`HOSPITAL_MANAGER` 加 `SYSTEM_ADMIN` 要放行），UI-012、UI-013 各 7 列（沒有對應角色的要擋下）。其餘 72 列與 2026-12-14 的實測相同。
+- **建構 PR**（2026-12-14，#434）：執行器 `src/app/guards/route-access.ui-rules.spec.ts` 逐列執行 90 列，並檢查每一條有守衛的路由都出現在規格、規格裡的每一條路由都存在。程式修改：`scope.guard.ts`（`requiresHospitalScope` 與 `accessPage` 並存時兩個都要成立）、`access-control.model.ts`（UI-006、UI-011 不要求 FULL 投影）、`cases-routing.module.ts`（UI-012 要求 `REVIEWER`、UI-013 要求 `REREVIEWER`）。執行器對上未修改的程式是 18 條紅，修改後前端單元測試 563 個通過。弄壞實驗四個都變紅：拿掉 UI-012 的角色（第 46～48、50～53 列）、拿掉 `requiresHospitalScope` 檢查（第 12、39 列）、加回 FULL 投影（第 17、44 列）、加一條規格沒有的路由（對照那一條）。負責人 2026-12-14 指示 standalone 模式的模擬身分可以切換：網址帶 `?standaloneActor=<角色[,角色]>`，啟動時讀一次，不認得的值維持院區管理者；整合模式不受影響。`wave5-routes` 的三條 E2E 進工作頁時帶對應身分。
+- **修法 PR 3**（2026-12-14，#434 之後）：4 個路由設定與 `role.guard.ts`、`scope.guard.ts` 改 `legislated`，指向 `specs-ui/route-access/`；執行器列為閘門；`ui-page-inventory.md` 的 UI-014 補上 `SYSTEM_ADMIN`（僅 metadata，第 4 點）。`projection.guard.ts`、`access-control.service.ts`、`access-control.model.ts` 維持暫准（第 1 點）。
 
 ### Mapping
 

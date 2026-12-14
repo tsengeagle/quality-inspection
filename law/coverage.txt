@@ -339,13 +339,13 @@ services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspect
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/application/reviewcase/query/ReviewCaseScoreSheetView.java  legislated  specs/review-case/
 
 # ---- 前端，暫准（D-141）：頁面行為只寫在 docs/05-ui/，改到時 AI 先停下來問（D-060 第 4 點） ----
-frontends/quality-inspection-frontend/src/app/guards/role.guard.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/guards/scope.guard.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/guards/role.guard.ts  legislated  specs-ui/route-access/
+frontends/quality-inspection-frontend/src/app/guards/scope.guard.ts  legislated  specs-ui/route-access/
 frontends/quality-inspection-frontend/src/app/guards/projection.guard.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/app-routing.module.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/features/cases/cases-routing.module.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/features/reports/reports-routing.module.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/features/sampling/sampling-routing.module.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/app-routing.module.ts  legislated  specs-ui/route-access/
+frontends/quality-inspection-frontend/src/app/features/cases/cases-routing.module.ts  legislated  specs-ui/route-access/
+frontends/quality-inspection-frontend/src/app/features/reports/reports-routing.module.ts  legislated  specs-ui/route-access/
+frontends/quality-inspection-frontend/src/app/features/sampling/sampling-routing.module.ts  legislated  specs-ui/route-access/
 frontends/quality-inspection-frontend/src/app/shared/access/access-control.service.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
 frontends/quality-inspection-frontend/src/app/shared/access/access-control.model.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
 frontends/quality-inspection-frontend/src/app/shared/access/can-access.directive.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
