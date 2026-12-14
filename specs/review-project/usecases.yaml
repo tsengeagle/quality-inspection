@@ -57,6 +57,22 @@ guards:
     source: [{ decision: D-042 }, { doc: docs/03-contracts/api-spec.md, section: "§4.2" }]
     status: decided
 
+# D-160：列表每一項的欄位。與 GetReviewProjectDetail 的輸出相同（D-062 第 1 點；http.yaml 兩處用同一個形狀）。
+output_types:
+  ReviewProjectSummary:
+    - { name: projectId,          type: id }
+    - { name: hospitalId,         type: ref Hospital }
+    - { name: name,               type: text }
+    - { name: description,        type: text }
+    - { name: medicalRecordTypes, type: "set<enum MedicalRecordType>" }
+    - { name: status,             type: enum ProjectStatus }
+    - { name: scoreSheetVersionRef, type: id }
+    - { name: versionNo,          type: int }
+    - { name: versionPublished,   type: boolean }
+    - { name: qualityThreshold,   type: int }
+    - { name: initialReviewWeight, type: decimal(2) }
+    - { name: rereviewWeight,     type: decimal(2) }
+
 usecases:
 
   - name: CreateReviewProject

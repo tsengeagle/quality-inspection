@@ -1,6 +1,6 @@
 # 草稿 104：輸出欄位的值有沒有範例斷言過（M-7 的盤點）
 
-狀態：**草稿，等負責人裁決**。本文件不是律法。
+狀態：**已裁決**（負責人 2026-12-13：V-1～V-6「全部照建議」）。條文是 D-160；修法帶入的內容與本草稿不同的地方見第六節。本文件不是律法。
 
 來源：草稿 102 的 M-7。變異測試看到 135 個資料類別的存活變異裡，107 個是驗收範例有讀到那個欄位、但沒有任何範例斷言它的值。M-7 的建議是「先盤點」。負責人 2026-12-12 同意做這份盤點。
 
@@ -118,6 +118,24 @@
 
 **只寫不讀的欄位**：提交自己的 `updated_at`。領域物件會更新、保存時寫進資料表，但沒有任何查詢輸出它。負責人 2026-12-12 裁決留著當資料庫層的維運資訊；它不是輸出欄位，不在這份草稿要處理的範圍，記在這裡是因為判讀時一起查到。
 
+### 2.7 重算（2026-12-13，`main` = `fcf8a98`）
+
+2.2～2.4 量在 `575f0b86`，之後 D-156、D-158、D-159 補了範例。這次把算法寫成腳本留下來（原本的沒有留），在兩個版本各跑一次。
+
+- 腳本：`docs/review/tools-2026-12-13/output_field_assertions.py`（借用 `spec_lint` 的解析，沒有改它）。逐欄位的結果：同目錄的 `output-field-assertions-fcf8a98.tsv`。
+- 沒有執行任何測試。
+
+| | use case | 葉欄位 | 有範例斷言過值 | 沒有 |
+|---|---|---|---|---|
+| 2.2 的數字（`575f0b86`） | 38 | 328 | 222 | 106 |
+| 腳本，`575f0b86` | 38 | 331 | 224 | 107 |
+| 腳本，`fcf8a98` | 38 | 331 | 224（68%） | **107** |
+
+1. **腳本與 2.2 差 3 個葉欄位，來源查到了**：`GetReviewCaseDetail` 的 `variants.metadata`（`SYSTEM_ADMIN` 拿到的形狀）多出 `caseStatus`、`projectName`、`updatedAt`，2.2 沒有算 variants。前兩個有斷言、`projectName` 沒有，所以是 331／224／107。其餘 23 支 use case 的清單與 2.4 逐支相同。
+2. **三次修法沒有改變這份盤點**：兩個版本的葉欄位、有沒有斷言逐欄位相同，只有成功範例的個數變多（六支 use case 各多 1～2 個）。D-156、D-158、D-159 補的多半是被拒絕的範例，或成功但沒有多斷言輸出欄位的範例。所以 2.3、2.4 仍然是現況，只要在 `GetReviewCaseDetail` 加一個 `projectName`。
+3. **`save` 能補回的很少（V-2 的量）**：把 `examples.yaml` 裡所有 `run` 步驟的 `save`（含 fixture 與 `given`）算進去，107 個裡只有 7 個有被存下來：`StartRereview.submissionId`、`ReviseInitialReview.newSubmissionId`、`ReviseRereview.newSubmissionId`、`CreateReviewProject.projectId`、`ExecuteSampling.batchId`、`CreateScoreSheetDraft.scoreSheetId`、`PublishScoreSheetVersion.scoreSheetVersionId`。2.3 說識別碼那 28 個「高估」，實際上只有這 7 個；其餘的識別碼是查詢輸出裡的 `projectId`、`batchId` 這一類，沒有被存下來，也沒有被斷言。V-2 選 A 之後還剩 100 個。
+4. 這次的限制：`save` 沒有檢查存下的變數後面有沒有用到；走 HTTP 的步驟的 `save` 沒有算；「只斷言到上層」（例如 `content: []`）不算斷言了底下的欄位。
+
 ## 三、要裁決的題目
 
 題號只在本文件有效。
@@ -147,3 +165,23 @@
 - 2.3 的分類是我依欄位名稱與型別分的，「延後或固定值」只對了名稱，沒有逐一對照 `deferred_behaviors` 的條文。
 - 走 HTTP 的範例斷言的是回應本文的欄位名稱；與輸出欄位表同名時我算進去了，不同名的沒有。
 - 我沒有逐一確認這 106 個欄位在程式裡的值是對的。
+
+## 六、裁決與修法帶入的內容（2026-12-13）
+
+負責人對 V-1～V-6 的裁決是「全部照建議」。條文是 D-160。
+
+| 題號 | 裁決 | 修法怎麼做 |
+|---|---|---|
+| V-1 | B 起步，補完之後改 A | `spec-profile.yaml` 寫 `output_values: list`；`spec_lint` 兩種模式都做了，改成擋下只要把值改成 `required`（另一次修法） |
+| V-2 | A | `save` 存下、而且變數在同一個範例裡有用到才算 |
+| V-3 | A | 欄位上寫 `unasserted: <理由>`。登記了 15 個，不是本草稿估的 14 個：逐一對照 `deferred_behaviors` 之後多一個 |
+| V-4 | A | 先補 20 個，只補「現有的規則說得出它應該是什麼值」的欄位 |
+| V-5 | A | 宣告六個型別（另加 `SectionItem`）。`PreviewStats` 沒有宣告：契約寫的是 `'null'`，沒有任何來源說它有哪些欄位 |
+| V-6 | A | 一個成功的範例就夠 |
+
+與本草稿不同、或起草時才知道的：
+
+1. **宣告型別之後，沒有斷言的欄位變多**（2.5 說的低估）：登記 15 個、`save` 算 7 個之後是 85 個；宣告型別之後是 110 個（多出 `GetReviewCaseDetail` 的三種提交參照、`ListReviewProjects` 與 `ListScoreSheetSummaries` 每一項的欄位、`GetSubmissionDetail` 的 `answers.derivedScore`）。補了 20 個之後剩 **90 個**，由 `spec_lint` 逐支列出。
+2. **2.3「比較重要的」裡有幾組這次沒有補**，因為沒有規則說它的值，照程式寫斷言等於把還沒決定的行為立法：`initialReviewContext`／`rereviewContext` 的 `blocked`、`owner`（D-088 照程式登記的）、批次的 `startedAt`、`finishedAt`。這幾個要先立規則，另立題目清單第 28 題（負責人 2026-12-13：「甲類另外立題」）。作業頁的 `initialTotalScore`、`finalScore`、`basedOnVersion` 有規則，但這次沒有補。
+3. 新補的 20 個斷言做了弄壞實驗：六處各改成一個錯的值，對應的六個範例變紅，還原後 750 個全綠。
+

@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-13-d160-output-value-assertions",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:8ed2e8a6d6dbb17c6b3e428769247dec1d6a87aea2adf2a1e201c8962427940d",
+  "reviewed_commit": "93053018100e1e654f13a55722edf70e7c81e9df",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDV0wub+lv1wKulPeqMdZ523xyeHCFv6Up4RaMUpQ3C6vQn1lceY7sg\nkOkW6BEmZ7o5meMVLOJvp62w7vu3SgwEAQAAAn0=\n-----END SSH SIGNATURE-----\n"
+}

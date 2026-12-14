@@ -53,3 +53,9 @@ role_denied_code: ROLE_DENIED
 # unreachable：照規格的操作到不了（前面的規則一定先擋下，或沒有任何路徑做得出來）。
 # note：說明，不對應任何規則，不能有 rules。
 not_covered_kind_required: true
+
+# 輸出欄位的值（D-160）：寫了這一項，輸出欄位表（含 variants，照 output_types 展開到最底層）的每個欄位，
+# 至少要有一個成功的範例斷言它的值；存下來（save）而且後面的步驟有用到也算。
+# list：只列出沒有的欄位，不擋。required：擋下。目前是 list，等補完之後再改（D-160 第 1 點）。
+# 延後的行為、固定值在欄位上登記 unasserted 並寫理由，就不要求；登記了卻有範例斷言它，兩種模式都擋
+output_values: list

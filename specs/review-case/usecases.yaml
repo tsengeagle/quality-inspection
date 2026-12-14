@@ -221,6 +221,17 @@ output_types:
     - { name: hospitalId,    type: id }
     - { name: occurredAt,    type: datetime }
     - { name: detail,        type: text }
+  # D-160：欄位取自 http.yaml（GetReviewCaseDetail 的 currentSubmission、editableSubmission、basedOnVersion；
+  # GetSubmissionDetail 的 answers）。原本只在欄位表引用、沒有宣告，機器讀不到底下的欄位。
+  SubmissionRef:
+    - { name: submissionId, type: id }
+    - { name: revisionNo,   type: int }
+    - { name: status,       type: enum SubmissionStatus }
+    - { name: submittedAt,  type: datetime }
+  AnswerDetail:
+    - { name: itemId,       type: id }
+    - { name: answerValue,  type: text }
+    - { name: derivedScore, type: decimal(2) }
 
 usecases:
 
@@ -1619,7 +1630,7 @@ usecases:
         - { name: reviewerId,         type: id }
         - { name: answers,            type: "list<AnswerDetail>" }
         - { name: comment,            type: text }
-        - { name: attachmentRefsJson, type: text }
+        - { name: attachmentRefsJson, type: text, unasserted: "延後：沒有任何行為寫入（review-submission 的 deferred_behaviors，D-085 第 12 點）" }
         - { name: totalScore,         type: decimal(2) }
         - { name: createdAt,          type: datetime }
         - { name: submittedAt,        type: datetime }

@@ -1,0 +1,332 @@
+aggregate	usecase	kind	success_examples	leaf	type	asserted	saved
+review-case	CloseRereview	command	2	caseId	id	yes	no
+review-case	CloseRereview	command	2	caseStatus	enum CaseStatus	yes	no
+review-case	CloseRereview	command	2	submissionId	id	yes	no
+review-case	ExportReport	query	22	page	int	yes	no
+review-case	ExportReport	query	22	reportType	enum ReportType	yes	no
+review-case	ExportReport	query	22	rows.caseId	id	yes	no
+review-case	ExportReport	query	22	rows.closedAt	datetime	no	no
+review-case	ExportReport	query	22	rows.createdAt	datetime	yes	no
+review-case	ExportReport	query	22	rows.finalScore	decimal(2)	yes	no
+review-case	ExportReport	query	22	rows.hospitalId	id	yes	no
+review-case	ExportReport	query	22	rows.initialScore	decimal(2)	yes	no
+review-case	ExportReport	query	22	rows.maskedFields	list<text>	yes	no
+review-case	ExportReport	query	22	rows.projectId	id	yes	no
+review-case	ExportReport	query	22	rows.rereviewerId	id	yes	no
+review-case	ExportReport	query	22	rows.reviewerId	id	yes	no
+review-case	ExportReport	query	22	rows.status	enum CaseStatus	yes	no
+review-case	ExportReport	query	22	size	int	yes	no
+review-case	ExportReport	query	22	summary.closedCases	int	yes	no
+review-case	ExportReport	query	22	summary.completionRate	decimal	yes	no
+review-case	ExportReport	query	22	summary.overdueCases	int	no	no
+review-case	ExportReport	query	22	summary.overdueRate	decimal	no	no
+review-case	ExportReport	query	22	summary.rereviewRate	decimal	no	no
+review-case	ExportReport	query	22	summary.rereviewedCases	int	yes	no
+review-case	ExportReport	query	22	summary.totalCases	int	yes	no
+review-case	ExportReport	query	22	totalElements	int	yes	no
+review-case	ExportReport	query	22	totalPages	int	yes	no
+review-case	FixInitialReview	command	3	caseId	id	yes	no
+review-case	FixInitialReview	command	3	caseStatus	enum CaseStatus	yes	no
+review-case	FixInitialReview	command	3	fixedAt	datetime	yes	no
+review-case	FixInitialReview	command	3	submissionId	id	yes	no
+review-case	GetCaseAssignmentContext	query	11	allowedActions	list<text>	yes	no
+review-case	GetCaseAssignmentContext	query	11	batchId	id	no	no
+review-case	GetCaseAssignmentContext	query	11	blocked	bool	yes	no
+review-case	GetCaseAssignmentContext	query	11	blockedReason	text	yes	no
+review-case	GetCaseAssignmentContext	query	11	caseId	id	yes	no
+review-case	GetCaseAssignmentContext	query	11	currentRereviewer.assignedAt	datetime	no	no
+review-case	GetCaseAssignmentContext	query	11	currentRereviewer.displayLabel	text	no	no
+review-case	GetCaseAssignmentContext	query	11	currentRereviewer.displayName	text	no	no
+review-case	GetCaseAssignmentContext	query	11	currentRereviewer.userId	id	yes	no
+review-case	GetCaseAssignmentContext	query	11	currentReviewer.assignedAt	datetime	no	no
+review-case	GetCaseAssignmentContext	query	11	currentReviewer.displayLabel	text	no	no
+review-case	GetCaseAssignmentContext	query	11	currentReviewer.displayName	text	no	no
+review-case	GetCaseAssignmentContext	query	11	currentReviewer.userId	id	yes	no
+review-case	GetCaseAssignmentContext	query	11	effectiveDueAt	datetime	yes	no
+review-case	GetCaseAssignmentContext	query	11	hospitalId	id	no	no
+review-case	GetCaseAssignmentContext	query	11	medicalRecordType	enum review-project.MedicalRecordType	no	no
+review-case	GetCaseAssignmentContext	query	11	pageMode	text	yes	no
+review-case	GetCaseAssignmentContext	query	11	projectId	id	no	no
+review-case	GetCaseAssignmentContext	query	11	projectName	text	no	no
+review-case	GetCaseAssignmentContext	query	11	rereviewerDueAt	datetime	no	no
+review-case	GetCaseAssignmentContext	query	11	reviewerDueAt	datetime	no	no
+review-case	GetCaseAssignmentContext	query	11	sourceCaseKey	text	no	no
+review-case	GetCaseAssignmentContext	query	11	status	enum CaseStatus	yes	no
+review-case	GetCaseLifecycle	query	14	entries.action	text	yes	no
+review-case	GetCaseLifecycle	query	14	entries.actorUserId	id	yes	no
+review-case	GetCaseLifecycle	query	14	entries.actorUserName	text	no	no
+review-case	GetCaseLifecycle	query	14	entries.detail	text	yes	no
+review-case	GetCaseLifecycle	query	14	entries.entityId	id	no	no
+review-case	GetCaseLifecycle	query	14	entries.entityType	enum AuditEntityType	no	no
+review-case	GetCaseLifecycle	query	14	entries.hospitalId	id	no	no
+review-case	GetCaseLifecycle	query	14	entries.id	id	no	no
+review-case	GetCaseLifecycle	query	14	entries.occurredAt	datetime	yes	no
+review-case	GetDashboardSummary	query	24	closedCases	int	yes	no
+review-case	GetDashboardSummary	query	24	completionRate	decimal	yes	no
+review-case	GetDashboardSummary	query	24	overdueCases	int	yes	no
+review-case	GetDashboardSummary	query	24	overdueRate	decimal	yes	no
+review-case	GetDashboardSummary	query	24	rereviewRate	decimal	yes	no
+review-case	GetDashboardSummary	query	24	rereviewedCases	int	yes	no
+review-case	GetDashboardSummary	query	24	totalCases	int	yes	no
+review-case	GetReviewCaseDetail	query	31	actorRole	text	yes	no
+review-case	GetReviewCaseDetail	query	31	assignedAt	datetime	no	no
+review-case	GetReviewCaseDetail	query	31	batchId	id	no	no
+review-case	GetReviewCaseDetail	query	31	cancelledAt	datetime	no	no
+review-case	GetReviewCaseDetail	query	31	caseId	id	yes	no
+review-case	GetReviewCaseDetail	query	31	caseStatus	enum CaseStatus	yes	no
+review-case	GetReviewCaseDetail	query	31	closedAt	datetime	no	no
+review-case	GetReviewCaseDetail	query	31	createdAt	datetime	yes	no
+review-case	GetReviewCaseDetail	query	31	dueAt	datetime	yes	no
+review-case	GetReviewCaseDetail	query	31	finalScore	decimal(2)	yes	no
+review-case	GetReviewCaseDetail	query	31	hospitalId	id	yes	no
+review-case	GetReviewCaseDetail	query	31	initialReviewContext.allowedActions	list<text>	yes	no
+review-case	GetReviewCaseDetail	query	31	initialReviewContext.basedOnVersion	SubmissionRef	no	no
+review-case	GetReviewCaseDetail	query	31	initialReviewContext.blocked	bool	no	no
+review-case	GetReviewCaseDetail	query	31	initialReviewContext.blockedReason	text	yes	no
+review-case	GetReviewCaseDetail	query	31	initialReviewContext.currentSubmission	SubmissionRef	yes	no
+review-case	GetReviewCaseDetail	query	31	initialReviewContext.editableSubmission	SubmissionRef	yes	no
+review-case	GetReviewCaseDetail	query	31	initialReviewContext.finalScore	decimal(2)	no	no
+review-case	GetReviewCaseDetail	query	31	initialReviewContext.initialReviewerId	id	no	no
+review-case	GetReviewCaseDetail	query	31	initialReviewContext.initialTotalScore	decimal(2)	no	no
+review-case	GetReviewCaseDetail	query	31	initialReviewContext.pageMode	text	yes	no
+review-case	GetReviewCaseDetail	query	31	initialReviewScore	decimal(2)	yes	no
+review-case	GetReviewCaseDetail	query	31	latestInitialSubmissionId	id	no	no
+review-case	GetReviewCaseDetail	query	31	latestRereviewSubmissionId	id	no	no
+review-case	GetReviewCaseDetail	query	31	medicalRecordType	enum review-project.MedicalRecordType	no	no
+review-case	GetReviewCaseDetail	query	31	owner	boolean	no	no
+review-case	GetReviewCaseDetail	query	31	projectId	id	no	no
+review-case	GetReviewCaseDetail	query	31	projectName	text	no	no
+review-case	GetReviewCaseDetail	query	31	projectionType	text	yes	no
+review-case	GetReviewCaseDetail	query	31	rereviewContext.allowedActions	list<text>	yes	no
+review-case	GetReviewCaseDetail	query	31	rereviewContext.basedOnVersion	SubmissionRef	no	no
+review-case	GetReviewCaseDetail	query	31	rereviewContext.blocked	bool	no	no
+review-case	GetReviewCaseDetail	query	31	rereviewContext.blockedReason	text	yes	no
+review-case	GetReviewCaseDetail	query	31	rereviewContext.currentSubmission	SubmissionRef	yes	no
+review-case	GetReviewCaseDetail	query	31	rereviewContext.editableSubmission	SubmissionRef	yes	no
+review-case	GetReviewCaseDetail	query	31	rereviewContext.finalScore	decimal(2)	no	no
+review-case	GetReviewCaseDetail	query	31	rereviewContext.initialReviewerId	id	yes	no
+review-case	GetReviewCaseDetail	query	31	rereviewContext.initialTotalScore	decimal(2)	no	no
+review-case	GetReviewCaseDetail	query	31	rereviewContext.pageMode	text	yes	no
+review-case	GetReviewCaseDetail	query	31	rereviewerId	id	yes	no
+review-case	GetReviewCaseDetail	query	31	reviewerId	id	yes	no
+review-case	GetReviewCaseDetail	query	31	scoreSheetVersionRef	text	no	no
+review-case	GetReviewCaseDetail	query	31	sourceCaseKey	text	no	no
+review-case	GetReviewCaseDetail	query	31	status	enum CaseStatus	yes	no
+review-case	GetReviewCaseDetail	query	31	submissions.reviewerId	id	yes	no
+review-case	GetReviewCaseDetail	query	31	submissions.revisionNo	int	yes	no
+review-case	GetReviewCaseDetail	query	31	submissions.stage	enum ReviewStage	yes	no
+review-case	GetReviewCaseDetail	query	31	submissions.status	enum SubmissionStatus	yes	no
+review-case	GetReviewCaseDetail	query	31	submissions.submissionId	id	yes	no
+review-case	GetReviewCaseDetail	query	31	submissions.submittedAt	datetime	no	no
+review-case	GetReviewCaseDetail	query	31	submissions.totalScore	decimal(2)	yes	no
+review-case	GetReviewCaseDetail	query	31	updatedAt	datetime	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	caseId	id	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	scoreSheetVersionId	id	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	sections.items.code	text	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	sections.items.conditionExpression	text	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	sections.items.itemId	id	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	sections.items.maxScore	decimal(2)	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	sections.items.requiredRule	text	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	sections.items.scoreType	text	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	sections.items.title	text	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	sections.items.weight	decimal(4)	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	sections.sectionId	id	yes	no
+review-case	GetReviewCaseScoreSheet	query	11	sections.title	text	yes	no
+review-case	GetRevisionHistory	query	26	caseId	id	no	no
+review-case	GetRevisionHistory	query	26	entries.comment	text	yes	no
+review-case	GetRevisionHistory	query	26	entries.reviewerId	id	yes	no
+review-case	GetRevisionHistory	query	26	entries.revisionNo	int	yes	no
+review-case	GetRevisionHistory	query	26	entries.stage	enum ReviewStage	yes	no
+review-case	GetRevisionHistory	query	26	entries.status	enum SubmissionStatus	yes	no
+review-case	GetRevisionHistory	query	26	entries.submissionId	id	yes	no
+review-case	GetRevisionHistory	query	26	entries.submittedAt	datetime	yes	no
+review-case	GetRevisionHistory	query	26	entries.supersededBySubmissionId	id	no	no
+review-case	GetRevisionHistory	query	26	entries.totalScore	decimal(2)	yes	no
+review-case	GetSubmissionDetail	query	26	answers	list<AnswerDetail>	yes	no
+review-case	GetSubmissionDetail	query	26	attachmentRefsJson	text	no	no
+review-case	GetSubmissionDetail	query	26	caseId	id	yes	no
+review-case	GetSubmissionDetail	query	26	comment	text	yes	no
+review-case	GetSubmissionDetail	query	26	createdAt	datetime	no	no
+review-case	GetSubmissionDetail	query	26	maskedFields	list<text>	yes	no
+review-case	GetSubmissionDetail	query	26	reviewerId	id	yes	no
+review-case	GetSubmissionDetail	query	26	revisionNo	int	yes	no
+review-case	GetSubmissionDetail	query	26	stage	enum ReviewStage	yes	no
+review-case	GetSubmissionDetail	query	26	status	enum SubmissionStatus	yes	no
+review-case	GetSubmissionDetail	query	26	submissionId	id	yes	no
+review-case	GetSubmissionDetail	query	26	submittedAt	datetime	yes	no
+review-case	GetSubmissionDetail	query	26	totalScore	decimal(2)	yes	no
+review-case	ListAuditTrails	query	29	content.action	text	yes	no
+review-case	ListAuditTrails	query	29	content.actorUserId	id	yes	no
+review-case	ListAuditTrails	query	29	content.actorUserName	text	no	no
+review-case	ListAuditTrails	query	29	content.detail	text	yes	no
+review-case	ListAuditTrails	query	29	content.entityId	id	yes	no
+review-case	ListAuditTrails	query	29	content.entityType	enum AuditEntityType	no	no
+review-case	ListAuditTrails	query	29	content.hospitalId	id	no	no
+review-case	ListAuditTrails	query	29	content.id	id	no	no
+review-case	ListAuditTrails	query	29	content.occurredAt	datetime	yes	no
+review-case	ListAuditTrails	query	29	page	int	yes	no
+review-case	ListAuditTrails	query	29	size	int	yes	no
+review-case	ListAuditTrails	query	29	totalElements	int	yes	no
+review-case	ListAuditTrails	query	29	totalPages	int	yes	no
+review-case	ListCaseAssignmentCandidates	query	6	candidates.active	bool	yes	no
+review-case	ListCaseAssignmentCandidates	query	6	candidates.blockedReason	text	yes	no
+review-case	ListCaseAssignmentCandidates	query	6	candidates.displayLabel	text	no	no
+review-case	ListCaseAssignmentCandidates	query	6	candidates.displayName	text	no	no
+review-case	ListCaseAssignmentCandidates	query	6	candidates.role	text	no	no
+review-case	ListCaseAssignmentCandidates	query	6	candidates.selectable	bool	yes	no
+review-case	ListCaseAssignmentCandidates	query	6	candidates.userId	id	yes	no
+review-case	ListReviewCases	query	120	content.assignedAt	datetime	yes	no
+review-case	ListReviewCases	query	120	content.awaitingMyAction	boolean	yes	no
+review-case	ListReviewCases	query	120	content.batchId	id	yes	no
+review-case	ListReviewCases	query	120	content.caseId	id	yes	yes
+review-case	ListReviewCases	query	120	content.createdAt	datetime	yes	no
+review-case	ListReviewCases	query	120	content.dueAt	datetime	yes	no
+review-case	ListReviewCases	query	120	content.hospitalId	id	yes	no
+review-case	ListReviewCases	query	120	content.rereviewerId	id	yes	no
+review-case	ListReviewCases	query	120	content.reviewerId	id	yes	no
+review-case	ListReviewCases	query	120	content.sourceCaseKey	text	yes	no
+review-case	ListReviewCases	query	120	content.status	enum CaseStatus	yes	no
+review-case	ListReviewCases	query	120	page	int	yes	no
+review-case	ListReviewCases	query	120	size	int	yes	no
+review-case	ListReviewCases	query	120	totalElements	int	yes	no
+review-case	ListReviewCases	query	120	totalPages	int	yes	no
+review-case	ReviseInitialReview	command	6	caseId	id	yes	no
+review-case	ReviseInitialReview	command	6	newSubmissionId	id	no	yes
+review-case	ReviseInitialReview	command	6	oldSubmissionId	id	yes	no
+review-case	ReviseInitialReview	command	6	revisionNo	int	yes	no
+review-case	ReviseInitialReview	command	6	stage	enum ReviewStage	yes	no
+review-case	ReviseInitialReview	command	6	status	enum SubmissionStatus	yes	no
+review-case	ReviseInitialReview	command	6	totalScore	decimal(2)	yes	no
+review-case	ReviseRereview	command	3	caseId	id	yes	no
+review-case	ReviseRereview	command	3	newSubmissionId	id	no	yes
+review-case	ReviseRereview	command	3	oldSubmissionId	id	yes	no
+review-case	ReviseRereview	command	3	revisionNo	int	yes	no
+review-case	ReviseRereview	command	3	stage	enum ReviewStage	yes	no
+review-case	ReviseRereview	command	3	status	enum SubmissionStatus	yes	no
+review-case	ReviseRereview	command	3	totalScore	decimal(2)	yes	no
+review-case	SaveInitialReviewDraft	command	10	stage	enum ReviewStage	no	no
+review-case	SaveInitialReviewDraft	command	10	status	enum SubmissionStatus	yes	no
+review-case	SaveInitialReviewDraft	command	10	submissionId	id	yes	no
+review-case	SaveInitialReviewDraft	command	10	totalScore	decimal(2)	yes	no
+review-case	SaveRereviewDraft	command	4	stage	enum ReviewStage	no	no
+review-case	SaveRereviewDraft	command	4	status	enum SubmissionStatus	yes	no
+review-case	SaveRereviewDraft	command	4	submissionId	id	yes	no
+review-case	SaveRereviewDraft	command	4	totalScore	decimal(2)	no	no
+review-case	StartInitialReview	command	4	submissionId	id	yes	yes
+review-case	StartRereview	command	2	submissionId	id	no	yes
+review-case	SubmitInitialReview	command	6	caseId	id	no	no
+review-case	SubmitInitialReview	command	6	caseStatus	enum CaseStatus	yes	no
+review-case	SubmitInitialReview	command	6	status	enum SubmissionStatus	no	no
+review-case	SubmitInitialReview	command	6	submissionId	id	yes	no
+review-case	SubmitInitialReview	command	6	totalScore	decimal(2)	yes	no
+review-case	SubmitRereview	command	7	caseId	id	yes	no
+review-case	SubmitRereview	command	7	caseStatus	enum CaseStatus	yes	no
+review-case	SubmitRereview	command	7	status	enum SubmissionStatus	yes	no
+review-case	SubmitRereview	command	7	submissionId	id	yes	no
+review-project	CreateReviewProject	command	4	projectId	id	no	yes
+review-project	CreateReviewProject	command	4	status	enum ProjectStatus	yes	no
+review-project	GetReviewProjectDetail	query	28	description	text	yes	no
+review-project	GetReviewProjectDetail	query	28	hospitalId	ref Hospital	yes	no
+review-project	GetReviewProjectDetail	query	28	initialReviewWeight	decimal(2)	yes	no
+review-project	GetReviewProjectDetail	query	28	medicalRecordTypes	set<enum MedicalRecordType>	yes	no
+review-project	GetReviewProjectDetail	query	28	name	text	yes	no
+review-project	GetReviewProjectDetail	query	28	projectId	id	yes	no
+review-project	GetReviewProjectDetail	query	28	qualityThreshold	int	yes	no
+review-project	GetReviewProjectDetail	query	28	rereviewWeight	decimal(2)	yes	no
+review-project	GetReviewProjectDetail	query	28	scoreSheetVersionRef	id	no	no
+review-project	GetReviewProjectDetail	query	28	status	enum ProjectStatus	yes	no
+review-project	GetReviewProjectDetail	query	28	versionNo	int	yes	no
+review-project	GetReviewProjectDetail	query	28	versionPublished	boolean	yes	no
+review-project	GetReviewProjectVersion	query	3	published	boolean	yes	no
+review-project	GetReviewProjectVersion	query	3	versionNo	int	yes	no
+review-project	ListReviewProjects	query	4	items	list<ReviewProjectSummary>	yes	no
+sampling-batch	ExecuteSampling	command	5	batchId	id	no	yes
+sampling-batch	ExportSamplingBatchResult	query	1	detail.batchId	id	yes	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.eligibleCount	int	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.excludedCount	int	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.executionMode	enum ExecutionMode	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.failureReason	text	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.finishedAt	datetime	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.populationCount	int	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.projectId	id	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.retryOfBatchId	id	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.ruleSnapshot.projectVersionId	text	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.ruleSnapshot.projectVersionNumber	int	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.ruleSnapshot.samplingPolicy	text	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.ruleSnapshot.scoreSheetVersionId	id	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.selectedCases.hospitalId	id	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.selectedCases.medicalRecordType	enum review-project.MedicalRecordType	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.selectedCases.sourceCaseKey	text	yes	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.selectedCount	int	yes	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.startedAt	datetime	no	no
+sampling-batch	ExportSamplingBatchResult	query	1	detail.status	enum SamplingBatchStatus	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	batchId	id	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	eligibleCount	int	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	excludedCount	int	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	executionMode	enum ExecutionMode	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	failureReason	text	no	no
+sampling-batch	GetSamplingBatchDetail	query	4	finishedAt	datetime	no	no
+sampling-batch	GetSamplingBatchDetail	query	4	populationCount	int	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	projectId	id	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	retryOfBatchId	id	no	no
+sampling-batch	GetSamplingBatchDetail	query	4	ruleSnapshot.projectVersionId	text	no	no
+sampling-batch	GetSamplingBatchDetail	query	4	ruleSnapshot.projectVersionNumber	int	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	ruleSnapshot.samplingPolicy	text	no	no
+sampling-batch	GetSamplingBatchDetail	query	4	ruleSnapshot.scoreSheetVersionId	id	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	selectedCases.hospitalId	id	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	selectedCases.medicalRecordType	enum review-project.MedicalRecordType	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	selectedCases.sourceCaseKey	text	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	selectedCount	int	yes	no
+sampling-batch	GetSamplingBatchDetail	query	4	startedAt	datetime	no	no
+sampling-batch	GetSamplingBatchDetail	query	4	status	enum SamplingBatchStatus	yes	no
+sampling-batch	GetSamplingExecuteContext	query	8	blockedReason	text	yes	no
+sampling-batch	GetSamplingExecuteContext	query	8	executeFailed	boolean	no	no
+sampling-batch	GetSamplingExecuteContext	query	8	executedBatchId	id	yes	no
+sampling-batch	GetSamplingExecuteContext	query	8	executing	boolean	no	no
+sampling-batch	GetSamplingExecuteContext	query	8	hospitalId	id	yes	no
+sampling-batch	GetSamplingExecuteContext	query	8	postExecuteSummary	PostExecuteSummary	no	no
+sampling-batch	GetSamplingExecuteContext	query	8	previewReady	boolean	no	no
+sampling-batch	GetSamplingExecuteContext	query	8	previewStats	PreviewStats	no	no
+sampling-batch	GetSamplingExecuteContext	query	8	projectId	id	yes	no
+sampling-batch	GetSamplingExecuteContext	query	8	projectName	text	no	no
+sampling-batch	GetSamplingExecuteContext	query	8	projectStatus	enum review-project.ProjectStatus	yes	no
+sampling-batch	GetSamplingExecuteContext	query	8	qualityThreshold	int	yes	no
+sampling-batch	GetSamplingExecuteContext	query	8	ruleSummary	text	no	no
+sampling-batch	GetSamplingExecuteContext	query	8	scoreSheetId	id	yes	no
+sampling-batch	GetSamplingExecuteContext	query	8	versionNo	int	no	no
+sampling-batch	ListSamplingBatches	query	13	content.batchId	id	yes	no
+sampling-batch	ListSamplingBatches	query	13	content.eligibleCount	int	no	no
+sampling-batch	ListSamplingBatches	query	13	content.excludedCount	int	no	no
+sampling-batch	ListSamplingBatches	query	13	content.executionMode	enum ExecutionMode	yes	no
+sampling-batch	ListSamplingBatches	query	13	content.finishedAt	datetime	no	no
+sampling-batch	ListSamplingBatches	query	13	content.populationCount	int	yes	no
+sampling-batch	ListSamplingBatches	query	13	content.projectId	id	yes	no
+sampling-batch	ListSamplingBatches	query	13	content.projectName	text	no	no
+sampling-batch	ListSamplingBatches	query	13	content.projectVersionId	text	no	no
+sampling-batch	ListSamplingBatches	query	13	content.projectVersionNumber	int	no	no
+sampling-batch	ListSamplingBatches	query	13	content.retryOfBatchId	id	no	no
+sampling-batch	ListSamplingBatches	query	13	content.selectedCount	int	yes	no
+sampling-batch	ListSamplingBatches	query	13	content.startedAt	datetime	no	no
+sampling-batch	ListSamplingBatches	query	13	content.status	enum SamplingBatchStatus	yes	no
+sampling-batch	ListSamplingBatches	query	13	page	int	yes	no
+sampling-batch	ListSamplingBatches	query	13	size	int	yes	no
+sampling-batch	ListSamplingBatches	query	13	totalElements	int	yes	no
+sampling-batch	ListSamplingBatches	query	13	totalPages	int	yes	no
+sampling-batch	PreviewSamplingPopulation	query	1	eligibleCount	int	yes	no
+sampling-batch	PreviewSamplingPopulation	query	1	excludedCount	int	yes	no
+sampling-batch	PreviewSamplingPopulation	query	1	populationCount	int	yes	no
+sampling-batch	RetrySamplingBatch	command	0	batchId	id	no	no
+score-sheet	CreateScoreSheetDraft	command	4	scoreSheetId	id	no	yes
+score-sheet	GetScoreSheetDetail	query	9	itemCount	int	yes	no
+score-sheet	GetScoreSheetDetail	query	9	projectId	ref ReviewProject	yes	no
+score-sheet	GetScoreSheetDetail	query	9	scoreSheetId	id	yes	no
+score-sheet	GetScoreSheetDetail	query	9	sectionCount	int	yes	no
+score-sheet	GetScoreSheetDetail	query	9	status	enum ScoreSheetStatus	yes	no
+score-sheet	GetScoreSheetDetail	query	9	versionNo	int	yes	no
+score-sheet	GetScoreSheetSections	query	12	scoreSheetId	id	yes	no
+score-sheet	GetScoreSheetSections	query	12	sections	list<Section>	yes	no
+score-sheet	GetScoreSheetVersion	query	4	published	boolean	yes	no
+score-sheet	GetScoreSheetVersion	query	4	scoreSheetVersionId	id	yes	no
+score-sheet	GetScoreSheetVersion	query	4	versionNo	int	yes	no
+score-sheet	ListScoreSheetSummaries	query	5	items	list<ScoreSheetSummary>	yes	no
+score-sheet	PublishScoreSheetVersion	command	2	scoreSheetVersionId	id	no	yes

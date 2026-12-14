@@ -1375,7 +1375,7 @@ examples:
     when: { run: SubmitInitialReview, as: reviewer_h1, input: { caseId: "${c}" } }
     then:
       result: SUCCESS
-      output: { submissionId: "${s1}", caseStatus: INITIAL_REVIEW_COMPLETED, totalScore: "20" }
+      output: { submissionId: "${s1}", caseId: "${c}", status: SUBMITTED, caseStatus: INITIAL_REVIEW_COMPLETED, totalScore: "20" }   # D-160：caseId、status
       emits_include:
         - { event: ReviewSubmissionSubmitted, with: { caseId: "${c}", submissionId: "${s1}" } }
     observe:
@@ -1677,7 +1677,9 @@ examples:
       run: SaveRereviewDraft
       as: rereviewer_h1
       input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "10" }], comment: "複審評語" }
-    then: { result: SUCCESS }
+    then:
+      result: SUCCESS
+      output: { submissionId: "${s2}", status: DRAFT, stage: REREVIEW, totalScore: "20" }   # D-160：命令自己的輸出
     observe:
       - run: GetSubmissionDetail
         as: rereviewer_h1
@@ -3724,7 +3726,7 @@ examples:
     basis: [RC-INV-08]
     given: [{ use: case_in_INITIAL_REVIEW_IN_PROGRESS }]
     when: { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "false" }] } }
-    then: { result: SUCCESS, output: { totalScore: "20" } }
+    then: { result: SUCCESS, output: { totalScore: "20", stage: INITIAL } }   # D-160：stage
 
   # D-147：權重的四位小數要進到計分（漏網 E-14）。資料表只有兩位小數時，權重讀回 0.12，得 1.20。
   - name: a_four_decimal_weight_is_used_when_scoring
@@ -4026,6 +4028,10 @@ examples:
         summary.closedCases: 1
         summary.rereviewedCases: 1
         summary.completionRate: 1
+        # D-160：與儀表板同一組數字（RC-RPT-12）。已指派複審醫師 1 件（RC-DSH-08）；結案的案件不算逾期（RC-DSH-09）
+        summary.rereviewRate: 1
+        summary.overdueCases: 0
+        summary.overdueRate: 0
 
   - name: auditor_export_shows_scores_of_a_closed_case
     basis: [RC-RPT-11]

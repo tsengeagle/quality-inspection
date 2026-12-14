@@ -58,7 +58,7 @@ output_types:
     - { name: projectVersionId,     type: text }
     - { name: projectVersionNumber, type: int }
     - { name: scoreSheetVersionId,  type: id }
-    - { name: samplingPolicy,       type: text }
+    - { name: samplingPolicy,       type: text, unasserted: "延後：固定 MANUAL（deferred_behaviors，D-086 第 8 點）" }
   BatchSummary:
     - { name: batchId,              type: id }
     - { name: projectId,            type: id }
@@ -71,7 +71,7 @@ output_types:
     - { name: selectedCount,        type: int }
     - { name: projectVersionId,     type: text }
     - { name: projectVersionNumber, type: int }
-    - { name: retryOfBatchId,       type: id }
+    - { name: retryOfBatchId,       type: id, unasserted: "延後：重跑的成功路徑走不到（deferred_behaviors，D-086 第 2 點）" }
     - { name: startedAt,            type: datetime }
     - { name: finishedAt,           type: datetime }
   BatchDetail:
@@ -83,12 +83,21 @@ output_types:
     - { name: eligibleCount,   type: int }
     - { name: excludedCount,   type: int }
     - { name: selectedCount,   type: int }
-    - { name: retryOfBatchId,  type: id }
-    - { name: failureReason,   type: text }
+    - { name: retryOfBatchId,  type: id, unasserted: "延後：重跑的成功路徑走不到（deferred_behaviors，D-086 第 2 點）" }
+    - { name: failureReason,   type: text, unasserted: "延後：沒有任何行為寫入（deferred_behaviors，D-086 第 1 點）" }
     - { name: startedAt,       type: datetime }
     - { name: finishedAt,      type: datetime }
     - { name: ruleSnapshot,    type: RuleSnapshot }
     - { name: selectedCases,   type: "list<Candidate>" }
+  # D-160：欄位取自 http.yaml（GetSamplingExecuteContext 的 postExecuteSummary）。
+  # PreviewStats 沒有宣告：契約寫的是 'null'，一律沒有值（D-093），沒有任何來源說它有哪些欄位。
+  PostExecuteSummary:
+    - { name: tone,        type: enum PostExecuteTone }
+    - { name: title,       type: text }
+    - { name: description, type: text }
+    - { name: batchId,     type: id }
+    - { name: startedAt,   type: datetime }
+    - { name: finishedAt,  type: datetime }
 
 usecases:
   - name: ExecuteSampling
@@ -148,7 +157,7 @@ usecases:
         source: [{ doc: docs/02-ddd/permission-matrix.md, section: "§6" }, { doc: docs/03-contracts/api-spec.md, section: "§4.2" }, { decision: D-086 }]
     output:   # D-148：HTTP 契約的欄位補進輸出欄位表
       fields:
-        - { name: batchId, type: id }
+        - { name: batchId, type: id, unasserted: "延後：重跑的成功路徑走不到（deferred_behaviors，D-086 第 2 點；not_covered 登記為到不了，D-156）" }
 
   # ---------- 預覽與執行頁 ----------
 
@@ -231,12 +240,12 @@ usecases:
         - { name: blockedReason,    type: text }
         - { name: executedBatchId,  type: id }
         # D-148：HTTP 契約的欄位補進輸出欄位表。下面六個是固定值與顯示文字，行為列在 deferred_behaviors（D-086 第 10 點）
-        - { name: ruleSummary,        type: text }
-        - { name: previewReady,       type: boolean }
-        - { name: executing,          type: boolean }
-        - { name: executeFailed,      type: boolean }
-        - { name: previewStats,       type: PreviewStats, note: 一律是 null（D-093） }
-        - { name: postExecuteSummary, type: PostExecuteSummary }
+        - { name: ruleSummary,        type: text, unasserted: "延後：固定值或顯示文字（deferred_behaviors，D-086 第 10 點）" }
+        - { name: previewReady,       type: boolean, unasserted: "延後：固定值或顯示文字（deferred_behaviors，D-086 第 10 點）" }
+        - { name: executing,          type: boolean, unasserted: "延後：固定值或顯示文字（deferred_behaviors，D-086 第 10 點）" }
+        - { name: executeFailed,      type: boolean, unasserted: "延後：固定值或顯示文字（deferred_behaviors，D-086 第 10 點）" }
+        - { name: previewStats,       type: PreviewStats, note: 一律是 null（D-093）, unasserted: "延後：固定值或顯示文字（deferred_behaviors，D-086 第 10 點）" }
+        - { name: postExecuteSummary, type: PostExecuteSummary, unasserted: "延後：固定值或顯示文字（deferred_behaviors，D-086 第 10 點）" }
 
   # ---------- 查詢與匯出 ----------
 
@@ -336,8 +345,8 @@ usecases:
         - { name: eligibleCount,   type: int }
         - { name: excludedCount,   type: int }
         - { name: selectedCount,   type: int }
-        - { name: retryOfBatchId,  type: id }
-        - { name: failureReason,   type: text }
+        - { name: retryOfBatchId,  type: id, unasserted: "延後：重跑的成功路徑走不到（deferred_behaviors，D-086 第 2 點）" }
+        - { name: failureReason,   type: text, unasserted: "延後：沒有任何行為寫入（deferred_behaviors，D-086 第 1 點）" }
         - { name: startedAt,       type: datetime }
         - { name: finishedAt,      type: datetime }
         - { name: ruleSnapshot,    type: RuleSnapshot }
