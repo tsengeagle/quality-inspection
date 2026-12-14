@@ -6839,3 +6839,38 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`law/manifest.txt`；草稿 `docs/harness/111-route-access-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題）
 - 之後：`specs-ui/route-access/rules.yaml`、`ui-rules.generated.ts`（修法 ②）；`cases-routing.module.ts`、`scope.guard.ts`、`access-control.model.ts`、執行器（建構 ③）；`law/coverage.txt`、`law/manifest.txt`、`docs/05-ui/ui-page-inventory.md`（修法 ④）
+
+## D-169 — UI-007 每一列按鈕的頁面行為規格（前端頁面全面寫 spec 的第二個範圍）
+
+### Status
+
+`accepted`（2026-12-14，負責人對 `docs/harness/112-batch-row-actions-spec-draft.md` P-1～P-9 的裁決：「都照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。
+
+1. **立法的檔案（P-1 選 A）**：只立法 `features/sampling/batch-list/components/batch-row-actions/batch-row-actions.component.ts`，在規格與執行器都進 `main` 之後列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/batch-list/`）。`has-permission.directive.ts`、`can-access.directive.ts`、`access-control.model.ts` 維持 `grandfathered`。
+2. **格式（P-2 選 A）**：`specs-ui/batch-list/rules.yaml`，沿用 `kind: ui-rules`。欄位 `[roles, status, detail, view_cases, retry]`；29 列（9 種登入脈絡 × `COMPLETED`、`FAILED`、`STARTED`，加 `HOSPITAL_MANAGER` 配 `COLLECTING_CANDIDATES`、`SAMPLING`）。不列院區。
+3. **`SYSTEM_ADMIN` 的「查看案件」（P-3 選 A）**：顯示，照頁面規格 §5.5、§6.2。建構時改程式（`SYSTEM_ADMIN` 取得 `VIEW_SAMPLING_BATCH_CASES`）與現有的單元測試，並確認頁面摘要的字不受影響。
+4. **「重跑」的條件（P-4 選 A）**：持有 `HOSPITAL_MANAGER`，而且批次是 `FAILED`。不看院區（後端 SB-LST-01、SB-G-05 負責）。元件只看 `status`，不再看前端自己算的 `canRetry`；`sampling.service.ts` 的 `canRetry` 欄位這次不處理。真的後端現在做不出 `FAILED`（D-086 第 1 點），範例用假資料執行。
+5. **「查看案件」不看批次狀態（P-5 選 A）**：五種狀態都顯示，照程式。頁面規格 §6.2、§6.3 補一句。
+6. **「查看詳情」（P-6 選 A）**：永遠顯示、永遠停用。範例只斷言存在與停用，不斷言字；字裡的 `Deferred` 不在本裁決。
+7. **走不到的登入脈絡（P-7 選 A）**：還沒有登入脈絡、`REVIEWER`、`REREVIEWER` 列進範例，當成元件自己的防線。
+8. **多角色（P-8 選 A）**：取聯集，照 D-168 第 7 點與後端。同時持有 `HOSPITAL_MANAGER` 與 `SYSTEM_ADMIN` 的人有「查看案件」與「重跑」。
+9. **PR 的順序（P-9 選 A）**：①本修法（本裁決、`specs-ui/batch-list/rules.yaml`、重新產生的 `ui-rules.generated.ts`、頁面規格的補充）→ ②建構（執行器、三個按鈕加 `data-testid`、第 3 與第 4 點的程式修改、改現有的單元測試、弄壞實驗）→ ③修法（`law/coverage.txt` 新增這個元件、執行器列進 `law/manifest.txt`）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-14 指定第二個範圍是 UI-007 每一列的按鈕。
+- **實測**（2026-12-14，`main` = `71d44874`，草稿 112 第二節）：暫時的 Karma 測試用真的 `ActorContextService`、真的權限指令與真的元件，對 12 種登入脈絡 × 7 種批次狀態畫出元件（ChromeHeadless，1 個測試通過），做完已刪除。沒有在瀏覽器裡點按鈕，沒有對執行中的後端驗證，沒有跑 E2E。
+- **對照權威文件（D-128）**：草稿 112 第三節 F-1～F-8，對照頁面規格 UI-007、`permission-matrix.md` §4（UI-007、UI-009）與 §6（retrySamplingBatch）、後端規格 `specs/sampling-batch/`、`specs/review-case/usecases.yaml`（RC-LST-03、RC-LST-04）、`RetrySamplingBatchUseCase.java`。
+- **這份規格在建構之前沒有被執行**。29 列裡 3 列是裁決要的行為、程式還沒有做到：只持有 `SYSTEM_ADMIN` 的三列「查看案件」要顯示（第 3 點）。其餘 26 列與 2026-12-14 的實測相同（實測的 `FAILED` 是配 `canRetry = true`，也就是前端實際會產生的組合）。
+- **是不是漏網**：這個元件不在 `law/coverage.txt`，當時沒有立法，不記漏網。
+- **與既有裁決的關係**：D-141、D-151、D-168（第 7 點的多角色、第 8 點的產生檔）、D-086（做不出 `FAILED`）、D-100（`SYSTEM_ADMIN` 的案件列表）。
+- **守不到的**：範例畫的是元件，不是整頁；按下「查看案件」導到哪裡、帶什麼參數寫在頁面元件；按下「重跑」之後的確認視窗與後端呼叫；`ROLE_PERMISSION_MAP` 對其他頁面的影響；「重跑」那幾列只對假資料成立。
+
+### Mapping
+
+- 本修法：`specs-ui/batch-list/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md`（§6.2、§6.3）；草稿 `docs/harness/112-batch-row-actions-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題）
+- 之後：`batch-row-actions.component.ts`、`access-control.model.ts`、執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）

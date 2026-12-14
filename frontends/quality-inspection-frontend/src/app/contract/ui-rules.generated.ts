@@ -1,6 +1,237 @@
 // 由 tools/ui-rules/generate.js 從 specs-ui/ 產生（D-141）。不要手改；改規則請改 specs-ui/ 再重新產生。
 /* eslint-disable */
 export const UI_RULES = {
+  "batch-list": {
+    "page": "UI-007",
+    "component": "batch-row-actions",
+    "rules": [
+      {
+        "id": "UI007-ROW-01",
+        "text": "「查看詳情」永遠顯示、永遠停用（批次詳情還沒有開放）；不看角色、不看批次狀態"
+      },
+      {
+        "id": "UI007-ROW-02",
+        "text": "「查看案件」給持有 HOSPITAL_MANAGER、AUDITOR、SYSTEM_ADMIN 其中一個的人；不看批次狀態，五種狀態都顯示"
+      },
+      {
+        "id": "UI007-ROW-03",
+        "text": "「重跑」只給持有 HOSPITAL_MANAGER 的人，而且批次是 FAILED；不看院區（列表只有本院的批次，重跑時後端再檢查一次：SB-LST-01、SB-G-05）"
+      },
+      {
+        "id": "UI007-ROW-04",
+        "text": "同時持有多個角色的人看角色的聯集；同時持有 SYSTEM_ADMIN 不影響「重跑」"
+      },
+      {
+        "id": "UI007-ROW-05",
+        "text": "還沒有登入脈絡、或只持有 REVIEWER、REREVIEWER 的人，只有停用的「查看詳情」"
+      }
+    ],
+    "rows": [
+      {
+        "roles": "none",
+        "status": "COMPLETED",
+        "detail": "disabled",
+        "view_cases": false,
+        "retry": false
+      },
+      {
+        "roles": "none",
+        "status": "FAILED",
+        "detail": "disabled",
+        "view_cases": false,
+        "retry": false
+      },
+      {
+        "roles": "none",
+        "status": "STARTED",
+        "detail": "disabled",
+        "view_cases": false,
+        "retry": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "status": "COMPLETED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "status": "FAILED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "status": "STARTED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "status": "COLLECTING_CANDIDATES",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "status": "SAMPLING",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "AUDITOR",
+        "status": "COMPLETED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "AUDITOR",
+        "status": "FAILED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "AUDITOR",
+        "status": "STARTED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "status": "COMPLETED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "status": "FAILED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "status": "STARTED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "REVIEWER",
+        "status": "COMPLETED",
+        "detail": "disabled",
+        "view_cases": false,
+        "retry": false
+      },
+      {
+        "roles": "REVIEWER",
+        "status": "FAILED",
+        "detail": "disabled",
+        "view_cases": false,
+        "retry": false
+      },
+      {
+        "roles": "REVIEWER",
+        "status": "STARTED",
+        "detail": "disabled",
+        "view_cases": false,
+        "retry": false
+      },
+      {
+        "roles": "REREVIEWER",
+        "status": "COMPLETED",
+        "detail": "disabled",
+        "view_cases": false,
+        "retry": false
+      },
+      {
+        "roles": "REREVIEWER",
+        "status": "FAILED",
+        "detail": "disabled",
+        "view_cases": false,
+        "retry": false
+      },
+      {
+        "roles": "REREVIEWER",
+        "status": "STARTED",
+        "detail": "disabled",
+        "view_cases": false,
+        "retry": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "status": "COMPLETED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "status": "FAILED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "status": "STARTED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "AUDITOR+SYSTEM_ADMIN",
+        "status": "COMPLETED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "AUDITOR+SYSTEM_ADMIN",
+        "status": "FAILED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "AUDITOR+SYSTEM_ADMIN",
+        "status": "STARTED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+AUDITOR",
+        "status": "COMPLETED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+AUDITOR",
+        "status": "FAILED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+AUDITOR",
+        "status": "STARTED",
+        "detail": "disabled",
+        "view_cases": true,
+        "retry": false
+      }
+    ]
+  },
   "case-list": {
     "page": "UI-009",
     "component": "case-row-action-set",
