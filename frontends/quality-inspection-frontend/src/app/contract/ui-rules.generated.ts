@@ -232,6 +232,202 @@ export const UI_RULES = {
       }
     ]
   },
+  "batch-list-page": {
+    "page": "UI-007",
+    "component": "sampling-batch-list-page",
+    "rules": [
+      {
+        "id": "UI007-PAGE-01",
+        "text": "metadata 視角是「持有 SYSTEM_ADMIN，而且沒有 HOSPITAL_MANAGER、AUDITOR」；整頁用同一個算法。同時持有 HOSPITAL_MANAGER 的人看到的與 HOSPITAL_MANAGER 相同，同時持有 AUDITOR 的人與 AUDITOR 相同"
+      },
+      {
+        "id": "UI007-PAGE-02",
+        "text": "次標題：持有 HOSPITAL_MANAGER 是「本院抽選批次追蹤」；否則持有 AUDITOR 是「授權範圍批次查詢」；metadata 視角是「抽選批次 metadata 監控」"
+      },
+      {
+        "id": "UI007-PAGE-03",
+        "text": "metadata 的提示只在 metadata 視角顯示；資料範圍的說明只在不是 metadata 視角時顯示"
+      },
+      {
+        "id": "UI007-PAGE-04",
+        "text": "頁籤：持有 HOSPITAL_MANAGER 是全部批次、成功、失敗、可重跑；否則持有 AUDITOR 是全部批次、成功、失敗；metadata 視角是全部批次、失敗"
+      },
+      {
+        "id": "UI007-PAGE-05",
+        "text": "網址的 tab 不在登入者的頁籤裡時當成全部批次：不篩選、不顯示狀態的篩選標籤、選中的是全部批次"
+      },
+      {
+        "id": "UI007-PAGE-06",
+        "text": "「可重跑批次」摘要卡只給持有 HOSPITAL_MANAGER 的人"
+      },
+      {
+        "id": "UI007-PAGE-07",
+        "text": "母體、符合、排除、抽中四個件數，進得了這一頁的人都看得到，包含 metadata 視角（批次的筆數不是案件的內容）"
+      },
+      {
+        "id": "UI007-PAGE-08",
+        "text": "按「查看案件」導到 /cases，查詢參數 batchId 是那一列的批次"
+      }
+    ],
+    "rows": [
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": null,
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": true,
+        "scope_hint": true,
+        "counts": true
+      },
+      {
+        "roles": "AUDITOR",
+        "url_tab": null,
+        "summary": "授權範圍批次查詢",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": true,
+        "counts": true
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "url_tab": null,
+        "summary": "抽選批次 metadata 監控",
+        "notice": true,
+        "tabs": "全部批次/失敗",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": false,
+        "counts": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "url_tab": null,
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": true,
+        "scope_hint": true,
+        "counts": true
+      },
+      {
+        "roles": "AUDITOR+SYSTEM_ADMIN",
+        "url_tab": null,
+        "summary": "授權範圍批次查詢",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": true,
+        "counts": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+AUDITOR",
+        "url_tab": null,
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": true,
+        "scope_hint": true,
+        "counts": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": "COMPLETED",
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "成功",
+        "query_status": "COMPLETED",
+        "retry_card": true,
+        "scope_hint": true,
+        "counts": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": "FAILED",
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "失敗",
+        "query_status": "FAILED",
+        "retry_card": true,
+        "scope_hint": true,
+        "counts": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": "RETRYABLE",
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "可重跑",
+        "query_status": "RETRYABLE",
+        "retry_card": true,
+        "scope_hint": true,
+        "counts": true
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "url_tab": "FAILED",
+        "summary": "抽選批次 metadata 監控",
+        "notice": true,
+        "tabs": "全部批次/失敗",
+        "active_tab": "失敗",
+        "query_status": "FAILED",
+        "retry_card": false,
+        "scope_hint": false,
+        "counts": true
+      },
+      {
+        "roles": "AUDITOR",
+        "url_tab": "RETRYABLE",
+        "summary": "授權範圍批次查詢",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": true,
+        "counts": true
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "url_tab": "COMPLETED",
+        "summary": "抽選批次 metadata 監控",
+        "notice": true,
+        "tabs": "全部批次/失敗",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": false,
+        "counts": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": "BOGUS",
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": true,
+        "scope_hint": true,
+        "counts": true
+      }
+    ]
+  },
   "case-list": {
     "page": "UI-009",
     "component": "case-row-action-set",

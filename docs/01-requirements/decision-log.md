@@ -6877,3 +6877,40 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/batch-list/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md`（§6.2、§6.3）；草稿 `docs/harness/112-batch-row-actions-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題）
 - 之後：`batch-row-actions.component.ts`、`access-control.model.ts`、執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+
+## D-170 — UI-007 頁面其餘部分的頁面行為規格（前端頁面全面寫 spec 的第三個範圍）
+
+### Status
+
+`accepted`（2026-12-14，負責人對 `docs/harness/113-batch-list-page-spec-draft.md` P-1～P-10 的裁決：「都照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。
+
+1. **立法的檔案（P-1 選 A）**：`sampling-batch-list-page.component.ts`、`batch-table.component.ts`、`batch-filter-bar.component.ts` 三個，在規格與執行器都進 `main` 之後列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/batch-list-page/`）。`batch-status-tab`、`retry-confirm-modal` 不列。
+2. **不先抽函式（P-2 選 A）**：修訂 D-141 第 3 點在這一頁的做法。執行器畫整頁：真的登入脈絡服務、權限服務、頁面元件與子元件，只有 `SamplingService` 與 `Router` 是假的。其他頁面到時各自評估。
+3. **`SYSTEM_ADMIN` 的件數（P-3 選 A）**：顯示，照頁面規格 §5.4、D-123 與後端的 `visible_to`。提示的字拿掉「統計數值維持遮罩」；範例只斷言提示在不在。
+4. **多角色（P-4 選 A）**：整頁用同一個算法取聯集。metadata 視角是「持有 `SYSTEM_ADMIN`，而且沒有 `HOSPITAL_MANAGER`、`AUDITOR`」。同時持有 `HOSPITAL_MANAGER` 的人看到的與 `HOSPITAL_MANAGER` 相同；同時持有 `AUDITOR` 的人與 `AUDITOR` 相同。
+5. **`SYSTEM_ADMIN` 的頁籤（P-5 選 A）**：照頁面規格 §5.2 與程式：只有「全部批次」「失敗」。
+6. **網址的 `tab`（P-6 選 A）**：不在登入者頁籤裡的值當成「全部批次」：不篩選、不顯示狀態的篩選標籤、選中的是「全部批次」。
+7. **「查看案件」導到哪裡（P-7 選 A）**：導到 `/cases`，查詢參數 `batchId` 是那一列的批次。執行器按真的按鈕檢查。
+8. **不屬於權限與可見性的缺陷（P-8 選 A）**：不放進這份規格。草稿 113 的 F-5（批次代碼的篩選沒有作用）、F-6（沒有分頁）、F-7（摘要卡只算目前這一頁）、F-10（重跑失敗沒有處理）各列進題目清單「還沒有立題的事項」；F-8、F-9、F-11 合成一項。
+9. **走不到的登入脈絡（P-9 選 A）**：不列。與 D-169 第 7 點不同：整頁要先決定這些人應該看到什麼，而他們進不了這條路由（ROUTE-03）。
+10. **格式與 PR 的順序（P-10 選 A）**：`specs-ui/batch-list-page/rules.yaml`，欄位 `[roles, url_tab, summary, notice, tabs, active_tab, query_status, retry_card, scope_hint, counts]`。①本修法（本裁決、規格、重新產生的 `ui-rules.generated.ts`、頁面規格的補充）→ ②建構（執行器、第 3、4、6 點的程式修改、改現有測試、弄壞實驗）→ ③修法（三個檔案列為 `legislated`、執行器列為閘門）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-14 指定第三個範圍是 UI-007 頁面其餘部分。
+- **實測**（2026-12-14，`main` = `3142e560`，草稿 113 第二節）：暫時的 Karma 測試畫整頁，9 種登入脈絡、4 種網址參數、3 個操作（ChromeHeadless，1 個測試通過），做完已刪除。沒有在瀏覽器裡操作，沒有對執行中的後端驗證，沒有跑 E2E。
+- **對照權威文件（D-128）**：草稿 113 第三節，對照頁面規格 UI-007、`permission-matrix.md` §4（UI-007）與 §5.1 的補充（D-123）、後端 `ListSamplingBatches`（`usecases.yaml` 的輸入與 `visible_to`、`http.yaml`、controller 的查詢參數）。
+- **這份規格在建構之前沒有被執行**。13 列裡 7 列是裁決要的行為、程式還沒有做到：只持有 `SYSTEM_ADMIN` 的 3 列（件數，第 3 點；其中 1 列還有網址的 `tab`，第 6 點）、`HOSPITAL_MANAGER` 加 `SYSTEM_ADMIN` 與 `AUDITOR` 加 `SYSTEM_ADMIN` 各 1 列（第 4 點）、`AUDITOR` 開 `RETRYABLE` 與 `HOSPITAL_MANAGER` 開不認得的值各 1 列（第 6 點）。其餘 6 列與 2026-12-14 的實測相同。
+- **是不是漏網**：三個檔案都不在 `law/coverage.txt`，當時沒有立法，不記漏網。第 8 點的缺陷也一樣。
+- **第 8 點沒有驗證的事**：「後端不認得 `batchId`」是讀 controller 與規格得到的，沒有實際送請求。
+- **與既有裁決的關係**：D-141（第 3 點在這一頁被修訂）、D-151、D-168（第 7 點）、D-169（第 7、8 點）、D-123（批次的筆數不是案件的內容）。
+- **守不到的**：執行器裡的 `SamplingService` 是假的；後端對同時持有 `HOSPITAL_MANAGER` 與 `SYSTEM_ADMIN` 的人回哪些院區的批次沒有查；重跑的確認視窗與後端呼叫；第 8 點的缺陷在立題之前沒有範例守著；`ROLE_PERMISSION_MAP` 仍是暫准。
+
+### Mapping
+
+- 本修法：`specs-ui/batch-list-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md`（§5.2、§5.4）；草稿 `docs/harness/113-batch-list-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 29～33 項）
+- 之後：三個元件、執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）

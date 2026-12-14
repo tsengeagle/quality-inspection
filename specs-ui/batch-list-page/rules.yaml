@@ -1,0 +1,44 @@
+# 頁面行為的規則與範例（D-141、D-170）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 抽選批次列表（UI-007）整頁裡依登入者決定看得到什麼的部分。每一列的三個按鈕在 specs-ui/batch-list/。
+# 篩選有沒有作用、分頁、摘要卡的數字、重跑的確認視窗與後端呼叫，不在這一份（D-170 第 8 點）。
+spec_version: 1
+kind: ui-rules
+page: UI-007
+component: sampling-batch-list-page
+sources:
+  - { decision: D-170 }
+  - { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.1、§5.2、§5.4、§8、§11.3" }
+  - { doc: docs/02-ddd/permission-matrix.md, section: "§4、§5.1" }
+
+rules:
+  - { id: UI007-PAGE-01, text: metadata 視角是「持有 SYSTEM_ADMIN，而且沒有 HOSPITAL_MANAGER、AUDITOR」；整頁用同一個算法。同時持有 HOSPITAL_MANAGER 的人看到的與 HOSPITAL_MANAGER 相同，同時持有 AUDITOR 的人與 AUDITOR 相同, source: [{ decision: D-170 }, { decision: D-168 }] }
+  - { id: UI007-PAGE-02, text: 次標題：持有 HOSPITAL_MANAGER 是「本院抽選批次追蹤」；否則持有 AUDITOR 是「授權範圍批次查詢」；metadata 視角是「抽選批次 metadata 監控」, source: [{ decision: D-170 }, { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.1" }] }
+  - { id: UI007-PAGE-03, text: metadata 的提示只在 metadata 視角顯示；資料範圍的說明只在不是 metadata 視角時顯示, source: [{ decision: D-170 }] }
+  - { id: UI007-PAGE-04, text: 頁籤：持有 HOSPITAL_MANAGER 是全部批次、成功、失敗、可重跑；否則持有 AUDITOR 是全部批次、成功、失敗；metadata 視角是全部批次、失敗, source: [{ decision: D-170 }, { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.2" }] }
+  - { id: UI007-PAGE-05, text: 網址的 tab 不在登入者的頁籤裡時當成全部批次：不篩選、不顯示狀態的篩選標籤、選中的是全部批次, source: [{ decision: D-170 }] }
+  - { id: UI007-PAGE-06, text: 「可重跑批次」摘要卡只給持有 HOSPITAL_MANAGER 的人, source: [{ decision: D-170 }, { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.1" }] }
+  - { id: UI007-PAGE-07, text: 母體、符合、排除、抽中四個件數，進得了這一頁的人都看得到，包含 metadata 視角（批次的筆數不是案件的內容）, source: [{ decision: D-170 }, { decision: D-123 }, { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.4" }] }
+  - { id: UI007-PAGE-08, text: 按「查看案件」導到 /cases，查詢參數 batchId 是那一列的批次, source: [{ decision: D-170 }, { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§11.3、§13" }] }
+
+examples:
+  columns: [roles, url_tab, summary, notice, tabs, active_tab, query_status, retry_card, scope_hint, counts]
+  # roles：登入者持有的角色，多個用 + 連接。url_tab：網址的 tab 參數，null 是沒有帶。
+  # summary：次標題。notice：有沒有 metadata 的提示。tabs：看得到的頁籤，用 / 連接。active_tab：選中的頁籤。
+  # query_status：頁面交給查詢的狀態，null 是不篩選；RETRYABLE 是前端的說法，送給後端時是 FAILED。
+  # retry_card：有沒有「可重跑批次」摘要卡。scope_hint：有沒有資料範圍的說明。counts：表格有沒有四個件數。
+  # UI007-PAGE-08（導頁）不在表格裡，由執行器裡一個固定的測試檢查。
+  rows:
+    - [HOSPITAL_MANAGER,              null,      本院抽選批次追蹤,       false, 全部批次/成功/失敗/可重跑, 全部批次, null,      true,  true,  true]
+    - [AUDITOR,                       null,      授權範圍批次查詢,       false, 全部批次/成功/失敗,        全部批次, null,      false, true,  true]
+    - [SYSTEM_ADMIN,                  null,      抽選批次 metadata 監控, true,  全部批次/失敗,             全部批次, null,      false, false, true]
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN, null,      本院抽選批次追蹤,       false, 全部批次/成功/失敗/可重跑, 全部批次, null,      true,  true,  true]
+    - [AUDITOR+SYSTEM_ADMIN,          null,      授權範圍批次查詢,       false, 全部批次/成功/失敗,        全部批次, null,      false, true,  true]
+    - [HOSPITAL_MANAGER+AUDITOR,      null,      本院抽選批次追蹤,       false, 全部批次/成功/失敗/可重跑, 全部批次, null,      true,  true,  true]
+    - [HOSPITAL_MANAGER,              COMPLETED, 本院抽選批次追蹤,       false, 全部批次/成功/失敗/可重跑, 成功,     COMPLETED, true,  true,  true]
+    - [HOSPITAL_MANAGER,              FAILED,    本院抽選批次追蹤,       false, 全部批次/成功/失敗/可重跑, 失敗,     FAILED,    true,  true,  true]
+    - [HOSPITAL_MANAGER,              RETRYABLE, 本院抽選批次追蹤,       false, 全部批次/成功/失敗/可重跑, 可重跑,   RETRYABLE, true,  true,  true]
+    - [SYSTEM_ADMIN,                  FAILED,    抽選批次 metadata 監控, true,  全部批次/失敗,             失敗,     FAILED,    false, false, true]
+    - [AUDITOR,                       RETRYABLE, 授權範圍批次查詢,       false, 全部批次/成功/失敗,        全部批次, null,      false, true,  true]
+    - [SYSTEM_ADMIN,                  COMPLETED, 抽選批次 metadata 監控, true,  全部批次/失敗,             全部批次, null,      false, false, true]
+    - [HOSPITAL_MANAGER,              BOGUS,     本院抽選批次追蹤,       false, 全部批次/成功/失敗/可重跑, 全部批次, null,      true,  true,  true]
