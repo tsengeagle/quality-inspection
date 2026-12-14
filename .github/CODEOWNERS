@@ -1,6 +1,8 @@
-# Law 的負責人（P6）。這些路徑的修改需要負責人核准才能合併。
-# 只有在 main 的保護規則勾選「Require review from Code Owners」之後才有強制力，
-# 設定步驟見 docs/harness/07-github-settings.md。
+# Law 的負責人（P6）。標明哪些路徑屬於律法與閘門，PR 頁面會顯示這些檔案的負責人。
+# 本檔沒有強制力：main 的 ruleset 沒有開「Require review from Code Owners」
+# （單人 repo，開了負責人自己的 PR 無法合併；2026-11-14 裁決，見 docs/harness/07-github-settings.md 第二節）。
+# 律法修改實際的擋法是 law-check：修法紀錄加上核准者的簽章（law/README.md）。
+# 本檔列的路徑比律法清冊 law/manifest.txt 少，律法的範圍以清冊為準。
 
 # 律法：裁決紀錄與規格
 /docs/01-requirements/decision-log.md   @tsengeagle

@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-codeowners-comment-frontend-prod-build",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:709372aabf5ed04ec688af61f23fc967642dd16f9edf6c7c01ded162093e129c",
+  "reviewed_commit": "c4b4edda83abe23284c92dc6a36e6168df0323e8",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEC1R6dHu+hTArpMfGI5yEMb2LtcR03qYFuXSJvMmm1a7e7MKLcAad5Y\nFN15LfQO5acYwuLnMDzcgTDbmXOSGoMLAQAAAoY=\n-----END SSH SIGNATURE-----\n"
+}
