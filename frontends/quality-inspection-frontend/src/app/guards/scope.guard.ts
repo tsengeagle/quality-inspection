@@ -38,11 +38,16 @@ export class ScopeGuard implements CanActivate, CanActivateChild {
           return false;
         }
 
+        // D-168 第 5 點：requiresHospitalScope 與 accessPage 並存時兩個都要成立（ROUTE-04）
+        if (requiresHospitalScope && !this.actorContextService.hasHospitalScope(context)) {
+          return false;
+        }
+
         if (accessPage) {
           return this.accessControlService.canAccess({ page: accessPage }, context);
         }
 
-        return this.actorContextService.hasHospitalScope(context);
+        return true;
       }),
       // 擋下時導到 forbidden 頁，不停在空白頁（UI-007 §9.4、UI-009 §8.4、UI-017 等頁面規格）
       map(allowed => (allowed ? true : this.router.createUrlTree(['/forbidden'])))

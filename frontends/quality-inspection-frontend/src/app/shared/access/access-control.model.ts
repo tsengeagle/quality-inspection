@@ -42,18 +42,17 @@ export interface AccessProfile {
 export interface AccessPagePolicy extends Omit<AccessCheck, 'page'> {}
 
 export const ACCESS_PAGE_POLICIES: Record<AccessPage, AccessPagePolicy> = {
+  // D-168 第 7 點：不要求 FULL 投影。同時持有 SYSTEM_ADMIN 的管理者也進得了（後端只檢查持有 HOSPITAL_MANAGER）
   UI_006_SAMPLING_EXECUTE: {
     anyPermissions: ['EXECUTE_SAMPLING'],
-    requiredScopes: ['HOSPITAL'],
-    projectionType: 'FULL'
+    requiredScopes: ['HOSPITAL']
   },
   UI_007_BATCH_LIST: {
     anyPermissions: ['VIEW_SAMPLING_BATCH_LIST']
   },
   UI_011_CASE_ASSIGNMENT: {
     anyPermissions: ['VIEW_CASE_ASSIGNMENT_PAGE'],
-    requiredScopes: ['HOSPITAL'],
-    projectionType: 'FULL'
+    requiredScopes: ['HOSPITAL']
   }
 };
 
