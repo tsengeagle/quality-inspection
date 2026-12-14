@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d169-batch-row-actions-rules",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:3156093d13dfe8117bd0d6468fcf96641620d73cc2b705b8f380630905506b2d",
+  "reviewed_commit": "49729e414928a8a67d34a06f6f408718b9c7da8c",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAqFzSNVM/y3SyEQJdjruRTS2O/7R2msASYNV/KaOlu1NxnF1/G7P7O\np1xfOOQKM8wrTQltvsOQGSUAbuf5UPwIAQAAAsc=\n-----END SSH SIGNATURE-----\n"
+}
