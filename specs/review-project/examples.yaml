@@ -1124,6 +1124,28 @@ examples:
       input: { projectId: "${p}" }
     then: { result: REJECTED, code: PROJECT_VERSION_NOT_PUBLISHABLE }
 
+  # D-162：列表的每一筆與專案詳情相同（RP-LST-03）。用綁定過評分表的專案，scoreSheetVersionRef 才不是 null。
+  - name: list_items_match_the_project_detail
+    basis: [RP-LST-03]
+    needs: [CreateScoreSheetDraft, UpdateScoreSheetDraft, PublishScoreSheetVersion]
+    given: [{ use: bound_project }]
+    when: { run: ListReviewProjects, as: manager_h1 }
+    then:
+      result: SUCCESS
+      output:
+        "items[projectId=${p}]":
+          { name: 門診品質審查, description: "2026 年度", status: DRAFT, medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5,
+            initialReviewWeight: "0.5", rereviewWeight: "0.5", versionNo: 1, versionPublished: false, scoreSheetVersionRef: "${sv}" }
+    observe:
+      - run: GetReviewProjectDetail
+        as: manager_h1
+        input: { projectId: "${p}" }
+        expect:
+          result: SUCCESS
+          output:
+            { name: 門診品質審查, description: "2026 年度", status: DRAFT, medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5,
+              initialReviewWeight: "0.5", rereviewWeight: "0.5", versionNo: 1, versionPublished: false, scoreSheetVersionRef: "${sv}" }
+
 not_covered:
   - kind: unreachable
     rules: [RP-BND-03]

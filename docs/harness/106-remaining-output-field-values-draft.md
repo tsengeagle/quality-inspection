@@ -111,6 +111,7 @@ D-161 的作法：規則寫在決定時間的命令上，查詢的範例補斷�
 | 批 | 內容 | 修法紀錄 | 個數（剩下） |
 |---|---|---|---|
 | 1 | 甲（已有規則，不用裁決） | `law/amendments/2026-12-14-output-field-values-batch-a.json` | 9（81 → 72） |
+| 2 | 乙、丙、己、庚（D-162） | `law/amendments/2026-12-14-d162-output-field-values-batch-b.json` | 47（72 → 25） |
 
 第 1 批實測（2026-12-14，`main` = `f5d8cbe2`）：
 
@@ -120,3 +121,12 @@ D-161 的作法：規則寫在決定時間的命令上，查詢的範例補斷�
 - 專案詳情：`scoreSheetVersionRef` 等於綁定時輸入的 `scoreSheetVersionId`（RP-BND-S1）。
 
 弄壞實驗：改壞 4 處程式（分派頁找不到時的名稱與指派時間、修訂歷程的 `supersededBySubmissionId`、稽核軌跡的 `hospitalId`、專案摘要的 `scoreSheetVersionRef`），新斷言的 6 個範例全部變紅，沒有其他範例變紅；程式已還原。
+
+第 2 批實測（2026-12-14，`main` = `05c1ad18`）：見 D-162 的 Relationship / Evidence。與第一節的分類不同的地方：
+
+- 庚類的 `derivedScore` 已有規則（RC-INV-08，題目分數），改列甲類，只補 RC-SBV-04 引用。
+- W-2 不必實測：專案發布後不能修改（RP-UPD-01），批次只對已發布的專案執行，執行後不會改名。
+- W-3 實測：改派後 `assignedAt` 是改派的時間（最後一次）。
+- 草稿沒有列到、實測才發現的兩件事寫進 D-162：案件的 `scoreSheetVersionRef` 在開始初審前是 null（RC-STI-S7）；`projectVersionId` 是「專案 id-v版本號」（SB-EXE-S13）。
+
+弄壞實驗：改壞 15 處程式（改派初審與複審的指派時間、取消與兩種結案的時間、初審提交的 createdAt、projectVersionId 的形式、評分表列表的 itemCount、候選人的 role、作答的 derivedScore、分派頁的 sourceCaseKey 與 rereviewerDueAt、批次列表的 projectName、修訂歷程的 caseId、專案摘要的 description），新斷言的範例都變紅；另外變紅的是共用同一個摘要類別的詳情範例（評分表 7 個、專案 4 個）。程式已還原。
