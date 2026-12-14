@@ -6604,3 +6604,40 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/usecases.yaml`（RC-DTC-04、RC-DTV-07、RC-ACX-07；`owner` 欄位的註記）、`specs/review-case/examples.yaml`（修改 8 個範例）
 - `specs/sampling-batch/usecases.yaml`（SB-EXE-S11）、`specs/sampling-batch/examples.yaml`（修改 3 個範例）
 - 草稿 `docs/harness/105-unruled-output-field-values-draft.md`；`docs/harness/25-topic-backlog.md`（第 28 題）
+
+## D-162 — 其餘輸出欄位的值：分批的作法，以及第 2 批（照抄別處的值、時間、分派候選人、作答分數）的 47 個
+
+### Status
+
+`accepted`（2026-12-14，負責人對 `docs/harness/106-remaining-output-field-values-draft.md` 第二節 W-1～W-7：「同意建議，可以開始」）
+
+### Decision
+
+1. **分批（W-1）**：草稿 106 的七類依序補，一批一張修法 PR：甲（已有規則，第 1 批，PR #420）→ 乙、丙、己、庚（本批）→ 丁（另寫草稿 107）→ 戊。
+2. **專案名稱（W-2 選 A）**：批次列表、執行頁、分派頁、案件詳情的 `projectName` 是專案的名稱。專案發布後不能修改（RP-UPD-01），批次只能對 `ACTIVE`（已發布）的專案執行，所以「執行後改名」不會發生，現在的名稱就是執行時的名稱；不必另外記下。
+3. **最後一次指派的時間（W-3，實測後）**：改派之後，案件詳情的 `assignedAt` 與分派頁的 `currentReviewer.assignedAt` 是改派的時間，不是第一次指派的（RC-RAS-S4）；複審醫師相同（RC-RRR-S5）。期限也是最後一次輸入的（RC-ACX-08）。
+4. **照抄別處的值寫成「與 X 相同」（W-4 選 A）**：專案列表的每一筆與專案詳情相同（RP-LST-03）；評分表列表的 `status`、`versionNo` 與評分表詳情相同（SS-LST-03）；分派頁的案件來源與案件詳情相同（RC-ACX-08）；批次列表的專案版本與詳情的規則快照相同（SB-LST-06）；報表的 `closedAt` 與案件詳情相同（RC-RPT-16）。值本身的規則寫在決定它的地方：案件的專案、批次、病歷代碼在執行抽選時記下（SB-EXE-S12）。
+5. **時間寫在決定它的命令上（比照 D-161）**：提交的 `createdAt`（RC-STI-S7、RC-STR-S6）、複審醫師的 `assignedAt` 與 `rereviewerDueAt`（RC-ARR-S4）、`closedAt`（RC-CLR-S5、RC-CWR-S4）、`cancelledAt`（RC-CAN-S4）；查詢的規則引用它們（RC-DTV-08、RC-SBV-04）。
+6. **案件的評分表版本**：還沒開始初審是 null；開始初審時記下專案綁定的評分表版本（RC-STI-S7，與 RS-INV-05 一致）。
+7. **專案版本的識別碼（SB-EXE-S13）**：專案版本沒有自己的識別碼；規則快照與批次列表的 `projectVersionId` 是專案 id 加上「-v」與版本號。照程式現況寫成規則，讓它的形式看得見；改成真正的識別碼要另外立題。
+8. **分派候選人（RC-ACD-06）**：`displayName`、`displayLabel`、`role` 是人員目錄回傳的值。
+9. **作答的 `derivedScore`（庚）**：RC-INV-08 已經寫了題目分數怎麼算，移到甲類，只補 RC-SBV-04 引用它。
+10. **丁、戊與最後一步（W-5～W-7）**：丁類（作業頁脈絡的提交參照與分數、最新提交）照程式現況立規則，另寫草稿 107，逐一實測並對照 UI-012、UI-013；戊類稽核紀錄的 `id` 登記為不要求斷言，要放寬 D-160 第 3 點，戊類那一批一起修法；全部補完後把 `spec-profile.yaml` 的 `output_values` 改成 `required`。
+11. **不用改程式**：補的斷言都與程式相符。
+
+### Relationship / Evidence
+
+- **起因**：D-160 第 1、4 點；未立題事項第 27 項；草稿 106。
+- **實測**（2026-12-14，`main` = `05c1ad18`，Windows、JDK 17）：暫時加範例讀出實際值，每一步之間推進時鐘。改派初審醫師（10:00 指派、11:00 改派）後 `assignedAt` 是 11:00；複審醫師相同；結案、取消的時間各是那一刻，取消的案件 `closedAt` 是 null、報表的 `closedAt` 也是 null；提交的 `createdAt` 是開始的時間、`submittedAt` 是送出的時間；開始初審之前案件的 `scoreSheetVersionRef` 是 null；`projectVersionId` 是 `<projectId>-v1`；評分表列表兩個章節三個題目得到 2、3；候選人的三個欄位就是人員目錄回傳的值。
+- **對照權威文件（D-128）**：api-spec §10.3 的分派頁範例（`currentReviewer.assignedAt`、`reviewerDueAt`、`rereviewerDueAt`，沒有複審醫師時是 null）一致；§8.5 評分表列表有 `sectionCount`、`itemCount`，範例的版本欄位叫 `version`，程式與規格的輸出表是 `versionNo`，以規格為準、不改；§3.4 只列出 `projectVersionId` 這個名稱，沒有寫形式；`domain-model.md` §5.4 只寫案件保存 `scoreSheetVersionRef`。需求書與頁面規格沒有寫改派後顯示哪一個指派時間。
+- **是不是漏網**：沒有找到缺陷，不記漏網。
+- **與既有裁決的關係**：D-160（輸出欄位要有值的斷言）；D-161（時間寫在命令上的作法）；D-082（改派）；D-085（計分與評分表版本）；D-153（人員目錄）；RP-UPD-01（發布後不能修改）。
+- **守不到的**：分派頁目前醫師的名稱在人員目錄**找得到**時的值：範例設定不了 `findByUserId`（`model.yaml` 刻意只宣告 `findCandidates`，宣告之後每個讀分派頁的範例都要設定回傳值），由 `GetCaseAssignmentContextUseCaseTest` 驗證。重開後沿用草稿時 `createdAt` 不變，沒有範例。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（RC-STI-S7、RC-STR-S6、RC-ARR-S4、RC-RAS-S4、RC-RRR-S5、RC-CLR-S5、RC-CWR-S4、RC-CAN-S4、RC-DTV-08、RC-SBV-04、RC-ACX-08、RC-ACD-06、RC-RVH-08、RC-RPT-16）、`specs/review-case/examples.yaml`（新增 9 個範例，修改 2 個）
+- `specs/sampling-batch/usecases.yaml`（SB-EXE-S12、SB-EXE-S13、SB-CTX-06、SB-LST-06）、`specs/sampling-batch/examples.yaml`（修改 4 個範例）
+- `specs/review-project/usecases.yaml`（RP-LST-03）、`specs/review-project/examples.yaml`（新增 1 個範例）
+- `specs/score-sheet/usecases.yaml`（SS-LST-03）、`specs/score-sheet/examples.yaml`（新增 1 個範例）
+- 草稿 `docs/harness/106-remaining-output-field-values-draft.md`（第四節）

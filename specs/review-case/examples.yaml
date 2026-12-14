@@ -2442,7 +2442,7 @@ examples:
   # ---------- 修正（D-083） ----------
 
   - name: revises_a_submitted_initial_review
-    basis: [RC-RVI-S1, RC-RVI-S2, RC-RVI-S3, RS-T-05, RS-INV-01, RS-INV-02, RS-INV-03, RS-INV-04]
+    basis: [RC-RVI-S1, RC-RVI-S2, RC-RVI-S3, RS-T-05, RS-INV-01, RS-INV-02, RS-INV-03, RS-INV-04, RC-RVH-08]
     given: [{ use: low_score_completed_case }]
     when: { run: ReviseInitialReview, as: reviewer_h1, input: { caseId: "${c}", submissionId: "${s1}", answers: [{ itemId: I1, answerValue: "3" }], comment: "修正初審" }, save: { s2: newSubmissionId } }
     then:
@@ -2457,6 +2457,7 @@ examples:
         expect:
           result: SUCCESS
           output:
+            caseId: "${c}"
             "entries[submissionId=${s1}]": { status: SUPERSEDED, revisionNo: 1, totalScore: "5", supersededBySubmissionId: "${s2}" }
             "entries[revisionNo=2]": { status: SUBMITTED, totalScore: "3", comment: "修正初審", supersededBySubmissionId: null }
 
@@ -3744,10 +3745,16 @@ examples:
 
   # D-147：權重的四位小數要進到計分（漏網 E-14）。資料表只有兩位小數時，權重讀回 0.12，得 1.20。
   - name: a_four_decimal_weight_is_used_when_scoring
-    basis: [RC-INV-08, SS-INV-07]
+    basis: [RC-INV-08, SS-INV-07, RC-SBV-04]
     given: [{ use: four_decimal_weight_case }]
     when: { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "10" }] } }
     then: { result: SUCCESS, output: { totalScore: "1.23" } }
+    observe:
+      # D-162：作答的 derivedScore 是那一題的分數（10 × 0.1234 = 1.234，四捨五入到 1.23）
+      - run: GetSubmissionDetail
+        as: reviewer_h1
+        input: { submissionId: "${s1}" }
+        expect: { result: SUCCESS, output: { "answers[itemId=I1]": { derivedScore: "1.23" } } }
 
   # D-155：BOOLEAN 題目的計分與作答檢查。原本列在 not_covered（範例的評分表沒有 BOOLEAN 題目）。
   - name: a_true_boolean_answer_scores_the_weighted_full_score
@@ -5580,6 +5587,178 @@ examples:
     then:
       result: SUCCESS
       output: { page: 1, size: 2, totalElements: 3, totalPages: 2, content: [{}] }
+
+  # ---------- 輸出欄位的值（D-162，草稿 106 第 2 批）----------
+  # 每一步之間推進時鐘，時間欄位才分得出是哪一個動作的時間。
+
+  - name: case_detail_shows_the_source_and_the_last_initial_assignment
+    basis: [RC-DTV-08, RC-RAS-S4, RC-ACX-08, SB-EXE-S12]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - advance: PT1H
+      - { run: AssignReviewCase, as: manager_h1, input: { caseId: "${c}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" } }
+      - advance: PT1H
+      - { run: ReassignReviewCase, as: manager_h1, input: { caseId: "${c}", reviewerId: u-r2, dueAt: "2026-11-28T23:59:59Z" } }
+    when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        projectId: "${p}"
+        batchId: "${b}"
+        medicalRecordType: OUTPATIENT
+        sourceCaseKey: MR-001
+        # 還沒開始初審（RC-STI-S7）
+        scoreSheetVersionRef: null
+        # 改派的時間，不是第一次指派的 10:00
+        assignedAt: "2026-11-19T11:00:00Z"
+        closedAt: null
+        cancelledAt: null
+    observe:
+      - run: GetCaseAssignmentContext
+        as: manager_h1
+        input: { caseId: "${c}" }
+        expect:
+          result: SUCCESS
+          output:
+            projectId: "${p}"
+            batchId: "${b}"
+            hospitalId: H-01
+            medicalRecordType: OUTPATIENT
+            sourceCaseKey: MR-001
+            projectName: 門診品質審查
+            reviewerDueAt: "2026-11-28T23:59:59Z"
+            rereviewerDueAt: null
+            "currentReviewer.assignedAt": "2026-11-19T11:00:00Z"
+      - run: GetReviewCaseDetail
+        as: admin
+        input: { caseId: "${c}" }
+        expect: { result: SUCCESS, output: { projectName: 門診品質審查 } }
+
+  - name: assignment_context_shows_the_last_rereviewer_assignment
+    basis: [RC-ACX-08, RC-ARR-S4, RC-RRR-S5]
+    given:
+      - use: case_in_PENDING_REREVIEW
+      - advance: PT1H
+      - { run: AssignRereviewer, as: manager_h1, input: { caseId: "${c}", rereviewerId: u-rr1, dueAt: "2026-12-03T23:59:59Z" } }
+      - advance: PT1H
+      - { run: ReassignRereviewer, as: manager_h1, input: { caseId: "${c}", rereviewerId: u-rr2, dueAt: "2026-12-05T23:59:59Z" } }
+    when: { run: GetCaseAssignmentContext, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output:
+        reviewerDueAt: "2026-11-26T23:59:59Z"
+        rereviewerDueAt: "2026-12-05T23:59:59Z"
+        "currentReviewer.assignedAt": "2026-11-19T09:00:00Z"
+        "currentRereviewer.assignedAt": "2026-11-19T11:00:00Z"
+
+  - name: assignment_context_shows_the_rereviewer_assignment
+    basis: [RC-ACX-08, RC-ARR-S4]
+    given:
+      - use: case_in_PENDING_REREVIEW
+      - advance: PT1H
+      - { run: AssignRereviewer, as: manager_h1, input: { caseId: "${c}", rereviewerId: u-rr1, dueAt: "2026-12-03T23:59:59Z" } }
+    when: { run: GetCaseAssignmentContext, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { rereviewerDueAt: "2026-12-03T23:59:59Z", "currentRereviewer.assignedAt": "2026-11-19T10:00:00Z" }
+
+  - name: case_detail_shows_when_the_case_was_closed
+    basis: [RC-DTV-08, RC-CLR-S5, RC-RPT-16]
+    given:
+      - use: rereview_submitted
+      - advance: PT2H
+      - { run: CloseRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}" } }
+    when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { closedAt: "2026-11-19T11:00:00Z", cancelledAt: null }
+    observe:
+      - run: ExportReport
+        as: manager_h1
+        input: { reportType: REVIEW_COMPLETION, from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" }
+        expect: { result: SUCCESS, output: { "rows[caseId=${c}]": { closedAt: "2026-11-19T11:00:00Z" } } }
+
+  - name: case_detail_shows_when_the_case_was_closed_without_rereview
+    basis: [RC-DTV-08, RC-CWR-S4]
+    given:
+      - use: low_score_fixed_case
+      - advance: PT1H
+      - { run: CloseWithoutRereview, as: manager_h1, input: { caseId: "${c}" } }
+    when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { closedAt: "2026-11-19T10:00:00Z", cancelledAt: null }
+
+  - name: case_detail_shows_when_the_case_was_cancelled
+    basis: [RC-DTV-08, RC-CAN-S4, RC-RPT-16]
+    given:
+      - use: case_in_PENDING_INITIAL_REVIEW
+      - advance: PT3H
+      - { run: CancelReviewCase, as: manager_h1, input: { caseId: "${c}", reason: "病歷資料有誤" } }
+    when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
+    then:
+      result: SUCCESS
+      output: { closedAt: null, cancelledAt: "2026-11-19T12:00:00Z" }
+    observe:
+      - run: ExportReport
+        as: manager_h1
+        input: { reportType: REVIEW_COMPLETION, from: "2026-11-19T00:00:00Z", to: "2026-11-20T00:00:00Z" }
+        expect: { result: SUCCESS, output: { "rows[caseId=${c}]": { closedAt: null } } }
+
+  - name: initial_submission_shows_when_it_was_created_and_submitted
+    basis: [RC-SBV-04, RC-STI-S7, RC-SUB-S2, RC-DTV-08, RC-INV-08]
+    given:
+      - use: case_in_PENDING_INITIAL_REVIEW
+      - advance: PT1H
+      - { run: StartInitialReview, as: reviewer_h1, input: { caseId: "${c}" }, save: { s1: submissionId } }
+      - advance: PT1H
+      - { run: SaveInitialReviewDraft, as: reviewer_h1, input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "20" }], comment: "初審評語" } }
+      - advance: PT1H
+      - { run: SubmitInitialReview, as: reviewer_h1, input: { caseId: "${c}" } }
+    when: { run: GetSubmissionDetail, as: reviewer_h1, input: { submissionId: "${s1}" } }
+    then:
+      result: SUCCESS
+      output: { createdAt: "2026-11-19T10:00:00Z", submittedAt: "2026-11-19T12:00:00Z", "answers[itemId=I1]": { derivedScore: "20" } }
+    observe:
+      - run: GetReviewCaseDetail
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+        expect:
+          result: SUCCESS
+          output:
+            scoreSheetVersionRef: "${sv}"
+            "submissions[submissionId=${s1}]": { submittedAt: "2026-11-19T12:00:00Z" }
+            "initialReviewContext.basedOnVersion.submittedAt": "2026-11-19T12:00:00Z"
+
+  - name: rereview_submission_shows_when_it_was_created_and_submitted
+    basis: [RC-SBV-04, RC-STR-S6, RC-SRR-S2, RC-DTV-08]
+    given:
+      - use: rereviewer_assigned
+      - advance: PT1H
+      - { run: StartRereview, as: rereviewer_h1, input: { caseId: "${c}" }, save: { s2: submissionId } }
+      - { run: SaveRereviewDraft, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}", answers: [{ itemId: I1, answerValue: "20" }], comment: "複審評語" } }
+      - advance: PT1H
+      - { run: SubmitRereview, as: rereviewer_h1, input: { caseId: "${c}", submissionId: "${s2}" } }
+    when: { run: GetSubmissionDetail, as: rereviewer_h1, input: { submissionId: "${s2}" } }
+    then:
+      result: SUCCESS
+      output: { createdAt: "2026-11-19T10:00:00Z", submittedAt: "2026-11-19T11:00:00Z" }
+    observe:
+      - run: GetReviewCaseDetail
+        as: rereviewer_h1
+        input: { caseId: "${c}" }
+        expect: { result: SUCCESS, output: { "rereviewContext.basedOnVersion.submittedAt": "2026-11-19T11:00:00Z" } }
+
+  - name: candidates_carry_the_directory_entry
+    basis: [RC-ACD-06]
+    given:
+      - use: case_in_SELECTED_PENDING_ASSIGNMENT
+      - port: AssignmentCandidateDirectory.findCandidates
+        returns: [{ userId: u-r2, displayName: 第二位初審醫師, displayLabel: "u-r2 | 第二位初審醫師", role: REVIEWER, active: true }]
+    when: { run: ListCaseAssignmentCandidates, as: manager_h1, input: { caseId: "${c}", role: REVIEWER } }
+    then:
+      result: SUCCESS
+      output: { "candidates[userId=u-r2]": { displayName: 第二位初審醫師, displayLabel: "u-r2 | 第二位初審醫師", role: REVIEWER } }
 
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明

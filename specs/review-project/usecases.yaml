@@ -367,6 +367,12 @@ usecases:
         text: 有輸入 hospitalId 時只列出該院區的專案；沒有輸入時列出全部
         status: decided
         source: [{ decision: D-047 }, { decision: D-062 }]
+      - id: RP-LST-03
+        when: 任何一筆
+        text: 每個欄位與同一個專案的 GetReviewProjectDetail 相同
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-162 }]
     output:
       status: decided
       source: [{ decision: D-062 }]

@@ -132,6 +132,8 @@ usecases:
         - { id: SB-EXE-S9, text: 批次的 executionMode = MANUAL，沒有 retryOfBatchId；規則快照記下專案目前版本的版本號與專案綁定的評分表版本, status: decided, source: [{ decision: D-011 }, { decision: D-086 }] }
         - { id: SB-EXE-S10, text: "稽核 detail：STARTED 是 {\"projectId\":…,\"executionMode\":…}；CANDIDATES_PREPARED 是 {\"populationCount\":…,\"eligibleCount\":…,\"excludedCount\":…}；CASES_SELECTED 是 {\"selectedCount\":…}；COMPLETED 是 {\"projectId\":…,\"selectedCount\":…,\"populationCount\":…,\"eligibleCount\":…,\"excludedCount\":…}", status: decided, source: [{ decision: D-145 }, { decision: D-068 }] }
         - { id: SB-EXE-S11, text: 批次的 startedAt 是執行抽選那一刻的時間；整個執行在一個交易裡完成，finishedAt 與 startedAt 相同（之後有非同步的執行再改，題目清單第 1 題）, status: decided, source: [{ doc: "docs/01-requirements/0_品質審查系統規格草案.md", section: "§9.4（執行時間）" }, { decision: D-161 }, { decision: D-121 }] }
+        - { id: SB-EXE-S12, text: 每個案件的 projectId 是執行的專案，batchId 是這個批次，sourceCaseKey 取自那一筆（院區與病歷類型見 SB-EXE-S2）, status: decided, source: [{ decision: D-162 }] }
+        - { id: SB-EXE-S13, text: 規則快照的 projectVersionId 是專案 id 加上「-v」與版本號（例如專案 P-1 的第 1 版是 P-1-v1）：專案版本沒有自己的識別碼, status: decided, source: [{ decision: D-162 }, { doc: docs/03-contracts/api-spec.md, section: "§3.4" }] }
       emits:
         - { event: SamplingBatchStarted,       status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§5.1" }] }
         - { event: SamplingCandidatesPrepared, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§5.2" }] }
@@ -227,6 +229,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-136 }, { decision: D-046 }, { decision: D-019 }]
+      - id: SB-CTX-06
+        when: 任何時候
+        text: projectName 是專案的名稱；versionNo 是專案目前版本的版本號
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-162 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§9.1" }, { decision: D-086 }]
@@ -292,6 +300,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-086 }, { decision: D-132 }]
+      - id: SB-LST-06
+        when: 任何一筆
+        text: projectName 是專案的名稱（專案發布後不能改名，RP-UPD-01）；projectVersionId、projectVersionNumber 與同一個批次詳情的規則快照相同（SB-EXE-S9、SB-EXE-S13）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-162 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§9.5" }, { decision: D-086 }, { decision: D-132 }]

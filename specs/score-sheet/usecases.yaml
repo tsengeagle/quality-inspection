@@ -381,6 +381,12 @@ usecases:
         text: 有輸入 hospitalId 時只列出該院區的評分表；沒有輸入時列出全部
         status: decided
         source: [{ decision: D-047 }]
+      - id: SS-LST-03
+        when: 任何一筆
+        text: status、versionNo 與同一個評分表的 GetScoreSheetDetail 相同；sectionCount 是章節數，itemCount 是所有章節的題目總數
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-162 }, { doc: docs/03-contracts/api-spec.md, section: "§8.5" }]
     output:
       status: decided
       source: [{ decision: D-050 }]
