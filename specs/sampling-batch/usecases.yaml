@@ -131,6 +131,7 @@ usecases:
         - { id: SB-EXE-S8, text: excludedCount = 0，eligibleCount、selectedCount 都等於 populationCount（母體回傳的筆數）, status: decided, source: [{ decision: D-086 }] }
         - { id: SB-EXE-S9, text: 批次的 executionMode = MANUAL，沒有 retryOfBatchId；規則快照記下專案目前版本的版本號與專案綁定的評分表版本, status: decided, source: [{ decision: D-011 }, { decision: D-086 }] }
         - { id: SB-EXE-S10, text: "稽核 detail：STARTED 是 {\"projectId\":…,\"executionMode\":…}；CANDIDATES_PREPARED 是 {\"populationCount\":…,\"eligibleCount\":…,\"excludedCount\":…}；CASES_SELECTED 是 {\"selectedCount\":…}；COMPLETED 是 {\"projectId\":…,\"selectedCount\":…,\"populationCount\":…,\"eligibleCount\":…,\"excludedCount\":…}", status: decided, source: [{ decision: D-145 }, { decision: D-068 }] }
+        - { id: SB-EXE-S11, text: 批次的 startedAt 是執行抽選那一刻的時間；整個執行在一個交易裡完成，finishedAt 與 startedAt 相同（之後有非同步的執行再改，題目清單第 1 題）, status: decided, source: [{ doc: "docs/01-requirements/0_品質審查系統規格草案.md", section: "§9.4（執行時間）" }, { decision: D-161 }, { decision: D-121 }] }
       emits:
         - { event: SamplingBatchStarted,       status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§5.1" }] }
         - { event: SamplingCandidatesPrepared, status: decided, source: [{ doc: docs/02-ddd/domain-events.md, section: "§5.2" }] }

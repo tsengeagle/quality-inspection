@@ -6573,3 +6573,34 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/usecases.yaml`、`specs/review-project/usecases.yaml`、`specs/sampling-batch/usecases.yaml`、`specs/score-sheet/usecases.yaml`
 - `specs/review-case/examples.yaml`（修改 4 個範例）、`specs/sampling-batch/examples.yaml`（修改 2 個範例）
 - 草稿 `docs/harness/104-output-field-value-assertions-draft.md`；`docs/harness/25-topic-backlog.md`（第 28 題、未立題事項第 27 項）
+
+## D-161 — 沒有規則說它的值的 9 個輸出欄位：`owner`、作業頁的 `blocked`、批次的開始與完成時間
+
+### Status
+
+`accepted`（2026-12-14，負責人對 `docs/harness/105-unruled-output-field-values-draft.md` 第三節 O-1、B-1、B-2、T-1～T-3：「同意建議」）
+
+### Decision
+
+1. **`owner`（O-1 選 A，RC-DTV-07）**：案件詳情的 `owner` 在操作者是本案**目前的**初審醫師（`reviewerId`）或目前的複審醫師（`rereviewerId`）時為 true，其他是 false（管理者、稽核都是 false）。不看案件狀態與投影：結案、取消後仍然是 true。這就是 UI-010 動作表的「僅本人」；前端用它決定案件詳情頁的模式。
+2. **作業頁脈絡的 `blocked`（B-1 選 A，RC-DTC-04）**：`initialReviewContext`、`rereviewContext` 的 `blocked` 為 true，若且唯若該頁的 `pageMode` 是 `READONLY_BLOCKED`（也就是 `blockedReason` 有值）。
+3. **分派作業頁的 `blocked`（B-2 選 A，RC-ACX-07）**：`GetCaseAssignmentContext` 的 `blocked` 用同一句規則。它的值原本就有範例斷言，只是沒有規則可指。
+4. **批次的 `startedAt`（T-1 選 A）與 `COMPLETED` 批次的 `finishedAt`（T-2 選 A），SB-EXE-S11**：`startedAt` 是執行抽選那一刻的時間；整個執行在一個交易裡完成，`finishedAt` 與 `startedAt` 相同。之後有非同步的執行（題目清單第 1 題）再改。UI-007 範例資料裡兩個時間的差是示意，不改。
+5. **寫在哪（T-3）**：時間的規則寫在 `ExecuteSampling`，詳情、匯出、列表的範例各補斷言。進行中的批次 `finishedAt` 是 null（D-121，HTTP 測試觀察）、`FAILED` 的批次（D-086 第 1 點延後）維持原本的作法。
+6. **不用改程式**：補的斷言都與程式相符。
+
+### Relationship / Evidence
+
+- **起因**：D-160 第 4 點；題目清單第 28 題。
+- **實測**（2026-12-14，`main` = `21e84adf`，Windows、JDK 17）：暫時加 10 個範例讀出實際值（草稿 105 第一節）。`blocked` 與 `pageMode` 在 6 種情形都一致；`owner` 對初審醫師、複審醫師（含結案後）是 true，管理者、稽核是 false；批次的兩個時間都是執行的那一刻（`2026-11-19T09:00:00Z`，推進一小時後的那一個是 `10:00:00Z`）。
+- **更正草稿 105**：草稿第五節說「同時具備 `HOSPITAL_MANAGER` 與 `REVIEWER` 的醫師以管理者身分讀」沒有實測；這個情形讀不到案件詳情（RC-DET-01，範例 `rejects_case_detail_for_a_manager_who_is_also_a_reviewer`），不存在。以 `AUDITOR` 登入的目前複審醫師也讀不到（RC-DET-03）。所以規則不寫「與角色無關」。
+- **對照權威文件（D-128）**：需求書 §9.4（只有「執行時間」）、`domain-model.md`、UI-010（僅本人）、UI-012、UI-013（blocked 模式）一致；UI-007 範例資料的時間差與程式不同，判為示意。
+- **是不是漏網**：沒有找到缺陷（斷言都與程式相符），不記漏網。
+- **與既有裁決的關係**：D-160（輸出欄位要有值的斷言）；D-088、D-148（`owner` 照程式登記、補進欄位表）；D-084（作業頁脈絡）；D-121（進行中的批次 `finishedAt` 是 null）；D-086（`FAILED` 延後）。
+- **守不到的**：`owner` 對「以前被指派過、現在不是」的醫師：只寫過草稿的讀不到案件詳情，提交過、之後改派的情形沒有範例。`FAILED` 批次的時間（沒有行為會產生）。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（RC-DTC-04、RC-DTV-07、RC-ACX-07；`owner` 欄位的註記）、`specs/review-case/examples.yaml`（修改 8 個範例）
+- `specs/sampling-batch/usecases.yaml`（SB-EXE-S11）、`specs/sampling-batch/examples.yaml`（修改 3 個範例）
+- 草稿 `docs/harness/105-unruled-output-field-values-draft.md`；`docs/harness/25-topic-backlog.md`（第 28 題）

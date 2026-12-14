@@ -2893,7 +2893,7 @@ examples:
   # ---------- 讀取：案件詳情（D-084） ----------
 
   - name: manager_reads_the_full_case_detail
-    basis: [RC-DTV-01]
+    basis: [RC-DTV-01, RC-DTV-07, RC-DTC-04]
     given: [{ use: rereview_submitted }]
     when: { run: GetReviewCaseDetail, as: manager_h1, input: { caseId: "${c}" } }
     then:
@@ -2906,6 +2906,10 @@ examples:
         "submissions[stage=INITIAL]": { submissionId: "${s1}", totalScore: "20" }
         "initialReviewContext.blockedReason": ROLE_DENIED
         "rereviewContext.blockedReason": ROLE_DENIED
+        # D-161：管理者不是本案的醫師；兩頁都唯讀
+        owner: false
+        "initialReviewContext.blocked": true
+        "rereviewContext.blocked": true
 
   - name: reviewer_sees_the_rereview_score_in_the_case_detail
     basis: [RC-DTV-02]
@@ -2918,13 +2922,16 @@ examples:
         "submissions[stage=REREVIEW]": { submissionId: "${s2}", totalScore: "20" }
 
   - name: rereviewer_reads_a_blind_case_detail
-    basis: [RC-DTV-03, RC-DTC-02]
+    basis: [RC-DTV-03, RC-DTC-02, RC-DTV-07, RC-DTC-04]
     given: [{ use: rereview_submitted }]
     when: { run: GetReviewCaseDetail, as: rereviewer_h1, input: { caseId: "${c}" } }
     then:
       result: SUCCESS
       output:
         reviewerId: u-r1
+        owner: true                          # D-161：目前的複審醫師
+        "rereviewContext.blocked": false
+        "initialReviewContext.blocked": true
         "submissions[stage=INITIAL]": { submissionId: "${s1}", revisionNo: 1, status: SUBMITTED }
         "rereviewContext.initialReviewerId": u-r1
         "rereviewContext.pageMode": REVISION
@@ -2932,12 +2939,14 @@ examples:
       absent: [initialReviewScore, finalScore, "submissions[stage=INITIAL].totalScore", "rereviewContext.initialTotalScore", "rereviewContext.finalScore"]
 
   - name: rereviewer_case_detail_is_read_only_after_close
-    basis: [RC-DTC-02]
+    basis: [RC-DTC-02, RC-DTV-07, RC-DTC-04]
     given: [{ use: case_in_CLOSED }]
     when: { run: GetReviewCaseDetail, as: rereviewer_h1, input: { caseId: "${c}" } }
     then:
       result: SUCCESS
       output:
+        owner: true                          # D-161：結案後仍然是 true
+        "rereviewContext.blocked": true
         "rereviewContext.pageMode": READONLY_BLOCKED
         "rereviewContext.blockedReason": CASE_ALREADY_CLOSED
         "rereviewContext.allowedActions": []
@@ -2955,12 +2964,15 @@ examples:
       absent: [initialReviewScore, finalScore, submissions, initialReviewContext, rereviewContext]
 
   - name: reviewer_case_detail_offers_revise_and_fix
-    basis: [RC-DTC-01, RC-DTC-03]
+    basis: [RC-DTC-01, RC-DTC-03, RC-DTV-07, RC-DTC-04]
     given: [{ use: case_in_INITIAL_REVIEW_COMPLETED }]
     when: { run: GetReviewCaseDetail, as: reviewer_h1, input: { caseId: "${c}" } }
     then:
       result: SUCCESS
       output:
+        owner: true                          # D-161：目前的初審醫師
+        "initialReviewContext.blocked": false
+        "rereviewContext.blocked": true
         "initialReviewContext.pageMode": REVISION
         "initialReviewContext.allowedActions": [REVISE_INITIAL_REVIEW, FIX_INITIAL_REVIEW]
         "rereviewContext.pageMode": READONLY_BLOCKED
@@ -3481,10 +3493,10 @@ examples:
   # ---------- 讀過完整初審就不得受派（D-055 第 5 點，D-084 第 7 點） ----------
 
   - name: rejects_assigning_a_rereviewer_who_read_the_case_detail
-    basis: [RC-ARR-04, RC-DTV-01]
+    basis: [RC-ARR-04, RC-DTV-01, RC-DTV-07]
     given: [{ use: case_in_PENDING_REREVIEW }]
     when: { run: GetReviewCaseDetail, as: rr1_as_auditor_h1, input: { caseId: "${c}" } }
-    then: { result: SUCCESS, output: { projectionType: FULL } }
+    then: { result: SUCCESS, output: { projectionType: FULL, owner: false } }   # D-161：稽核不是本案的醫師
     observe:
       - run: AssignRereviewer
         as: manager_h1
@@ -3523,7 +3535,7 @@ examples:
   # ---------- 讀取：分派頁（D-084） ----------
 
   - name: assignment_context_of_a_selected_case
-    basis: [RC-ACX-01, RC-ACX-06]
+    basis: [RC-ACX-01, RC-ACX-06, RC-ACX-07]
     given: [{ use: case_in_SELECTED_PENDING_ASSIGNMENT }]
     when: { run: GetCaseAssignmentContext, as: manager_h1, input: { caseId: "${c}" } }
     then:
@@ -3575,7 +3587,7 @@ examples:
 
   # D-084 第 5 點：退回的案件要先重開，分派頁唯讀。
   - name: assignment_context_of_a_returned_case_is_blocked
-    basis: [RC-ACX-04]
+    basis: [RC-ACX-04, RC-ACX-07]
     given: [{ use: case_in_RETURNED }]
     when: { run: GetCaseAssignmentContext, as: manager_h1, input: { caseId: "${c}" } }
     then:
@@ -3591,12 +3603,12 @@ examples:
       output: { pageMode: READONLY_BLOCKED, blockedReason: CASE_NOT_ASSIGNABLE_IN_CURRENT_STATUS, allowedActions: [] }
 
   - name: assignment_context_of_a_closed_case_is_blocked
-    basis: [RC-ACX-05]
+    basis: [RC-ACX-05, RC-ACX-07]
     given: [{ use: case_in_CLOSED }]
     when: { run: GetCaseAssignmentContext, as: manager_h1, input: { caseId: "${c}" } }
     then:
       result: SUCCESS
-      output: { pageMode: READONLY_BLOCKED, blockedReason: CASE_ALREADY_CLOSED, allowedActions: [] }
+      output: { pageMode: READONLY_BLOCKED, blocked: true, blockedReason: CASE_ALREADY_CLOSED, allowedActions: [] }
 
   - name: assignment_context_of_a_cancelled_case_is_blocked
     basis: [RC-ACX-05]
