@@ -486,7 +486,7 @@ test.describe('Wave 5 command-flow limited wiring smoke', () => {
         requestBody = body;
       }
     });
-    await page.goto('/cases/CASE-012/initial-review');
+    await page.goto('/cases/CASE-012/initial-review?standaloneActor=REVIEWER');
 
     await expect(page.locator('.initial-review-title')).toHaveText('初審作業頁');
     await expect(page.locator('.mode-indicator-strip__label')).toHaveText('REVISION');
@@ -511,7 +511,7 @@ test.describe('Wave 5 command-flow limited wiring smoke', () => {
 
   test('disables initial-review revise CTA when backend allowedActions removes the path', async ({ page }) => {
     await mockInitialReviewCase(page, { caseId: 'CASE-012-DISABLED', allowedActions: [] });
-    await page.goto('/cases/CASE-012-DISABLED/initial-review');
+    await page.goto('/cases/CASE-012-DISABLED/initial-review?standaloneActor=REVIEWER');
 
     await expect(page.locator('.mode-indicator-strip__label')).toHaveText('REVISION');
     await expect(page.getByRole('button', { name: '提交初審修正' })).toBeDisabled();
@@ -524,7 +524,7 @@ test.describe('Wave 5 command-flow limited wiring smoke', () => {
         requestBody = body;
       }
     });
-    await page.goto('/cases/CASE-013/rereview');
+    await page.goto('/cases/CASE-013/rereview?standaloneActor=REREVIEWER');
 
     await expect(page.locator('.rereview-title')).toHaveText('複審作業頁');
     await expect(page.locator('.mode-indicator-strip__label')).toHaveText('REVISION');
