@@ -6910,6 +6910,9 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **與既有裁決的關係**：D-141（第 3 點在這一頁被修訂）、D-151、D-168（第 7 點）、D-169（第 7、8 點）、D-123（批次的筆數不是案件的內容）。
 - **守不到的**：執行器裡的 `SamplingService` 是假的；後端對同時持有 `HOSPITAL_MANAGER` 與 `SYSTEM_ADMIN` 的人回哪些院區的批次沒有查；重跑的確認視窗與後端呼叫；第 8 點的缺陷在立題之前沒有範例守著；`ROLE_PERMISSION_MAP` 仍是暫准。
 
+- **建構 PR**（2026-12-14，#440）：執行器 `sampling-batch-list-page.ui-rules.spec.ts` 逐列執行 13 列，畫整頁；另有一個固定的測試檢查「查看案件」導到 `/cases?batchId=`。頁面、頁籤、篩選列加 `data-testid`。程式修改：`access-control.model.ts`（`SYSTEM_ADMIN` 取得 `VIEW_SAMPLING_BATCH_METRICS`）、頁面元件（metadata 視角的算法、網址的 `tab`）、頁面樣板（提示的字）、`batch-table`（沒有權限時的字）。件數欄的判斷留在 `batch-table`，看 `VIEW_SAMPLING_BATCH_METRICS`。執行器對上未修改的行為是 7 條紅，與修法 PR 預告的 7 列相同；修改後前端單元測試 608 個通過、Playwright 22 個通過。弄壞實驗六個都變紅：metadata 視角改回舊算法（第 4、5 列）、網址的 `tab` 不檢查（第 11～13 列）、拿掉 `SYSTEM_ADMIN` 的件數權限（第 3、10、12 列）、「查看案件」的查詢參數改名（導頁那一條）、頁面沒有把 metadata 視角交給篩選列（第 3、10、12 列）、「可重跑批次」摘要卡給所有人。
+- **修法 PR 2**（2026-12-14，#440 之後）：三個元件列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/batch-list-page/`）；執行器列為閘門。
+
 ### Mapping
 
 - 本修法：`specs-ui/batch-list-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md`（§5.2、§5.4）；草稿 `docs/harness/113-batch-list-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 29～33 項）

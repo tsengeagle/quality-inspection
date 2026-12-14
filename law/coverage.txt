@@ -32,6 +32,9 @@
 @problem-side frontends/quality-inspection-frontend/src/app/core/actor-context/actor-context.service.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/components/case-row-action-set/case-row-action-set.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-row-actions/batch-row-actions.component.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/sampling-batch-list-page.component.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-table/batch-table.component.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-filter-bar/batch-filter-bar.component.ts
 
 # ---- 已立法 ----
 # 逐一列出檔案（D-127）：原本以整個目錄登記的六個範圍（domain/project、application/project、domain/scoresheet、
@@ -356,3 +359,6 @@ frontends/quality-inspection-frontend/src/app/core/actor-context/actor-role.reso
 frontends/quality-inspection-frontend/src/app/core/actor-context/actor-context.service.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
 frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/components/case-row-action-set/case-row-action-set.component.ts  legislated  specs-ui/case-list/
 frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-row-actions/batch-row-actions.component.ts  legislated  specs-ui/batch-list/
+frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/sampling-batch-list-page.component.ts  legislated  specs-ui/batch-list-page/
+frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-table/batch-table.component.ts  legislated  specs-ui/batch-list-page/
+frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-filter-bar/batch-filter-bar.component.ts  legislated  specs-ui/batch-list-page/

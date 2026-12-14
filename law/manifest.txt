@@ -111,6 +111,8 @@ frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/comp
 frontends/quality-inspection-frontend/src/app/guards/route-access.ui-rules.spec.ts   gate
 # 執行批次列表每一列按鈕範例的測試（D-169）：逐列執行 specs-ui/batch-list/；改弱它，這份規格的紅燈就會消失
 frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-row-actions/batch-row-actions.ui-rules.spec.ts   gate
+# 執行批次列表整頁範例的測試（D-170）：逐列執行 specs-ui/batch-list-page/，畫整頁；改弱它，這份規格的紅燈就會消失
+frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/sampling-batch-list-page.ui-rules.spec.ts   gate
 # specs-ui/ 產生的檔案（D-168 第 8 點）：內容完全由 specs-ui/ 決定，generate.js --check 比對兩者要同步，所以它跟著規格在修法 PR 裡一起改
 frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts   spec
 # 凍結基線

@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d170-batch-list-page-legislated",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:05eb10290b6ecc84393c50d9ebc130cd2a944a8ec5f32e03177022c6bc5f4f9e",
+  "reviewed_commit": "94af2b7875b6bc26c53d625bbf4f340811653d6c",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBmaPajjRnFxznM2vn+eXd6rN2cl3PRNfeRvqCgSRF1YkOYFK41gras\nRwq/UK8PwSf9J9aN1S2zwTEu+B7tU2oKAQAAAtY=\n-----END SSH SIGNATURE-----\n"
+}
