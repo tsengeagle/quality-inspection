@@ -6762,3 +6762,42 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - 執行器：`services/quality-inspection-service/src/test/java/.../acceptance/http/` 的 `HttpContract`、`HttpContractFilesTest`、`HttpContractEvaluatorTest`
 - 建構：`GlobalExceptionHandler`、新的 HTTP 測試
 - 草稿 `docs/harness/109-unhandled-error-envelope-draft.md`；`docs/harness/25-topic-backlog.md`（第 29 題）
+
+## D-167 — 需求書列了、規格沒有的九項：逐項裁決
+
+### Status
+
+`accepted`（2026-12-14，負責人對 `docs/harness/110-requirements-nine-items-draft.md` R-0～R-9 的裁決：「都照建議裁決」，同日補充「R9 延後」）
+
+### Decision
+
+0. **文件怎麼記（R-0 選 A）**：需求書本文不改。逐項的裁決寫在這裡；`deferred_behaviors` 的那一列改寫成「延後（等什麼）」或「不屬於本系統」，仍留在同一個清單，不新增規格格式的鍵。
+1. **病歷來源的兩種模式（R-1 選 A）**：屬於本系統（資料是外部的，怎麼接進來是本系統的配接器）。繼續延後，併進題目清單第 1 題（母體來源的介接）：兩種模式要不要都做、各自的規則，等母體來源定案。
+2. **審查週期（R-2 選 A）**：屬於本系統。繼續延後，與排程抽選（D-086 第 7 點）一起做；做之前要先裁決週期的值域與它影響哪個行為。現在不加只記錄、沒有行為讀它的屬性。
+3. **自動分派（R-3 選 A）**：
+   - 初審：院區管理者手動分派已滿足需求書 §7.3 第 1 點（「系統**或**院方管理者」），自動分派不是現階段的需求。
+   - 複審：屬於本系統，繼續延後，等醫師群與複審規則（`reviewerPoolPolicy`、`rereviewPolicy`）。需求書 §7.4 第 2 點現階段的意思是「案件進入複審後，由院區管理者指派」（RC-ARR）。
+4. **母體依專案的病歷類型篩選（R-4 選 A）**：屬於本系統。繼續延後，併進題目清單第 1 題：母體回傳的類型不在專案範圍內時怎麼辦（濾掉並算進排除數，或整批失敗），與「抽選失敗怎麼記錄」「排除條件」一起裁決。
+5. **科別主檔（R-5 選 A）**：不屬於本系統。科別的代碼、名稱、啟用狀態由外部（HIS）擁有；本系統不建表、不提供維護畫面，只引用科別代碼。需求書 §6 第 8 點的「由科別主檔選取」解讀為從外部的科別主檔取得選項；`excludedDepartments` 要做時，選項的來源另外裁決。
+6. **院區主檔（R-6 選 A）**：不屬於本系統。院區的代碼、名稱、啟用狀態由外部擁有；本系統只保存登入脈絡給的院區代碼，不驗證存在與啟用。`hospitalId` 的 `external: true` 以本裁決為依據。畫面要顯示院區名稱時，名稱的來源另外裁決。
+7. **系統管理員維護共用參數與主檔，管理院區、帳號、角色與權限（R-7 選 A）**：不屬於本系統。院區、帳號、角色與權限由外部的身分與存取系統管理（`context-map.md` §5.2），本系統只讀登入脈絡；主檔照第 5、6 點。跨專案的「共用參數」現階段沒有，出現時再立題。`his_staff_directory`（分派候選人的來源）在正式環境的資料由誰寫入、怎麼同步，列進題目清單「還沒有立題的事項」，由負責人決定要不要立題。
+8. **同一院區可建立多個審查專案（R-8 選 A）**：現在立法。`review-project` 新增 RP-CRT-S6：同一院區可以有多個專案；建立時不檢查同院區既有的專案，名稱與既有的專案相同也可以建立，既有的專案不受影響。新增一個範例。不用改程式。
+9. **複審醫師輸入的結論、案件的最終結論（R-9 選 C）**：繼續延後，**不裁決做或不做**。D-150 的登記維持。要做時先裁決：結論的值域（自由文字或列舉）、誰填、是否必填、`SYSTEM_ADMIN` 看不看得到、報表要不要帶。
+10. 除第 8 點以外，規則、範例、HTTP 契約都不變；全部不用改程式。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 30 題；`docs/review/requirements-spec-reconciliation-2026-12-10.md` 第 3.1 節；D-150 第 2 點（留到重新考慮時逐項裁決）。
+- **事實的來源**：草稿 110 第四節。九項都在 2026-12-14（`main` = `0bd439d`）重新對照了需求書原文、`specs/`、後端程式、migration、`context-map.md`；D-150 起草時第 4～8 項沒有核對。做法是讀檔與搜尋；`decision-log.md` 用關鍵字搜尋，沒有通讀。
+- **第 8 點對照權威文件（D-128）**：需求書 §6 第 2 點明文允許。程式：`CreateReviewProjectUseCase.execute` 只檢查角色與院區；資料表 `review_project` 只有主鍵，沒有院區或名稱的唯一約束（V1、V3）；`domain/project`、`application/project` 搜尋不到重複檢查。D-117（用下拉選單選專案）、D-139（匯出加 `projectId`、專案清單依院區縮小）已經以同院區多個專案為前提。沒有找到不一致。名稱可以重複是照程式現況寫的，需求書沒有說名稱要不要唯一。
+- **第 8 點的驗證與弄壞實驗**（2026-12-14，JDK 17，做完已還原）：`AcceptanceExamplesTest` 773 個測試、0 個失敗。弄壞一：建立專案時同院區已有專案就拒絕，4 個範例變紅——新的 `creates_a_second_project_in_the_same_hospital`，以及三個既有範例的準備步驟（`review-case` 的 `export_by_project_leaves_out_other_projects`、`system_admin_exports_by_project`，`review-project` 的 `rejects_bind_of_another_projects_score_sheet_version`）。弄壞二：同院區已有同名的專案就拒絕，只有新的範例變紅。
+- **更正草稿 110**：草稿寫「沒有任何範例讓同一位操作者建立兩個專案」是錯的（掃描的腳本沒有算進 fixture 建立的專案）；弄壞一顯示既有三個範例在準備步驟裡已經間接守著「同院區可以有第二個專案」。原本沒有範例守著的是同名可以建立，以及沒有規則寫明。草稿已更正。
+- **是不是漏網**：不是缺陷；程式的行為與需求書一致，只是律法沒有寫。不記漏網。
+- **與既有裁決的關係**：D-150（登記延後；本裁決逐項回答它留下的問題）、D-146（同類的延後登記）、D-086 第 5～7 點（替身的母體、比例與排除、排程抽選）、D-084 第 9 點（移除 `finalConclusion`；第 9 點沒有改變它）、D-042（院區判斷）、D-143 第 5 點（`AUDITOR` 的院區）。
+- **守不到的**：「不屬於本系統」是文字上的裁決，沒有閘門檢查外部系統真的提供了院區名稱、科別清單、帳號；`deferred_behaviors` 與需求書是否一致沒有辦法機械地檢查（D-150）；第 1、4 點併進第 1 題之後，在母體來源定案之前，用真的病歷抽選的行為仍然沒有律法。
+
+### Mapping
+
+- `specs/review-project/model.yaml`（`hospitalId` 的註解、`deferred_behaviors`）、`specs/review-project/usecases.yaml`（RP-CRT-S6）、`specs/review-project/examples.yaml`（`creates_a_second_project_in_the_same_hospital`）
+- `specs/sampling-batch/model.yaml`、`specs/review-case/model.yaml`（`deferred_behaviors`）
+- 草稿 `docs/harness/110-requirements-nine-items-draft.md`；`docs/harness/25-topic-backlog.md`（第 1 題、第 30 題、「還沒有立題的事項」第 28 項）

@@ -129,6 +129,7 @@ usecases:
         - { id: RP-CRT-S3, text: currentVersion.versionNo = 1 且 published = false, status: decided, source: [{ decision: D-040 }] }
         - { id: RP-CRT-S4, text: 沒有輸入的權重是 0.50, source: [{ decision: D-020 }, { decision: D-047 }], status: decided }
         - { id: RP-CRT-S5, text: name、description、medicalRecordTypes、qualityThreshold 與有輸入的權重等於輸入（權重在發布時才驗證，見 RP-PUB-03）, status: decided, source: [{ doc: docs/03-contracts/api-spec.md, section: "§7.1" }, { decision: D-046 }, { decision: D-047 }] }
+        - { id: RP-CRT-S6, text: 同一院區可以有多個專案：建立時不檢查同院區既有的專案，名稱與既有的專案相同也可以建立，既有的專案不受影響, status: decided, source: [{ doc: docs/01-requirements/0_品質審查系統規格草案.md, section: "§6 第 2 點" }, { decision: D-167 }] }
       emits:
         - { event: ReviewProjectCreated, source: [{ doc: docs/02-ddd/domain-events.md, section: "§4.1" }], status: decided }
 

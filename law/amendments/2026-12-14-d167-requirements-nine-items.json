@@ -1,0 +1,14 @@
+{
+  "id": "2026-12-14-d167-requirements-nine-items",
+  "decision": "D-167",
+  "reason": "題目清單第 30 題（D-150 第 2 點）：需求書列了、規格沒有的九項逐項裁決。三份 model.yaml 的 deferred_behaviors 改寫成延後（等什麼）或不屬於本系統；review-project 的 hospitalId 註解改指 D-167；新增 RP-CRT-S6（同一院區可以有多個專案，名稱相同也可以）與範例 creates_a_second_project_in_the_same_hospital，deferred_behaviors 刪掉對應的那一列。不用改程式。spec_lint 通過；AcceptanceExamplesTest 773 個測試 0 個失敗；弄壞實驗兩處都有範例變紅（同院區已有專案就拒絕：4 個，含 3 個既有範例的準備步驟；同名就拒絕：只有新範例）",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-project/model.yaml",
+    "specs/review-project/usecases.yaml",
+    "specs/review-project/examples.yaml",
+    "specs/sampling-batch/model.yaml",
+    "specs/review-case/model.yaml"
+  ]
+}

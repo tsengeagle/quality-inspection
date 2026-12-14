@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d167-requirements-nine-items",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:489ef072819c0938e1a23a4ccef78ae901e2f1103a2dbc0547cd3a3af5a24e64",
+  "reviewed_commit": "838ad018b2bd6b88c70325e892e71923be12881a",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECUx3iL+jLEPhJ6Aj7chh9o0QJUMsSH5Y+D8jBN4oaCK5HNXUN2boUx\nwxSiR55JcKBbuNuIwo7frOWSrhQEsK0PAQAAAq8=\n-----END SSH SIGNATURE-----\n"
+}
