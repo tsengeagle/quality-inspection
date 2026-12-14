@@ -1,6 +1,6 @@
 # 草稿 106：其餘 81 個沒有範例斷言過值的輸出欄位（未立題事項第 27 項）
 
-狀態：**等裁決**（W-1～W-7）。本文件不是律法。
+狀態：**已裁決**（負責人 2026-12-14：W-1～W-7 都照建議）。本文件不是律法；各批的修法紀錄見第四節。
 
 來源：D-160 第 1 點（偵測器先列出，補完後改成 `required`）、第 4 點（有規則依據的先補）；D-161 處理完題目清單第 28 題的 9 個之後，`spec_lint` 列出的剩 81 個（2026-12-14，`main` = `3ecb8958`）。
 
@@ -105,3 +105,18 @@ D-161 的作法：規則寫在決定時間的命令上，查詢的範例補斷�
 - 每個欄位的實際值都沒有實測；乙、丙兩類的「與…相同」也是讀規格推的。
 - 庚類沒有查計分的規則在哪裡。
 - 丁類對照 UI-012、UI-013 的頁面規格還沒有做。
+
+## 四、各批的進度
+
+| 批 | 內容 | 修法紀錄 | 個數（剩下） |
+|---|---|---|---|
+| 1 | 甲（已有規則，不用裁決） | `law/amendments/2026-12-14-output-field-values-batch-a.json` | 9（81 → 72） |
+
+第 1 批實測（2026-12-14，`main` = `f5d8cbe2`）：
+
+- 分派頁的目前醫師：範例設定不了人員目錄的 `findByUserId`（`model.yaml` 只宣告了 `findCandidates`），範例裡一律找不到，`displayName`、`displayLabel` 是 userId；斷言的是 RC-ACX-06「找不到時用 userId」那一半。找得到時的名稱要把 `findByUserId` 宣告成埠的操作，併到己類一起處理。`assignedAt` 是指派那一刻（範例時鐘 09:00:00Z）。
+- 修訂歷程：被取代的提交 `supersededBySubmissionId` 是新提交的 id，新提交是 null（RS-INV-04）。
+- 稽核軌跡：每一筆的 `hospitalId` 都是 H-01（RC-AUD-06、RC-AUD-07）。
+- 專案詳情：`scoreSheetVersionRef` 等於綁定時輸入的 `scoreSheetVersionId`（RP-BND-S1）。
+
+弄壞實驗：改壞 4 處程式（分派頁找不到時的名稱與指派時間、修訂歷程的 `supersededBySubmissionId`、稽核軌跡的 `hospitalId`、專案摘要的 `scoreSheetVersionRef`），新斷言的 6 個範例全部變紅，沒有其他範例變紅；程式已還原。
