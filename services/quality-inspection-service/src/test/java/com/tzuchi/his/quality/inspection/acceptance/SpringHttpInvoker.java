@@ -119,7 +119,7 @@ public final class SpringHttpInvoker implements HttpInvoker {
         }
         Map<String, Object> user = new LinkedHashMap<>();
         user.put("user_id", request.user);
-        user.put("user_name", request.user);
+        user.put("user_name", request.userName);
         user.put("user_role", roles);
         if (request.hospital != null) {
             user.put("hospital_id", request.hospital);

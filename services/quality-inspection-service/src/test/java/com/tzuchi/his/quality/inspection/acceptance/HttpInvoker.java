@@ -33,6 +33,8 @@ public interface HttpInvoker {
         public final String bodyRaw;
         public final boolean anonymous;
         public final String user;
+        /** 操作者的名稱（登入權杖的 user_name）。範例的操作者沒有寫 name 時與 user 相同（D-164）。 */
+        public final String userName;
         /** 可以是 null：操作者沒有院區。 */
         public final String hospital;
         /** 操作者的角色經 spec-profile.yaml 的 role_claims 轉換後的 role_name。 */
@@ -40,6 +42,11 @@ public interface HttpInvoker {
 
         public Request(String method, String path, Map<String, Object> query, Object body, String bodyRaw,
                        boolean anonymous, String user, String hospital, List<String> roleClaims) {
+            this(method, path, query, body, bodyRaw, anonymous, user, user, hospital, roleClaims);
+        }
+
+        public Request(String method, String path, Map<String, Object> query, Object body, String bodyRaw,
+                       boolean anonymous, String user, String userName, String hospital, List<String> roleClaims) {
             this.method = method;
             this.path = path;
             this.query = query == null ? Collections.emptyMap() : query;
@@ -47,6 +54,7 @@ public interface HttpInvoker {
             this.bodyRaw = bodyRaw;
             this.anonymous = anonymous;
             this.user = user;
+            this.userName = userName;
             this.hospital = hospital;
             this.roleClaims = roleClaims == null ? Collections.emptyList() : roleClaims;
         }

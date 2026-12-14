@@ -82,7 +82,7 @@ specs/
 | 規格 | 執行器怎麼做 |
 |---|---|
 | use case 名稱 `X` | 呼叫類別 `XUseCase` 唯一一個公開的 `execute`。沒有對照表：程式要使用規格的名稱 |
-| `as` | 用 `actors` 裡的 user、roles、hospital 建立操作者 |
+| `as` | 用 `actors` 裡的 user、name、roles、hospital 建立操作者；沒有寫 name 時名稱與 user 相同（D-164） |
 | `input` | 依**參數名稱**對到 `execute` 的參數；沒給的參數是 null。規格的輸入名稱在 `execute` 找不到同名參數，範例未通過 |
 | `then` 的 `REJECTED` | use case 丟出例外，而且例外的 `getErrorCode()` 等於 `code`。沒有錯誤代碼也算未通過 |
 | `expect.output` | 依屬性名稱比對；只比列出的欄位；可以用 `${名稱}`；集合一對一配對、不比順序；數字依數值比對，`"0.50"` 等於 0.5 |
@@ -258,7 +258,7 @@ use case：
 | 欄位 | 型別 |
 |---|---|
 | `spec_version`、`kind`、`aggregate` | 整數、字串 |
-| `actors` | 名稱 → 欄位依 `spec-profile.yaml` 的 `actor_fields`（第九節）；本專案是 `user`、`roles`（字串清單）、`hospital` |
+| `actors` | 名稱 → 欄位依 `spec-profile.yaml` 的 `actor_fields`（第九節）；本專案是 `user`、`name`（選填，操作者的名稱，D-164）、`roles`（字串清單）、`hospital` |
 | `fixtures` | 名稱 → `steps`（步驟的清單）、`needs`（字串清單） |
 | `examples[]` | `name`、`basis`、`derived_from`、`needs`（字串清單）、`given`（步驟的清單）、`when`（步驟）、`then`、`observe`（觀察步驟的清單） |
 | `not_covered[]` | `rules`（字串清單）、`item`、`reason`；版本 2 另有 `kind`（`gap`、`unreachable`、`note`；設定檔寫 `not_covered_kind_required: true` 時必填，D-155）與 `usecases`（字串清單，只能寫在 `unreachable` 的項目：成功的情形到不了的 use case，D-156） |

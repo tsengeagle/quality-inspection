@@ -235,7 +235,7 @@ output_types:
     - { name: blockedReason, type: text }
 
   AuditEntry:
-    - { name: id,            type: id }
+    - { name: id,            type: id, unasserted: "系統產生的紀錄識別碼，對外沒有意義，後續步驟也用不到（D-164 第 1 點）" }
     - { name: entityType,    type: enum AuditEntityType }   # D-134
     - { name: entityId,      type: id }
     - { name: action,        type: text }
@@ -1906,6 +1906,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-092 }]
+      - id: RC-LCY-07
+        when: 通過前面的檢查
+        text: 每一筆紀錄的 entityType 是 ReviewCase、entityId 是輸入的 caseId、hospitalId 是案件的院區；actorUserName 與 RC-AUD-08 相同
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-164 }, { decision: D-134 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§14.1" }, { decision: D-071 }]
@@ -1974,6 +1980,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-132 }]
+      - id: RC-AUD-08
+        when: 任何一筆紀錄
+        text: entityType、entityId 是紀錄所屬的 aggregate 與它的識別碼（ReviewCase 是 caseId、ReviewSubmission 是 submissionId、ReviewProject 是 projectId、SamplingBatch 是 batchId、ScoreSheetDefinition 是 scoreSheetId）；hospitalId 是那個 aggregate 的院區；actorUserId、actorUserName 是執行那支 use case 的操作者的識別碼與名稱（登入資訊的 user_id、user_name）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-164 }, { decision: D-134 }, { decision: D-144 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§14.2" }, { decision: D-071 }, { decision: D-132 }]
