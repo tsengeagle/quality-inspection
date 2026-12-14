@@ -1470,6 +1470,18 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-084 }]
+      - id: RC-DTC-04
+        when: 操作者拿到的是完整投影或盲審投影（兩個作業頁脈絡 initialReviewContext、rereviewContext 都適用）
+        text: blocked 為 true，若且唯若該頁的 pageMode 是 READONLY_BLOCKED（也就是 blockedReason 有值）；其他模式是 false
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ doc: docs/05-ui/ui-page-spec-ui012初審作業頁.md, section: "blocked 模式" }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "blocked 模式" }, { decision: D-161 }]
+      - id: RC-DTV-07
+        when: 操作者拿到的是完整投影或盲審投影
+        text: owner 在操作者是本案目前的初審醫師（reviewerId）或目前的複審醫師（rereviewerId）時為 true，其他是 false（管理者、稽核都是 false）。不看案件狀態與投影：結案、取消後仍然是 true
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "動作（僅本人）" }, { decision: D-161 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.2" }, { decision: D-084 }]
@@ -1498,7 +1510,7 @@ usecases:
         - { name: actorRole,                  type: text }
         - { name: initialReviewContext,       type: ReviewPageContext }
         - { name: rereviewContext,            type: ReviewPageContext }
-        - { name: owner,                      type: boolean, note: "D-148：補進輸出欄位表；這個欄位是 D-088 照程式登記的" }
+        - { name: owner,                      type: boolean, note: "D-148 補進輸出欄位表；值的規則是 RC-DTV-07（D-161）" }
       # D-133：SYSTEM_ADMIN 拿到的是 metadata 的形狀（RC-DTV-04），只有這七欄
       variants:
         metadata:
@@ -1685,6 +1697,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.3" }, { decision: D-084 }, { decision: D-110 }]
+      - id: RC-ACX-07
+        when: 任何狀態
+        text: blocked 為 true，若且唯若 pageMode 是 READONLY_BLOCKED（也就是 blockedReason 有值）；其他模式是 false（與 RC-DTC-04 相同）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-161 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.3" }]

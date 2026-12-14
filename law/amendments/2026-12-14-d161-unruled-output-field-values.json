@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-14-d161-unruled-output-field-values",
+  "decision": "D-161",
+  "reason": "題目清單第 28 題（D-160 第 4 點）：沒有規則說它的值的 9 個輸出欄位。新增 RC-DTV-07（owner）、RC-DTC-04（作業頁脈絡的 blocked）、RC-ACX-07（分派作業頁的 blocked）、SB-EXE-S11（批次的 startedAt、finishedAt）；既有 11 個範例補斷言，沒有新增範例，不用改程式。spec_lint 列出的沒有斷言過值的欄位 90 → 81；驗收範例 750 個通過；弄壞實驗五處都有範例變紅",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/usecases.yaml",
+    "specs/review-case/examples.yaml",
+    "specs/sampling-batch/usecases.yaml",
+    "specs/sampling-batch/examples.yaml"
+  ]
+}

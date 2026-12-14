@@ -385,7 +385,7 @@ examples:
 
   # 兩個批次相隔一小時，一頁一筆：拿到的是後面那一個。
   - name: lists_the_newest_batch_first
-    basis: [SB-LST-04]
+    basis: [SB-LST-04, SB-EXE-S11]
     given:
       - use: completed_batch
       - advance: PT1H
@@ -394,7 +394,8 @@ examples:
         input: { projectId: "${p}" }
         save: { b2: batchId }
     when: { run: ListSamplingBatches, as: manager_h1, input: { size: 1 } }
-    then: { result: SUCCESS, output: { content: [{ batchId: "${b2}" }] } }
+    # D-161：後面那一個在推進一小時後執行
+    then: { result: SUCCESS, output: { content: [{ batchId: "${b2}", startedAt: "2026-11-19T10:00:00Z", finishedAt: "2026-11-19T10:00:00Z" }] } }
 
   # D-132：分頁的輸出。兩個批次、一頁一筆、第二頁。
   - name: lists_batches_by_page
@@ -428,7 +429,7 @@ examples:
   # ---------- 批次詳情（D-086 第 8、12、13 點） ----------
 
   - name: manager_reads_the_full_detail
-    basis: [SB-DET-01, SB-DET-03, SB-EXE-S9, SB-INV-04]
+    basis: [SB-DET-01, SB-DET-03, SB-EXE-S9, SB-INV-04, SB-EXE-S11]
     given: [{ use: completed_batch }]
     when: { run: GetSamplingBatchDetail, as: manager_h1, input: { batchId: "${b}" } }
     then:
@@ -444,6 +445,9 @@ examples:
         selectedCount: 2
         ruleSnapshot.scoreSheetVersionId: "${sv}"
         ruleSnapshot.projectVersionNumber: 1
+        # D-161：clock_start（2026-11-19T17:00:00+08:00）執行，開始與完成是同一刻
+        startedAt: "2026-11-19T09:00:00Z"
+        finishedAt: "2026-11-19T09:00:00Z"
         selectedCases:
           - { sourceCaseKey: MR-001, hospitalId: H-01, medicalRecordType: OUTPATIENT }
           - { sourceCaseKey: MR-002, hospitalId: H-01, medicalRecordType: OUTPATIENT }
@@ -494,7 +498,7 @@ examples:
   # ---------- 匯出（D-086 第 14 點） ----------
 
   - name: exports_the_batch_detail
-    basis: [SB-EXP-01]
+    basis: [SB-EXP-01, SB-EXE-S11]
     given: [{ use: completed_batch }]
     when: { run: ExportSamplingBatchResult, as: manager_h1, input: { batchId: "${b}" } }
     then:
@@ -510,6 +514,8 @@ examples:
         detail.eligibleCount: 2
         detail.excludedCount: 0
         detail.ruleSnapshot.scoreSheetVersionId: "${sv}"
+        detail.startedAt: "2026-11-19T09:00:00Z"     # D-161
+        detail.finishedAt: "2026-11-19T09:00:00Z"
         detail.ruleSnapshot.projectVersionNumber: 1
         detail.selectedCases:
           - { sourceCaseKey: MR-001, hospitalId: H-01, medicalRecordType: OUTPATIENT }
