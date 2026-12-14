@@ -78,8 +78,13 @@ export class SamplingBatchListPageComponent implements OnInit {
     return chips;
   }
 
+  /**
+   * D-170 第 4 點（UI007-PAGE-01）：整頁用同一個算法。
+   * 持有 SYSTEM_ADMIN，而且沒有 HOSPITAL_MANAGER、AUDITOR，才是 metadata 視角。
+   */
   get isMetadataOnly(): boolean {
-    return this.accessControlService.getProjectionType() === 'METADATA_ONLY';
+    return this.accessControlService.hasAnyRole('SYSTEM_ADMIN')
+      && !this.accessControlService.hasAnyRole(['HOSPITAL_MANAGER', 'AUDITOR']);
   }
 
   get availableTabs(): Array<{ value: BatchListTab; label: string }> {
@@ -128,7 +133,7 @@ export class SamplingBatchListPageComponent implements OnInit {
     this.role = this.actorContextService.resolvePrimaryRole('HOSPITAL_MANAGER');
 
     this.route.queryParams.subscribe(params => {
-      this.uiState.tab = (params['tab'] as BatchListTab) ?? this._defaultTab();
+      this.uiState.tab = this._resolveTab(params['tab']);
       this.uiState.status = this._tabToStatus(this.uiState.tab);
       this.filters = {
         projectId: params['projectId'] ?? '',
@@ -138,8 +143,9 @@ export class SamplingBatchListPageComponent implements OnInit {
     });
   }
 
-  private _defaultTab(): BatchListTab {
-    return 'ALL_BATCHES';
+  /** D-170 第 6 點（UI007-PAGE-05）：網址的 tab 不在登入者的頁籤裡時當成全部批次 */
+  private _resolveTab(tab: unknown): BatchListTab {
+    return this.availableTabs.find(available => available.value === tab)?.value ?? 'ALL_BATCHES';
   }
 
   private _loadBatches(): void {

@@ -9,6 +9,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
         *ngFor="let tab of tabs"
         class="chip"
         type="button"
+        [attr.data-testid]="'batch-tab-' + tab.value"
         [class.active]="activeTab === tab.value"
         (click)="tabChange.emit(tab.value)">
         {{ tab.label }}

@@ -48,8 +48,7 @@ import { AccessControlService } from '@shared/access/access-control.service';
               </div>
               <ng-template #metadataOnlySummary>
                 <div class="cell-stack">
-                  <span>統計摘要：metadata-only</span>
-                  <span>僅保留批次狀態與時間資訊</span>
+                  <span>沒有檢視件數的權限</span>
                 </div>
               </ng-template>
             </td>
@@ -147,6 +146,7 @@ export class BatchTableComponent {
 
   constructor(private readonly accessControlService: AccessControlService) {}
 
+  /** D-170 第 3 點（UI007-PAGE-07）：進得了這一頁的人都看得到四個件數，包含 SYSTEM_ADMIN；沒有這個權限時不顯示 */
   get isMetadataOnly(): boolean {
     return !this.accessControlService.hasAnyPermission('VIEW_SAMPLING_BATCH_METRICS');
   }

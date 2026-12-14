@@ -4,9 +4,9 @@
       <div>
         <p class="batch-list-eyebrow">UI-007 抽選批次列表</p>
         <h1 class="batch-list-title">抽選批次追蹤</h1>
-        <p class="batch-list-summary">{{ pageSummary }}</p>
+        <p class="batch-list-summary" data-testid="batch-list-summary">{{ pageSummary }}</p>
       </div>
-      <p class="projection-notice" *ngIf="isMetadataOnly">SYSTEM_ADMIN 僅顯示 metadata-only 欄位，統計數值維持遮罩。</p>
+      <p class="projection-notice" data-testid="batch-list-metadata-notice" *ngIf="isMetadataOnly">SYSTEM_ADMIN 為 metadata 視角：可查看批次的狀態、件數與時間，不含案件內容。</p>
     </div>
 
     <div class="batch-metric-grid">
@@ -18,7 +18,7 @@
         <span class="batch-metric-card__label">失敗批次</span>
         <strong class="batch-metric-card__value">{{ failedCount }}</strong>
       </article>
-      <article class="batch-metric-card" *appHasPermission="'RETRY_SAMPLING_BATCH'">
+      <article class="batch-metric-card" data-testid="batch-metric-retryable" *appHasPermission="'RETRY_SAMPLING_BATCH'">
         <span class="batch-metric-card__label">可重跑批次</span>
         <strong class="batch-metric-card__value">{{ retryableCount }}</strong>
       </article>
@@ -46,7 +46,7 @@
     </app-batch-status-tab>
 
     <div class="active-filter-chip-row" *ngIf="activeFilterChips.length > 0">
-      <span class="active-filter-chip" *ngFor="let chip of activeFilterChips">{{ chip }}</span>
+      <span class="active-filter-chip" data-testid="batch-active-filter-chip" *ngFor="let chip of activeFilterChips">{{ chip }}</span>
     </div>
   </section>
 

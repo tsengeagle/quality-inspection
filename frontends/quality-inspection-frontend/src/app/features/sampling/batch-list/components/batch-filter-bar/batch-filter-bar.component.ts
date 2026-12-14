@@ -28,7 +28,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 
         <div class="field-group" *ngIf="!metadataOnly">
           <span>資料範圍</span>
-          <p class="scope-hint">依目前登入者院區與授權範圍查詢</p>
+          <p class="scope-hint" data-testid="batch-filter-scope-hint">依目前登入者院區與授權範圍查詢</p>
         </div>
       </div>
 
