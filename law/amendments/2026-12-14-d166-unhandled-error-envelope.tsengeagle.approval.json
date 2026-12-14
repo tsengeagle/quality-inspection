@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d166-unhandled-error-envelope",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:037444ed343044925202ed62420e06a195348ff4f2dd10c47344df47a6f898da",
+  "reviewed_commit": "61dfb7ceb9d04fae649b658d3c8730098c9bf628",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBDBW4ENJVkzC12o8QV7uN4QYxgdlgLYFuDvmJQTOt6NyPzoX/qklU4\na1UvKrVORIEsDgw1G5YOXqiN02PjfkkMAQAAAqc=\n-----END SSH SIGNATURE-----\n"
+}
