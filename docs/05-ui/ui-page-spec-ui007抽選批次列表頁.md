@@ -190,6 +190,7 @@ tab_filters:
 ### 補充
 
 * `可重跑` 本質上仍是 failed subset，但 UI 語意更貼近 manager 任務
+* 補充（D-170 第 4、6 點）：同時持有多個角色的人取聯集，只有「持有 `SYSTEM_ADMIN` 而且沒有 `HOSPITAL_MANAGER`、`AUDITOR`」才用 system admin 的頁籤；網址的 `tab` 不在登入者的頁籤裡時當成 `全部批次`
 
 ---
 
@@ -254,6 +255,7 @@ tab_filters:
 
 * 仍可看上述 metadata 類欄位
 * 不進一步展開 business content
+* 補充（D-170 第 3 點）：四個件數照常顯示，不遮罩（D-123：批次的筆數不是案件的內容）
 
 ---
 
