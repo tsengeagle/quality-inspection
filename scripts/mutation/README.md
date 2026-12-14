@@ -90,17 +90,46 @@ python3 scripts/mutation/merge_report.py --out services/quality-inspection-servi
 |---|---|
 | `summary.md` | 各輪的殺死比例；每個變異「範例殺不殺得掉 × 其他測試殺不殺得掉」的四種分類，全部與依套件；拿掉授權、寫入、發事件呼叫的變異；耗時 |
 | `survivors.tsv` | 「都殺不掉」與「只有其他測試殺得掉」的逐筆清單。第一列是 `#` 開頭的來源（commit、有沒有未提交的修改、量的時間、輪、筆數），讀的程式要跳過 |
+| `mutations.tsv` | 全部的變異，一筆一列：四種分類、每一輪的原始狀態（`KILLED`、`TIMED_OUT`、`SURVIVED`、`NO_COVERAGE`…）、每一輪殺死它的測試。`survivors.tsv` 不列範例殺得掉的；要查「這一筆為什麼算殺死」、要逐筆比較兩次量測，用這個檔 |
+| `unreliable.tsv` | 靠逾時、記憶體不足、執行錯誤算成殺死的變異，逐筆。見下面「逾時的複查」 |
+| `recheck-<輪>.batch` | 那一輪有上面這種變異時才有：只含那些類別的分批檔，給複查用 |
 | `manifest.json` | 給程式讀的來源：commit、量的時間與環境、各輪的批數、四類的筆數、每一批的 `.meta.json` 內容。要比較兩次量測時讀這個 |
 | `timings.tsv` | 每完成一批加一列：輪、批、分鐘、commit、完成時間（UTC）。`--redo` 重跑的批次會多一列，不會蓋掉舊的 |
 | `<輪>__<批>.xml`、`.log`、`.meta.json` | pitest 的原始結果、執行紀錄、量的條件 |
 
-輸出目錄在 `build/` 底下，不進版控。要留下來就把 `summary.md`、`survivors.tsv`、`timings.tsv`
-連同步驟 1 的 commit 一起存到別處。
+輸出目錄在 `build/` 底下，不進版控。要留下來就把 `summary.md`、`survivors.tsv`、`mutations.tsv`、`unreliable.tsv`、
+`manifest.json`、`timings.tsv` 連同步驟 1 的 commit 一起存到別處。交給別人判讀時 `mutations.tsv` 一定要附：
+只有它有範例殺得掉的那些變異的原始狀態。
 
 每一批的 HTML 報告在 `services/quality-inspection-service/build/reports/pitest-<輪>__<批>/index.html`，
 可以逐行看哪個變異存活。
 
-## 逾時與分批的調整
+## 逾時的複查
+
+pitest 把逾時（`TIMED_OUT`）、記憶體不足（`MEMORY_ERROR`）、執行錯誤（`RUN_ERROR`）都算成殺死，彙整也照這個算法。
+但它們不是「測試變紅」：機器忙的時候，一個其實存活的變異也會逾時，於是同一個版本跑兩次，分類會不一樣
+（第一次遇到的經過在 `docs/harness/102-mutation-testing-trial-draft.md` 的 7.11）。
+
+彙整會把這種變異另外列出來：
+
+- `summary.md` 的「各輪」多一欄「其中逾時或執行錯誤」，另有一節列出各輪的筆數，以及「如果這些都不算殺死」四類會是多少。
+- `unreliable.tsv` 是逐筆清單。
+- 那一節最後印出複查要跑的兩個指令。
+
+複查是把那些類別用少一點的執行緒單獨重跑，再併回來，以重跑的為準：
+
+```
+python3 scripts/mutation/run_backend.py --rounds examples --batch-file <out>/recheck-examples.batch --threads 2 --out <out>/recheck
+python3 scripts/mutation/merge_report.py --out <out> --recheck <out>/recheck
+```
+
+- 重跑要在同一個 commit、工作目錄乾淨的狀態下做；commit 不同，或重跑的結果沒有 `.meta.json`，彙整會停下來不併入。
+- 只蓋同一輪、原本就掃到的變異。分批檔是整個類別，所以那個類別其他的變異也會跟著重跑一次；
+  與原本不同的每一筆都列在 `summary.md` 的「重跑後改判」。
+- 「重跑後改判」裡原本是 `KILLED`、重跑變成 `SURVIVED` 的，是另一種問題：那個測試不是每次都變紅。表的最後一欄是當時殺死它的測試。
+- 重跑還是逾時的，會留在 `unreliable.tsv`；那多半是變異真的造成了無窮迴圈，可以當作殺死。
+- 沒有 `--recheck` 重新彙整，就回到沒有併入的結果；原始的 `.xml` 不會被改。
+
 
 這裡有兩種「逾時」，不要混在一起：
 
