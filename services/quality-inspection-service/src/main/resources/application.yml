@@ -6,6 +6,13 @@ server:
 spring:
   application:
     name: quality-inspection-service
+  # D-166 第 2 點：不存在的路徑丟出 NoHandlerFoundException，由 GlobalExceptionHandler 回回應外殼。
+  # 本服務沒有靜態資源，關掉靜態資源的對應，不存在的路徑才不會被它接走。
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
   jpa:

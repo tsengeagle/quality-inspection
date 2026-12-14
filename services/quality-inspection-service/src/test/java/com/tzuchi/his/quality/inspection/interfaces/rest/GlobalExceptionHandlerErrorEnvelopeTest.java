@@ -41,9 +41,9 @@ class GlobalExceptionHandlerErrorEnvelopeTest {
     }
 
     @Test
-    void unexpectedIllegalArgumentIs500InternalErrorWithoutTheCause() {
+    void unexpectedIllegalArgumentIs500InternalErrorWithoutTheCause() throws Exception {
         ResponseEntity<ApiResponse<Void>> response =
-                handler.handleIllegalArgument(new IllegalArgumentException("secret detail"));
+                handler.handleUnexpected(new IllegalArgumentException("secret detail"));   // D-166：併進兜底
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(response.getBody().isSuccess()).isFalse();
@@ -52,9 +52,9 @@ class GlobalExceptionHandlerErrorEnvelopeTest {
     }
 
     @Test
-    void unexpectedIllegalStateIs500InternalErrorWithoutTheCause() {
+    void unexpectedIllegalStateIs500InternalErrorWithoutTheCause() throws Exception {
         ResponseEntity<ApiResponse<Void>> response =
-                handler.handleIllegalState(new IllegalStateException("secret detail"));
+                handler.handleUnexpected(new IllegalStateException("secret detail"));   // D-166：併進兜底
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(response.getBody().isSuccess()).isFalse();
