@@ -186,16 +186,39 @@ output_types:
     - { name: status,       type: enum SubmissionStatus }
     - { name: totalScore,   type: decimal(2) }
     - { name: submittedAt,  type: datetime }
-  ReviewPageContext:
-    - { name: pageMode,       type: text }
-    - { name: blocked,        type: bool }
-    - { name: blockedReason,  type: text }
-    - { name: allowedActions, type: "list<text>" }
+  # D-163：兩個作業頁脈絡的形狀不同（http.yaml，D-084）。原本共用一個 ReviewPageContext，
+  # 把複審才有的 initialReviewerId、initialTotalScore、finalScore 算進初審脈絡，又漏了 http.yaml 的欄位。
+  InitialReviewPageContext:
+    - { name: pageMode,            type: text }
+    - { name: hasDraft,            type: bool }
+    - { name: hasSubmittedBase,    type: bool }
+    - { name: readonly,            type: bool }
+    - { name: blocked,             type: bool }
+    - { name: blockedReason,       type: text }
+    - { name: scoreSheetVersionId, type: text }
+    - { name: allowedActions,      type: "list<text>" }
     - { name: currentSubmission,   type: SubmissionRef }
     - { name: editableSubmission,  type: SubmissionRef }
     - { name: basedOnVersion,      type: SubmissionRef }
+  RereviewPageContext:
+    - { name: pageMode,            type: text }
+    - { name: hasDraft,            type: bool }
+    - { name: hasSubmittedBase,    type: bool }
+    - { name: closedRevisionException, type: bool }
+    - { name: readonly,            type: bool }
+    - { name: blocked,             type: bool }
+    - { name: blockedReason,       type: text }
+    - { name: scoreSheetVersionId, type: text }
+    - { name: allowedActions,      type: "list<text>" }
+    - { name: currentSubmission,   type: SubmissionRef }
+    - { name: editableSubmission,  type: SubmissionRef }
+    - { name: basedOnVersion,      type: SubmissionRef }
+    - { name: initialSubmissionId, type: id }
+    - { name: initialSubmissionRevisionNo, type: int }
     - { name: initialReviewerId,   type: id }
+    - { name: initialReviewerName, type: text }   # D-093 第 4 點：一律是 null（RC-DTC-06）
     - { name: initialTotalScore,   type: decimal(2) }
+    - { name: initialSubmittedAt,  type: datetime }
     - { name: finalScore,          type: decimal(2) }
   AssigneeSummary:
     - { name: userId,       type: id }
@@ -1502,6 +1525,30 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-162 }, { decision: D-160 }]
+      - id: RC-DTC-05
+        when: 操作者拿到的是完整投影或盲審投影（兩個作業頁脈絡都適用）
+        text: 脈絡只看操作者自己的提交（該頁的階段、reviewerId 是操作者）。editableSubmission 是自己的草稿；basedOnVersion 是自己的 SUBMITTED 提交（SUPERSEDED 不算）；currentSubmission 有草稿時是草稿，否則是 basedOnVersion。沒有時是 null；管理者、稽核三個都是 null
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ doc: docs/05-ui/ui-page-spec-ui012初審作業頁.md, section: "各模式；固定初審" }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "各模式" }, { decision: D-163 }]
+      - id: RC-DTC-06
+        when: 操作者拿到的是完整投影或盲審投影（兩個作業頁脈絡都適用）
+        text: hasDraft 為 true 若且唯若 editableSubmission 不是 null；hasSubmittedBase 為 true 若且唯若 basedOnVersion 不是 null；readonly 與 blocked 相同（RC-DTC-04）；scoreSheetVersionId 是案件的 scoreSheetVersionRef（RC-STI-S7）。rereviewContext 的 closedRevisionException 一律是 false（D-032 撤銷了結案後的例外修正），initialReviewerName 一律是 null（D-093 第 4 點）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-163 }, { decision: D-032 }, { decision: D-093 }]
+      - id: RC-DTC-07
+        when: 操作者拿到的是完整投影或盲審投影
+        text: rereviewContext 的初審資料取目前有效的初審提交（SUBMITTED，不限醫師）：initialSubmissionId、initialSubmissionRevisionNo、initialReviewerId、initialTotalScore、initialSubmittedAt 是它的 submissionId、revisionNo、reviewerId、totalScore、submittedAt。還沒有時，initialSubmissionId 是案件的 latestInitialSubmissionId（可能是草稿，RC-DTV-09）、initialReviewerId 是案件的 reviewerId、initialTotalScore 是案件的 initialReviewScore，revisionNo 與 submittedAt 是 null。finalScore 與案件的 finalScore 相同。盲審投影沒有 initialTotalScore、finalScore（RC-DTV-03）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-163 }, { decision: D-084 }]
+      - id: RC-DTV-09
+        when: 操作者拿到的是完整投影或盲審投影
+        text: latestInitialSubmissionId、latestRereviewSubmissionId 指向該階段最新的提交，包括草稿：開始初審、開始複審時就指向建立或沿用的草稿；修正後改指新提交（RC-RVI-S1）；重開改派、新醫師開始後指向新醫師的草稿。還沒有時是 null
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.2" }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "8.3、8.4" }, { decision: D-163 }]
     output:
       status: decided
       source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.2" }, { decision: D-084 }]
@@ -1528,8 +1575,8 @@ usecases:
         - { name: submissions,                type: "list<SubmissionSummary>" }
         - { name: projectionType,             type: text }
         - { name: actorRole,                  type: text }
-        - { name: initialReviewContext,       type: ReviewPageContext }
-        - { name: rereviewContext,            type: ReviewPageContext }
+        - { name: initialReviewContext,       type: InitialReviewPageContext }
+        - { name: rereviewContext,            type: RereviewPageContext }
         - { name: owner,                      type: boolean, note: "D-148 補進輸出欄位表；值的規則是 RC-DTV-07（D-161）" }
       # D-133：SYSTEM_ADMIN 拿到的是 metadata 的形狀（RC-DTV-04），只有這七欄
       variants:

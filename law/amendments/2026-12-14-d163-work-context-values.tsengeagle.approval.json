@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-d163-work-context-values",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:317da8ab38534189b60957a5ae87e3b404284722a140392983ac17f1e18fc452",
+  "reviewed_commit": "8bfc4a51a2d813ca96c932615a7b9bbdde42395a",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECI4hFg0s6WHnmcyqOX4vU0mrVUNa7GaVPbTEPnNmXjk21lpKQbvSnz\nr2+0uRa9hDm1rXGRY1IXr6KC3ybEF/0EAQAAApM=\n-----END SSH SIGNATURE-----\n"
+}

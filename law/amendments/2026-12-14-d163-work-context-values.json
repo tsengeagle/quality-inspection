@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-14-d163-work-context-values",
+  "decision": "D-163",
+  "reason": "草稿 106 丁類、草稿 107（負責人 2026-12-14 裁決 P-1～P-4 照建議）：案件詳情兩個作業頁脈絡的型別照 http.yaml 拆成 InitialReviewPageContext、RereviewPageContext（初審脈絡原本誤列 3 個複審才有的欄位、兩個脈絡漏了 13 個）；新規則 RC-DTC-05（只看自己的提交）、RC-DTC-06（衍生的旗標）、RC-DTC-07（複審脈絡的初審資料）、RC-DTV-09（latest*SubmissionId 包括草稿）；新增 7 個範例，不改程式。spec_lint 列出的欄位 25 → 8（剩戊類）。AcceptanceExamplesTest 768 個全過；弄壞 9 處程式，新範例 7 個都變紅，程式已還原",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/usecases.yaml",
+    "specs/review-case/examples.yaml"
+  ]
+}
