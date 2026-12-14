@@ -63,6 +63,8 @@ GitLab CI 的範本尚未實作。
 
 `spec-profile.yaml` 有 `not_covered_kind_required: true` 時，擋下的 v2 目錄 `not_covered` 每一筆要有 `kind`（D-155）：`gap`（規則存在、範例驗不了）、`unreachable`（照規格的操作到不了）、`note`（說明，不能有 `rules`）。各類的筆數列在報告裡。寫了 `kind` 的項目不論有沒有這一項都檢查值。分類對不對不檢查。
 
+`spec-profile.yaml` 有 `output_values` 時，擋下的 v2 目錄每支 use case 的輸出欄位表（含 `variants`，照 `output_types` 展開到最底層）的每個欄位，至少要有一個成功的範例斷言它的值（D-160）。`list` 只列出，`required` 擋下。`save` 存下而且後面有用到的欄位算斷言；`only`、`absent` 與只斷言到上層的不算。欄位上寫 `unasserted: <理由>` 就不要求；寫了卻有範例斷言它，兩種模式都擋。
+
 ## 合併衝突的標記
 
 `spec_lint.py` 每次都會另外掃一次整個專案（不只規格目錄），文字檔裡留著合併衝突的標記時判定未通過，報告列出檔案與行號。

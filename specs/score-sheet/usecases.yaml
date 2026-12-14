@@ -88,6 +88,30 @@ input_types:
     - { name: requiredRule,        type: enum RequiredRule,  required: true }
     - { name: conditionExpression, type: text,               required: false }
 
+# D-160：欄位取自 http.yaml。ScoreSheetSummary 與 GetScoreSheetDetail 的輸出相同（D-050 第 7 點）；
+# Section、SectionItem 是 GetScoreSheetSections 的章節與題目（題目的欄位同 model.yaml 的 ScoreItem）。
+output_types:
+  ScoreSheetSummary:
+    - { name: scoreSheetId, type: id }
+    - { name: projectId,    type: ref ReviewProject }
+    - { name: status,       type: enum ScoreSheetStatus }
+    - { name: versionNo,    type: int }
+    - { name: sectionCount, type: int }
+    - { name: itemCount,    type: int }
+  Section:
+    - { name: sectionId, type: id }
+    - { name: title,     type: text }
+    - { name: items,     type: "list<SectionItem>" }
+  SectionItem:
+    - { name: itemId,              type: id }
+    - { name: code,                type: text }
+    - { name: title,               type: text }
+    - { name: scoreType,           type: enum ScoreType }
+    - { name: maxScore,            type: decimal(2) }
+    - { name: weight,              type: decimal(4) }
+    - { name: requiredRule,        type: enum RequiredRule }
+    - { name: conditionExpression, type: text }
+
 usecases:
 
   - name: CreateScoreSheetDraft

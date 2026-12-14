@@ -1960,5 +1960,158 @@ class SpecLintHttpStepTest(unittest.TestCase):
         self.assert_blocked("不是本目錄 http.yaml 的端點")
 
 
+class SpecLintOutputValuesTest(unittest.TestCase):
+    """D-160：輸出欄位表的每個葉欄位，至少要有一個成功的範例斷言它的值。樣本同 SpecLintV2Test：
+    GetRevisionHistory 的 caseId、ListReviewCases 的 content.batchId 沒有任何成功的範例斷言過。
+    設定檔寫了 output_values 才檢查：list 只列出，required 擋下。"""
+
+    FIXTURE = SpecLintV2Test.FIXTURE
+    tearDown = SpecLintV2Test.tearDown
+    write, read, change, lint, assert_blocked = (SpecLintV2Test.write, SpecLintV2Test.read, SpecLintV2Test.change,
+                                                 SpecLintV2Test.lint, SpecLintV2Test.assert_blocked)
+    EXAMPLES = "specs/review-case/examples.yaml"
+    USECASES = "specs/review-case/usecases.yaml"
+    CASE_ID = "        - { name: caseId,  type: id }\n"
+    BATCH_ID = "    - { name: batchId,       type: id }\n"
+    SUBMIT_OUTPUT = 'output: { submissionId: "${s1}", caseStatus: INITIAL_REVIEW_COMPLETED, totalScore: "20" }'
+    SUBMIT_WHEN = '    when: { run: SubmitInitialReview, as: reviewer_h1, input: { caseId: "${c}" } }\n    then:\n'
+    MISSING_CASE_ID = ("usecases.yaml GetRevisionHistory：輸出欄位 caseId 沒有任何成功的範例斷言它的值："
+                       "補斷言，或在欄位上登記 unasserted 並寫明理由（D-160）")
+    MISSING_TOTAL = "usecases.yaml SubmitInitialReview：輸出欄位 totalScore 沒有任何成功的範例斷言它的值"
+
+    def setUp(self):
+        SpecLintV2Test.setUp(self)
+        self.mode("required")
+
+    def mode(self, value):
+        self.write("specs/spec-profile.yaml", PROFILE_V2 + "output_values: %s\n" % value)
+
+    def test_not_checked_without_the_profile_key(self):
+        self.write("specs/spec-profile.yaml", PROFILE_V2)
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+        self.assertNotIn("D-160", report)
+
+    def test_mode_must_be_list_or_required(self):
+        self.mode("sometimes")
+        with self.assertRaises(lint_module.NotEvaluated):
+            self.lint()
+
+    def test_list_mode_reports_without_blocking(self):
+        self.mode("list")
+        passed, report = self.lint()
+        self.assertTrue(passed, report)
+        self.assertIn("[列出] usecases.yaml GetRevisionHistory：沒有成功的範例斷言過值的輸出欄位（D-160，1 個）：caseId", report)
+        self.assertIn("[列出] usecases.yaml ListReviewCases：沒有成功的範例斷言過值的輸出欄位（D-160，1 個）：content.batchId",
+                      report)
+
+    def test_required_mode_blocks(self):
+        self.assert_blocked(self.MISSING_CASE_ID)
+        self.assert_blocked("usecases.yaml ListReviewCases：輸出欄位 content.batchId 沒有任何成功的範例斷言它的值")
+
+    def test_asserted_fields_are_not_reported(self):
+        passed, report = self.lint()
+        self.assertNotIn("usecases.yaml SubmitInitialReview：輸出欄位", report)
+        self.assertNotIn("輸出欄位 entries.submissionId", report)
+
+    def test_a_field_no_example_asserts_any_more_is_reported(self):
+        self.change(self.EXAMPLES, self.SUBMIT_OUTPUT,
+                    'output: { submissionId: "${s1}", caseStatus: INITIAL_REVIEW_COMPLETED }', count=-1)
+        self.assert_blocked(self.MISSING_TOTAL)
+
+    def test_asserting_only_the_parent_does_not_count(self):
+        """content: [] 斷言的是清單是空的，不是底下每個欄位的值。"""
+        passed, report = self.lint()
+        self.assertIn('output: { content: [] }', self.read(self.EXAMPLES))
+        self.assertIn("輸出欄位 content.batchId 沒有任何成功的範例斷言它的值", report)
+
+    def test_unasserted_waives_the_field(self):
+        self.change(self.USECASES, self.CASE_ID,
+                    "        - { name: caseId,  type: id, unasserted: 測試用的理由 }\n")
+        passed, report = self.lint()
+        self.assertNotIn("輸出欄位 caseId", report)
+
+    def test_unasserted_in_output_types_waives_the_field(self):
+        self.change(self.USECASES, self.BATCH_ID,
+                    "    - { name: batchId,       type: id, unasserted: 測試用的理由 }\n")
+        passed, report = self.lint()
+        self.assertNotIn("輸出欄位 content.batchId", report)
+
+    def test_unasserted_on_an_object_covers_its_fields(self):
+        self.change(self.USECASES, '        - { name: content, type: "list<CaseSummary>" }\n',
+                    '        - { name: content, type: "list<CaseSummary>", unasserted: 測試用的理由 }\n')
+        passed, report = self.lint()
+        self.assertNotIn("輸出欄位 content.batchId 沒有任何成功的範例", report)
+
+    def test_unasserted_on_an_asserted_field_is_a_problem_in_both_modes(self):
+        self.change(self.USECASES, "        - { name: totalScore,   type: decimal(2) }\n",
+                    "        - { name: totalScore,   type: decimal(2), unasserted: 測試用的理由 }\n")
+        expected = ("usecases.yaml SubmitInitialReview：輸出欄位 totalScore 登記了 unasserted，"
+                    "卻有成功的範例斷言它的值：把登記拿掉（D-160）")
+        self.assert_blocked(expected)
+        self.mode("list")
+        self.assert_blocked(expected)
+
+    def test_unasserted_must_be_text(self):
+        self.change(self.USECASES, self.CASE_ID, "        - { name: caseId,  type: id, unasserted: true }\n")
+        passed, report = self.lint()
+        self.assertFalse(passed, report)
+        self.assertIn("unasserted", report)
+
+    def test_a_saved_value_that_is_never_used_does_not_count(self):
+        self.change(self.EXAMPLES, self.SUBMIT_OUTPUT,
+                    'output: { submissionId: "${s1}", caseStatus: INITIAL_REVIEW_COMPLETED }', count=-1)
+        self.change(self.EXAMPLES, self.SUBMIT_WHEN, self.SUBMIT_WHEN.replace(
+            'input: { caseId: "${c}" } }', 'input: { caseId: "${c}" }, save: { t: totalScore } }'))
+        self.assert_blocked(self.MISSING_TOTAL)
+
+    def test_a_saved_value_that_is_used_later_counts(self):
+        self.change(self.EXAMPLES, self.SUBMIT_OUTPUT,
+                    'output: { submissionId: "${s1}", caseStatus: INITIAL_REVIEW_COMPLETED }', count=-1)
+        self.change(self.EXAMPLES, self.SUBMIT_WHEN, self.SUBMIT_WHEN.replace(
+            'input: { caseId: "${c}" } }', 'input: { caseId: "${c}" }, save: { t: totalScore } }'))
+        self.change(self.EXAMPLES, 'status: SUBMITTED, submittedAt: "2026-11-19T11:00:00Z" }',
+                    'status: SUBMITTED, submittedAt: "2026-11-19T11:00:00Z", comment: "${t}" }')
+        passed, report = self.lint()
+        self.assertNotIn(self.MISSING_TOTAL, report)
+
+    def test_a_value_saved_by_a_fixture_and_used_counts(self):
+        """StartInitialReview 的 submissionId 只在 fixture 與 given 裡存成 s1，後面的步驟用到。"""
+        passed, report = self.lint()
+        self.assertNotIn("usecases.yaml StartInitialReview：輸出欄位 submissionId", report)
+
+    def test_an_unquoted_timestamp_does_not_break_the_scan_for_variables(self):
+        """沒有加引號的時間會被 YAML 讀成 datetime；找 ${變數} 時不能因此中止（沒有開關時也一樣）。"""
+        self.write("specs/spec-profile.yaml", PROFILE_V2)
+        self.change(self.EXAMPLES, 'status: SUBMITTED, submittedAt: "2026-11-19T11:00:00Z" }',
+                    'status: SUBMITTED, submittedAt: 2026-11-19T11:00:00Z }')
+        passed, report = self.lint()
+        self.assertNotIn("內容的型別不合法", report)
+        self.assertTrue(passed, report)
+
+    def test_a_save_in_another_directorys_fixture_is_credited_to_that_directory(self):
+        """review-case、sampling-batch 的範例引用 review-project.active_project；裡面的 run 沒有寫目錄，
+        存下的 projectId（後面有用到）要算在 review-project 的 CreateReviewProject，不是在引用它的目錄找。"""
+        seen = []
+        original = lint_module.check_output_values
+        lint_module.check_output_values = lambda aggregates, mode: (seen.extend(aggregates), original(aggregates, mode))
+        try:
+            self.lint()
+        finally:
+            lint_module.check_output_values = original
+        credited = {(target.dirname, name): paths for agg in seen if agg.dirname != "review-project"
+                    for (target, name), paths in agg.asserted_outputs.items()}
+        self.assertIn("projectId", credited.get(("review-project", "CreateReviewProject"), set()))
+
+    def test_condition_in_brackets_counts_as_asserting_that_field(self):
+        """entries[stage=INITIAL] 斷言了 entries.stage。"""
+        self.assertEqual(lint_module.output_value_paths("entries[stage=INITIAL].status"),
+                         {"entries.stage", "entries.status"})
+        self.assertEqual(lint_module.output_value_paths("content[0].caseId"), {"content.caseId"})
+        self.assertEqual(lint_module.output_value_leaves("content", []), {"content"})
+        self.assertEqual(lint_module.output_value_leaves("entries", [{"a": 1}, {"b[k=1].c": 2}]),
+                         {"entries.a", "entries.b.k", "entries.b.c"})
+
+
 if __name__ == "__main__":
     unittest.main()

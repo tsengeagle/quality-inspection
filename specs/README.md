@@ -140,6 +140,7 @@ specs/
 | 擋下（`spec_version: 2`，D-147） | 查詢的 `visible_to` 沒有的第一層欄位，在只有一種形狀的 HTTP 契約裡不可以沒有值（第九節「角色看得到的輸出」第 5 點） |
 | 擋下（`spec_version: 2`，D-148） | HTTP 契約 `data` 第一層的欄位與 use case 的輸出欄位表不一致，又沒有用 `output_names`、`output_from` 寫出對照（第七節第 1 點） |
 | 擋下（`spec_version: 2`，D-152、D-156） | 設定檔有 `role_denied_code` 時：查詢或命令的 `guards` 裡授權的拒絕沒有「這支 use case 被這個代碼拒絕」的範例；`actor.roles` 的角色沒有成功執行這支 use case 的範例；`not_covered` 的 `usecases` 寫在不是 `unreachable` 的項目、名稱不是這份規格的 use case、或登記的 use case 其實有成功的範例（第九節「查詢與命令的授權範例」） |
+| 列出或擋下（`spec_version: 2`，D-160） | 設定檔有 `output_values` 時：輸出欄位表（含 `variants`，照 `output_types` 展開到最底層）的欄位，沒有任何成功的範例斷言它的值，也沒有登記 `unasserted`。`list` 只列出，`required` 擋下。登記了 `unasserted` 卻有範例斷言它，兩種模式都擋 |
 | 只列出 | `spec_version: 1` 的目錄與草稿裡沒有任何範例涵蓋的規則；`basis` 含 `proposed` 規則的範例 |
 
 「沒有範例的規則」原定在第 4 期完成後改為擋下，D-103 改為擋下 `spec_version: 2` 的目錄。擋下之後，一條規則要嘛有範例，要嘛在 `not_covered` 的 `rules` 留下不寫範例的理由。檢查程式不判斷理由寫得對不對、有沒有過期，也看不出範例只涵蓋了規則的一部分；這些靠人審。
@@ -298,6 +299,7 @@ use case：
 
 | `closed_output_roles` | 字串清單，選填 | 只有 `profile_version: 2`。列在這裡的角色讀得到的每一支查詢，必須有封閉的範例（D-123，見下）。沒有寫就不檢查 |
 | `role_denied_code` | 字串，選填 | 只有 `profile_version: 2`。寫了就檢查每支查詢與命令的授權範例（D-152、D-156，見下）；值是「角色不符」那條前置檢查的錯誤代碼。本專案是 `ROLE_DENIED` |
+| `output_values` | `list` 或 `required`，選填 | 只有 `profile_version: 2`。寫了就檢查輸出欄位的值有沒有成功的範例斷言過（D-160）。算斷言的：成功的 `when`、`observe` 的 `output` 路徑（`a[k=v].b` 同時算 `a.k` 與 `a.b`；值是物件或物件清單時往下展開）；`save` 存下、而且變數在同一個範例裡有用到的路徑（fixture 與 `given` 的步驟也算）。不算的：`only`、`absent`（只管欄位在不在）；只斷言到上層（例如 `content: []`）。輸出欄位表與 `output_types` 的欄位可以寫 `unasserted: <理由>`，表示不要求（延後的行為、固定值）；物件欄位寫了，底下的欄位都算。`output_types` 沒有宣告的物件型別當成一個欄位。沒有寫就不檢查 |
 
 `actor_fields`、`usecase_actor_fields`、`error_categories` 不可以是空的。設定檔也是封閉結構，不認得的欄位判為內容不合法。
 

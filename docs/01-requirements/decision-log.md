@@ -6534,3 +6534,42 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - `specs/review-case/examples.yaml`（新增 4、修改 1）、`specs/review-project/examples.yaml`（1）、`specs/sampling-batch/examples.yaml`（1）、`specs/score-sheet/examples.yaml`（7）
 - 草稿 `docs/harness/102-mutation-testing-trial-draft.md` 7.4a（另由文件 PR 更新）
+
+## D-160 — 輸出欄位的值要有成功的範例斷言：先列出、延後的登記不要求、先補有規則依據的 20 個
+
+### Status
+
+`accepted`（2026-12-13，負責人對 `docs/harness/104-output-field-value-assertions-draft.md` 第三節 V-1～V-6 裁決：「全部照建議」；看過起草內容的逐項盤點後：「同意建議，甲類另外立題」）
+
+### Decision
+
+1. **偵測器，先列出（V-1）**：`spec_lint` 檢查每支 use case 的輸出欄位表（含 `variants`，照 `output_types` 展開到最底層）的每個欄位，有沒有至少一個成功的範例斷言它的值。`spec-profile.yaml` 寫 `output_values: list`：只列出，不擋。剩下的補完之後改成 `required`（擋下），那是另一次修法。
+2. **`save` 算斷言（V-2）**：存下來、而且變數在同一個範例裡有用到的欄位算。系統產生的識別碼寫不出固定的值，後面的步驟用得到就是驗到了。`only`、`absent` 不算（只管欄位在不在）；只斷言到上層（例如 `content: []`）不算斷言了底下的欄位。
+3. **延後的行為與固定值登記為不要求（V-3）**：在欄位上寫 `unasserted: <理由>`，理由指到 `deferred_behaviors` 的條文。登記 15 個：抽選執行頁的 `ruleSummary`、`previewReady`、`executing`、`executeFailed`、`previewStats`、`postExecuteSummary`（D-086 第 10 點）；批次的 `failureReason`（D-086 第 1 點）、`retryOfBatchId`（第 2 點）、規則快照的 `samplingPolicy`（第 8 點），在型別與查詢各登記一次；`RetrySamplingBatch` 的 `batchId`（成功的情形到不了，D-156）；提交明細的 `attachmentRefsJson`（D-085 第 12 點）。登記了卻有範例斷言它，兩種模式都擋：行為做出來之後要把登記拿掉。
+4. **先補有規則依據的（V-4）**：這次補 20 個斷言，都寫在既有的成功範例裡，沒有新增範例：
+   - 匯出的摘要 `rereviewRate`、`overdueCases`、`overdueRate`（`RC-RPT-12`、`RC-DSH-08`、`RC-DSH-09`）。
+   - 提交初審的 `caseId`、`status`（`RS-T-02`）；保存初審草稿的 `stage`；保存複審草稿的 `stage`、`totalScore`。
+   - 批次匯出的 9 個欄位，值與同一個批次的詳情相同（`SB-EXP-01`）。
+   - 批次列表的 `eligibleCount`、`excludedCount`（`SB-EXE-S8`）、`projectVersionNumber`（`SB-EXE-S9`）。
+   - **沒有規則說它的值的欄位不補**：照程式現況寫斷言，等於把還沒決定的行為立法。作業頁脈絡的 `blocked`、案件詳情的 `owner`、批次的 `startedAt`、`finishedAt` 屬於這一類（9 個），要先立規則：另立題目清單第 28 題（負責人 2026-12-13）。兩個 `stage` 的斷言沒有明寫的規則，是照「初審的草稿是 INITIAL、複審的草稿是 REREVIEW」寫的，負責人看過盤點後同意留著。
+5. **補上型別的宣告（V-5）**：`SubmissionRef`、`AnswerDetail`（`review-case`）、`ReviewProjectSummary`（`review-project`）、`PostExecuteSummary`（`sampling-batch`）、`ScoreSheetSummary`、`Section` 與它的題目 `SectionItem`（`score-sheet`），欄位取自各目錄的 `http.yaml`。`PreviewStats` 不宣告：契約寫的是 `'null'`（D-093），沒有任何來源說它有哪些欄位。作業頁的三種提交參照（`currentSubmission`、`editableSubmission`、`basedOnVersion`）共用一個 `SubmissionRef`；契約裡 `submittedAt` 在三者之間可不可以沒有值的差別，型別的宣告不表現，仍由 `http.yaml` 管。`SectionItem` 是這次取的名稱。
+6. **一個成功的範例就夠（V-6）**：不要求每個角色、每種狀態各一個；角色的差異由 `visible_to` 與封閉的範例管（D-123、D-137）。
+7. **不用改程式**：補的斷言全部是綠的。
+
+### Relationship / Evidence
+
+- **起因**：草稿 102 的 M-7。變異測試看到範例有讀到、卻沒有斷言值的輸出欄位；草稿 104 只讀規格做了盤點。
+- **數字**（2026-12-13，`main` = `f87e8fc` 加上本次修法）：盤點是 331 個欄位裡 107 個沒有斷言（草稿 104 第 2.7 節）。登記 15 個、`save` 算 7 個之後 85 個；宣告型別之後原本看不到的欄位露出來，變成 110 個；補 20 個之後 `spec_lint` 列出 **90 個**。
+- **實測**（2026-12-13，雲端容器，JDK 17）：`spec_lint` 通過；`harness-core/tests` 331 個全部通過（新增 18 個）；驗收範例 750 個全部通過。完整的後端測試沒有跑。
+- **弄壞實驗**（2026-12-13，雲端容器）：把新補的斷言各挑一處改成錯的值（六處），對應的六個範例變紅，其他範例沒有變紅；還原後全綠。新的測試在還沒有改 `spec_lint` 時失敗（起初的 16 個裡 14 個；其餘 2 個是「沒有開關就不檢查」與「值不合法」）。PR 上自動審查指出兩處：別的目錄的 fixture 裡的 `save` 算錯目錄、沒有加引號的時間讓掃描中止；各補一個測試，修正前失敗、修正後通過，`spec_lint` 列出的 90 個沒有變。
+- **是不是漏網**：沒有找到缺陷（補的斷言都與程式相符），不記漏網。
+- **與既有裁決的關係**：D-133（斷言的欄位要在輸出欄位表）、D-148（輸出與 HTTP 契約一致）是反方向的檢查；D-123、D-137（封閉的範例）只管欄位在不在；D-086、D-085（延後的行為）。
+- **守不到的**：「有一個範例斷言過」不等於每種情形都對；斷言的值寫得對不對靠人審；沒有輸出欄位表的 15 支 use case 不在範圍；`save` 的變數「有用到」只看同一個範例裡有沒有出現，不看用在哪裡；走 HTTP 的步驟的 `save` 不算。
+
+### Mapping
+
+- `harness-core/spec_lint.py`、`harness-core/tests/test_spec_lint.py`、`harness-core/README.md`
+- `specs/spec-profile.yaml`、`specs/README.md`
+- `specs/review-case/usecases.yaml`、`specs/review-project/usecases.yaml`、`specs/sampling-batch/usecases.yaml`、`specs/score-sheet/usecases.yaml`
+- `specs/review-case/examples.yaml`（修改 4 個範例）、`specs/sampling-batch/examples.yaml`（修改 2 個範例）
+- 草稿 `docs/harness/104-output-field-value-assertions-draft.md`；`docs/harness/25-topic-backlog.md`（第 28 題、未立題事項第 27 項）
