@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-14-ignore-claudedocs-handoffs",
+  "decision": "none",
+  "reason": "claudedocs/handoffs/ 是 session 自動產生的交接檔，已過時，沒有文件把它當依據。從 git 移除（本機保留），並在 .gitignore 加入 claudedocs/handoffs/，避免再次提交。只新增一條忽略規則，不影響其他檔案（Gradle wrapper 的例外不變）。docs/handoffs/ 依 D-116 第 6 點是現況所在，不動。負責人 2026-12-14 指示處理",
+  "drafted_by": "claude-code",
+  "paths": [
+    ".gitignore"
+  ]
+}

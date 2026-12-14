@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-14-ignore-claudedocs-handoffs",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:a761d76f1eafed7d81bb3086d0256d76a6919cd4b886fc79772a9c45ea3b23c5",
+  "reviewed_commit": "37ffbc363ebc24b2929ae77895e65244fe855c2a",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAIAj3cxuxh9xQePs7rg/3UZzZ0MNKQTccYB+F5usJsJNeWHIriIMbu\na4KZjlv1DT11CEXrP6HPhEsFZw7uvRkHAQAAAoI=\n-----END SSH SIGNATURE-----\n"
+}

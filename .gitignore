@@ -79,3 +79,6 @@ playwright-report/
 # === Python ===
 __pycache__/
 *.pyc
+
+# === Session handoffs (auto-generated, local only) ===
+claudedocs/handoffs/
