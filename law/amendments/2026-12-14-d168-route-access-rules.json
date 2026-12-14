@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-14-d168-route-access-rules",
+  "decision": "D-168",
+  "reason": "D-168 的修法 PR 2：新增 specs-ui/route-access/rules.yaml（規則 ROUTE-01～07，範例 90 列：10 條路由 × 9 種登入脈絡）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第二份。不改程式；執行器在之後的建構 PR。90 列裡 18 列是裁決要的行為、程式還沒有做到（UI-006、UI-011 各 2 列，UI-012、UI-013 各 7 列），其餘 72 列與實測相同。test:contract 71 個通過、contract:check 同步、typecheck 通過、前端單元測試 465 個通過",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}
