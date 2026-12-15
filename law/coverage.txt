@@ -40,6 +40,7 @@
 @problem-side frontends/quality-inspection-frontend/src/app/features/reports/report-dashboard/report-dashboard-page.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/reports/report-export/report-export-page.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/reports/report-export/export-csv.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/sampling/sampling-execute/sampling-execute-page.component.ts
 
 # ---- 已立法 ----
 # 逐一列出檔案（D-127）：原本以整個目錄登記的六個範圍（domain/project、application/project、domain/scoresheet、
@@ -372,3 +373,4 @@ frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/comp
 frontends/quality-inspection-frontend/src/app/features/reports/report-dashboard/report-dashboard-page.component.ts  legislated  specs-ui/dashboard-page/
 frontends/quality-inspection-frontend/src/app/features/reports/report-export/report-export-page.component.ts  legislated  specs-ui/export-page/
 frontends/quality-inspection-frontend/src/app/features/reports/report-export/export-csv.ts  legislated  specs-ui/export-page/
+frontends/quality-inspection-frontend/src/app/features/sampling/sampling-execute/sampling-execute-page.component.ts  legislated  specs-ui/sampling-execute-page/
