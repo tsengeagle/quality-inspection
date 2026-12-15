@@ -7031,3 +7031,36 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`harness-core/law_approve.py`、`harness-core/law_sign.py`、兩者的測試、`harness-core/APPROVING.md` 第七節、`harness-core/README.md`、`law/README.md`、`harness-core/VERSION`（0.11.0）
 - 之後：各核准者登記公鑰的修法
+
+## D-174 — UI-017 報表匯出的頁面行為規格（前端頁面全面寫 spec 的第六個範圍）
+
+### Status
+
+`accepted`（2026-12-15，負責人對 `docs/harness/116-report-export-page-spec-draft.md` P-1～P-7 的裁決：「都照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。
+
+1. **立法的檔案（P-1 選 A）**：`report-export-page.component.ts` 與 `export-csv.ts` 兩個，在規格與執行器都進 `main` 之後列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/export-page/`）。
+2. **不先抽函式（P-2 選 A）**：與 D-170～D-172 相同。執行器畫整頁：真的登入脈絡服務、權限服務、頁面元件、專案選單與 `export-csv.ts`；只有 `ReportExportService`、`CsvFileSaver`、`ReviewProjectsService` 是假的。
+3. **多角色（P-3 選 A）**：持有 `SYSTEM_ADMIN` 就有院區欄位、可以送院區條件（查詢與下載），不管還有什麼角色；其他人不送，院區範圍是「本院」。表格與 CSV 的欄位只看回應的形狀，不看角色（頁面規格 §3.4）。不改程式。
+4. **沒有報表角色、還沒有解析的登入脈絡（P-4 選 A）**：**改程式**，與 UI-015（UI015-PAGE-04）一致：登入脈絡已經解析而且持有 `HOSPITAL_MANAGER`、`AUDITOR`、`SYSTEM_ADMIN` 任何一個，才載入專案清單、查詢與下載才可以按；否則什麼都不送，畫面留在「請按查詢」。後端回 `403` 時顯示無權限的畫面不變。頁面規格 §6「角色不符」照這一點解釋。
+5. **兩種形狀混在一起（P-5 選 A）**：列範例，期望是七欄（往少給的方向）。後端不會回這種回應，這些列守的是「判斷寫錯時不會多給」。
+6. **零筆時的 CSV、院區是文字框、沒有院區的管理者（P-6 選 A）**：都不放進這份規格。零筆時的 CSV 列進題目清單「還沒有立題的事項」（第 39 項）；另外兩件併進第 38、37 項。
+7. **格式與 PR 的順序（P-7 選 A）**：`specs-ui/export-page/rules.yaml`，欄位 `[roles, response, can_query, hospital_field, sent_hospital, scope, columns, scores]`。①本修法（本裁決、規格、重新產生的 `ui-rules.generated.ts`、頁面規格 §6 的補充、題目清單）→ ②建構（執行器、第 4 點的程式修改、弄壞實驗）→ ③修法（兩個檔案列為 `legislated`、執行器列為閘門）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-15 指定第六個範圍是 UI-017 報表匯出。
+- **實測**（2026-12-15，`main` = `0041fe7f`，草稿 116 第二節）：暫時的 Karma 測試畫整頁，10 種登入脈絡 × 5 種回應，每一個都填院區 `H-9`、查詢、下載（ChromeHeadless，50 個測試通過），做完已刪除。沒有在瀏覽器裡操作，沒有對執行中的後端驗證，沒有跑 E2E。
+- **對照權威文件（D-128）**：草稿 116 第三節，對照頁面規格 UI-017、`permission-matrix.md` §4、§5.1（D-100）、後端匯出（RC-RPT-01～16）。一處不一致（F-5，第 4 點處理）。
+- **這份規格在建構之前沒有被執行**。19 列裡前 17 列與 2026-12-15 的實測相同；最後兩列（只有 `REVIEWER`、沒有解析）是第 4 點要改的，建構 PR 的執行器在改程式之前應該正好紅這兩列。
+- **是不是漏網**：兩個檔案不在 `law/coverage.txt`，當時沒有立法，不記漏網。
+- **與既有裁決的關係**：D-141、D-170～D-172（第 2 點）、D-172（第 4 點，UI015-PAGE-04）、D-168（ROUTE-03）、D-042／D-047（院區範圍）、D-055（分數的遮罩）、D-100（metadata 形狀）、D-117、D-139（專案選單）。
+- **守不到的**：執行器裡的 `ReportExportService`、`CsvFileSaver`、`ReviewProjectsService` 是假的；後端回哪一種形狀、哪些列被遮罩、不是 `SYSTEM_ADMIN` 的人給了 `hospitalId` 也不採用，由 `specs/review-case/` 的範例守（RC-RPT-04～11）。範例每一列都填院區，`SYSTEM_ADMIN` 沒有填院區時的「全部院區」、下載的分頁與中止、檔名、CSV 的跳脫、日期區間、時間的顯示、身分改變時的處理由現有的單元測試守，不在範例裡；第 6 點的事項在立題之前沒有範例守著。
+
+### Mapping
+
+- 本修法：`specs-ui/export-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui017報表匯出頁.md`（§6）；草稿 `docs/harness/116-report-export-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 37～39 項）
+- 之後：執行器與頁面元件的修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）

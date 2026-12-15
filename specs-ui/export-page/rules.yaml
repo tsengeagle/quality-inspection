@@ -1,0 +1,52 @@
+# 頁面行為的規則與範例（D-141、D-174）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 報表匯出（UI-017）裡依登入者、依回應的形狀決定看得到什麼、送出什麼的部分。誰進得了這一頁在 specs-ui/route-access/（ROUTE-03）。
+# 下載的分頁與中止、檔名、CSV 的跳脫、日期區間、時間的顯示、錯誤訊息、身分改變時的處理，不在這一份（D-174）。
+spec_version: 1
+kind: ui-rules
+page: UI-017
+component: report-export-page
+sources:
+  - { decision: D-174 }
+  - { doc: docs/05-ui/ui-page-spec-ui017報表匯出頁.md, section: "§3.1、§3.3、§3.4、§5.2、§6、§7" }
+  - { doc: docs/02-ddd/permission-matrix.md, section: "§4、§5.1" }
+
+rules:
+  - { id: UI017-PAGE-01, text: 院區欄位只給持有 SYSTEM_ADMIN 的人，不管還持有什麼角色, source: [{ decision: D-174 }, { doc: docs/05-ui/ui-page-spec-ui017報表匯出頁.md, section: "§3.1" }] }
+  - { id: UI017-PAGE-02, text: 持有 SYSTEM_ADMIN 的人才送院區條件，查詢與下載都是；其他人即使表單裡留著院區也不送, source: [{ decision: D-174 }, { decision: D-042 }, { decision: D-047 }] }
+  - { id: UI017-PAGE-03, text: 條件摘要的院區範圍：持有 SYSTEM_ADMIN 是所選的院區；其他人是「本院」, source: [{ decision: D-174 }, { doc: docs/05-ui/ui-page-spec-ui017報表匯出頁.md, section: "§3.3" }] }
+  - { id: UI017-PAGE-04, text: 表格與 CSV 的欄位依回應的形狀決定，不依角色：只要有一列是 metadata 形狀，就沒有「專案」「初審分數」「最終分數」三欄, source: [{ decision: D-174 }, { decision: D-100 }, { doc: docs/05-ui/ui-page-spec-ui017報表匯出頁.md, section: "§3.4、§5.2" }] }
+  - { id: UI017-PAGE-05, text: maskedFields 列出的分數在表格與 CSV 都顯示「已遮罩」，不是 0、空白或「—」, source: [{ decision: D-174 }, { decision: D-055 }, { doc: docs/05-ui/ui-page-spec-ui017報表匯出頁.md, section: "§3.4、§5.2" }] }
+  - { id: UI017-PAGE-06, text: 登入脈絡已經解析而且持有 HOSPITAL_MANAGER、AUDITOR、SYSTEM_ADMIN 任何一個，才載入專案清單、查詢與下載才可以按；否則什麼都不送, source: [{ decision: D-174 }, { doc: docs/05-ui/ui-page-spec-ui017報表匯出頁.md, section: "§1、§6" }] }
+
+examples:
+  columns: [roles, response, can_query, hospital_field, sent_hospital, scope, columns, scores]
+  # roles：登入者持有的角色，多個用 + 連接；none 是還沒有解析的登入脈絡。
+  # response：假的匯出服務回的資料列。FULL 一列完整、分數沒有遮罩；MASKED 一列完整、兩個分數都被遮罩；
+  #   METADATA 一列 metadata 形狀；MIXED 一列完整加一列 metadata；EMPTY 零筆。
+  # 執行器每一列都在表單裡填院區 H-9（沒有院區欄位的人直接放進表單），可以按就按查詢，下載可以按就再下載。
+  # can_query：查詢與下載可不可以按（也是進頁面有沒有載入專案清單）。hospital_field：有沒有院區欄位。
+  # sent_hospital：查詢送出的院區，有下載時下載送出的也要相同；null 是沒有送院區（或根本沒有查詢）。
+  # scope：條件摘要的院區範圍，null 是沒有摘要。
+  # columns：full 是十欄，metadata 是七欄，null 是沒有表格；表格的標題與 CSV 的標題列都要符合（EMPTY 不會存檔）。
+  # scores：value 是顯示分數，masked 是「已遮罩」，null 是沒有分數的欄或沒有表格；表格與 CSV 都要符合。
+  rows:
+    - [HOSPITAL_MANAGER,              FULL,     true,  false, null, 本院, full,     value]
+    - [HOSPITAL_MANAGER,              MASKED,   true,  false, null, 本院, full,     masked]
+    - [HOSPITAL_MANAGER,              EMPTY,    true,  false, null, 本院, null,     null]
+    - [HOSPITAL_MANAGER,              MIXED,    true,  false, null, 本院, metadata, null]
+    - [AUDITOR,                       FULL,     true,  false, null, 本院, full,     value]
+    - [AUDITOR,                       MASKED,   true,  false, null, 本院, full,     masked]
+    - [AUDITOR,                       METADATA, true,  false, null, 本院, metadata, null]
+    - [HOSPITAL_MANAGER+AUDITOR,      FULL,     true,  false, null, 本院, full,     value]
+    - [REVIEWER+AUDITOR,              MASKED,   true,  false, null, 本院, full,     masked]
+    - [REREVIEWER+AUDITOR,            MASKED,   true,  false, null, 本院, full,     masked]
+    - [SYSTEM_ADMIN,                  METADATA, true,  true,  H-9,  H-9,  metadata, null]
+    - [SYSTEM_ADMIN,                  EMPTY,    true,  true,  H-9,  H-9,  null,     null]
+    - [SYSTEM_ADMIN,                  FULL,     true,  true,  H-9,  H-9,  full,     value]
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN, METADATA, true,  true,  H-9,  H-9,  metadata, null]
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN, MASKED,   true,  true,  H-9,  H-9,  full,     masked]
+    - [AUDITOR+SYSTEM_ADMIN,          MIXED,    true,  true,  H-9,  H-9,  metadata, null]
+    - [REVIEWER+SYSTEM_ADMIN,         METADATA, true,  true,  H-9,  H-9,  metadata, null]
+    - [REVIEWER,                      FULL,     false, false, null, null, null,     null]
+    - [none,                          FULL,     false, false, null, null, null,     null]
