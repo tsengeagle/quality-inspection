@@ -7097,6 +7097,9 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **與既有裁決的關係**：D-141、D-169（依狀態決定按鈕，同一類）、D-170～D-174（第 2 點）、D-168（ROUTE-04）、D-007、D-086 第 10 點與 D-093（`execute-context` 延後的欄位、`previewStats` 一律是 `null`）、D-167（排程抽選延後）、D-171（UI-009 讀網址的 `batchId`）。
 - **守不到的**：執行器裡的 `SamplingService` 是假的；後端在什麼情況回哪一種 `execute-context` 由 `specs/sampling-batch/` 守，其中 `executing`、`executeFailed`、`postExecuteSummary` 在後端規格是延後的，沒有範例，這次是讀後端的程式得知。後端對 0 件的母體執行會建立什麼沒有查過。第 4 點的訊息文字「本次條件下沒有可抽選案件」不在範例的欄位裡，由單元測試守。摘要卡、專案狀態的中文、規則摘要、擋下的訊息的文字由現有的單元測試守；第 6、7 點的事項在立題之前沒有範例守著。
 
+- **建構 PR**（2026-12-15，#456）：執行器 `sampling-execute-page.ui-rules.spec.ts` 逐列執行 18 列，畫整頁、照 `steps` 按按鈕。還沒改頁面時 19 個測試紅 9 個（第 5、9、10、11、13、14、15、16、18 列），與修法 PR 預告的相同；照第 3、4 點改完之後全綠。新增一個單元測試守第 4 點的訊息文字。前端單元測試 685 個通過（既有的測試不用改）、Playwright 22 個通過。弄壞實驗 16 個裡 14 個變紅：不理會 `blockedReason`、擋下時也有預估按鈕（各第 2、3、4 列）、擋下時也顯示上一次的結果（第 4 列）、執行中也有預估按鈕（第 7 列）、符合 0 件也可以執行（第 9 列）、符合 0 件之後不能重新預估（第 9、10 列）、完成之後沒有預估按鈕（第 5、11、13～16、18 列）、完成之後的預估按鈕文字不對（第 5、11、13、16、18 列）、再次預估時不把上一次的批次收起來（第 14、15、16 列）、失敗之後不能重新預估（第 6、12、13、17、18 列）、跳過確認視窗、確認一次送出兩次（各第 11～14、16、18 列）、失敗時也有「前往案件列表」（第 6 列）、「前往案件列表」不帶批次（第 5、11、13、16、18 列）。**沒有變紅的兩個**是「先預估才能執行」的兩層保護各弄壞一層：只改按鈕的條件（`canExecute`）或只改執行區塊的條件（`showExecuteZone`）都全綠，兩層一起弄壞時第 1 列變紅。這條規則守得住，但是任一層單獨被改弱，執行器不會發現；兩層都留著。
+- **修法 PR 2**（2026-12-15，#456 之後）：`sampling-execute-page.component.ts` 列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/sampling-execute-page/`）；執行器列為閘門。
+
 ### Mapping
 
 - 本修法：`specs-ui/sampling-execute-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui006抽選執行頁.md`（§5.6、§7.4）；草稿 `docs/harness/117-sampling-execute-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 40～43 項）
