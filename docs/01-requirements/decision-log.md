@@ -7140,3 +7140,38 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/revision-history-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui014revision歷程頁.md`（§5.5、§6.5、§7.3、§8、§9.4）；草稿 `docs/harness/118-revision-history-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 44～47 項）
 - 之後：執行器與頁面元件的修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+
+## D-177 — UI-012 初審作業頁、UI-013 複審作業頁的頁面行為規格（前端頁面全面寫 spec 的第九個範圍）
+
+### Status
+
+`accepted`（2026-12-15，負責人對 `docs/harness/119-review-work-pages-spec-draft.md` P-1～P-9 的裁決：「都照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。
+
+1. **立法的檔案與規格的份數（P-1 選 A）**：`initial-review-page.component.ts`、`rereview-page.component.ts` 兩個檔案；兩份規格 `specs-ui/initial-review-page/`、`specs-ui/rereview-page/`，兩支執行器。在規格與執行器都進 `main` 之後列進 `law/coverage.txt`（問題側，`legislated`）。共用的操作列元件不列入。
+2. **還沒開始時評語鎖住（P-2 選 A）**：**改程式**。新作業模式（含載入中、回應沒有作業脈絡）評語與作答區一樣鎖住。
+3. **複審頁載入中的假資料（P-3 選 A）**：**改程式**。拿掉寫死的「SUB-INITIAL-001」「原初審醫師」；「初審摘要參照」在案件詳情載入成功之後才顯示。
+4. **前後矛盾的作業脈絡（P-4 選 A）**：照現況立法。作業脈絡的 `blocked` 是 `true` 或有 `blockedReason` 時，全部按鈕不能按。模式不是唯讀時表單仍可以改、沒有提示，不處理：後端保證不會發生（RC-DTC-04），而且送不出去。
+5. **「返回案件詳情」（P-5 選 A）**：不放進規格，列進題目清單（第 48 項）。規格立的是「操作列以外沒有別的按鈕或連結」的現況由執行器順帶檢查，不是條文；之後加返回的連結時改執行器，不用修規格。
+6. **身分改變、給開發者看的字（P-6 選 A）**：列進題目清單（第 49 項）。
+7. **表單與命令的規則不放進規格（P-7 選 A）**：作答不合法不能保存、表單改過不能固定／結案、命令進行中與重新載入中鎖住、提交明細載入的先後、每個按鈕送出什麼、成功與失敗的訊息、複審頁收到 `CASE_TERMINAL` 重新整理，留在兩頁現有的單元測試。規格只放兩列當記號：必答題沒答完不能提交、題目載入失敗不能保存也不能提交。**這些單元測試不是律法，改弱它們 `law-check` 不會擋。**
+8. **規則與範例（P-8）**：UI012-PAGE-01～07（26 列）、UI013-PAGE-01～09（25 列）。欄位 `[load, case_status, page_mode, blocked_reason, blocked, actions, sheet, own, banner, form, answers, comment, buttons, enabled]`，複審頁多 `initial_ref`、`draft_total`。複審頁的執行器在假的回應裡故意放進初審的分數與評語，每一列檢查畫面上沒有出現（UI013-PAGE-08，D-033）；這只守「頁面不顯示」。
+9. **PR 的順序（P-9）**：兩頁一起走。①本修法（本裁決、兩份規格、重新產生的 `ui-rules.generated.ts`、頁面規格的補充、題目清單）→ ②建構（兩支執行器、第 2、3 點的程式修改、弄壞實驗）→ ③修法（兩個檔案列為 `legislated`、兩支執行器列為閘門）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-15：「先把第 22 題收完」。
+- **實測**（2026-12-15，`main` = `e4b6255e`，草稿 119 第二節）：暫時的 Karma 測試畫整頁（真的頁面元件與八個子元件，只有 `CasesService` 是假的），每頁 26 種情況、共 52 種（ChromeHeadless，通過），做完已刪除。第一次跑有兩處讀數不可靠，修正後重跑。沒有在瀏覽器裡操作，沒有對執行中的後端驗證，沒有跑 E2E。
+- **對照權威文件（D-128）**：草稿 119 第三節，對照頁面規格 UI-012、UI-013、後端 RC-DTC-01～07、RC-DTV-03、D-031、D-032、D-033、D-053、D-054、D-084、D-106、D-118。複審頁沒有違反 D-033；一處畫面上不該出現的假資料（F-7，第 3 點處理）；一處打了會不見的輸入（F-9，第 2 點處理）。
+- **這兩份規格在送修法之前執行過一次**（2026-12-15，本地，執行器還沒有進 `main`）：兩支執行器 53 個測試，紅 8 個：初審頁第 1、2、22、26 列，複審頁第 1、2、21、25 列（新作業允許開始、新作業沒有動作、沒有作業脈絡、載入中）。都是第 2 點要改的評語鎖住；複審頁第 25 列另外還有第 3 點的初審摘要參照。其餘 43 列與現況相同。
+- **是不是漏網**：兩個檔案都不在 `law/coverage.txt`，當時沒有立法，不記漏網。
+- **與既有裁決的關係**：D-141、D-168（ROUTE-05）、D-170～D-176（執行器畫整頁）、D-032、D-033、D-053、D-054、D-084、D-106、D-118、D-161 與 D-163（作業脈絡的欄位）。
+- **守不到的**：執行器裡的 `CasesService` 是假的；後端在什麼情況給哪一種作業脈絡與動作由 RC-DTC-01～07 守。第 7 點的規則只有單元測試。提示的文字不立。複審頁的盲審只守到畫面不顯示；後端有沒有回、服務有沒有留下來，由 RC-DTV-03 與 `cases.service.ts` 的型別守。
+
+### Mapping
+
+- 本修法：`specs-ui/initial-review-page/rules.yaml`、`specs-ui/rereview-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui012初審作業頁.md`（§5.4、§5.5）、`docs/05-ui/ui-page-spec-ui013複審作業頁.md`（§5.3、§5.5、§5.6）；草稿 `docs/harness/119-review-work-pages-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 48、49 項）
+- 之後：兩支執行器與兩頁的修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
