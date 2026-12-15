@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { CanAccessDirective } from './access/can-access.directive';
 import { HasPermissionDirective } from './access/has-permission.directive';
 import { IdentityScopeComponent } from './identity/identity-scope.component';
+import { ListPagerComponent } from './paging/list-pager.component';
 import { ProjectSelectComponent } from './projects/project-select.component';
 
 /**
@@ -19,6 +20,7 @@ import { ProjectSelectComponent } from './projects/project-select.component';
     HasPermissionDirective,
     CanAccessDirective,
     IdentityScopeComponent,
+    ListPagerComponent,
     ProjectSelectComponent
   ],
   exports: [
@@ -26,6 +28,7 @@ import { ProjectSelectComponent } from './projects/project-select.component';
     HasPermissionDirective,
     CanAccessDirective,
     IdentityScopeComponent,
+    ListPagerComponent,
     ProjectSelectComponent
   ]
 })
