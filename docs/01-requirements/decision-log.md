@@ -7388,3 +7388,46 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - 本修法：`specs-ui/identity-change/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、七份既有規格開頭的說明；草稿 `docs/harness/124-identity-change-draft.md`、`docs/harness/124-identity-change-mutations.tsv`；`docs/harness/25-topic-backlog.md`
 - 之後：`actor-identity.ts`、`identity-scope.component.ts`、兩個路由表、三個頁面改用共用函式、執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
 
+## D-183 — 兩個清單的分頁：共用的換頁列、頁碼放網址、超過最後一頁改到最後一頁、重查只認最後一次
+
+### Status
+
+`accepted`（2026-12-15，負責人對 `docs/harness/125-list-paging-draft.md` P-1～P-10 的裁決：「草稿125先依建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。寫條文與做建構時多決定的事列在第 11 點，請負責人在簽章時確認。
+
+1. **換頁列（P-1 選 A）**：UI-009 案件列表、UI-007 抽選批次列表的清單下方一列：「共 n 筆」「上一頁」「第 x / y 頁」「下一頁」。第一頁時「上一頁」不能按，最後一頁時「下一頁」不能按。只有一頁時只顯示「共 n 筆」；零筆時整列不顯示。查詢中、查詢失敗時不顯示。沒有頁碼按鈕與跳頁。
+2. **頁碼放網址（P-2 選 A）**：網址的 `page`，從 0 起算（與後端相同），第一頁時不帶這個參數；畫面上的頁碼從 1 起算。UI-007 改成也讀網址的 `page`。
+3. **網址的 `page` 不合理時（P-3 選 A）**：不是 0 以上的整數（`abc`、`-1`、`1.5`、空的）當成第一頁，不送給後端。
+4. **頁碼超過最後一頁（P-4 選 A）**：後端回「總筆數大於 0、這一頁 0 筆」時，頁面把網址的 `page` 改成最後一頁再查一次。總筆數是 0 時就是沒有資料，不改網址。
+5. **換條件回到第一頁（P-5 選 A）**：UI-009 的頁籤、狀態、清除批次也拿掉 `page`（專案與兩個日期原本就會）；UI-007 的頁籤、「查詢」、「重置」同樣。頁面開著時身分改變也回到第一頁。
+6. **每頁筆數（P-6 選 A）**：固定 20，畫面不提供選擇；網址的 `size` 不採用（UI-009 原本會照送，改成一律送 20）。
+7. **UI-007 的摘要卡（P-7 選 A）**：拿掉「失敗批次」「可重跑批次」「目前頁次」三張，只留「本次查詢筆數」（後端回的總筆數）。`specs-ui/batch-list-page/` 的 UI007-PAGE-06 刪除（編號不重用），UI007-PAGE-09 的「上方的數字」改成只有這一個。「可重跑」頁籤這次不動（UI007-PAGE-04 是 D-170 裁決的），它與「失敗」頁籤是同一個查詢這件事列進題目清單，與第 1 題一起處理。
+8. **重查只認最後一次請求（P-8 選 A）**：UI-007 重查前取消前一次請求（UI-009 原本就這樣做，這次才有律法）；UI-007 被重新建立之後，舊的那一份不再聽網址（草稿 F-7）。重查時先收起清單、回來再顯示（題目清單第 59 項）維持延後。
+9. **排序、每頁筆數的選擇、匯出目前清單（P-9）**：不在這次，列進題目清單；排序要先改後端的規格。
+10. **律法與做法（P-10 選 A）**：換頁列是一個共用元件（`shared/paging/list-pager.component.ts`），頁碼的解析與「超過最後一頁」的判斷是共用的函式（`shared/paging/page-param.ts`）；網址怎麼改由兩頁各自決定。律法是一份新的規格 `specs-ui/list-paging/`（LISTPAGE-01～09，50 列），由一支執行器在兩個真的頁面上執行。後端補兩個範例：頁碼超過最後一頁時回空的清單、總筆數與總頁數照舊（RC-LST-09、SB-LST-04；程式不用改，現在就是這樣）。
+11. **寫條文與做建構時多決定的事**：
+    1. **F-7 的範例放在 `specs-ui/list-paging/`，不是 `specs-ui/identity-change/`**（與草稿 P-8 寫的不同）。那份規格的欄位（哪一頁、怎麼變、是不是新建立的、讀了幾次）表達不了「之後再換條件」；新的規格有 `action` 與「依序送給後端的頁碼」兩欄，`identity_then_tab` 一列就能寫（LISTPAGE-07）。`specs-ui/identity-change/` 只改開頭的說明。
+    2. **UI-007 身分改變時由外層元件把網址的 `page` 拿掉**：`IdentityScopeComponent` 在網址有 `page` 時，先把舊的頁面丟掉、把 `page` 從網址拿掉，再建立新的頁面。這段寫在共用的外層元件，所以包在裡面的七頁都適用；其他六頁的網址沒有 `page`，走的是原本的路。
+    3. **UI-009 身分改變、而且網址有專案或頁碼時，從查兩次改成查一次**：原本是先照新的身分查一次、再改網址（網址改了又查一次）；改成先收起清單、取消進行中的查詢、改網址，由網址的變化帶出唯一的一次查詢。IDENTITY-03 寫的就是「重新查詢一次」；D-182 的範例是不帶參數開頁面，所以沒有量到。網址沒有專案與頁碼時不變。
+    4. **修改已經是閘門的執行器 `sampling-batch-list-page.ui-rules.spec.ts`**（配合第 7 點）：依 D-181 第 7 點放在修法這一張。這張修法合併後、建構合併前，`specs-ui/batch-list-page/` 的 21 列裡有 14 列是紅的（讀到清單的那幾列：畫面上還有四張摘要卡）。新的執行器 `list-paging.ui-rules.spec.ts` 在建構那一張。
+    5. **新檔案列進 `law/coverage.txt`**（`list-pager.component.ts`、`page-param.ts`，規格是 `specs-ui/list-paging/`），新的執行器列為閘門（修法 ③）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 30、31、34 項（D-170 第 8 點、D-171 第 9 點裁決「列進題目清單」）。負責人 2026-12-15：「繼續下一項」。
+- **現況**（草稿 125 第二節，探測用的 Karma 測試 8 項，量完已刪）：UI-009 共 45 筆時只看得到 20 筆、不顯示總筆數；網址 `page=7` 顯示「目前沒有案件。」；頁籤、狀態、清除批次不拿掉 `page`。UI-007 不看網址的 `page`；兩張摘要卡只數這一頁而且永遠相同；兩個請求交錯時舊的蓋掉新的。
+- **對照權威文件**（草稿第三節）：分頁是兩份頁面規格都寫了（UI-009 §2、§4.5；UI-007 §3、§5.5）、後端也做好了（`api-spec.md` §3.7，RC-LST-09、SB-LST-04）、前端沒有做的缺口，不是新的需求。UI-007 §5.1 的「可 retry 批次數量」是「可選摘要資訊」，拿掉不違反。
+- **建構在本機先做過一次**（2026-12-15，疊在 D-180～D-182 的建構之上，還沒有開 PR）：前端單元測試 1001 個全過（其中這份規格 50 列加 3 個檢查），typecheck、契約檢查（71 個）、build 通過，Playwright 22 通過、3 略過。原有的測試改了 7 個：UI-009、UI-007 元件測試裡比對導頁參數的 5 個（多了 `page: null`）、UI-009 身分改變的 1 個（第 11.3 點）、UI-007「可重跑批次」摘要卡的 1 個（改成只有一張卡）。規格寫好之後第一次執行（當時 46 列），45 列通過；不過的一列（UI-007 在第 3 頁時身分改變）量到外層元件把頁面丟掉要等下一輪畫面更新，舊的頁面先收到網址的變化多查了一次，改成馬上丟掉。
+- **後端的兩個範例**（同日，本機）：`./gradlew test --tests '*AcceptanceExamplesTest*'` 通過，執行報告裡有這兩個範例的名稱；`spec_lint`（CI 的參數）通過。後端程式沒有改。
+- **弄壞實驗**（同日，本機）：共 28 個，每次跑全部的執行器（`*.ui-rules.spec.ts`），逐筆在 `docs/harness/125-list-paging-mutations.tsv`：頁碼的解析與超過最後一頁（4 個）、UI-009（9 個）、UI-007（7 個）、外層元件（2 個）、換頁列（6 個）。第一輪 25 個抓到、2 個沒抓到、1 個弄壞的寫法編譯不過。沒抓到的兩個是「查詢中、查詢失敗也顯示換頁列」：第一次查詢時總筆數是 0，換頁列自己就不顯示，只有翻到下一頁時才看得出來。補了四列（`next_pending`、`next_fail`，兩頁各兩列，46 列變成 50 列）之後重跑，連同換了寫法的那一個，28 個都抓到。每個做完都還原。
+- **是不是漏網**：E-21（頁碼超過最後一頁顯示成沒有案件）、E-22（重查不取消前一次）、E-23（重建後舊的訂閱沒有取消）記在 `docs/harness/12-escaped-defects.md`；沒有分頁、摘要卡只數這一頁是立法時就裁決列進題目清單的，不記。
+- **與既有裁決的關係**：D-170（UI007-PAGE-06 刪除、PAGE-09 修訂；PAGE-04 的頁籤不變）、D-171（UI-009 的頁籤與預設狀態不變；第 6 點「不認得的 tab 用預設的」是第 3 點的同一種做法）、D-181（查詢中、查詢失敗不顯示清單；換頁時一樣顯示「查詢中」）、D-182（IDENTITY-02、03 不變；外層元件多了第 11.2 點）、D-132、D-159（後端的分頁；規則不變，補範例）、D-117（UI-009 換專案回到第一頁；不變）。
+- **守不到的**：執行器的後端是假的，照 RC-LST-09、SB-LST-04 的算法回；假的 Router 把查詢參數併回網址，不是真的 Router（真的 Router 的導頁是非同步的）。兩個請求在真的網路上交錯，是用可控制的假回應排出順序。沒有在真的瀏覽器接真的後端看過超過 20 筆的清單。弄壞實驗是挑的，不是窮舉。
+
+### Mapping
+
+- 本修法：`specs-ui/list-paging/rules.yaml`、`specs-ui/batch-list-page/rules.yaml`、`ui-rules.generated.ts`、`sampling-batch-list-page.ui-rules.spec.ts`、`specs/review-case/examples.yaml`、`specs/sampling-batch/examples.yaml`、`specs-ui/README.md`、兩份既有規格開頭的說明；兩份頁面規格的補充；草稿 `docs/harness/125-list-paging-draft.md`、`docs/harness/125-list-paging-mutations.tsv`；`docs/harness/12-escaped-defects.md`、`docs/harness/25-topic-backlog.md`
+- 之後：`list-pager.component.ts`、`page-param.ts`、兩個頁面元件與樣板、`identity-scope.component.ts`、`shared.module.ts`、執行器 `list-paging.ui-rules.spec.ts`（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
