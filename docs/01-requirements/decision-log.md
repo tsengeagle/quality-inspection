@@ -7177,3 +7177,40 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/initial-review-page/rules.yaml`、`specs-ui/rereview-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui012初審作業頁.md`（§5.4、§5.5）、`docs/05-ui/ui-page-spec-ui013複審作業頁.md`（§5.3、§5.5、§5.6）；草稿 `docs/harness/119-review-work-pages-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 48、49 項）
 - 之後：兩支執行器與兩頁的修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+
+## D-178 — UI-010 案件詳情頁的頁面行為規格（前端頁面全面寫 spec 的第十個範圍）
+
+### Status
+
+`accepted`（2026-12-15，負責人對 `docs/harness/120-case-detail-page-spec-draft.md` P-1～P-11 的裁決：「都照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。
+
+1. **立法的檔案（P-1 選 A）**：`case-detail-page.component.ts`、`components/case-control-center-nav/case-control-center-nav.component.ts` 兩個檔案；一份規格 `specs-ui/case-detail-page/`，一支執行器。在規格與執行器都進 `main` 之後列進 `law/coverage.txt`（問題側，`legislated`）。其他五個只負責呈現的子元件不列入。
+2. **管理者的「初審作業」「複審作業」（P-2 選 A）**：**改程式**，拿掉。「初審作業」只在 `actorRole = REVIEWER`、`owner` 為 true、案件未終止時顯示；「複審作業」只在 `actorRole = REREVIEWER`、`owner` 為 true、案件未終止時顯示。管理者留「案件指派」「Revision 歷程」。理由：管理者按下去會被路由導到 `/forbidden`（ROUTE-05）。
+3. **摘要區給誰（P-3 選 A）**：**改程式**。完整形狀一律顯示初審摘要與複審摘要，不分身分與狀態；metadata 形狀不顯示。
+4. **不是本案目前醫師的醫師看未終止的案件（P-4 選 A）**：**改程式**。終止狀態的提示只在案件是 `CLOSED`／`CANCELLED` 時顯示。這種醫師沒有作業入口（第 2 點），有「Revision 歷程」與摘要。模式列的字不立；建構時改成「受限檢視」。頁面規格 §4.7 的「目前角色僅可查看，不可操作」不在這次做（題目清單第 51 項）。
+5. **複審醫師與 `finalScore`（P-5 選 A）**：**改程式**。`actorRole` 是 `REREVIEWER` 時頁面不顯示 `finalScore`，回應帶了也不顯示。執行器在假回應裡故意放 `finalScore`、`initialReviewScore` 與每一筆提交的分數、評語，每一列檢查。這只守「頁面不顯示」；後端給不給由 RC-DTV-03 守。
+6. **metadata 形狀看終止的案件（P-6 選 A）**：**改程式**。也顯示終止狀態的提示，與 D-176 第 2 點一致。
+7. **載入中（P-7 選 A）**：**改程式**。案件詳情回來之前只顯示頁首；不顯示模式列、導頁按鈕、摘要、生命週期。
+8. **作業入口不看案件走到哪個階段（P-8 選 A）**：照現況立法。入口只看「是本案目前的醫師、案件未終止」；能不能作業由作業頁照後端的脈絡決定（D-177）。頁面規格 §7 補充說明。
+9. **不屬於權限與可見性的事（P-9）**：列進題目清單「還沒有立題的事項」第 50～53 項，不在這一份處理。
+10. **規則與範例（P-10）**：UI010-PAGE-01～12，34 列。欄位 `[load, shape, actor_role, owner, case_status, rereview_sub, banner, buttons, metadata_block, summaries, answers, lifecycle]`。比草稿多立一件：每個按鈕導到的路由（UI010-PAGE-12），執行器按下每個按鈕檢查。
+11. **PR 的順序（P-11）**：①本修法（本裁決、規格、重新產生的 `ui-rules.generated.ts`、頁面規格的補充、題目清單）→ ②建構（執行器、第 2～7 點的程式修改、弄壞實驗）→ ③修法（兩個檔案列為 `legislated`、執行器列為閘門）。不先抽函式。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-15：「先把第 22 題收完」。照估計表的順序，D-177 之後是 UI-010。
+- **實測**（2026-12-15，`main` = `b1a1b23b`，草稿 120 第二節）：暫時的 Karma 測試畫整頁（真的頁面元件、十個子元件、真的登入脈絡服務，只有 `CasesService`、`Router` 是假的），36 種情況（ChromeHeadless，通過），做完已刪除。沒有在瀏覽器裡操作，沒有對執行中的後端驗證，沒有跑 E2E。
+- **對照權威文件（D-128）**：草稿 120 第三節，對照頁面規格 UI-010、後端 RC-DET-01～06、RC-DTV-01～09、路由規格 ROUTE-04～06、D-031、D-032、D-033、D-036、D-094、D-107、D-111。醫師的畫面上沒有出現提交的分數與評語。與權威文件不一致的三處（F-2、F-3、F-10，第 2、3、6 點處理）；畫面說錯話的兩處（F-5、F-13，第 4、7 點處理）；一處只靠後端守住（F-7，第 5 點處理）。
+- **這份規格在送修法之前執行過一次**（2026-12-15，本地，執行器還沒有進 `main`）：35 個測試，紅 15 個：第 1、2 列（管理者未終止，第 2 點）、第 5、6 列（稽核未終止，第 3 點）、第 9、10 列（初審醫師未終止，第 3 點）、第 13、14、21、22 列（不是本案目前醫師的醫師未終止，第 4 點）、第 26、27 列（複審醫師、沒有複審提交，第 5 點）、第 29、30 列（metadata 終止，第 6 點）、第 34 列（載入中，第 7 點）。其餘 19 列與現況相同。草稿預估約 14 列，多的一列是第 5 點放了兩列（是、不是本案目前的複審醫師）。
+- **是不是漏網**：兩個檔案都不在 `law/coverage.txt`，當時沒有立法，不記漏網。
+- **與既有裁決的關係**：D-141、D-168（ROUTE-05、ROUTE-06）、D-170～D-177（執行器畫整頁、不先抽函式）、D-032、D-033、D-036、D-094 第 9 點、D-107、D-176 第 2 點（終止提示不分形狀）、D-177（作業頁照後端的脈絡）。
+- **守不到的**：執行器裡的 `CasesService` 是假的；後端准不准讀、採用哪一個身分、遮了哪些欄位由 `specs/review-case/` 的 RC-DET-01～06、RC-DTV-01～09 守。第 5 點只守「頁面不顯示」。作答內容區的內容與失敗時的畫面（頁面規格 §4.5.1）留在現有的單元測試，那些測試不是律法。提示、模式列、摘要的文字不立；執行器分辨終止提示與載入失敗提示靠的是提示裡有沒有「終止」兩個字，這是執行器的做法，不是條文。第 9 點列進題目清單的事項在立題之前沒有範例守著。
+
+### Mapping
+
+- 本修法：`specs-ui/case-detail-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui010案件詳情頁.md`（§4.4、§4.5、§4.7、§5.3、§6、§7、§9.1）；草稿 `docs/harness/120-case-detail-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 50～53 項）
+- 之後：執行器與兩個元件的修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
