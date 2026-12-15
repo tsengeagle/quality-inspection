@@ -15,9 +15,11 @@
        快轉之後用新的版本重新執行自己。
     2. 用 git 由編號找出 PR／MR 的最新 commit 與分支（GitHub：refs/pull/<編號>/head；
        GitLab：refs/merge-requests/<編號>/head）。不需要 gh 或 glab。
-    3. 顯示提交、改了哪些檔案、全部差異。一次一頁，按空白鍵才往下；沒有翻到最後一頁不能簽章。
-    4. 印出修法紀錄、內容雜湊、核准的 commit，輸入 yes 之後簽章。
-    5. 在 PR 的最新 commit 上加一個只含核准檔的 commit，在本機跑一次判決，輸入 yes 之後推送。
+    3. 這位核准者對目前這份內容的有效核准檔已經在分支上時，說明之後結束，不再簽一次。
+       核准之後律法或紀錄被改過的，不算核准過，照常往下。
+    4. 顯示提交、改了哪些檔案、全部差異。一次一頁，按空白鍵才往下；沒有翻到最後一頁不能簽章。
+    5. 印出修法紀錄、內容雜湊、核准的 commit，輸入 yes 之後簽章。
+    6. 在 PR 的最新 commit 上加一個只含核准檔的 commit，在本機跑一次判決，輸入 yes 之後推送。
 
 **和 law_approve.py 一樣，要從受信任的版本執行。** 這支程式只用 git 讀修法分支的內容，不簽出它，
 也不執行其中任何檔案。差異裡的控制字元會改成看得見的 <U+XXXX>，不會被終端機執行。
@@ -142,6 +144,24 @@ def resolve_request(repo, remote, number, base_branch, branch=None):
     if text(git(repo, "rev-parse", local)) != sha:
         raise law_check.NotEvaluated("%s #%d 剛好有新的推送，請再執行一次" % (platform, number))
     return Request(platform, number, ref, sha, branch)
+
+
+# --- 已經核准過 ---
+
+def already_approved(repo, base, head, manifest_path, record_path, record_id, digest, signer):
+    """這位核准者對目前這份內容的核准檔已經在分支上、而且判決認定有效時，回傳核准檔的路徑；否則 None。
+
+    用判決程式的同一個函式認定：簽章對得上 base 的核准者清單、簽的是目前的內容雜湊、
+    reviewed_commit 合格。核准之後律法或紀錄被改過時，雜湊不同，不算核准過。
+    """
+    manifest = law_check.Manifest(law_check.show(repo, base, manifest_path) or "")
+    if not manifest.approval_schemes:
+        return None
+    path = "%s.%s%s" % (record_path[:-len(".json")], signer, law_check.APPROVAL_SUFFIX)
+    if law_check.show(repo, head, path) is None:
+        return None
+    valid, _ = law_check.check_approvals(repo, base, head, manifest, record_id, digest, [path], record_path)
+    return path if signer in [name for _, name in valid] else None
 
 
 # --- 顯示差異 ---
@@ -282,6 +302,13 @@ def run(args, ui):
 
     request = resolve_request(repo, args.remote, args.number, args.base_branch, args.branch)
     record_path, record_id, law_paths, digest = law_approve.find_amendment(repo, base, request.sha, args.manifest)
+    approved = already_approved(repo, base, request.sha, args.manifest, record_path, record_id, digest, signer)
+    if approved:
+        ui.write("\n%s #%d　分支 %s\n" % (request.platform, request.number, request.branch))
+        ui.write("內容雜湊：%s\n" % digest)
+        ui.write("%s 已經核准過這份內容，核准檔在分支上：%s\n" % (signer, approved))
+        ui.write("核准之後內容沒有變，不需要再簽。\n")
+        return EXIT_DONE
     lines = review_lines(repo, base, request.sha)
 
     def summary():
