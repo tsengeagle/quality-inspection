@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-15-d179-case-assignment-page-legislated",
+  "decision": "D-179",
+  "reason": "D-179 的修法 PR 2（第 1、11 點）：規格（#468）與執行器（#469）都已進 main。case-assignment-page.component.ts 列進 law/coverage.txt（問題側，legislated，指向 specs-ui/case-assignment-page/）；執行器 case-assignment-page.ui-rules.spec.ts 列進 law/manifest.txt（gate）。規格補兩列複審的範例（第 31、32 列，負責人 2026-12-15 同意；建構 PR 的弄壞實驗發現原本 30 列沒有這兩種情況），ui-rules.generated.ts 重新產生。decision-log 的 D-179 補上建構 PR 與本修法的紀錄。不改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}

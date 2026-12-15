@@ -75,3 +75,6 @@ examples:
     - [failed,     null,                         null,              null,   null,         null,             null,          null,       true,   false,  false,  back,                null,   false]
 
     - [pending,    null,                         null,              null,   null,         null,             null,          null,       false,  false,  false,  back,                null,   false]
+    # 複審那一側（D-179 修法 PR 2 補的兩列：建構 PR 的弄壞實驗發現前面 30 列沒有這兩種情況）
+    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  assign_rr,    ok,               first,         none,       false,  false,  true,   search+submit+back,  false,  false]
+    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  assign_rr,    failed,           none,          typed,      false,  false,  true,   search+submit+back,  false,  false]
