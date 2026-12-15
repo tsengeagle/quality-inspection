@@ -98,9 +98,9 @@ class SignCase(base_tests.RepoCase):
         self.keys.cleanup()
         super().tearDown()
 
-    def new_key(self, name):
+    def new_key(self, name, passphrase=""):
         path = os.path.join(self.keys.name, name)
-        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", name, "-f", path], check=True)
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", passphrase, "-C", name, "-f", path], check=True)
         return path
 
     def allowed_line(self, principal, key):
@@ -110,7 +110,7 @@ class SignCase(base_tests.RepoCase):
 
     def args(self, **changes):
         values = dict(number=NUMBER, signer="owner", key=self.owner_key, remote="origin", base_branch="main",
-                      branch=None, repo=self.repo, manifest=check.DEFAULT_MANIFEST_PATH)
+                      branch=None, repo=self.repo, manifest=check.DEFAULT_MANIFEST_PATH, allow_unprotected_key=True)
         values.update(changes)
         return argparse.Namespace(**values)
 
@@ -306,10 +306,17 @@ class RunTest(SignCase):
         self.assertEqual(sign.EXIT_DONE, sign.run(self.args(key=self.new_key("intruder")), ui), ui.text())
         self.assertIn("本機判決（加上核准檔之後）：未通過", ui.text())
 
+    def test_unprotected_key_is_refused_before_anything_is_shown(self):
+        ui = FakeConsole()
+        with self.assertRaises(check.NotEvaluated) as raised:
+            sign.run(self.args(allow_unprotected_key=False), ui)
+        self.assertIn("沒有密碼保護", str(raised.exception))
+        self.assertEqual(0, ui.pressed)
+
     def test_command_refuses_to_run_without_a_terminal(self):
         result = subprocess.run([sys.executable, os.path.join(HERE, "..", "law_sign.py"), str(NUMBER),
-                                 "--repo", self.repo, "--signer", "owner", "--key", self.owner_key],
-                                capture_output=True, stdin=subprocess.DEVNULL,
+                                 "--repo", self.repo, "--signer", "owner", "--key", self.owner_key,
+                                 "--allow-unprotected-key"], capture_output=True, stdin=subprocess.DEVNULL,
                                 text=True, encoding="utf-8", errors="replace")
         self.assertEqual(2, result.returncode, result.stdout + result.stderr)
         self.assertIn("要在終端機裡", result.stderr)
@@ -387,6 +394,59 @@ class SyncTest(SignCase):
             capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(2, result.returncode, result.stdout + result.stderr)
         self.assertIn("和 origin/main 上的不同", result.stdout)
+
+
+class KeyProtectionTest(SignCase):
+    def test_kinds_of_key_files(self):
+        self.assertEqual("unprotected", approve.key_protection(self.owner_key)[0])
+        self.assertEqual("encrypted", approve.key_protection(self.new_key("locked", "correct horse"))[0])
+        self.assertEqual("agent", approve.key_protection(self.owner_key + ".pub")[0])
+
+    def test_public_key_read_from_the_private_key_file_matches_the_pub_file(self):
+        with open(self.owner_key + ".pub", encoding="utf-8") as f:
+            self.assertEqual(f.read().split()[1], approve.key_protection(self.owner_key)[1])
+
+    def test_security_key_handle_is_recognised_by_its_type(self):
+        # 把手檔的格式和私鑰檔相同，只有金鑰類型不同；這裡自己組一個，不需要真的實體金鑰
+        import base64
+        import struct
+
+        def field(value):
+            return struct.pack(">I", len(value)) + value
+        public = field(b"sk-ssh-ed25519@openssh.com") + field(b"k" * 32) + field(b"ssh:law-amendment")
+        body = b"openssh-key-v1\0" + field(b"none") + field(b"none") + field(b"") + struct.pack(">I", 1) + field(public)
+        path = os.path.join(self.keys.name, "handle")
+        with open(path, "w", encoding="ascii") as f:
+            f.write("-----BEGIN OPENSSH PRIVATE KEY-----\n%s\n-----END OPENSSH PRIVATE KEY-----\n"
+                    % base64.b64encode(body).decode("ascii"))
+        self.assertEqual("sk", approve.key_protection(path)[0])
+        self.assertIn("sk- 類型", approve.check_key(path))
+
+    def test_unprotected_key_is_refused_unless_allowed(self):
+        with self.assertRaises(check.NotEvaluated) as raised:
+            approve.check_key(self.owner_key)
+        self.assertIn("ssh-keygen -p", str(raised.exception))
+        self.assertIn("放行", approve.check_key(self.owner_key, allow_unprotected=True))
+
+    def test_missing_or_unreadable_key_file_is_refused(self):
+        with self.assertRaises(check.NotEvaluated):
+            approve.check_key(os.path.join(self.keys.name, "nothing-here"))
+        broken = os.path.join(self.keys.name, "broken")
+        with open(broken, "w", encoding="ascii") as f:
+            f.write("-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n-----END OPENSSH PRIVATE KEY-----\n")
+        with self.assertRaises(check.NotEvaluated) as raised:
+            approve.check_key(broken)
+        self.assertIn("看不懂", str(raised.exception))
+
+    def test_approval_tool_refuses_an_unprotected_key(self):
+        self.git("checkout", "-q", "fix-rule")
+        result = subprocess.run([sys.executable, os.path.join(HERE, "..", "law_approve.py"), "--repo", self.repo,
+                                 "--base", self.base, "--head", self.head, "--signer", "owner",
+                                 "--key", self.owner_key], capture_output=True, text=True, encoding="utf-8",
+                                errors="replace")
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertIn("沒有密碼保護", result.stderr)
+        self.assertFalse(os.path.exists(self.approvals_dir()))
 
 
 if __name__ == "__main__":

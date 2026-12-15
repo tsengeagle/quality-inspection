@@ -349,7 +349,8 @@ law/allowed_signers    gate
     def run_approve(self, script, signer="owner", key=None):
         head = self.git("rev-parse", "HEAD").strip()
         return subprocess.run([sys.executable, script, "--repo", self.repo, "--base", self.base, "--head", head,
-                               "--signer", signer, "--key", key or self.owner_key], capture_output=True, text=True,
+                               "--signer", signer, "--key", key or self.owner_key,
+                               "--allow-unprotected-key"], capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
 
     def approve(self, signer="owner", key=None):
@@ -392,7 +393,7 @@ law/allowed_signers    gate
         self.git("update-ref", "refs/remotes/origin/fix-rule", "HEAD")
         result = subprocess.run(
             [sys.executable, os.path.join(HERE, "..", "law_approve.py"), "--repo", self.repo, "--base", self.base,
-             "--head", "origin/fix-rule", "--signer", "owner", "--key", self.owner_key],
+             "--head", "origin/fix-rule", "--signer", "owner", "--key", self.owner_key, "--allow-unprotected-key"],
             capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         steps = [line.strip() for line in result.stdout.splitlines() if line.startswith("  git") or line.startswith("  cp")]
@@ -694,7 +695,7 @@ law/allowed_signers    gate
         head = self.git("rev-parse", "HEAD").strip()
         self.git("checkout", "-q", "main")
         result = subprocess.run([sys.executable, script, "--repo", self.repo, "--base", self.base, "--head", head,
-                                 "--signer", "owner", "--key", self.owner_key], capture_output=True, text=True,
+                                 "--signer", "owner", "--key", self.owner_key, "--allow-unprotected-key"], capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("核准的 commit：" + head, result.stdout)
@@ -717,7 +718,7 @@ law/allowed_signers    gate
         self.git("checkout", "-q", "main")
         self.write({"harness-core/__pycache__/law_check.cpython-312.pyc": "cache"})
         result = subprocess.run([sys.executable, script, "--repo", self.repo, "--base", self.base, "--head", head,
-                                 "--signer", "owner", "--key", self.owner_key], capture_output=True, text=True,
+                                 "--signer", "owner", "--key", self.owner_key, "--allow-unprotected-key"], capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
@@ -732,7 +733,7 @@ law/allowed_signers    gate
         with open(script, "a", encoding="utf-8") as f:
             f.write("\n# local edit\n")
         result = subprocess.run([sys.executable, script, "--repo", self.repo, "--base", self.base, "--head", head,
-                                 "--signer", "owner", "--key", self.owner_key], capture_output=True, text=True,
+                                 "--signer", "owner", "--key", self.owner_key, "--allow-unprotected-key"], capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
         self.assertEqual(2, result.returncode, result.stdout + result.stderr)
         self.assertIn("還沒 commit 的修改", result.stderr)
