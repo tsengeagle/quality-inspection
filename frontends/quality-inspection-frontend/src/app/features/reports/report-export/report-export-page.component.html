@@ -36,7 +36,7 @@
           <label class="form-label" for="export-project-id">專案</label>
           <!-- D-139：用名稱選專案，送出的是 projectId -->
           <app-project-select selectId="export-project-id" [value]="form.projectId" [disabled]="controlsLocked"
-                              [reloadKey]="contextKey" [hospitalId]="projectHospitalId"
+                              [reloadKey]="projectListKey" [hospitalId]="projectHospitalId"
                               (selectionChange)="onProjectChange($event)" data-testid="export-project"></app-project-select>
         </div>
 
