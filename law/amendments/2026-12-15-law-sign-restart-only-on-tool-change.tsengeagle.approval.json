@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-law-sign-restart-only-on-tool-change",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:1cea066bb044c9ed5a615936cbbfd0dcc8005200907c310fbd33afc267520ed9",
+  "reviewed_commit": "a1b6079a8861a985b285e7dbcdb16b7623919fd1",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDR82n2/pS3VBJXqPrqFhkLazLFSx56z3u0ldQ3tUd1SZ4gKT0T4Ikt\npDTNoQYUjZwEJm+hErW4Hd1P1DYUBJsOAQAAAxg=\n-----END SSH SIGNATURE-----\n"
+}
