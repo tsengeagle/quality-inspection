@@ -6985,6 +6985,9 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **與既有裁決的關係**：D-141、D-170（第 2 點）、D-171（第 2、4 點）、D-168（ROUTE-03）、D-042／D-047（院區範圍）、D-100（UI-015 不套用白名單）、D-117、D-139（專案選單）。
 - **守不到的**：執行器裡的 `ReportDashboardService`、`ReviewProjectsService` 是假的；後端「不是 `SYSTEM_ADMIN` 的人給了 `hospitalId` 也不採用」由 `specs/review-case/` 的範例守；頁面開著時身分改變、日期區間、專案選單、卡片的數字、錯誤訊息由現有的單元測試守，不在範例裡；第 5、6 點的事項在立題之前沒有範例守著。
 
+- **建構 PR**（2026-12-15，#447）：執行器 `report-dashboard-page.ui-rules.spec.ts` 逐列執行 14 列，畫整頁；不改頁面的程式。執行器一開始就全綠（15 個測試），與修法 PR 預告的相同；前端單元測試 645 個通過、Playwright 22 個通過。弄壞實驗七個裡六個變紅：院區欄位給所有人（第 1～6、13、14 列）、不是 `SYSTEM_ADMIN` 也送表單上的院區（第 2、4、6 列）、院區範圍一律寫「本院」（第 7～12 列）、多角色的 `SYSTEM_ADMIN` 不算（第 9～12 列）、沒有報表角色也自動查詢（第 13 列）、`SYSTEM_ADMIN` 的院區條件不送（第 8、10、11 列）。**沒有變紅的一個**：拿掉 `canAutoQuery` 裡「登入脈絡已經解析」的檢查。原因是持有任何角色就一定算已經解析，這個條件與後面的「持有報表角色」重複；第 14 列要的行為仍然成立，不是執行器漏了。那一行程式沒有動。
+- **修法 PR 2**（2026-12-15，#447 之後）：頁面元件列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/dashboard-page/`）；執行器列為閘門。
+
 ### Mapping
 
 - 本修法：`specs-ui/dashboard-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui015儀表板頁.md`（§6）；草稿 `docs/harness/115-dashboard-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 37、38 項）
