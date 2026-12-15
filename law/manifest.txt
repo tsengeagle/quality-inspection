@@ -117,6 +117,8 @@ frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/sampl
 frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/case-list-page.ui-rules.spec.ts   gate
 # 執行儀表板範例的測試（D-172）：逐列執行 specs-ui/dashboard-page/，畫整頁；改弱它，這份規格的紅燈就會消失
 frontends/quality-inspection-frontend/src/app/features/reports/report-dashboard/report-dashboard-page.ui-rules.spec.ts   gate
+# 執行報表匯出範例的測試（D-174）：逐列執行 specs-ui/export-page/，畫整頁；改弱它，這份規格的紅燈就會消失
+frontends/quality-inspection-frontend/src/app/features/reports/report-export/report-export-page.ui-rules.spec.ts   gate
 # specs-ui/ 產生的檔案（D-168 第 8 點）：內容完全由 specs-ui/ 決定，generate.js --check 比對兩者要同步，所以它跟著規格在修法 PR 裡一起改
 frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts   spec
 # 凍結基線
