@@ -74,6 +74,11 @@ class SignCase(base_tests.RepoCase):
     REQUEST_REF = "refs/pull/%d/head" % NUMBER
 
     def setUp(self):
+        # 不讀這台電腦的全域 git 設定：核准者自己的 law.signer、law.key 不該影響測試
+        saved = os.environ.get("GIT_CONFIG_GLOBAL")
+        os.environ["GIT_CONFIG_GLOBAL"] = os.devnull
+        self.addCleanup(lambda: os.environ.pop("GIT_CONFIG_GLOBAL") if saved is None
+                        else os.environ.__setitem__("GIT_CONFIG_GLOBAL", saved))
         super().setUp()
         self.keys = base_tests.temporary_directory()
         self.remote = base_tests.temporary_directory()
@@ -228,6 +233,55 @@ class RunTest(SignCase):
         # 沒有簽出修法的分支，工作目錄也沒有被動到
         self.assertEqual("main", self.git("branch", "--show-current").strip())
         self.assertEqual("", self.git("status", "--porcelain"))
+
+    def test_running_again_after_approving_does_not_sign_again(self):
+        self.assertEqual(sign.EXIT_DONE, sign.run(self.args(), FakeConsole()))
+        tip = self.remote_git("rev-parse", "refs/heads/fix-rule").strip()
+        self.remote_git("update-ref", self.REQUEST_REF, tip)        # 平台會讓 PR 的 ref 跟著分支
+        os.remove(os.path.join(self.approvals_dir(), "2026-01-01-change.owner.approval.json"))
+        ui = FakeConsole()
+        self.assertEqual(sign.EXIT_DONE, sign.run(self.args(), ui), ui.text())
+        self.assertIn("owner 已經核准過這份內容", ui.text())
+        self.assertEqual((0, []), (ui.pressed, ui.questions))
+        self.assertEqual([], os.listdir(self.approvals_dir()))
+        self.assertEqual(tip, self.remote_git("rev-parse", "refs/heads/fix-rule").strip())
+
+    def test_a_law_change_after_approving_is_signed_again(self):
+        self.assertEqual(sign.EXIT_DONE, sign.run(self.args(), FakeConsole()))
+        self.git("fetch", "-q", "origin")
+        self.git("checkout", "-q", "-B", "fix-rule", "origin/fix-rule")
+        self.write({"rules/Rule.java": "class Rule { boolean strict = false; int more; }\n"})
+        changed = self.commit("change the law after approval")
+        self.git("push", "-q", "origin", "fix-rule", "HEAD:" + self.REQUEST_REF)
+        self.git("checkout", "-q", "main")
+        ui = FakeConsole()
+        self.assertEqual(sign.EXIT_DONE, sign.run(self.args(), ui), ui.text())
+        self.assertNotIn("已經核准過", ui.text())
+        self.assertEqual(2, len(ui.questions))
+        tip = self.remote_git("rev-parse", "refs/heads/fix-rule").strip()
+        self.assertEqual(changed, self.remote_git("rev-parse", tip + "^").strip())
+        self.git("fetch", "-q", "origin")
+        passed, report = check.evaluate(self.repo, "origin/main", tip)
+        self.assertTrue(passed, "\n".join(report))
+
+    def test_an_approval_by_someone_else_does_not_count_as_mine(self):
+        other = self.new_key("second")
+        self.git("checkout", "-q", "main")
+        self.write({"law/allowed_signers": self.allowed_line("owner", self.owner_key) + self.allowed_line("second", other)})
+        self.base = self.commit("two approvers")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "fix-rule")
+        self.git("merge", "-q", "--no-edit", "main")
+        self.head = self.git("rev-parse", "HEAD").strip()
+        self.git("push", "-q", "origin", "fix-rule", "HEAD:" + self.REQUEST_REF)
+        self.git("checkout", "-q", "main")
+        self.assertEqual(sign.EXIT_DONE, sign.run(self.args(signer="second", key=other), FakeConsole()))
+        tip = self.remote_git("rev-parse", "refs/heads/fix-rule").strip()
+        self.remote_git("update-ref", self.REQUEST_REF, tip)
+        ui = FakeConsole()
+        self.assertEqual(sign.EXIT_DONE, sign.run(self.args(), ui), ui.text())
+        self.assertNotIn("已經核准過", ui.text())
+        self.assertEqual(2, len(ui.questions))
 
     def test_the_digest_shown_is_the_one_the_judge_reports(self):
         ui = FakeConsole(answers=["no"])
