@@ -396,14 +396,14 @@ class SyncTest(SignCase):
 
     def test_base_branch_is_fast_forwarded(self):
         newer = self.advance_remote_main({"docs/guide.md": "新的說明\n"})
-        self.assertEqual(("origin/main", True), sign.sync(self.repo, "origin", "main"))
+        self.assertEqual(("origin/main", self.base), sign.sync(self.repo, "origin", "main"))
         self.assertEqual(newer, self.git("rev-parse", "HEAD").strip())
-        self.assertEqual(("origin/main", False), sign.sync(self.repo, "origin", "main"))
+        self.assertEqual(("origin/main", None), sign.sync(self.repo, "origin", "main"))
 
     def test_another_branch_is_fetched_but_not_moved(self):
         newer = self.advance_remote_main({"docs/guide.md": "新的說明\n"})
         self.git("checkout", "-q", "-b", "side")
-        self.assertEqual(("origin/main", False), sign.sync(self.repo, "origin", "main"))
+        self.assertEqual(("origin/main", None), sign.sync(self.repo, "origin", "main"))
         self.assertEqual(self.base, self.git("rev-parse", "HEAD").strip())
         self.assertEqual(newer, self.git("rev-parse", "origin/main").strip())
 
@@ -426,6 +426,39 @@ class SyncTest(SignCase):
         finally:
             approve.tool_dir_in_repo = original
         self.assertEqual(0, ui.pressed)
+
+    def test_tool_in_the_repo_is_not_restarted_when_only_other_files_moved(self):
+        # main 被快轉、但工具的目錄沒有變：執行中的這一份就是最新的，不重新執行
+        self.write(self.install_tool())
+        self.base = self.commit("base with the tool installed")
+        self.git("push", "-q", "origin", "main")
+        self.advance_remote_main({"docs/guide.md": "新的說明\n"})
+        original = approve.tool_dir_in_repo
+        approve.tool_dir_in_repo = lambda repo: "harness-core"
+        try:
+            base, previous = sign.sync(self.repo, "origin", "main")
+            self.assertEqual(self.base, previous)
+            self.assertFalse(sign.tool_updated(self.repo, previous))
+        finally:
+            approve.tool_dir_in_repo = original
+
+    def test_tool_updated_follows_the_tool_directory_not_head(self):
+        self.write(self.install_tool())
+        self.base = self.commit("base with the tool installed")
+        self.git("push", "-q", "origin", "main")
+        files = self.install_tool()
+        files["harness-core/law_check.py"] += "\n# newer\n"
+        self.advance_remote_main(files)
+        original = approve.tool_dir_in_repo
+        try:
+            base, previous = sign.sync(self.repo, "origin", "main")
+            approve.tool_dir_in_repo = lambda repo: "harness-core"
+            self.assertTrue(sign.tool_updated(self.repo, previous))
+            self.assertFalse(sign.tool_updated(self.repo, None))
+            approve.tool_dir_in_repo = lambda repo: None       # 工具不在 repo 裡
+            self.assertFalse(sign.tool_updated(self.repo, previous))
+        finally:
+            approve.tool_dir_in_repo = original
 
     def test_tool_older_than_the_base_is_refused(self):
         self.write(self.install_tool())
