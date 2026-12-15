@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d178-case-detail-page-legislated",
+  "decision": "D-178",
+  "reason": "D-178 的修法 PR 2（第 1、11 點）：規格（#465）與執行器（#466）都已進 main。case-detail-page.component.ts、case-control-center-nav.component.ts 列進 law/coverage.txt（問題側，legislated，指向 specs-ui/case-detail-page/）；執行器 case-detail-page.ui-rules.spec.ts 列進 law/manifest.txt（gate）。decision-log 的 D-178 補上建構 PR 與本修法的紀錄。不改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}
