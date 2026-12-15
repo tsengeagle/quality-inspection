@@ -42,8 +42,24 @@ export class SamplingExecutePageComponent implements OnInit {
 
   showConfirmModal = false;
 
+  /**
+   * 可以預估的時候（D-175 第 3、4 點）：還沒預估、上一次失敗、上一次完成（抽過的專案可以再抽），
+   * 或預估出來沒有可抽選的案件（可以重新預估）。
+   */
   get canPreview(): boolean {
-    return this.mode === 'READY_FOR_PREVIEW' || this.mode === 'EXECUTE_FAILED';
+    return this.mode === 'READY_FOR_PREVIEW'
+      || this.mode === 'EXECUTE_FAILED'
+      || this.mode === 'EXECUTE_SUCCESS'
+      || this.noEligibleCases;
+  }
+
+  /** 預估的符合件數是 0：不能執行（D-175 第 4 點，頁面規格 §7.4）。 */
+  get noEligibleCases(): boolean {
+    return this.mode === 'PREVIEW_COMPLETED' && this.context?.previewStats?.eligibleCount === 0;
+  }
+
+  get canExecute(): boolean {
+    return this.mode === 'PREVIEW_COMPLETED' && !this.noEligibleCases;
   }
 
   get hasPreviewStats(): boolean {
@@ -59,12 +75,21 @@ export class SamplingExecutePageComponent implements OnInit {
   }
 
   get previewActionLabel(): string {
-    return this.mode === 'EXECUTE_FAILED' ? '重新預估母體' : '預估母體';
+    if (this.mode === 'EXECUTE_SUCCESS') {
+      return '再次預估母體';
+    }
+    return this.mode === 'EXECUTE_FAILED' || this.noEligibleCases ? '重新預估母體' : '預估母體';
   }
 
   get previewActionHint(): string {
     if (this.mode === 'EXECUTE_FAILED') {
       return '先重新確認本次母體與排除規則，再決定是否再次執行。';
+    }
+    if (this.mode === 'EXECUTE_SUCCESS') {
+      return '這個專案已經抽選過。要再抽選一次，先重新預估母體。';
+    }
+    if (this.noEligibleCases) {
+      return '調整專案的條件之後，可以重新預估。';
     }
 
     return '此步驟只做預估，不會建立正式抽選批次。';
@@ -194,6 +219,9 @@ export class SamplingExecutePageComponent implements OnInit {
   }
 
   openExecuteConfirm(): void {
+    if (!this.canExecute) {
+      return;
+    }
     this.showConfirmModal = true;
   }
 
@@ -209,6 +237,8 @@ export class SamplingExecutePageComponent implements OnInit {
           ...this.context!,
           previewReady: true,
           executeFailed: false,
+          // 上一次完成的批次先收起來：預估之後是一般的「預估完成」，可以再執行（D-175 第 3 點）
+          executedBatchId: null,
           previewStats: stats,
           postExecuteSummary: null
         };

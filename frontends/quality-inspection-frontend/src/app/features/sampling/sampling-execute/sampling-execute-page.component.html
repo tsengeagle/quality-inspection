@@ -80,9 +80,11 @@
 
       <div class="executing-hint" *ngIf="mode === 'EXECUTING'">抽選執行中，系統會在完成後回到執行結果區。</div>
 
-      <div class="action-panel__footer" *ngIf="mode === 'PREVIEW_COMPLETED'">
+      <div class="action-panel__footer" *ngIf="canExecute">
         <button type="button" class="execute-btn" (click)="openExecuteConfirm()">正式執行抽選</button>
       </div>
+
+      <p class="executing-hint" *ngIf="noEligibleCases" data-testid="sampling-no-eligible" role="status">本次條件下沒有可抽選案件</p>
     </section>
 
     <section class="result-panel" *ngIf="showResultZone" data-testid="sampling-execute-result-panel">

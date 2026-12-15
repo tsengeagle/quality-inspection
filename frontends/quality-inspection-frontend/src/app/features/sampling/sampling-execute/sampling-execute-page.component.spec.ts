@@ -118,6 +118,21 @@ describe('SamplingExecutePageComponent', () => {
     expect(component.projectSummaryItems.find(i => i.label === '品質門檻')?.value).toBe('尚未提供');
   });
 
+  it('says there is nothing to sample and offers no execute button when the preview finds 0 eligible cases (D-175 第 4 點)', () => {
+    samplingService.previewSampling.and.returnValue(of({ populationCount: 3, eligibleCount: 0, excludedCount: 3 }));
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.preview-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const message = fixture.nativeElement.querySelector('[data-testid="sampling-no-eligible"]') as HTMLElement;
+    expect(message.textContent?.trim()).toBe('本次條件下沒有可抽選案件');
+    expect(fixture.nativeElement.querySelector('.execute-btn')).toBeNull();
+
+    component.openExecuteConfirm();
+    expect(component.showConfirmModal).toBeFalse();
+  });
+
   it('shows preview stats and confirm zone in PREVIEW_COMPLETED', () => {
     fixture.detectChanges();
     component.context = buildContext({
