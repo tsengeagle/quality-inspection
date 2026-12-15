@@ -77,6 +77,11 @@ export class CaseAssignmentPageComponent implements OnInit {
   bannerMessage = '';
   /** 進頁面時分派資料載入失敗的種類；有值時只顯示提示與返回的按鈕 */
   loadError: CaseLoadError | null = null;
+  /** 分派脈絡回來了（成功或失敗）。回來之前只顯示頁首與「返回案件詳情」（D-179 第 2 點）。 */
+  loaded = false;
+  /** 候選人清單讀取成功過。「沒有候選人」只在讀取成功而且零筆時顯示（D-179 第 5 點）。 */
+  reviewerCandidatesLoaded = false;
+  rereviewerCandidatesLoaded = false;
   commandPending = false;
   loading = false;
   reviewerLoading = false;
@@ -151,23 +156,28 @@ export class CaseAssignmentPageComponent implements OnInit {
   }
 
   get showBlockedBanner(): boolean {
-    return this.mode === 'READONLY_BLOCKED';
+    return this.loaded && this.mode === 'READONLY_BLOCKED';
   }
 
   get showCommandFeedback(): boolean {
     return this.commandFeedbackMessage.length > 0;
   }
 
+  /** 模式列、標題與摘要：讀到分派脈絡才顯示；載入中、載入失敗都不顯示（D-179 第 2、3 點）。 */
+  get showModeArea(): boolean {
+    return this.loaded && !this.loadError;
+  }
+
   get showReviewerSection(): boolean {
-    return !this.loadError;
+    return this.loaded && !this.loadError;
   }
 
   get showRereviewerSection(): boolean {
-    return !this.loadError;
+    return this.loaded && !this.loadError;
   }
 
   get showSubmitZone(): boolean {
-    return this.mode !== 'READONLY_BLOCKED';
+    return this.loaded && this.mode !== 'READONLY_BLOCKED';
   }
 
   get showReviewerInputs(): boolean {
@@ -180,7 +190,12 @@ export class CaseAssignmentPageComponent implements OnInit {
 
   get statusDisplayLabel(): string {
     // 載入失敗不是案件的狀態，頁首不顯示任何狀態
-    return this.loadError ? '' : this.resolveStatusLabel(this.context.status);
+    return this.loadError || !this.loaded ? '' : this.resolveStatusLabel(this.context.status);
+  }
+
+  /** 分派脈絡回來之前頁首不顯示案件的階段（D-179 第 2 點）。 */
+  get headerStageLabel(): string {
+    return this.loaded ? this.context.stageLabel : '';
   }
 
   get modeBannerTitle(): string {
@@ -418,11 +433,13 @@ export class CaseAssignmentPageComponent implements OnInit {
       }))
       .subscribe({
         next: context => {
+          this.loaded = true;
           this.applyAssignmentContext(context);
           this.loadReviewerCandidates();
           this.loadRereviewerCandidates();
         },
         error: (error: unknown) => {
+          this.loaded = true;
           this.loadError = classifyCaseLoadError(error);
           this.applyContext({
             ...this.createDefaultContext(this.caseId),
@@ -467,12 +484,15 @@ export class CaseAssignmentPageComponent implements OnInit {
       .subscribe({
         next: candidates => {
           this.reviewerCandidates = candidates;
-          if (!this.selectedReviewerId || !candidates.some(item => item.userId === this.selectedReviewerId && item.selectable)) {
-            this.selectedReviewerId = candidates.find(item => item.selectable)?.userId ?? null;
+          this.reviewerCandidatesLoaded = true;
+          // 不替使用者選人；原本選的人不在新清單或變成不可選時清掉（D-179 第 4 點）
+          if (!candidates.some(item => item.userId === this.selectedReviewerId && item.selectable)) {
+            this.selectedReviewerId = null;
           }
         },
         error: () => {
           this.reviewerCandidates = [];
+          this.reviewerCandidatesLoaded = false;
           this.selectedReviewerId = null;
         }
       });
@@ -487,12 +507,15 @@ export class CaseAssignmentPageComponent implements OnInit {
       .subscribe({
         next: candidates => {
           this.rereviewerCandidates = candidates;
-          if (!this.selectedRereviewerId || !candidates.some(item => item.userId === this.selectedRereviewerId && item.selectable)) {
-            this.selectedRereviewerId = candidates.find(item => item.selectable)?.userId ?? null;
+          this.rereviewerCandidatesLoaded = true;
+          // 不替使用者選人；原本選的人不在新清單或變成不可選時清掉（D-179 第 4 點）
+          if (!candidates.some(item => item.userId === this.selectedRereviewerId && item.selectable)) {
+            this.selectedRereviewerId = null;
           }
         },
         error: () => {
           this.rereviewerCandidates = [];
+          this.rereviewerCandidatesLoaded = false;
           this.selectedRereviewerId = null;
         }
       });

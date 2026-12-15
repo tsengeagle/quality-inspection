@@ -163,7 +163,77 @@ describe('CaseAssignmentPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('2026 年第二季品質審查');
     expect(fixture.nativeElement.textContent).toContain('SRC-CASE-001');
     expect(component.primaryActionLabel).toBe('提交初審指派');
+    // D-179 第 4 點：頁面不替使用者選人，選了人之前提交按鈕不能按（原本這裡斷言一進頁面就能按）
+    expect(component.selectedReviewerId).toBeNull();
+    expect(component.primaryActionDisabled).toBeTrue();
+
+    component.selectReviewerCandidate(buildReviewerCandidates()[0]);
+
     expect(component.primaryActionDisabled).toBeFalse();
+  });
+
+  it('重新搜尋之後，原本選的人不在新清單或變成不可選時清掉選取（D-179 第 4 點）', () => {
+    fixture.detectChanges();
+    component.selectReviewerCandidate(buildReviewerCandidates()[0]);
+    expect(component.selectedReviewerId).toBe('reviewer-1');
+
+    // 還在清單裡而且可選：留著
+    component.onSearchReviewerCandidates();
+    expect(component.selectedReviewerId).toBe('reviewer-1');
+
+    // 變成不可選：清掉
+    casesService.getAssignmentCandidates.and.returnValue(of([{ ...buildReviewerCandidates()[0], selectable: false }]));
+    component.onSearchReviewerCandidates();
+    expect(component.selectedReviewerId).toBeNull();
+    expect(component.primaryActionDisabled).toBeTrue();
+
+    // 不在新清單：清掉，也不改選別人
+    casesService.getAssignmentCandidates.and.callFake(() => of(buildReviewerCandidates()));
+    component.onSearchReviewerCandidates();
+    component.selectReviewerCandidate(buildReviewerCandidates()[0]);
+    casesService.getAssignmentCandidates.and.returnValue(of([{ ...buildReviewerCandidates()[0], userId: 'reviewer-9' }]));
+    component.onSearchReviewerCandidates();
+    expect(component.selectedReviewerId).toBeNull();
+  });
+
+  describe('複審那一側（規格的範例沒有這兩種情況，由這裡守）', () => {
+    const mixed = () => buildAssignmentContext({
+      status: 'PENDING_REREVIEW',
+      pageMode: 'MIXED_ASSIGNMENT',
+      allowedActions: ['ASSIGN_REREVIEWER'],
+      reviewerDueAt: undefined,
+      rereviewerDueAt: undefined,
+      effectiveDueAt: undefined
+    });
+
+    it('複審候選人讀取失敗時不顯示「沒有候選人」（D-179 第 5 點）', () => {
+      casesService.getAssignmentContext.and.returnValue(of(mixed()));
+      casesService.getAssignmentCandidates.and.callFake((_: string, role: 'REVIEWER' | 'REREVIEWER') =>
+        role === 'REREVIEWER' ? throwError(() => new Error('failed')) : of(buildReviewerCandidates()));
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('[data-testid="rereviewer-picker-slot"]')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.candidate-list__empty')).toBeNull();
+    });
+
+    it('複審選了人但截止日沒有值時提交按鈕不能按（D-179 第 4 點）', () => {
+      casesService.getAssignmentContext.and.returnValue(of(mixed()));
+
+      fixture.detectChanges();
+      component.selectRereviewerCandidate(buildRereviewerCandidates().find(item => item.selectable)!);
+
+      expect(component.selectedRereviewerId).not.toBeNull();
+      expect(component.rereviewerDueAtInput).toBe('');
+      expect(component.primaryActionDisabled).toBeTrue();
+    });
+  });
+
+  it('沒有選人時按提交不送出命令（D-179 第 4 點）', () => {
+    fixture.detectChanges();
+    component.onPrimaryAction();
+
+    expect(casesService.assignReviewer).not.toHaveBeenCalled();
   });
 
   it('renders mixed assignment mode with rereviewer candidate blocked reason', () => {
@@ -224,6 +294,7 @@ describe('CaseAssignmentPageComponent', () => {
     );
 
     fixture.detectChanges();
+    component.selectReviewerCandidate(buildReviewerCandidates()[0]); // D-179 第 4 點：使用者自己選
     component.onPrimaryAction();
     fixture.detectChanges();
 
@@ -240,6 +311,7 @@ describe('CaseAssignmentPageComponent', () => {
     casesService.assignReviewer.and.returnValue(throwError(() => new Error('assign failed')));
 
     fixture.detectChanges();
+    component.selectReviewerCandidate(buildReviewerCandidates()[0]); // D-179 第 4 點：使用者自己選
     component.onPrimaryAction();
     fixture.detectChanges();
 

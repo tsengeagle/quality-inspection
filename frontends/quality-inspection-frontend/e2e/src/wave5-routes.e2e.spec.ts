@@ -456,6 +456,9 @@ test.describe('Wave 5 command-flow limited wiring smoke', () => {
     await expect(page.locator('[data-testid="reviewer-picker-slot"]')).toBeVisible();
     await expect(page.getByText('reviewer-1 | Dr. Reviewer One')).toBeVisible();
     await expect(page.getByText('此候選人目前未啟用，不能指派。')).toBeVisible();
+    // D-179 第 4 點：頁面不替使用者選人，選了人之前提交按鈕不能按
+    await expect(page.getByRole('button', { name: '提交初審指派' })).toBeDisabled();
+    await page.getByText('reviewer-1 | Dr. Reviewer One').click();
     await expect(page.getByRole('button', { name: '提交初審指派' })).toBeEnabled();
   });
 
@@ -468,6 +471,7 @@ test.describe('Wave 5 command-flow limited wiring smoke', () => {
     });
 
     await page.goto('/cases/CASE-011/assign');
+    await page.getByText('reviewer-1 | Dr. Reviewer One').click(); // D-179 第 4 點：使用者自己選
     await page.getByRole('button', { name: '提交初審指派' }).click();
 
     expect(requestBody).toEqual({
