@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-d177-review-work-pages-rules",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:fcfaa2525d34dcbe13ac8207c9848534294f8328d25ab27cfc41e7efea537936",
+  "reviewed_commit": "31e5c3ab07b31691e08dc423b09cd06803365725",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEC27rpRrxBHnr0YmLBt4xebh/viGKhUeHvE6+zMi1ToWQYdW4ST2rf9\nuLHc23mT7IrPWw/EqsHXRkMcQHT25GYLAQAAAyI=\n-----END SSH SIGNATURE-----\n"
+}
