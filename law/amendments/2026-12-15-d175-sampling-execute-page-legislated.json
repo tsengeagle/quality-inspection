@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d175-sampling-execute-page-legislated",
+  "decision": "D-175",
+  "reason": "D-175 的修法 PR 2（第 1、8 點）：規格（#455）與執行器（#456）都已進 main。sampling-execute-page.component.ts 列進 law/coverage.txt（問題側，legislated，指向 specs-ui/sampling-execute-page/）；執行器 sampling-execute-page.ui-rules.spec.ts 列進 law/manifest.txt（gate）。decision-log 的 D-175 補上建構 PR 與本修法的紀錄。不改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}
