@@ -255,8 +255,7 @@ export class ReportDashboardPageComponent implements OnInit, OnDestroy {
   }
 
   private canAutoQuery(context: ActorContext): boolean {
-    return this.accessControlService.isResolvedContext(context)
-      && this.accessControlService.hasAnyRole(REPORT_ROLES, context);
+    return this.accessControlService.hasAnyRole(REPORT_ROLES, context);
   }
 
   private buildCriteria(applied: AppliedQuery): DashboardCriteria {

@@ -34,10 +34,6 @@ export class ScopeGuard implements CanActivate, CanActivateChild {
           return true;
         }
 
-        if (!this.accessControlService.isResolvedContext(context)) {
-          return false;
-        }
-
         // D-168 第 5 點：requiresHospitalScope 與 accessPage 並存時兩個都要成立（ROUTE-04）
         if (requiresHospitalScope && !this.actorContextService.hasHospitalScope(context)) {
           return false;

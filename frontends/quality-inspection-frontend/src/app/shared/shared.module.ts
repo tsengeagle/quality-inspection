@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 
 import { CanAccessDirective } from './access/can-access.directive';
 import { HasPermissionDirective } from './access/has-permission.directive';
-import { HasRoleDirective } from './access/has-role.directive';
 import { ProjectSelectComponent } from './projects/project-select.component';
 
 /**
@@ -16,14 +15,12 @@ import { ProjectSelectComponent } from './projects/project-select.component';
     CommonModule
   ],
   declarations: [
-    HasRoleDirective,
     HasPermissionDirective,
     CanAccessDirective,
     ProjectSelectComponent
   ],
   exports: [
     CommonModule,
-    HasRoleDirective,
     HasPermissionDirective,
     CanAccessDirective,
     ProjectSelectComponent

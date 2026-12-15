@@ -3,7 +3,6 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { RoleGuard } from './guards/role.guard';
 import { ScopeGuard } from './guards/scope.guard';
-import { ProjectionGuard } from './guards/projection.guard';
 import { DemoEntryPageComponent } from './demo/demo-entry-page.component';
 import { ForbiddenPageComponent } from './shell/forbidden-page.component';
 
@@ -14,22 +13,22 @@ export const appRoutes: Routes = [
   { path: 'demo', component: DemoEntryPageComponent },
   {
     path: 'sampling',
-    canActivate: [RoleGuard, ScopeGuard, ProjectionGuard],
-    canActivateChild: [RoleGuard, ScopeGuard, ProjectionGuard],
+    canActivate: [RoleGuard, ScopeGuard],
+    canActivateChild: [RoleGuard, ScopeGuard],
     loadChildren: () =>
       import('./features/sampling/sampling.module').then(m => m.SamplingModule)
   },
   {
     path: 'cases',
-    canActivate: [RoleGuard, ScopeGuard, ProjectionGuard],
-    canActivateChild: [RoleGuard, ScopeGuard, ProjectionGuard],
+    canActivate: [RoleGuard, ScopeGuard],
+    canActivateChild: [RoleGuard, ScopeGuard],
     loadChildren: () =>
       import('./features/cases/cases.module').then(m => m.CasesModule)
   },
   {
     path: 'reports',
-    canActivate: [RoleGuard, ScopeGuard, ProjectionGuard],
-    canActivateChild: [RoleGuard, ScopeGuard, ProjectionGuard],
+    canActivate: [RoleGuard, ScopeGuard],
+    canActivateChild: [RoleGuard, ScopeGuard],
     loadChildren: () =>
       import('./features/reports/reports.module').then(m => m.ReportsModule)
   },
