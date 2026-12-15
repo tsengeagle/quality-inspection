@@ -2,7 +2,8 @@
 #
 # revision 歷程頁（UI-014）讀到資料之後畫面上出現什麼。誰進得了這一頁在 specs-ui/route-access/（ROUTE-06）；
 # 能不能讀、哪些欄位被遮掉由後端決定（specs/review-case/ 的 GetRevisionHistory）。
-# 分數摘要、導頁、讀取失敗時的訊息、身分改變時的處理、提示的文字，不在這一份（D-176）。
+# 分數摘要、導頁、讀取失敗時的訊息、提示的文字，不在這一份（D-176）。
+# 頁面開著時身分改變在 specs-ui/identity-change/（D-182）。
 spec_version: 1
 kind: ui-rules
 page: UI-014

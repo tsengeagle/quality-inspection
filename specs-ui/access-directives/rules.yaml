@@ -2,7 +2,7 @@
 #
 # 畫面上「有權限才顯示」的兩個 directive：appHasPermission、appCanAccess。
 # 哪個角色有哪個權限在 specs-ui/access-permissions/；各頁拿它們顯示什麼在各頁的規格。
-# 這一份只立 directive 自己；各頁「開著的時候身分改變」要不要重新讀資料不在這一份。
+# 這一份只立 directive 自己；各頁「開著的時候身分改變」要不要重新讀資料在 specs-ui/identity-change/（D-182）。
 spec_version: 1
 kind: ui-rules
 page: SHARED

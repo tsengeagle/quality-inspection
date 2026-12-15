@@ -3,7 +3,8 @@
 # 抽選執行頁（UI-006）在哪一種狀態下看得到哪些區塊、可以按哪些按鈕。這一頁不看登入者；
 # 誰進得了這一頁在 specs-ui/route-access/（ROUTE-04）。
 # 讀取中、讀不到 execute-context、預估失敗時的畫面在 UI006-PAGE-07～09（D-181）。
-# 身分改變時的處理、摘要卡的文字，不在這一份（D-175）。
+# 摘要卡的文字不在這一份（D-175）。
+# 頁面開著時身分改變在 specs-ui/identity-change/（D-182）。
 spec_version: 1
 kind: ui-rules
 page: UI-006
