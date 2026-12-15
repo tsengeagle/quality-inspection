@@ -1,0 +1,54 @@
+# 頁面行為的規則與範例（D-141、D-171）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 案件列表（UI-009）整頁裡依登入者決定看得到什麼的部分。每一列的按鈕在 specs-ui/case-list/。
+# 分頁、查詢失敗的處理、按了狀態按鈕之後的查詢、日期怎麼換算，不在這一份（D-171 第 9 點）。
+spec_version: 1
+kind: ui-rules
+page: UI-009
+component: case-list-page
+sources:
+  - { decision: D-171 }
+  - { doc: docs/05-ui/ui-page-spec-ui009案件列表頁.md, section: "§4.2.1、§4.3、§4.4" }
+  - { doc: docs/02-ddd/permission-matrix.md, section: "§4、§5.1" }
+
+rules:
+  - { id: UI009-PAGE-01, text: metadata 視角是「回應是 METADATA_ONLY，或登入者持有 SYSTEM_ADMIN」，任何一個成立就是；不管還持有什麼角色（後端 RC-LST-03 也是持有就算）, source: [{ decision: D-171 }, { decision: D-100 }] }
+  - { id: UI009-PAGE-02, text: 頁籤：「所有案件」每個人都有；「我的佇列」給持有 REVIEWER 或 REREVIEWER 的人；「我管理的專案」給持有 HOSPITAL_MANAGER 而且沒有 SYSTEM_ADMIN 的人, source: [{ decision: D-171 }, { doc: docs/05-ui/ui-page-spec-ui009案件列表頁.md, section: "§4.2.1" }] }
+  - { id: UI009-PAGE-03, text: 預設頁籤：持有 SYSTEM_ADMIN 是「所有案件」；否則持有 HOSPITAL_MANAGER 是「我管理的專案」；否則持有醫師角色是「我的佇列」；其他是「所有案件」, source: [{ decision: D-171 }, { doc: docs/05-ui/ui-page-spec-ui009案件列表頁.md, section: "§4.2.1" }] }
+  - { id: UI009-PAGE-04, text: 網址的 tab 是登入者看不到的頁籤或不認得的值時，改用預設頁籤，網址的狀態不沿用, source: [{ decision: D-171 }] }
+  - { id: UI009-PAGE-05, text: 沒有按狀態時交給查詢的條件：「我的佇列」是等我處理的；「我管理的專案」是狀態待分派；「所有案件」不篩選, source: [{ decision: D-109 }, { decision: D-171 }] }
+  - { id: UI009-PAGE-06, text: 專案的篩選給持有 SYSTEM_ADMIN、HOSPITAL_MANAGER、AUDITOR 任何一個的人, source: [{ decision: D-117 }] }
+  - { id: UI009-PAGE-07, text: 建立日期的篩選不給持有 SYSTEM_ADMIN 的人, source: [{ decision: D-140 }] }
+  - { id: UI009-PAGE-08, text: metadata 的提示只在 metadata 視角顯示。視角的標示：metadata 視角是「唯讀（metadata-only）」；否則持有 HOSPITAL_MANAGER 是「管理者視角」；否則持有醫師角色是「審查佇列」；其他是「查詢視角」, source: [{ decision: D-171 }] }
+  - { id: UI009-PAGE-09, text: 表格的來源案件、病歷類型兩欄在 metadata 視角不顯示, source: [{ decision: D-100 }, { doc: docs/05-ui/ui-page-spec-ui009案件列表頁.md, section: "§4.4" }] }
+
+examples:
+  columns: [roles, response, url_tab, tabs, active_tab, query, project_filter, created_filter, notice, mode, content_columns]
+  # roles：登入者持有的角色，多個用 + 連接。response：假的查詢回什麼，FULL 是一筆完整形狀、METADATA_ONLY 是一筆 metadata 形狀、
+  # EMPTY 是沒有案件；持有 SYSTEM_ADMIN 的列照後端的規則（RC-LST-03）給 METADATA_ONLY 或 EMPTY。
+  # url_tab：網址的 tab 參數，null 是沒有帶。tabs：看得到的頁籤，用 / 連接。active_tab：選中的頁籤。
+  # query：頁面交給查詢的條件。awaiting 是等我處理的；status:<狀態> 是只帶那個狀態；all 是不篩選。
+  # project_filter、created_filter：有沒有專案、建立日期的篩選。notice：有沒有 metadata 的提示。mode：視角的標示。
+  # content_columns：表格有沒有來源案件、病歷類型兩欄；null 是沒有案件、沒有表格。
+  rows:
+    - [HOSPITAL_MANAGER,              FULL,          null,                所有案件/我管理的專案,          我管理的專案, "status:SELECTED_PENDING_ASSIGNMENT", true,  true,  false, 管理者視角,            true]
+    - [REVIEWER,                      FULL,          null,                我的佇列/所有案件,              我的佇列,     awaiting,                             false, true,  false, 審查佇列,              true]
+    - [REREVIEWER,                    FULL,          null,                我的佇列/所有案件,              我的佇列,     awaiting,                             false, true,  false, 審查佇列,              true]
+    - [REVIEWER+REREVIEWER,           FULL,          null,                我的佇列/所有案件,              我的佇列,     awaiting,                             false, true,  false, 審查佇列,              true]
+    - [AUDITOR,                       FULL,          null,                所有案件,                       所有案件,     all,                                  true,  true,  false, 查詢視角,              true]
+    - [SYSTEM_ADMIN,                  METADATA_ONLY, null,                所有案件,                       所有案件,     all,                                  true,  false, true,  唯讀（metadata-only）, false]
+    - [HOSPITAL_MANAGER+REVIEWER,     FULL,          null,                我的佇列/所有案件/我管理的專案, 我管理的專案, "status:SELECTED_PENDING_ASSIGNMENT", true,  true,  false, 管理者視角,            true]
+    - [HOSPITAL_MANAGER+AUDITOR,      FULL,          null,                所有案件/我管理的專案,          我管理的專案, "status:SELECTED_PENDING_ASSIGNMENT", true,  true,  false, 管理者視角,            true]
+    - [AUDITOR+REVIEWER,              FULL,          null,                我的佇列/所有案件,              我的佇列,     awaiting,                             true,  true,  false, 審查佇列,              true]
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN, METADATA_ONLY, null,                所有案件,                       所有案件,     all,                                  true,  false, true,  唯讀（metadata-only）, false]
+    - [AUDITOR+SYSTEM_ADMIN,          METADATA_ONLY, null,                所有案件,                       所有案件,     all,                                  true,  false, true,  唯讀（metadata-only）, false]
+    - [REVIEWER+SYSTEM_ADMIN,         METADATA_ONLY, null,                我的佇列/所有案件,              所有案件,     all,                                  true,  false, true,  唯讀（metadata-only）, false]
+    - [SYSTEM_ADMIN,                  EMPTY,         null,                所有案件,                       所有案件,     all,                                  true,  false, true,  唯讀（metadata-only）, null]
+    - [HOSPITAL_MANAGER,              FULL,          MY_QUEUE,            所有案件/我管理的專案,          我管理的專案, "status:SELECTED_PENDING_ASSIGNMENT", true,  true,  false, 管理者視角,            true]
+    - [AUDITOR,                       FULL,          MY_QUEUE,            所有案件,                       所有案件,     all,                                  true,  true,  false, 查詢視角,              true]
+    - [SYSTEM_ADMIN,                  METADATA_ONLY, MY_QUEUE,            所有案件,                       所有案件,     all,                                  true,  false, true,  唯讀（metadata-only）, false]
+    - [REVIEWER,                      FULL,          MY_MANAGED_PROJECTS, 我的佇列/所有案件,              我的佇列,     awaiting,                             false, true,  false, 審查佇列,              true]
+    - [REVIEWER,                      FULL,          BOGUS,               我的佇列/所有案件,              我的佇列,     awaiting,                             false, true,  false, 審查佇列,              true]
+    - [HOSPITAL_MANAGER,              FULL,          ALL_CASES,           所有案件/我管理的專案,          所有案件,     all,                                  true,  true,  false, 管理者視角,            true]
+    - [REVIEWER,                      FULL,          ALL_CASES,           我的佇列/所有案件,              所有案件,     all,                                  false, true,  false, 審查佇列,              true]
+    - [HOSPITAL_MANAGER+REVIEWER,     FULL,          MY_QUEUE,            我的佇列/所有案件/我管理的專案, 我的佇列,     awaiting,                             true,  true,  false, 管理者視角,            true]

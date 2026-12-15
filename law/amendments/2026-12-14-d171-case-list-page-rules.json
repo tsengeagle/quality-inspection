@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-14-d171-case-list-page-rules",
+  "decision": "D-171",
+  "reason": "D-171 的修法 PR 1：裁決 D-171（UI-009 頁面其餘部分的頁面行為規格，草稿 114 的 P-1～P-10 都照建議）；新增 specs-ui/case-list-page/rules.yaml（規則 UI009-PAGE-01～09，範例 21 列）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第五份；頁面規格 UI-009 §4.2.1 補充。不改程式；執行器在之後的建構 PR。21 列裡 6 列是裁決要的行為、程式還沒有做到，其餘 15 列與實測相同",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}

@@ -566,6 +566,323 @@ export const UI_RULES = {
       }
     ]
   },
+  "case-list-page": {
+    "page": "UI-009",
+    "component": "case-list-page",
+    "rules": [
+      {
+        "id": "UI009-PAGE-01",
+        "text": "metadata 視角是「回應是 METADATA_ONLY，或登入者持有 SYSTEM_ADMIN」，任何一個成立就是；不管還持有什麼角色（後端 RC-LST-03 也是持有就算）"
+      },
+      {
+        "id": "UI009-PAGE-02",
+        "text": "頁籤：「所有案件」每個人都有；「我的佇列」給持有 REVIEWER 或 REREVIEWER 的人；「我管理的專案」給持有 HOSPITAL_MANAGER 而且沒有 SYSTEM_ADMIN 的人"
+      },
+      {
+        "id": "UI009-PAGE-03",
+        "text": "預設頁籤：持有 SYSTEM_ADMIN 是「所有案件」；否則持有 HOSPITAL_MANAGER 是「我管理的專案」；否則持有醫師角色是「我的佇列」；其他是「所有案件」"
+      },
+      {
+        "id": "UI009-PAGE-04",
+        "text": "網址的 tab 是登入者看不到的頁籤或不認得的值時，改用預設頁籤，網址的狀態不沿用"
+      },
+      {
+        "id": "UI009-PAGE-05",
+        "text": "沒有按狀態時交給查詢的條件：「我的佇列」是等我處理的；「我管理的專案」是狀態待分派；「所有案件」不篩選"
+      },
+      {
+        "id": "UI009-PAGE-06",
+        "text": "專案的篩選給持有 SYSTEM_ADMIN、HOSPITAL_MANAGER、AUDITOR 任何一個的人"
+      },
+      {
+        "id": "UI009-PAGE-07",
+        "text": "建立日期的篩選不給持有 SYSTEM_ADMIN 的人"
+      },
+      {
+        "id": "UI009-PAGE-08",
+        "text": "metadata 的提示只在 metadata 視角顯示。視角的標示：metadata 視角是「唯讀（metadata-only）」；否則持有 HOSPITAL_MANAGER 是「管理者視角」；否則持有醫師角色是「審查佇列」；其他是「查詢視角」"
+      },
+      {
+        "id": "UI009-PAGE-09",
+        "text": "表格的來源案件、病歷類型兩欄在 metadata 視角不顯示"
+      }
+    ],
+    "rows": [
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "FULL",
+        "url_tab": null,
+        "tabs": "所有案件/我管理的專案",
+        "active_tab": "我管理的專案",
+        "query": "status:SELECTED_PENDING_ASSIGNMENT",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": true
+      },
+      {
+        "roles": "REVIEWER",
+        "response": "FULL",
+        "url_tab": null,
+        "tabs": "我的佇列/所有案件",
+        "active_tab": "我的佇列",
+        "query": "awaiting",
+        "project_filter": false,
+        "created_filter": true,
+        "notice": false,
+        "mode": "審查佇列",
+        "content_columns": true
+      },
+      {
+        "roles": "REREVIEWER",
+        "response": "FULL",
+        "url_tab": null,
+        "tabs": "我的佇列/所有案件",
+        "active_tab": "我的佇列",
+        "query": "awaiting",
+        "project_filter": false,
+        "created_filter": true,
+        "notice": false,
+        "mode": "審查佇列",
+        "content_columns": true
+      },
+      {
+        "roles": "REVIEWER+REREVIEWER",
+        "response": "FULL",
+        "url_tab": null,
+        "tabs": "我的佇列/所有案件",
+        "active_tab": "我的佇列",
+        "query": "awaiting",
+        "project_filter": false,
+        "created_filter": true,
+        "notice": false,
+        "mode": "審查佇列",
+        "content_columns": true
+      },
+      {
+        "roles": "AUDITOR",
+        "response": "FULL",
+        "url_tab": null,
+        "tabs": "所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "查詢視角",
+        "content_columns": true
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "response": "METADATA_ONLY",
+        "url_tab": null,
+        "tabs": "所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": false,
+        "notice": true,
+        "mode": "唯讀（metadata-only）",
+        "content_columns": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+REVIEWER",
+        "response": "FULL",
+        "url_tab": null,
+        "tabs": "我的佇列/所有案件/我管理的專案",
+        "active_tab": "我管理的專案",
+        "query": "status:SELECTED_PENDING_ASSIGNMENT",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+AUDITOR",
+        "response": "FULL",
+        "url_tab": null,
+        "tabs": "所有案件/我管理的專案",
+        "active_tab": "我管理的專案",
+        "query": "status:SELECTED_PENDING_ASSIGNMENT",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": true
+      },
+      {
+        "roles": "AUDITOR+REVIEWER",
+        "response": "FULL",
+        "url_tab": null,
+        "tabs": "我的佇列/所有案件",
+        "active_tab": "我的佇列",
+        "query": "awaiting",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "審查佇列",
+        "content_columns": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "response": "METADATA_ONLY",
+        "url_tab": null,
+        "tabs": "所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": false,
+        "notice": true,
+        "mode": "唯讀（metadata-only）",
+        "content_columns": false
+      },
+      {
+        "roles": "AUDITOR+SYSTEM_ADMIN",
+        "response": "METADATA_ONLY",
+        "url_tab": null,
+        "tabs": "所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": false,
+        "notice": true,
+        "mode": "唯讀（metadata-only）",
+        "content_columns": false
+      },
+      {
+        "roles": "REVIEWER+SYSTEM_ADMIN",
+        "response": "METADATA_ONLY",
+        "url_tab": null,
+        "tabs": "我的佇列/所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": false,
+        "notice": true,
+        "mode": "唯讀（metadata-only）",
+        "content_columns": false
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "response": "EMPTY",
+        "url_tab": null,
+        "tabs": "所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": false,
+        "notice": true,
+        "mode": "唯讀（metadata-only）",
+        "content_columns": null
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "FULL",
+        "url_tab": "MY_QUEUE",
+        "tabs": "所有案件/我管理的專案",
+        "active_tab": "我管理的專案",
+        "query": "status:SELECTED_PENDING_ASSIGNMENT",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": true
+      },
+      {
+        "roles": "AUDITOR",
+        "response": "FULL",
+        "url_tab": "MY_QUEUE",
+        "tabs": "所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "查詢視角",
+        "content_columns": true
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "response": "METADATA_ONLY",
+        "url_tab": "MY_QUEUE",
+        "tabs": "所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": false,
+        "notice": true,
+        "mode": "唯讀（metadata-only）",
+        "content_columns": false
+      },
+      {
+        "roles": "REVIEWER",
+        "response": "FULL",
+        "url_tab": "MY_MANAGED_PROJECTS",
+        "tabs": "我的佇列/所有案件",
+        "active_tab": "我的佇列",
+        "query": "awaiting",
+        "project_filter": false,
+        "created_filter": true,
+        "notice": false,
+        "mode": "審查佇列",
+        "content_columns": true
+      },
+      {
+        "roles": "REVIEWER",
+        "response": "FULL",
+        "url_tab": "BOGUS",
+        "tabs": "我的佇列/所有案件",
+        "active_tab": "我的佇列",
+        "query": "awaiting",
+        "project_filter": false,
+        "created_filter": true,
+        "notice": false,
+        "mode": "審查佇列",
+        "content_columns": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "FULL",
+        "url_tab": "ALL_CASES",
+        "tabs": "所有案件/我管理的專案",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": true
+      },
+      {
+        "roles": "REVIEWER",
+        "response": "FULL",
+        "url_tab": "ALL_CASES",
+        "tabs": "我的佇列/所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": false,
+        "created_filter": true,
+        "notice": false,
+        "mode": "審查佇列",
+        "content_columns": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+REVIEWER",
+        "response": "FULL",
+        "url_tab": "MY_QUEUE",
+        "tabs": "我的佇列/所有案件/我管理的專案",
+        "active_tab": "我的佇列",
+        "query": "awaiting",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": true
+      }
+    ]
+  },
   "route-access": {
     "page": "ROUTES",
     "component": "route-guards",
