@@ -949,6 +949,38 @@ export const UI_RULES = {
         "buttons": "back",
         "submit_enabled": null,
         "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "case_status": "PENDING_REREVIEW",
+        "page_mode": "MIXED_ASSIGNMENT",
+        "blocked": false,
+        "actions": "assign_rr",
+        "candidates": "ok",
+        "pick": "first",
+        "due": "none",
+        "banner": false,
+        "reviewer_inputs": false,
+        "rereviewer_inputs": true,
+        "buttons": "search+submit+back",
+        "submit_enabled": false,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "case_status": "PENDING_REREVIEW",
+        "page_mode": "MIXED_ASSIGNMENT",
+        "blocked": false,
+        "actions": "assign_rr",
+        "candidates": "failed",
+        "pick": "none",
+        "due": "typed",
+        "banner": false,
+        "reviewer_inputs": false,
+        "rereviewer_inputs": true,
+        "buttons": "search+submit+back",
+        "submit_enabled": false,
+        "empty_hint": false
       }
     ]
   },
