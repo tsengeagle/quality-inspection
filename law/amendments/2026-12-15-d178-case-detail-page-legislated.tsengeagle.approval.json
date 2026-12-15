@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-d178-case-detail-page-legislated",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:ebcc7cd186d952618534bdd30290ff8466eadb31be25290048ff8876cd48d40d",
+  "reviewed_commit": "2c1ef2123568a7632f5be4dd9eab3d199a338c98",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDJWsDp4rN/uUBGs+vXukbnACGCI0epSxGK72Xx7o94SiGvKS8VtzgW\nRObxbScCA20cI6NncgftTzi7NOdqlpIMAQAAAzA=\n-----END SSH SIGNATURE-----\n"
+}
