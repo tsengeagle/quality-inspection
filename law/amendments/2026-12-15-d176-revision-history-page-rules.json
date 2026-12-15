@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d176-revision-history-page-rules",
+  "decision": "D-176",
+  "reason": "D-176 的修法 PR 1：裁決 D-176（UI-014 revision 歷程頁的頁面行為規格，草稿 118 的 P-1～P-8 都照建議）；新增 specs-ui/revision-history-page/rules.yaml（規則 UI014-PAGE-01～06，範例 17 列）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第九份；頁面規格 UI-014 補充。不改程式；執行器與頁面的修改在之後的建構 PR。17 列裡 13 列與實測相同，另外 4 列是 D-176 第 2、5 點要改的",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}

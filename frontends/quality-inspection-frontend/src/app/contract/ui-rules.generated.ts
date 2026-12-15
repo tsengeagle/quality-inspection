@@ -1241,6 +1241,242 @@ export const UI_RULES = {
       }
     ]
   },
+  "revision-history-page": {
+    "page": "UI-014",
+    "component": "revision-history-page",
+    "rules": [
+      {
+        "id": "UI014-PAGE-01",
+        "text": "案件詳情是 metadata 形狀時，頁首顯示 metadata 的提示，差異摘要區顯示「不適用」、不顯示差異；完整形狀時兩者都沒有"
+      },
+      {
+        "id": "UI014-PAGE-02",
+        "text": "案件是 CLOSED 或 CANCELLED 時顯示終止狀態的提示，不論是不是 metadata 形狀；其他狀態不顯示"
+      },
+      {
+        "id": "UI014-PAGE-03",
+        "text": "預設的頁籤：網址有合法的 stageTab 就用它；否則後端這次採用的身分是 REVIEWER 用「僅初審」、REREVIEWER 用「僅複審」，其他身分與 metadata 形狀用「全部」"
+      },
+      {
+        "id": "UI014-PAGE-04",
+        "text": "時間軸依頁籤只列對應階段的提交；對任何人都不顯示分數與評語"
+      },
+      {
+        "id": "UI014-PAGE-05",
+        "text": "本頁除了三個頁籤之外沒有任何按鈕或連結（沒有修正的入口）"
+      },
+      {
+        "id": "UI014-PAGE-06",
+        "text": "「沒有 revision 記錄」的提示只在讀到資料、而且沒有任何提交時顯示；讀取中與讀取失敗時不顯示"
+      }
+    ],
+    "rows": [
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "REREVIEW_IN_PROGRESS",
+        "actor_role": "HOSPITAL_MANAGER",
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": false,
+        "tab": "ALL",
+        "rows": 3,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "REREVIEW_IN_PROGRESS",
+        "actor_role": "AUDITOR",
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": false,
+        "tab": "ALL",
+        "rows": 3,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "REREVIEW_IN_PROGRESS",
+        "actor_role": "REVIEWER",
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": false,
+        "tab": "INITIAL_ONLY",
+        "rows": 2,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "REREVIEW_IN_PROGRESS",
+        "actor_role": "REREVIEWER",
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": false,
+        "tab": "REREVIEW_ONLY",
+        "rows": 1,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "METADATA",
+        "case_status": "REREVIEW_IN_PROGRESS",
+        "actor_role": null,
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": true,
+        "tab": "ALL",
+        "rows": 3,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "CLOSED",
+        "actor_role": "HOSPITAL_MANAGER",
+        "tab_param": null,
+        "banner": true,
+        "metadata_notice": false,
+        "tab": "ALL",
+        "rows": 3,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "CLOSED",
+        "actor_role": "REREVIEWER",
+        "tab_param": null,
+        "banner": true,
+        "metadata_notice": false,
+        "tab": "REREVIEW_ONLY",
+        "rows": 1,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "CANCELLED",
+        "actor_role": "AUDITOR",
+        "tab_param": null,
+        "banner": true,
+        "metadata_notice": false,
+        "tab": "ALL",
+        "rows": 3,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "CANCELLED",
+        "actor_role": "REVIEWER",
+        "tab_param": null,
+        "banner": true,
+        "metadata_notice": false,
+        "tab": "INITIAL_ONLY",
+        "rows": 2,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "METADATA",
+        "case_status": "CLOSED",
+        "actor_role": null,
+        "tab_param": null,
+        "banner": true,
+        "metadata_notice": true,
+        "tab": "ALL",
+        "rows": 3,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "METADATA",
+        "case_status": "CANCELLED",
+        "actor_role": null,
+        "tab_param": null,
+        "banner": true,
+        "metadata_notice": true,
+        "tab": "ALL",
+        "rows": 3,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "REREVIEW_IN_PROGRESS",
+        "actor_role": "REREVIEWER",
+        "tab_param": "ALL",
+        "banner": false,
+        "metadata_notice": false,
+        "tab": "ALL",
+        "rows": 3,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "REREVIEW_IN_PROGRESS",
+        "actor_role": "REREVIEWER",
+        "tab_param": "INITIAL_ONLY",
+        "banner": false,
+        "metadata_notice": false,
+        "tab": "INITIAL_ONLY",
+        "rows": 2,
+        "empty_hint": false
+      },
+      {
+        "load": "ok",
+        "shape": "FULL",
+        "case_status": "REREVIEW_IN_PROGRESS",
+        "actor_role": "REVIEWER",
+        "tab_param": "XX",
+        "banner": false,
+        "metadata_notice": false,
+        "tab": "INITIAL_ONLY",
+        "rows": 2,
+        "empty_hint": false
+      },
+      {
+        "load": "empty",
+        "shape": "FULL",
+        "case_status": "ASSIGNED",
+        "actor_role": "HOSPITAL_MANAGER",
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": false,
+        "tab": "ALL",
+        "rows": 0,
+        "empty_hint": true
+      },
+      {
+        "load": "failed",
+        "shape": null,
+        "case_status": null,
+        "actor_role": null,
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": false,
+        "tab": "ALL",
+        "rows": 0,
+        "empty_hint": false
+      },
+      {
+        "load": "pending",
+        "shape": null,
+        "case_status": null,
+        "actor_role": null,
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": false,
+        "tab": "ALL",
+        "rows": 0,
+        "empty_hint": false
+      }
+    ]
+  },
   "route-access": {
     "page": "ROUTES",
     "component": "route-guards",

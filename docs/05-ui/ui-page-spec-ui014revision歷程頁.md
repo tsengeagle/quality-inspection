@@ -314,6 +314,8 @@ detail_modes:
 
 ## 5.5 操作與導頁區
 
+> 補充（D-176 第 4 點）：這一區還沒有做。現況是本頁除了三個頁籤之外沒有任何按鈕或連結，規則與範例在 `specs-ui/revision-history-page/`（UI014-PAGE-05）；「返回案件詳情」與「導向作業頁」在題目清單第 45 項，要加之前先修那一份規格。
+
 ### 目的
 
 提供從 revision 歷程回到正確上下文的入口。
@@ -421,6 +423,8 @@ detail_modes:
 
 ## 6.5 SYSTEM_ADMIN 視角
 
+> 補充（D-176 第 2 點）：案件是 `CLOSED` 或 `CANCELLED` 時，`SYSTEM_ADMIN` 也看得到終止狀態的提示（UI014-PAGE-02）。
+
 ### 可看
 
 * metadata only revision list
@@ -467,12 +471,16 @@ detail_modes:
 
 ### 7.3 分數顯示
 
+> 補充（D-176 第 3 點）：分數摘要還沒有做。現況是時間軸對任何人都不顯示分數與評語（UI014-PAGE-04）；要加在題目清單第 44 項。
+
 * manager / auditor / 合法 reviewer / rereviewer：可看 score 摘要
 * system admin：不顯示 score 數值；若保留欄位僅以 `—` 佔位
 
 ---
 
 ## 8. revision 可操作性提示
+
+> 補充（D-176 第 4、6 點）：現況是 `CLOSED` 與 `CANCELLED` 用同一句「此案件處於終止狀態，僅可檢視歷程。」；§8.3、§8.4 的提示與導向作業頁的按鈕還沒有做。
 
 這區很重要，因為本頁容易讓使用者誤解「能看歷程 = 能改」。
 
@@ -529,6 +537,8 @@ detail_modes:
 * 顯示 timeline + detail summary
 
 ### 9.4 Forbidden
+
+> 補充（D-176 第 5 點）：讀取失敗與讀取中不顯示「目前沒有 revision 記錄。」（UI014-PAGE-06）。讀取失敗時要顯示什麼訊息還沒有做，在題目清單第 46 項。
 
 * 無權限查看此案件 revision
 * 不顯示 timeline
