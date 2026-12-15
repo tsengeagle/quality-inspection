@@ -1816,5 +1816,235 @@ export const UI_RULES = {
         "result": "forbidden"
       }
     ]
+  },
+  "sampling-execute-page": {
+    "page": "UI-006",
+    "component": "sampling-execute-page",
+    "rules": [
+      {
+        "id": "UI006-PAGE-01",
+        "text": "execute-context 有 blockedReason 時顯示原因，沒有預估與執行的按鈕，也不顯示上一次的結果"
+      },
+      {
+        "id": "UI006-PAGE-02",
+        "text": "先預估才有「正式執行抽選」；按了先出確認視窗，確認之後才送出，只送一次"
+      },
+      {
+        "id": "UI006-PAGE-03",
+        "text": "預估的符合件數是 0 時沒有「正式執行抽選」，可以重新預估"
+      },
+      {
+        "id": "UI006-PAGE-04",
+        "text": "最新的批次還在執行時沒有任何按鈕"
+      },
+      {
+        "id": "UI006-PAGE-05",
+        "text": "最新的批次是完成的（進頁面時就是，或在這一頁剛執行成功）：顯示結果、「前往抽選批次列表」與「前往案件列表」（帶這個批次），同時可以再次預估、再執行"
+      },
+      {
+        "id": "UI006-PAGE-06",
+        "text": "最新的批次是失敗的（進頁面時就是，或在這一頁剛執行失敗）：顯示失敗的結果與「前往抽選批次列表」，不自動重跑，可以重新預估、再執行"
+      }
+    ],
+    "rows": [
+      {
+        "context": "READY",
+        "steps": null,
+        "stage": "待預估",
+        "blocked": null,
+        "preview_button": "預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "NOT_PUBLISHED",
+        "steps": null,
+        "stage": "不可執行",
+        "blocked": "NOT_PUBLISHED",
+        "preview_button": null,
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "NOT_ACTIVE",
+        "steps": null,
+        "stage": "不可執行",
+        "blocked": "NOT_ACTIVE",
+        "preview_button": null,
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "NOT_ACTIVE_WITH_BATCH",
+        "steps": null,
+        "stage": "不可執行",
+        "blocked": "NOT_ACTIVE",
+        "preview_button": null,
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "COMPLETED",
+        "steps": null,
+        "stage": "抽選完成",
+        "blocked": null,
+        "preview_button": "再次預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": "success",
+        "nav": "batches+cases"
+      },
+      {
+        "context": "FAILED",
+        "steps": null,
+        "stage": "執行失敗",
+        "blocked": null,
+        "preview_button": "重新預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": "failed",
+        "nav": "batches"
+      },
+      {
+        "context": "RUNNING",
+        "steps": null,
+        "stage": "執行中",
+        "blocked": null,
+        "preview_button": null,
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "READY",
+        "steps": "preview",
+        "stage": "預估完成",
+        "blocked": null,
+        "preview_button": null,
+        "stats": true,
+        "execute_button": true,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "READY",
+        "steps": "preview0",
+        "stage": "預估完成",
+        "blocked": null,
+        "preview_button": "重新預估母體",
+        "stats": true,
+        "execute_button": false,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "READY",
+        "steps": "preview0+preview",
+        "stage": "預估完成",
+        "blocked": null,
+        "preview_button": null,
+        "stats": true,
+        "execute_button": true,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "READY",
+        "steps": "preview+execute",
+        "stage": "抽選完成",
+        "blocked": null,
+        "preview_button": "再次預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": "success",
+        "nav": "batches+cases"
+      },
+      {
+        "context": "READY",
+        "steps": "preview+execute_fail",
+        "stage": "執行失敗",
+        "blocked": null,
+        "preview_button": "重新預估母體",
+        "stats": true,
+        "execute_button": false,
+        "result": "failed",
+        "nav": "batches"
+      },
+      {
+        "context": "READY",
+        "steps": "preview+execute_fail+preview+execute",
+        "stage": "抽選完成",
+        "blocked": null,
+        "preview_button": "再次預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": "success",
+        "nav": "batches+cases"
+      },
+      {
+        "context": "READY",
+        "steps": "preview+execute+preview",
+        "stage": "預估完成",
+        "blocked": null,
+        "preview_button": null,
+        "stats": true,
+        "execute_button": true,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "COMPLETED",
+        "steps": "preview",
+        "stage": "預估完成",
+        "blocked": null,
+        "preview_button": null,
+        "stats": true,
+        "execute_button": true,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "COMPLETED",
+        "steps": "preview+execute",
+        "stage": "抽選完成",
+        "blocked": null,
+        "preview_button": "再次預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": "success",
+        "nav": "batches+cases"
+      },
+      {
+        "context": "FAILED",
+        "steps": "preview",
+        "stage": "預估完成",
+        "blocked": null,
+        "preview_button": null,
+        "stats": true,
+        "execute_button": true,
+        "result": null,
+        "nav": null
+      },
+      {
+        "context": "FAILED",
+        "steps": "preview+execute",
+        "stage": "抽選完成",
+        "blocked": null,
+        "preview_button": "再次預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": "success",
+        "nav": "batches+cases"
+      }
+    ]
   }
 } as const;

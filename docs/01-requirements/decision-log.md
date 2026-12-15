@@ -7067,3 +7067,37 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/export-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui017報表匯出頁.md`（§6）；草稿 `docs/harness/116-report-export-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 37～39 項）
 - 之後：執行器與頁面元件的修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+
+## D-175 — UI-006 抽選執行頁的頁面行為規格（前端頁面全面寫 spec 的第七個範圍）
+
+### Status
+
+`accepted`（2026-12-15，負責人對 `docs/harness/117-sampling-execute-page-spec-draft.md` P-1～P-8 的裁決：「都照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。
+
+1. **立法的檔案（P-1 選 A）**：`sampling-execute-page.component.ts` 一個，在規格與執行器都進 `main` 之後列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/sampling-execute-page/`）。
+2. **不先抽函式（P-2 選 A）**：與 D-170～D-174 相同。執行器畫整頁：真的頁面元件與五個子元件，只有 `SamplingService`、`Router` 是假的。
+3. **抽過的專案可以再抽（P-3 選 A）**：**改程式**。專案最新的批次是完成的（進頁面時就是，或在這一頁剛執行成功）：顯示那一次的結果與兩個導覽按鈕，**同時有預估按鈕**（文字「再次預估母體」）；預估之後照一般流程（預估完成 → 正式執行抽選 → 確認）可以再執行。預估期間不顯示上一次的結果。「預估、執行、確認」三步不變。依據：後端不擋（`ExecuteSampling` 只檢查專案是不是 `ACTIVE`）、D-007（重複抽選的限制只在同一個批次裡）、頁面規格 §7.1；排程抽選還沒有做（D-167），這一頁是現在唯一能抽選的地方。
+4. **符合件數是 0（P-4 選 A）**：**改程式**，照頁面規格 §7.4。預估的符合件數是 0 時不顯示「正式執行抽選」，顯示「本次條件下沒有可抽選案件」，預估按鈕留著（文字「重新預估母體」）。
+5. **「前往案件列表」、擋下時不顯示上一次的結果（P-5 選 A）**：照現況立法。完成時有「前往抽選批次列表」與「前往案件列表」（`/cases?batchId=<批次>`）；失敗時只有前者。擋下時只顯示原因。頁面規格 §5.6 的「現況限制」照這一點改寫。
+6. **讀不到 `execute-context`、預估失敗、身分改變（P-6 選 A）**：都不放進這份規格，列進題目清單「還沒有立題的事項」（第 40～42 項）。
+7. **沒有入口、給開發者看的字與缺的欄位（P-7 選 A）**：不放進這份規格，列進題目清單「還沒有立題的事項」（第 43 項）。
+8. **格式與 PR 的順序（P-8 選 A）**：`specs-ui/sampling-execute-page/rules.yaml`，欄位 `[context, steps, stage, blocked, preview_button, stats, execute_button, result, nav]`。①本修法（本裁決、規格、重新產生的 `ui-rules.generated.ts`、頁面規格的補充、題目清單）→ ②建構（執行器、第 3、4 點的程式修改、弄壞實驗）→ ③修法（檔案列為 `legislated`、執行器列為閘門）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-15 指定第七個範圍是 UI-006（原話「UI-006 專案指派頁」，問過之後確認是 UI-006 抽選執行頁）。
+- **實測**（2026-12-15，`main` = `c3400e47`，草稿 117 第二節）：暫時的 Karma 測試畫整頁，9 種 `execute-context` 回應與預估、執行的成功與失敗共 13 種情況（ChromeHeadless，13 個測試通過），做完已刪除。沒有在瀏覽器裡操作，沒有對執行中的後端驗證，沒有跑 E2E。
+- **對照權威文件（D-128）**：草稿 117 第三節，對照頁面規格 UI-006、後端 `GetSamplingExecuteContext`（SB-CTX-01～06）、`PreviewSamplingPopulation`（SB-PRV-01～02）、`ExecuteSampling`（SB-EXE-01～02）與 `GetSamplingExecuteContextUseCase.java`。兩處不一致（F-4、F-5，第 3、4 點處理）。
+- **這份規格在建構之前沒有被執行**。18 列裡與 2026-12-15 的實測相同的是第 1～4、6～8、12、17 列（9 列）。其餘 9 列是第 3、4 點要改的：第 5 列（完成時要有預估按鈕）、第 9、10 列（符合 0 件）、第 11、13、18 列（剛執行成功之後要有預估按鈕）、第 14、15、16 列（完成之後再預估、再執行，或執行成功之後再預估）。建構 PR 的執行器在改程式之前應該正好紅這 9 列。草稿第四節寫「不同的是 `COMPLETED` 的列與 `preview0` 的列」，少算了「在這一頁剛執行成功」的列，以這裡為準。
+- **是不是漏網**：檔案不在 `law/coverage.txt`，當時沒有立法，不記漏網。
+- **與既有裁決的關係**：D-141、D-169（依狀態決定按鈕，同一類）、D-170～D-174（第 2 點）、D-168（ROUTE-04）、D-007、D-086 第 10 點與 D-093（`execute-context` 延後的欄位、`previewStats` 一律是 `null`）、D-167（排程抽選延後）、D-171（UI-009 讀網址的 `batchId`）。
+- **守不到的**：執行器裡的 `SamplingService` 是假的；後端在什麼情況回哪一種 `execute-context` 由 `specs/sampling-batch/` 守，其中 `executing`、`executeFailed`、`postExecuteSummary` 在後端規格是延後的，沒有範例，這次是讀後端的程式得知。後端對 0 件的母體執行會建立什麼沒有查過。第 4 點的訊息文字「本次條件下沒有可抽選案件」不在範例的欄位裡，由單元測試守。摘要卡、專案狀態的中文、規則摘要、擋下的訊息的文字由現有的單元測試守；第 6、7 點的事項在立題之前沒有範例守著。
+
+### Mapping
+
+- 本修法：`specs-ui/sampling-execute-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui006抽選執行頁.md`（§5.6、§7.4）；草稿 `docs/harness/117-sampling-execute-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 40～43 項）
+- 之後：執行器與頁面元件的修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
