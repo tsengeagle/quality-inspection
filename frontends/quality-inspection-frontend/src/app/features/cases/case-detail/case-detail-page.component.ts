@@ -18,6 +18,9 @@ import { formatTaipeiDateTime } from '@shared/time/taipei-time';
 import { dueAtText } from '../models/case-due-date';
 import { CaseLoadError, caseLoadErrorLabel, classifyCaseLoadError } from '../models/case-load-error';
 
+const TERMINAL_STATUSES = ['CLOSED', 'CANCELLED'];
+const TERMINAL_MESSAGE = '此案件已進入終止狀態，無法執行命令。';
+
 /** C-03 CaseDetailPage mode 列舉 */
 export type CaseDetailMode =
   | 'FULL_CONTROL_CENTER'
@@ -43,6 +46,9 @@ export class CaseDetailPageComponent implements OnInit {
   caseMetadata: CaseMetadataViewModel | null = null;
 
   readonly displayTime = formatTaipeiDateTime;
+
+  /** 案件詳情回來了沒有（D-178 第 7 點）：回來之前只顯示頁首。 */
+  loaded = false;
 
   /** 載入失敗的種類（UI-010 §9.2、§9.3）；有值時不顯示任何摘要區 */
   loadError: CaseLoadError | null = null;
@@ -113,7 +119,8 @@ export class CaseDetailPageComponent implements OnInit {
       ?? this.caseDetail?.submissions.find(item => item.stage === 'REREVIEW');
 
     if (!latestRereview) {
-      if (this.caseDetail?.finalScore != null) {
+      // D-178 第 5 點：複審醫師不顯示 finalScore，回應帶了也不顯示（D-033）
+      if (this.caseDetail?.finalScore != null && this.canonicalActorRole !== 'REREVIEWER') {
         return `FINAL / ${this.caseDetail.finalScore}`;
       }
       return undefined;
@@ -122,29 +129,16 @@ export class CaseDetailPageComponent implements OnInit {
     return `第 ${latestRereview.revisionNo} 版 / ${latestRereview.status}`;
   }
 
+  /**
+   * 摘要區（D-178 第 3 點）：完整形狀一律顯示，不分身分與狀態。
+   * metadata 形狀的七欄沒有任何提交的資訊（UI-010 §5.5），不顯示。
+   */
   get showInitialSummary(): boolean {
-    if (this.mode === 'METADATA_CONTROL_CENTER') {
-      return false;
-    }
-
-    if (this.mode === 'ROLE_LIMITED') {
-      return this.canonicalActorRole === 'REVIEWER' || this.canonicalActorRole === 'REREVIEWER';
-    }
-
-    return true;
+    return !!this.caseDetail;
   }
 
   get showRereviewSummary(): boolean {
-    // UI-010 §5.5：七欄沒有任何提交的資訊，metadata 模式不顯示摘要區
-    if (this.mode === 'METADATA_CONTROL_CENTER') {
-      return false;
-    }
-
-    if (this.mode === 'ROLE_LIMITED') {
-      return this.canonicalActorRole === 'REREVIEWER';
-    }
-
-    return true;
+    return !!this.caseDetail;
   }
 
   /**
@@ -172,6 +166,7 @@ export class CaseDetailPageComponent implements OnInit {
     this.casesService.getCaseDetailOrMetadata(this.caseId).subscribe({
       next: detail => {
         this.loadError = null;
+        this.loaded = true;
         if (isCaseMetadata(detail)) {
           this.caseDetail = null;
           this.caseMetadata = detail;
@@ -191,6 +186,7 @@ export class CaseDetailPageComponent implements OnInit {
   /** 載入失敗：只顯示提示與返回列表的按鈕，不顯示摘要、生命週期與導頁入口。 */
   private _applyLoadError(loadError: CaseLoadError): void {
     this.loadError = loadError;
+    this.loaded = false;
     this.caseDetail = null;
     this.caseMetadata = null;
     this.modeLabel = '';
@@ -264,17 +260,16 @@ export class CaseDetailPageComponent implements OnInit {
       return;
     }
 
-    const isTerminalState = ['CLOSED', 'CANCELLED'].includes(d.status);
+    const isTerminalState = TERMINAL_STATUSES.includes(d.status);
 
     // metadata 模式由回應的形狀決定（ngOnInit），不在這裡判斷：完整形狀的 projectionType 一律是 FULL
     if (isTerminalState) {
       this.mode = 'READONLY_TERMINAL';
     } else if (this.actorContextService.isManagementRole(d.actorRole)) {
       this.mode = 'FULL_CONTROL_CENTER';
-    } else if (d.isOwner || this.canonicalActorRole === 'AUDITOR') {
-      this.mode = 'ROLE_LIMITED';
     } else {
-      this.mode = 'READONLY_TERMINAL';
+      // D-178 第 4 點：不是本案目前醫師的醫師看未終止的案件也是受限檢視，不是終止
+      this.mode = 'ROLE_LIMITED';
     }
 
     this._applyMode();
@@ -287,11 +282,16 @@ export class CaseDetailPageComponent implements OnInit {
         this.showBanner = false;
         this.showProjectionNotice = false;
         break;
-      case 'METADATA_CONTROL_CENTER':
+      case 'METADATA_CONTROL_CENTER': {
+        // D-178 第 6 點：metadata 形狀看終止的案件也顯示終止狀態的提示
+        const terminal = TERMINAL_STATUSES.includes(this.caseStatus);
         this.modeLabel = '控制中心（Metadata）';
-        this.showBanner = false;
+        this.showBanner = terminal;
+        this.bannerTone = 'blocked';
+        this.bannerMessage = terminal ? TERMINAL_MESSAGE : '';
         this.showProjectionNotice = true;
         break;
+      }
       case 'ROLE_LIMITED':
         this.modeLabel = '受限檢視';
         this.showBanner = false;
@@ -301,7 +301,7 @@ export class CaseDetailPageComponent implements OnInit {
         this.modeLabel = '唯讀（已結案/取消）';
         this.showBanner = true;
         this.bannerTone = 'blocked';
-        this.bannerMessage = '此案件已進入終止狀態，無法執行命令。';
+        this.bannerMessage = TERMINAL_MESSAGE;
         this.showProjectionNotice = false;
         break;
     }
