@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d178-case-detail-page-rules",
+  "decision": "D-178",
+  "reason": "D-178 的修法 PR 1：裁決 D-178（UI-010 案件詳情頁的頁面行為規格，草稿 120 的 P-1～P-11 都照建議）；新增 specs-ui/case-detail-page/rules.yaml（UI010-PAGE-01～12，34 列）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第十二份；頁面規格 UI-010 補充。不改程式；執行器與頁面的修改在之後的建構 PR。本地先執行過一次：34 列裡 19 列與現況相同，另外 15 列是 D-178 第 2～7 點要改的",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}

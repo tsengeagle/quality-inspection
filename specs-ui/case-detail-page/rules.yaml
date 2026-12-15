@@ -1,0 +1,81 @@
+# 頁面行為的規則與範例（D-141、D-178）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 案件詳情頁（UI-010）讀到資料之後畫面上有哪些區塊、哪些導頁按鈕。誰進得了這一頁在 specs-ui/route-access/（ROUTE-06）；
+# 能不能讀、採用哪一個身分、哪些欄位被遮掉由後端決定（specs/review-case/ 的 GetReviewCaseDetail）。
+# 作答內容區的內容與失敗時的畫面、頁面規格寫了但還沒做的區塊、身分改變時的處理、提示與模式列的文字，不在這一份（D-178）。
+spec_version: 1
+kind: ui-rules
+page: UI-010
+component: case-detail-page
+sources:
+  - { decision: D-178 }
+  - { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§4.4、§4.5、§4.5.1、§4.7、§5、§6、§7、§9" }
+
+rules:
+  - { id: UI010-PAGE-01, text: 畫面由案件詳情回應決定：回應的形狀（完整或 metadata）、後端這次採用的身分（actorRole）、是不是本案目前的醫師（owner）、案件狀態；不看登入脈絡, source: [{ decision: D-178 }, { decision: D-107 }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§5.5" }] }
+  - { id: UI010-PAGE-02, text: 案件是 CLOSED 或 CANCELLED 時顯示終止狀態的提示，不論形狀與身分；其他狀態不顯示（不是本案目前醫師的醫師看未終止的案件也不顯示）, source: [{ decision: D-178 }, { decision: D-032 }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§4.7" }] }
+  - { id: UI010-PAGE-03, text: 「初審作業」只在 actorRole 是 REVIEWER、owner 為 true、案件未終止時顯示；「複審作業」只在 actorRole 是 REREVIEWER、owner 為 true、案件未終止時顯示。不看案件走到哪一個階段：能不能作業由作業頁照後端的脈絡決定, source: [{ decision: D-178 }, { rule: ROUTE-05 }, { decision: D-177 }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§6" }] }
+  - { id: UI010-PAGE-04, text: 「案件指派」只在 actorRole 是 HOSPITAL_MANAGER、案件未終止時顯示, source: [{ decision: D-178 }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§6" }] }
+  - { id: UI010-PAGE-05, text: 「Revision 歷程」在案件詳情載入成功時都顯示（兩種形狀、任何狀態）, source: [{ decision: D-178 }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§6" }] }
+  - { id: UI010-PAGE-06, text: 初審摘要與複審摘要在完整形狀都顯示，不分身分與狀態；metadata 形狀不顯示, source: [{ decision: D-178 }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§4.4、§4.5、§5.5" }] }
+  - { id: UI010-PAGE-07, text: 作答內容區只在完整形狀而且 actorRole 是 HOSPITAL_MANAGER 或 AUDITOR 時顯示；其他情況不顯示，也不讀提交明細與題目, source: [{ decision: D-178 }, { decision: D-033 }, { decision: D-055 }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§4.5.1" }] }
+  - { id: UI010-PAGE-08, text: actorRole 是 REVIEWER 或 REREVIEWER 時，畫面上不出現任何提交的分數與評語；是 REREVIEWER 時也不出現 finalScore 與 initialReviewScore，回應帶了也不顯示, source: [{ decision: D-178 }, { decision: D-033 }, { rule: RC-DTV-03 }] }
+  - { id: UI010-PAGE-09, text: metadata 形狀顯示案件 metadata 區塊與頁首的 metadata 提示；完整形狀兩者都沒有, source: [{ decision: D-178 }, { decision: D-036 }, { decision: D-094 }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§5.5、§9.4" }] }
+  - { id: UI010-PAGE-10, text: 載入失敗（無權限、案件不存在、其他）時只有提示與「返回案件列表」，不顯示導頁按鈕、摘要、作答內容、metadata 區塊與生命週期, source: [{ decision: D-178 }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§9.2、§9.3、§9.3.1" }] }
+  - { id: UI010-PAGE-11, text: 案件詳情回來之前只顯示頁首：沒有提示、導頁按鈕、摘要、作答內容、metadata 區塊與生命週期, source: [{ decision: D-178 }, { doc: docs/05-ui/ui-page-spec-ui010案件詳情頁.md, section: "§9.1" }] }
+  - { id: UI010-PAGE-12, text: 頁面上除了上面的按鈕之外沒有其他按鈕或連結。按鈕導到的路由：初審作業 /cases/:caseId/initial-review、複審作業 /cases/:caseId/rereview、案件指派 /cases/:caseId/assign、Revision 歷程 /cases/:caseId/revisions、返回案件列表 /cases, source: [{ decision: D-178 }, { decision: D-032 }] }
+
+examples:
+  columns: [load, shape, actor_role, owner, case_status, rereview_sub, banner, buttons, metadata_block, summaries, answers, lifecycle]
+  # load：假的案件服務怎麼回。ok 回案件詳情；forbidden、not_found、failed 回錯誤（403、404、500）；pending 一直不回。
+  # shape：回應的形狀，FULL 或 METADATA。actor_role：後端這次採用的身分。owner：是不是本案目前的醫師。
+  #   metadata 形狀沒有 actor_role、owner，是 null。case_status：案件的狀態。
+  # rereview_sub：回應裡有沒有複審的提交。完整形狀的假回應一律帶 initialReviewScore、finalScore、
+  #   一筆有分數的初審提交；rereview_sub 為 true 時另有一筆有分數的複審提交。提交明細的假回應帶分數與評語。
+  # 下面的欄位是畫面。banner：none 沒有提示；terminal 終止狀態的提示；error 載入失敗的提示。
+  # buttons：頁面上所有的按鈕，用 + 連接、照畫面的順序。initial 初審作業、rereview 複審作業、assign 案件指派、
+  #   revisions Revision 歷程、back 返回案件列表；none 是一個都沒有。
+  # metadata_block：有沒有案件 metadata 區塊與頁首的 metadata 提示（兩者要一致）。
+  # summaries：有沒有初審摘要與複審摘要（兩者要一致）。answers：有沒有初審、複審的作答內容區（兩者要一致）。
+  # lifecycle：有沒有生命週期區。
+  # 每一列另外檢查：answers 為 false 時沒有讀提交明細與題目（UI010-PAGE-07）；醫師的畫面上沒有提交的分數與評語、
+  #   複審醫師的畫面上沒有 finalScore 與 initialReviewScore（UI010-PAGE-08）；每個按鈕導到的路由、頁面上沒有連結（UI010-PAGE-12）。
+  rows:
+    - [ok,         FULL,      HOSPITAL_MANAGER,  false,  PENDING_INITIAL_REVIEW,  true,   none,      assign+revisions,    false,  true,   true,   true]
+    - [ok,         FULL,      HOSPITAL_MANAGER,  false,  PENDING_REREVIEW,        true,   none,      assign+revisions,    false,  true,   true,   true]
+    - [ok,         FULL,      HOSPITAL_MANAGER,  false,  CLOSED,                  true,   terminal,  revisions,           false,  true,   true,   true]
+    - [ok,         FULL,      HOSPITAL_MANAGER,  false,  CANCELLED,               true,   terminal,  revisions,           false,  true,   true,   true]
+    - [ok,         FULL,      AUDITOR,           false,  PENDING_INITIAL_REVIEW,  true,   none,      revisions,           false,  true,   true,   true]
+    - [ok,         FULL,      AUDITOR,           false,  PENDING_REREVIEW,        true,   none,      revisions,           false,  true,   true,   true]
+    - [ok,         FULL,      AUDITOR,           false,  CLOSED,                  true,   terminal,  revisions,           false,  true,   true,   true]
+    - [ok,         FULL,      AUDITOR,           false,  CANCELLED,               true,   terminal,  revisions,           false,  true,   true,   true]
+    - [ok,         FULL,      REVIEWER,          true,   PENDING_INITIAL_REVIEW,  true,   none,      initial+revisions,   false,  true,   false,  true]
+    - [ok,         FULL,      REVIEWER,          true,   PENDING_REREVIEW,        true,   none,      initial+revisions,   false,  true,   false,  true]
+    - [ok,         FULL,      REVIEWER,          true,   CLOSED,                  true,   terminal,  revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REVIEWER,          true,   CANCELLED,               true,   terminal,  revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REVIEWER,          false,  PENDING_INITIAL_REVIEW,  true,   none,      revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REVIEWER,          false,  PENDING_REREVIEW,        true,   none,      revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REVIEWER,          false,  CLOSED,                  true,   terminal,  revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REVIEWER,          false,  CANCELLED,               true,   terminal,  revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REREVIEWER,        true,   PENDING_INITIAL_REVIEW,  true,   none,      rereview+revisions,  false,  true,   false,  true]
+    - [ok,         FULL,      REREVIEWER,        true,   PENDING_REREVIEW,        true,   none,      rereview+revisions,  false,  true,   false,  true]
+    - [ok,         FULL,      REREVIEWER,        true,   CLOSED,                  true,   terminal,  revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REREVIEWER,        true,   CANCELLED,               true,   terminal,  revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REREVIEWER,        false,  PENDING_INITIAL_REVIEW,  true,   none,      revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REREVIEWER,        false,  PENDING_REREVIEW,        true,   none,      revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REREVIEWER,        false,  CLOSED,                  true,   terminal,  revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REREVIEWER,        false,  CANCELLED,               true,   terminal,  revisions,           false,  true,   false,  true]
+
+    - [ok,         FULL,      REVIEWER,          true,   CLOSED,                  false,  terminal,  revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REREVIEWER,        true,   CLOSED,                  false,  terminal,  revisions,           false,  true,   false,  true]
+    - [ok,         FULL,      REREVIEWER,        false,  CLOSED,                  false,  terminal,  revisions,           false,  true,   false,  true]
+
+    - [ok,         METADATA,  null,              null,   PENDING_REREVIEW,        null,   none,      revisions,           true,   false,  false,  true]
+    - [ok,         METADATA,  null,              null,   CLOSED,                  null,   terminal,  revisions,           true,   false,  false,  true]
+    - [ok,         METADATA,  null,              null,   CANCELLED,               null,   terminal,  revisions,           true,   false,  false,  true]
+
+    - [forbidden,  null,      null,              null,   null,                    null,   error,     back,                false,  false,  false,  false]
+    - [not_found,  null,      null,              null,   null,                    null,   error,     back,                false,  false,  false,  false]
+    - [failed,     null,      null,              null,   null,                    null,   error,     back,                false,  false,  false,  false]
+
+    - [pending,    null,      null,              null,   null,                    null,   none,      none,                false,  false,  false,  false]
