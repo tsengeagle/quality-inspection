@@ -883,6 +883,142 @@ export const UI_RULES = {
       }
     ]
   },
+  "dashboard-page": {
+    "page": "UI-015",
+    "component": "report-dashboard-page",
+    "rules": [
+      {
+        "id": "UI015-PAGE-01",
+        "text": "院區欄位只給持有 SYSTEM_ADMIN 的人，不管還持有什麼角色"
+      },
+      {
+        "id": "UI015-PAGE-02",
+        "text": "持有 SYSTEM_ADMIN 的人才送院區條件；其他人即使表單裡留著院區也不送"
+      },
+      {
+        "id": "UI015-PAGE-03",
+        "text": "條件摘要的院區範圍：持有 SYSTEM_ADMIN 是所選的院區，沒有選是「全部院區」；其他人是「本院」"
+      },
+      {
+        "id": "UI015-PAGE-04",
+        "text": "登入脈絡已經解析而且持有 HOSPITAL_MANAGER、AUDITOR、SYSTEM_ADMIN 任何一個，進頁面才自動查詢、才載入專案清單；否則什麼都不送"
+      }
+    ],
+    "rows": [
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "typed_hospital": null,
+        "auto_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "typed_hospital": "H-9",
+        "auto_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院"
+      },
+      {
+        "roles": "AUDITOR",
+        "typed_hospital": null,
+        "auto_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院"
+      },
+      {
+        "roles": "AUDITOR",
+        "typed_hospital": "H-9",
+        "auto_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+AUDITOR",
+        "typed_hospital": null,
+        "auto_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院"
+      },
+      {
+        "roles": "REVIEWER+AUDITOR",
+        "typed_hospital": "H-9",
+        "auto_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院"
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "typed_hospital": null,
+        "auto_query": true,
+        "hospital_field": true,
+        "sent_hospital": null,
+        "scope": "全部院區"
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "typed_hospital": "H-9",
+        "auto_query": true,
+        "hospital_field": true,
+        "sent_hospital": "H-9",
+        "scope": "H-9"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "typed_hospital": null,
+        "auto_query": true,
+        "hospital_field": true,
+        "sent_hospital": null,
+        "scope": "全部院區"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "typed_hospital": "H-9",
+        "auto_query": true,
+        "hospital_field": true,
+        "sent_hospital": "H-9",
+        "scope": "H-9"
+      },
+      {
+        "roles": "AUDITOR+SYSTEM_ADMIN",
+        "typed_hospital": "H-9",
+        "auto_query": true,
+        "hospital_field": true,
+        "sent_hospital": "H-9",
+        "scope": "H-9"
+      },
+      {
+        "roles": "REVIEWER+SYSTEM_ADMIN",
+        "typed_hospital": null,
+        "auto_query": true,
+        "hospital_field": true,
+        "sent_hospital": null,
+        "scope": "全部院區"
+      },
+      {
+        "roles": "REVIEWER",
+        "typed_hospital": null,
+        "auto_query": false,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": null
+      },
+      {
+        "roles": "none",
+        "typed_hospital": null,
+        "auto_query": false,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": null
+      }
+    ]
+  },
   "route-access": {
     "page": "ROUTES",
     "component": "route-guards",
