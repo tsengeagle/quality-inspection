@@ -278,6 +278,7 @@ def run(args, ui):
     if moved and law_approve.tool_dir_in_repo(repo) is not None:
         return RESTART
     require_current_tool(repo, base)
+    key_note = law_approve.check_key(key, args.allow_unprotected_key)
 
     request = resolve_request(repo, args.remote, args.number, args.base_branch, args.branch)
     record_path, record_id, law_paths, digest = law_approve.find_amendment(repo, base, request.sha, args.manifest)
@@ -292,7 +293,7 @@ def run(args, ui):
         ui.write("內容雜湊：%s\n" % digest)
         ui.write("核准的 commit：%s\n" % request.sha)
         ui.write("核准者：%s\n" % signer)
-        ui.write("金鑰：%s\n" % key)
+        ui.write("金鑰：%s（%s）\n" % (key, key_note))
 
     summary()
     ui.write("\n接著顯示全部修改，共 %d 行。一次一頁，要翻到最後一頁才能簽章。\n" % len(lines))
@@ -321,7 +322,7 @@ def run(args, ui):
         raise law_check.NotEvaluated("你在看差異的時候，%s #%d 有新的推送。請重新執行，看新的內容" % (
             request.platform, request.number))
 
-    ui.write("簽章中。用實體金鑰時請碰一下金鑰。\n")
+    ui.write("簽章中。用實體金鑰時請碰一下金鑰；用有密碼的金鑰時請輸入密碼。\n")
     signature = law_approve.sign_ssh(key, digest)
     target, _ = law_approve.write_approval(repo, record_path, record_id, signer, digest, request.sha, signature)
     destination = "%s/%s" % (record_path.rsplit("/", 1)[0], os.path.basename(target))
@@ -413,6 +414,8 @@ def parse(argv):
     parser.add_argument("--branch", help="修法的分支。只有工具自己找不出來時才需要")
     parser.add_argument("--repo", default=".", help="git 工作目錄（預設：目前目錄）")
     parser.add_argument("--manifest", default=law_check.DEFAULT_MANIFEST_PATH)
+    parser.add_argument("--allow-unprotected-key", action="store_true",
+                        help="接受沒有密碼保護的私鑰檔。只給測試用；核准修法不要用")
     return parser.parse_args(argv)
 
 
