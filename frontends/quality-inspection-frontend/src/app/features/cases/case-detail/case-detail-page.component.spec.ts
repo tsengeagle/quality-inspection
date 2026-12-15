@@ -235,7 +235,8 @@ describe('CaseDetailPageComponent', () => {
     expect(component.mode).toBe('ROLE_LIMITED');
     expect(fixture.nativeElement.textContent).toContain('初審作業');
     expect((fixture.nativeElement as HTMLElement).querySelector('app-initial-summary-region')).not.toBeNull();
-    expect((fixture.nativeElement as HTMLElement).querySelector('app-rereview-summary-region')).toBeNull();
+    // D-178 第 3 點：完整形狀一律顯示兩個摘要（原本初審醫師未終止時沒有複審摘要）
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-rereview-summary-region')).not.toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('案件指派');
   });
 
