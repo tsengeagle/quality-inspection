@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-d174-export-page-rules",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:5318fa163814484bd96cf04a275de84b732c91d39b07aaf6183bdb875d9d6dfa",
+  "reviewed_commit": "c9a6a2a5aa46d38fc589f8949c58878826a36396",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDEd0ASCmqv3CQ55DU8AFOhglpM8rRsDZ8Q+nZJPlSa9PpQTgSgivWC\nXxEG7E+wi69lKQSVMFbNbhHVH2XE1VwJAQAAAvk=\n-----END SSH SIGNATURE-----\n"
+}

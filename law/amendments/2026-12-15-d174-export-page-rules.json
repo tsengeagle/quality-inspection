@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d174-export-page-rules",
+  "decision": "D-174",
+  "reason": "D-174 的修法 PR 1：裁決 D-174（UI-017 報表匯出的頁面行為規格，草稿 116 的 P-1～P-7 都照建議）；新增 specs-ui/export-page/rules.yaml（規則 UI017-PAGE-01～06，範例 19 列）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第七份；頁面規格 UI-017 §6 補充。不改程式；執行器與頁面的修改在之後的建構 PR。前 17 列與實測相同，最後兩列是 D-174 第 4 點要改的",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}

@@ -1019,6 +1019,228 @@ export const UI_RULES = {
       }
     ]
   },
+  "export-page": {
+    "page": "UI-017",
+    "component": "report-export-page",
+    "rules": [
+      {
+        "id": "UI017-PAGE-01",
+        "text": "院區欄位只給持有 SYSTEM_ADMIN 的人，不管還持有什麼角色"
+      },
+      {
+        "id": "UI017-PAGE-02",
+        "text": "持有 SYSTEM_ADMIN 的人才送院區條件，查詢與下載都是；其他人即使表單裡留著院區也不送"
+      },
+      {
+        "id": "UI017-PAGE-03",
+        "text": "條件摘要的院區範圍：持有 SYSTEM_ADMIN 是所選的院區；其他人是「本院」"
+      },
+      {
+        "id": "UI017-PAGE-04",
+        "text": "表格與 CSV 的欄位依回應的形狀決定，不依角色：只要有一列是 metadata 形狀，就沒有「專案」「初審分數」「最終分數」三欄"
+      },
+      {
+        "id": "UI017-PAGE-05",
+        "text": "maskedFields 列出的分數在表格與 CSV 都顯示「已遮罩」，不是 0、空白或「—」"
+      },
+      {
+        "id": "UI017-PAGE-06",
+        "text": "登入脈絡已經解析而且持有 HOSPITAL_MANAGER、AUDITOR、SYSTEM_ADMIN 任何一個，才載入專案清單、查詢與下載才可以按；否則什麼都不送"
+      }
+    ],
+    "rows": [
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "FULL",
+        "can_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院",
+        "columns": "full",
+        "scores": "value"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "MASKED",
+        "can_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院",
+        "columns": "full",
+        "scores": "masked"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "EMPTY",
+        "can_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院",
+        "columns": null,
+        "scores": null
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "MIXED",
+        "can_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院",
+        "columns": "metadata",
+        "scores": null
+      },
+      {
+        "roles": "AUDITOR",
+        "response": "FULL",
+        "can_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院",
+        "columns": "full",
+        "scores": "value"
+      },
+      {
+        "roles": "AUDITOR",
+        "response": "MASKED",
+        "can_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院",
+        "columns": "full",
+        "scores": "masked"
+      },
+      {
+        "roles": "AUDITOR",
+        "response": "METADATA",
+        "can_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院",
+        "columns": "metadata",
+        "scores": null
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+AUDITOR",
+        "response": "FULL",
+        "can_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院",
+        "columns": "full",
+        "scores": "value"
+      },
+      {
+        "roles": "REVIEWER+AUDITOR",
+        "response": "MASKED",
+        "can_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院",
+        "columns": "full",
+        "scores": "masked"
+      },
+      {
+        "roles": "REREVIEWER+AUDITOR",
+        "response": "MASKED",
+        "can_query": true,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": "本院",
+        "columns": "full",
+        "scores": "masked"
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "response": "METADATA",
+        "can_query": true,
+        "hospital_field": true,
+        "sent_hospital": "H-9",
+        "scope": "H-9",
+        "columns": "metadata",
+        "scores": null
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "response": "EMPTY",
+        "can_query": true,
+        "hospital_field": true,
+        "sent_hospital": "H-9",
+        "scope": "H-9",
+        "columns": null,
+        "scores": null
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "response": "FULL",
+        "can_query": true,
+        "hospital_field": true,
+        "sent_hospital": "H-9",
+        "scope": "H-9",
+        "columns": "full",
+        "scores": "value"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "response": "METADATA",
+        "can_query": true,
+        "hospital_field": true,
+        "sent_hospital": "H-9",
+        "scope": "H-9",
+        "columns": "metadata",
+        "scores": null
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "response": "MASKED",
+        "can_query": true,
+        "hospital_field": true,
+        "sent_hospital": "H-9",
+        "scope": "H-9",
+        "columns": "full",
+        "scores": "masked"
+      },
+      {
+        "roles": "AUDITOR+SYSTEM_ADMIN",
+        "response": "MIXED",
+        "can_query": true,
+        "hospital_field": true,
+        "sent_hospital": "H-9",
+        "scope": "H-9",
+        "columns": "metadata",
+        "scores": null
+      },
+      {
+        "roles": "REVIEWER+SYSTEM_ADMIN",
+        "response": "METADATA",
+        "can_query": true,
+        "hospital_field": true,
+        "sent_hospital": "H-9",
+        "scope": "H-9",
+        "columns": "metadata",
+        "scores": null
+      },
+      {
+        "roles": "REVIEWER",
+        "response": "FULL",
+        "can_query": false,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": null,
+        "columns": null,
+        "scores": null
+      },
+      {
+        "roles": "none",
+        "response": "FULL",
+        "can_query": false,
+        "hospital_field": false,
+        "sent_hospital": null,
+        "scope": null,
+        "columns": null,
+        "scores": null
+      }
+    ]
+  },
   "route-access": {
     "page": "ROUTES",
     "component": "route-guards",
