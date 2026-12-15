@@ -7060,6 +7060,9 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **與既有裁決的關係**：D-141、D-170～D-172（第 2 點）、D-172（第 4 點，UI015-PAGE-04）、D-168（ROUTE-03）、D-042／D-047（院區範圍）、D-055（分數的遮罩）、D-100（metadata 形狀）、D-117、D-139（專案選單）。
 - **守不到的**：執行器裡的 `ReportExportService`、`CsvFileSaver`、`ReviewProjectsService` 是假的；後端回哪一種形狀、哪些列被遮罩、不是 `SYSTEM_ADMIN` 的人給了 `hospitalId` 也不採用，由 `specs/review-case/` 的範例守（RC-RPT-04～11）。範例每一列都填院區，`SYSTEM_ADMIN` 沒有填院區時的「全部院區」、下載的分頁與中止、檔名、CSV 的跳脫、日期區間、時間的顯示、身分改變時的處理由現有的單元測試守，不在範例裡；第 6 點的事項在立題之前沒有範例守著。
 
+- **建構 PR**（2026-12-15，#452）：執行器 `report-export-page.ui-rules.spec.ts` 逐列執行 19 列，畫整頁。還沒改頁面時 20 個測試紅 2 個（第 18、19 列），與修法 PR 預告的相同；照第 4 點改完之後全綠。前端單元測試 665 個通過（既有的測試不用改）、Playwright 22 個通過。弄壞實驗 13 個都變紅：院區欄位給所有人（第 1～10、18、19 列）、不是 `SYSTEM_ADMIN` 也送表單上的院區（第 1～10 列）、院區範圍一律寫「本院」（第 11～17 列）、多角色的 `SYSTEM_ADMIN` 不算（第 14～17 列）、metadata 形狀也不拿掉三欄（第 4、7、11、14、16、17 列）、要每一列都是 metadata 才拿掉三欄（第 4、16 列）、被遮罩的分數不顯示「已遮罩」（第 2、6、9、10、15 列）、欄位改成看角色（第 13、15 列）、查詢／下載／專案清單不檢查報表角色（各第 18、19 列）、`REVIEWER` 也算報表角色（第 18 列）、下載不送 `SYSTEM_ADMIN` 的院區（第 11、13～17 列）。**與第 4 點字面不同的一處**：程式只檢查「持有報表角色」，沒有另外檢查「登入脈絡已經解析」：還沒有解析的登入脈絡沒有任何角色，後者已經包含在前者；先照字面寫了兩個條件，拿掉「已經解析」之後執行器仍然全綠（與 D-172 在 UI-015 遇到的相同），所以沒有留下守不到的條件。行為與第 4 點相同，第 19 列守著。
+- **修法 PR 2**（2026-12-15，#452 之後）：`report-export-page.component.ts`、`export-csv.ts` 列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/export-page/`）；執行器列為閘門。
+
 ### Mapping
 
 - 本修法：`specs-ui/export-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui017報表匯出頁.md`（§6）；草稿 `docs/harness/116-report-export-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 37～39 項）
