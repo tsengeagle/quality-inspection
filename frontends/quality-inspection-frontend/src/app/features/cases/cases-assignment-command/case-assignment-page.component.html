@@ -2,7 +2,7 @@
 	[caseId]="caseId"
 	[caseTitle]="context.caseTitle"
 	[status]="statusDisplayLabel"
-	[stageLabel]="context.stageLabel">
+	[stageLabel]="headerStageLabel">
 </app-case-summary-header>
 
 <app-status-or-blocked-banner
@@ -11,9 +11,9 @@
 	[message]="bannerMessage">
 </app-status-or-blocked-banner>
 
-<app-mode-indicator-strip [modeLabel]="modeLabel"></app-mode-indicator-strip>
+<app-mode-indicator-strip *ngIf="showModeArea" [modeLabel]="modeLabel"></app-mode-indicator-strip>
 
-<section *ngIf="!loadError" class="assignment-mode-banner" data-testid="assignment-mode-banner">
+<section *ngIf="showModeArea" class="assignment-mode-banner" data-testid="assignment-mode-banner">
 	<p class="assignment-mode-banner__eyebrow">UI-011 案件分派</p>
 	<h1 class="assignment-page-title">{{ modeBannerTitle }}</h1>
 	<p class="assignment-mode-copy">{{ modeBannerCopy }}</p>
@@ -68,7 +68,7 @@
 			<span class="candidate-option__label">{{ candidate.displayLabel }}</span>
 			<small class="candidate-option__meta" *ngIf="candidate.blockedReason">{{ formatCandidateBlockedReason(candidate.blockedReason) }}</small>
 		</label>
-		<p class="candidate-list__empty" *ngIf="!reviewerCandidates.length && !reviewerLoading">目前沒有可顯示的初審候選人。</p>
+		<p class="candidate-list__empty" *ngIf="reviewerCandidatesLoaded && !reviewerCandidates.length && !reviewerLoading">目前沒有可顯示的初審候選人。</p>
 	</div>
 	<label class="due-date-input-group">
 		<span>初審截止日</span>
@@ -128,7 +128,7 @@
 			<span class="candidate-option__label">{{ candidate.displayLabel }}</span>
 			<small class="candidate-option__meta" *ngIf="candidate.blockedReason">{{ formatCandidateBlockedReason(candidate.blockedReason) }}</small>
 		</label>
-		<p class="candidate-list__empty" *ngIf="!rereviewerCandidates.length && !rereviewerLoading">目前沒有可顯示的複審候選人。</p>
+		<p class="candidate-list__empty" *ngIf="rereviewerCandidatesLoaded && !rereviewerCandidates.length && !rereviewerLoading">目前沒有可顯示的複審候選人。</p>
 	</div>
 	<label class="due-date-input-group">
 		<span>複審截止日</span>
