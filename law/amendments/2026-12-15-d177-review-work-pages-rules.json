@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d177-review-work-pages-rules",
+  "decision": "D-177",
+  "reason": "D-177 的修法 PR 1：裁決 D-177（UI-012 初審作業頁、UI-013 複審作業頁的頁面行為規格，草稿 119 的 P-1～P-9 都照建議）；新增 specs-ui/initial-review-page/rules.yaml（UI012-PAGE-01～07，26 列）、specs-ui/rereview-page/rules.yaml（UI013-PAGE-01～09，25 列）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第十、十一份；頁面規格 UI-012、UI-013 補充。不改程式；執行器與頁面的修改在之後的建構 PR。本地先執行過一次：51 列裡 43 列與現況相同，另外 8 列是 D-177 第 2、3 點要改的",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}

@@ -1,0 +1,64 @@
+# 頁面行為的規則與範例（D-141、D-177）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 複審作業頁（UI-013）進來之後畫面上有哪些區塊、哪些按鈕、能不能改。這一頁不看登入脈絡；
+# 誰進得了這一頁在 specs-ui/route-access/（ROUTE-05）；後端在什麼情況給哪一種作業脈絡在 specs/review-case/（RC-DTC-01～07）。
+# 表單的互動與命令的流程（作答不合法、表單改過不能結案、命令進行中鎖住、送出的內容、成功與失敗的訊息）、提示的文字不在這一份（D-177 第 7 點）。
+spec_version: 1
+kind: ui-rules
+page: UI-013
+component: rereview-page
+sources:
+  - { decision: D-177 }
+  - { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "§5.2～§5.6、§7、§9" }
+
+rules:
+  - { id: UI013-PAGE-01, text: 案件詳情載入失敗時顯示提示，不顯示表單與操作列，也不顯示初審摘要參照, source: [{ decision: D-177 }, { decision: D-118 }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "§5.2～§5.6、§7、§9" }] }
+  - { id: UI013-PAGE-02, text: 案件是 CLOSED 或 CANCELLED 時一律唯讀，不論後端的作業脈絡怎麼說, source: [{ decision: D-177 }, { decision: D-032 }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "§5.2～§5.6、§7、§9" }] }
+  - { id: UI013-PAGE-03, text: 後端的作業脈絡是 READONLY_BLOCKED 時唯讀，顯示不可作業的提示；唯讀時沒有操作列，作答與評語都鎖住, source: [{ decision: D-177 }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "§5.2～§5.6、§7、§9" }] }
+  - { id: UI013-PAGE-04, text: 新作業：只有「開始複審」一個按鈕，作答與評語都鎖住；載入中、沒有作業脈絡時也是新作業，按鈕不能按, source: [{ decision: D-177 }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "§5.2～§5.6、§7、§9" }] }
+  - { id: UI013-PAGE-05, text: 草稿：「保存草稿」與「提交」；修正：「結案」與「提交修正」；作答與評語可以改, source: [{ decision: D-177 }, { decision: D-053 }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "§5.2～§5.6、§7、§9" }] }
+  - { id: UI013-PAGE-06, text: 每一個按鈕要後端的 allowedActions 有對應的動作才能按；blocked 是 true 或有 blockedReason 時全部不能按, source: [{ decision: D-177 }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "§5.2～§5.6、§7、§9" }] }
+  - { id: UI013-PAGE-07, text: 提交另外要必答題都答了、題目有載入；題目載入失敗時也不能保存, source: [{ decision: D-177 }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "§5.2～§5.6、§7、§9" }] }
+  - { id: UI013-PAGE-08, text: 初審摘要參照只在案件詳情載入成功之後顯示；畫面上任何地方都不顯示初審的分數、作答、評語, source: [{ decision: D-177 }, { decision: D-033 }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "§5.2～§5.6、§7、§9" }] }
+  - { id: UI013-PAGE-09, text: 草稿總分只在草稿模式顯示, source: [{ decision: D-177 }, { decision: D-106 }, { doc: docs/05-ui/ui-page-spec-ui013複審作業頁.md, section: "§5.2～§5.6、§7、§9" }] }
+
+examples:
+  columns: [load, case_status, page_mode, blocked_reason, blocked, actions, sheet, own, banner, form, answers, comment, buttons, enabled, initial_ref, draft_total]
+  # 前八欄是假的案件服務怎麼回。
+  # load：案件詳情。ok 成功；forbidden 回 403；not_found 回 404；failed 回 500；pending 一直不回。
+  # case_status：案件的狀態。page_mode：作業脈絡的 pageMode（NEW 是後端的 NEW_REREVIEW）；null 是回應沒有作業脈絡。
+  # blocked_reason、blocked：作業脈絡的 blockedReason、blocked。
+  # actions：作業脈絡的 allowedActions，用 + 連接。start 開始、save 保存草稿、submit 提交、revise 修正、close 結案；null 是空的。
+  # sheet：題目。ok 兩題都不是必答；required_missing 第二題必答而自己的提交沒有答；failed 題目載入失敗。
+  # own：作業脈絡有沒有自己的提交（草稿模式是草稿、修正模式是已提交的那一版、唯讀時是 currentSubmission）；提交明細有一題作答與評語。
+  # 後面是畫面。banner：有沒有提示（不可作業的原因或載入失敗）。form：有沒有表單區。
+  # answers：作答區 editable 可以改、locked 鎖住、none 沒有題目。comment：評語 editable、locked；null 是沒有表單。
+  # buttons：操作列上的按鈕，用 + 連接，null 是沒有操作列。enabled：其中可以按的，null 是都不能按。
+  # initial_ref：有沒有初審摘要參照。draft_total：有沒有草稿總分。
+  # 每一列另外檢查：假的回應裡故意放進的初審分數與初審評語，畫面上沒有出現（UI013-PAGE-08）。
+  rows:
+    - [ok,        PENDING_REREVIEW,         NEW,              null,                       false, start,        ok,               false, false, true,  locked,   locked,   start,        start,        true,  false]
+    - [ok,        PENDING_REREVIEW,         NEW,              null,                       false, null,         ok,               false, false, true,  locked,   locked,   start,        null,         true,  false]
+    - [ok,        REREVIEW_IN_PROGRESS,     EDIT_DRAFT,       null,                       false, save+submit,  ok,               true,  false, true,  editable, editable, save+submit,  save+submit,  true,  true]
+    - [ok,        REREVIEW_IN_PROGRESS,     EDIT_DRAFT,       null,                       false, save,         ok,               true,  false, true,  editable, editable, save+submit,  save,         true,  true]
+    - [ok,        REREVIEW_IN_PROGRESS,     EDIT_DRAFT,       null,                       false, null,         ok,               true,  false, true,  editable, editable, save+submit,  null,         true,  true]
+    - [ok,        REREVIEW_IN_PROGRESS,     EDIT_DRAFT,       null,                       false, save+submit,  required_missing, true,  false, true,  editable, editable, save+submit,  save,         true,  true]
+    - [ok,        REREVIEW_IN_PROGRESS,     EDIT_DRAFT,       null,                       false, save+submit,  failed,           true,  false, true,  none,     editable, save+submit,  null,         true,  true]
+    - [ok,        REREVIEW_IN_PROGRESS,     REVISION,         null,                       false, revise+close, ok,               true,  false, true,  editable, editable, close+revise, close+revise, true,  false]
+    - [ok,        REREVIEW_IN_PROGRESS,     REVISION,         null,                       false, revise,       ok,               true,  false, true,  editable, editable, close+revise, revise,       true,  false]
+    - [ok,        REREVIEW_IN_PROGRESS,     REVISION,         null,                       false, null,         ok,               true,  false, true,  editable, editable, close+revise, null,         true,  false]
+    - [ok,        REREVIEW_IN_PROGRESS,     READONLY_BLOCKED, ROLE_DENIED,                true,  null,         ok,               false, true,  true,  locked,   locked,   null,         null,         true,  false]
+    - [ok,        REREVIEW_IN_PROGRESS,     READONLY_BLOCKED, NOT_ASSIGNED_REREVIEWER,    true,  null,         ok,               false, true,  true,  locked,   locked,   null,         null,         true,  false]
+    - [ok,        CLOSED,                   READONLY_BLOCKED, CASE_ALREADY_CLOSED,        true,  null,         ok,               false, true,  true,  locked,   locked,   null,         null,         true,  false]
+    - [ok,        CANCELLED,                READONLY_BLOCKED, CASE_ALREADY_CANCELLED,     true,  null,         ok,               false, true,  true,  locked,   locked,   null,         null,         true,  false]
+    - [ok,        INITIAL_REVIEW_COMPLETED, READONLY_BLOCKED, CASE_NOT_IN_REREVIEW_STAGE, true,  null,         ok,               false, true,  true,  locked,   locked,   null,         null,         true,  false]
+    - [ok,        CLOSED,                   READONLY_BLOCKED, CASE_ALREADY_CLOSED,        true,  null,         ok,               true,  true,  true,  locked,   locked,   null,         null,         true,  false]
+    - [ok,        CLOSED,                   EDIT_DRAFT,       null,                       false, save+submit,  ok,               true,  true,  true,  locked,   locked,   null,         null,         true,  false]
+    - [ok,        CANCELLED,                REVISION,         null,                       false, revise+close, ok,               true,  true,  true,  locked,   locked,   null,         null,         true,  false]
+    - [ok,        REREVIEW_IN_PROGRESS,     REVISION,         null,                       true,  revise+close, ok,               true,  false, true,  editable, editable, close+revise, null,         true,  false]
+    - [ok,        REREVIEW_IN_PROGRESS,     EDIT_DRAFT,       ROLE_DENIED,                false, save+submit,  ok,               true,  false, true,  editable, editable, save+submit,  null,         true,  true]
+    - [ok,        REREVIEW_IN_PROGRESS,     null,             null,                       false, null,         ok,               false, false, true,  locked,   locked,   start,        null,         true,  false]
+    - [forbidden, null,                     null,             null,                       false, null,         ok,               false, true,  false, none,     null,     null,         null,         false, false]
+    - [not_found, null,                     null,             null,                       false, null,         ok,               false, true,  false, none,     null,     null,         null,         false, false]
+    - [failed,    null,                     null,             null,                       false, null,         ok,               false, true,  false, none,     null,     null,         null,         false, false]
+    - [pending,   null,                     null,             null,                       false, null,         ok,               false, false, true,  locked,   locked,   start,        null,         false, false]

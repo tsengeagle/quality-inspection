@@ -1,0 +1,61 @@
+# 頁面行為的規則與範例（D-141、D-177）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 初審作業頁（UI-012）進來之後畫面上有哪些區塊、哪些按鈕、能不能改。這一頁不看登入脈絡；
+# 誰進得了這一頁在 specs-ui/route-access/（ROUTE-05）；後端在什麼情況給哪一種作業脈絡在 specs/review-case/（RC-DTC-01～07）。
+# 表單的互動與命令的流程（作答不合法、表單改過不能固定、命令進行中鎖住、送出的內容、成功與失敗的訊息）、提示的文字不在這一份（D-177 第 7 點）。
+spec_version: 1
+kind: ui-rules
+page: UI-012
+component: initial-review-page
+sources:
+  - { decision: D-177 }
+  - { doc: docs/05-ui/ui-page-spec-ui012初審作業頁.md, section: "§4.3、§5.2～§5.5、§7、§9" }
+
+rules:
+  - { id: UI012-PAGE-01, text: 案件詳情載入失敗時顯示提示，不顯示表單與操作列, source: [{ decision: D-177 }, { decision: D-118 }, { doc: docs/05-ui/ui-page-spec-ui012初審作業頁.md, section: "§4.3、§5.2～§5.5、§7、§9" }] }
+  - { id: UI012-PAGE-02, text: 案件是 CLOSED 或 CANCELLED 時一律唯讀，不論後端的作業脈絡怎麼說, source: [{ decision: D-177 }, { decision: D-032 }, { doc: docs/05-ui/ui-page-spec-ui012初審作業頁.md, section: "§4.3、§5.2～§5.5、§7、§9" }] }
+  - { id: UI012-PAGE-03, text: 後端的作業脈絡是 READONLY_BLOCKED 時唯讀，顯示不可作業的提示；唯讀時沒有操作列，作答與評語都鎖住, source: [{ decision: D-177 }, { doc: docs/05-ui/ui-page-spec-ui012初審作業頁.md, section: "§4.3、§5.2～§5.5、§7、§9" }] }
+  - { id: UI012-PAGE-04, text: 新作業：只有「開始初審」一個按鈕，作答與評語都鎖住；載入中、沒有作業脈絡時也是新作業，按鈕不能按, source: [{ decision: D-177 }, { doc: docs/05-ui/ui-page-spec-ui012初審作業頁.md, section: "§4.3、§5.2～§5.5、§7、§9" }] }
+  - { id: UI012-PAGE-05, text: 草稿：「保存草稿」與「提交」；修正：「固定初審」與「提交修正」；作答與評語可以改, source: [{ decision: D-177 }, { decision: D-054 }, { doc: docs/05-ui/ui-page-spec-ui012初審作業頁.md, section: "§4.3、§5.2～§5.5、§7、§9" }] }
+  - { id: UI012-PAGE-06, text: 每一個按鈕要後端的 allowedActions 有對應的動作才能按；blocked 是 true 或有 blockedReason 時全部不能按, source: [{ decision: D-177 }, { doc: docs/05-ui/ui-page-spec-ui012初審作業頁.md, section: "§4.3、§5.2～§5.5、§7、§9" }] }
+  - { id: UI012-PAGE-07, text: 提交另外要必答題都答了、題目有載入；題目載入失敗時也不能保存, source: [{ decision: D-177 }, { doc: docs/05-ui/ui-page-spec-ui012初審作業頁.md, section: "§4.3、§5.2～§5.5、§7、§9" }] }
+
+examples:
+  columns: [load, case_status, page_mode, blocked_reason, blocked, actions, sheet, own, banner, form, answers, comment, buttons, enabled]
+  # 前八欄是假的案件服務怎麼回。
+  # load：案件詳情。ok 成功；forbidden 回 403；not_found 回 404；failed 回 500；pending 一直不回。
+  # case_status：案件的狀態。page_mode：作業脈絡的 pageMode（NEW 是後端的 NEW_INITIAL_REVIEW）；null 是回應沒有作業脈絡。
+  # blocked_reason、blocked：作業脈絡的 blockedReason、blocked。
+  # actions：作業脈絡的 allowedActions，用 + 連接。start 開始、save 保存草稿、submit 提交、revise 修正、fix 固定初審；null 是空的。
+  # sheet：題目。ok 兩題都不是必答；required_missing 第二題必答而自己的提交沒有答；failed 題目載入失敗。
+  # own：作業脈絡有沒有自己的提交（草稿模式是草稿、修正模式是已提交的那一版、唯讀時是 currentSubmission）；提交明細有一題作答與評語。
+  # 後面是畫面。banner：有沒有提示（不可作業的原因或載入失敗）。form：有沒有表單區。
+  # answers：作答區 editable 可以改、locked 鎖住、none 沒有題目。comment：評語 editable、locked；null 是沒有表單。
+  # buttons：操作列上的按鈕，用 + 連接，null 是沒有操作列。enabled：其中可以按的，null 是都不能按。
+  rows:
+    - [ok,        PENDING_INITIAL_REVIEW,     NEW,              null,                             false, start,       ok,               false, false, true,  locked,   locked,   start,       start]
+    - [ok,        PENDING_INITIAL_REVIEW,     NEW,              null,                             false, null,        ok,               false, false, true,  locked,   locked,   start,       null]
+    - [ok,        INITIAL_REVIEW_IN_PROGRESS, EDIT_DRAFT,       null,                             false, save+submit, ok,               true,  false, true,  editable, editable, save+submit, save+submit]
+    - [ok,        INITIAL_REVIEW_IN_PROGRESS, EDIT_DRAFT,       null,                             false, save,        ok,               true,  false, true,  editable, editable, save+submit, save]
+    - [ok,        INITIAL_REVIEW_IN_PROGRESS, EDIT_DRAFT,       null,                             false, null,        ok,               true,  false, true,  editable, editable, save+submit, null]
+    - [ok,        INITIAL_REVIEW_IN_PROGRESS, EDIT_DRAFT,       null,                             false, save+submit, required_missing, true,  false, true,  editable, editable, save+submit, save]
+    - [ok,        INITIAL_REVIEW_IN_PROGRESS, EDIT_DRAFT,       null,                             false, save+submit, failed,           true,  false, true,  none,     editable, save+submit, null]
+    - [ok,        INITIAL_REVIEW_COMPLETED,   REVISION,         null,                             false, revise+fix,  ok,               true,  false, true,  editable, editable, fix+revise,  fix+revise]
+    - [ok,        INITIAL_REVIEW_COMPLETED,   REVISION,         null,                             false, revise,      ok,               true,  false, true,  editable, editable, fix+revise,  revise]
+    - [ok,        INITIAL_REVIEW_COMPLETED,   REVISION,         null,                             false, null,        ok,               true,  false, true,  editable, editable, fix+revise,  null]
+    - [ok,        INITIAL_REVIEW_IN_PROGRESS, READONLY_BLOCKED, ROLE_DENIED,                      true,  null,        ok,               false, true,  true,  locked,   locked,   null,        null]
+    - [ok,        INITIAL_REVIEW_IN_PROGRESS, READONLY_BLOCKED, NOT_ASSIGNED_REVIEWER,            true,  null,        ok,               false, true,  true,  locked,   locked,   null,        null]
+    - [ok,        CLOSED,                     READONLY_BLOCKED, CASE_ALREADY_CLOSED,              true,  null,        ok,               false, true,  true,  locked,   locked,   null,        null]
+    - [ok,        CANCELLED,                  READONLY_BLOCKED, CASE_ALREADY_CANCELLED,           true,  null,        ok,               false, true,  true,  locked,   locked,   null,        null]
+    - [ok,        PENDING_REREVIEW,           READONLY_BLOCKED, INITIAL_REVIEW_FIXED,             true,  null,        ok,               false, true,  true,  locked,   locked,   null,        null]
+    - [ok,        REREVIEW_IN_PROGRESS,       READONLY_BLOCKED, CASE_NOT_IN_INITIAL_REVIEW_STAGE, true,  null,        ok,               false, true,  true,  locked,   locked,   null,        null]
+    - [ok,        CLOSED,                     READONLY_BLOCKED, CASE_ALREADY_CLOSED,              true,  null,        ok,               true,  true,  true,  locked,   locked,   null,        null]
+    - [ok,        CLOSED,                     EDIT_DRAFT,       null,                             false, save+submit, ok,               true,  true,  true,  locked,   locked,   null,        null]
+    - [ok,        CANCELLED,                  REVISION,         null,                             false, revise+fix,  ok,               true,  true,  true,  locked,   locked,   null,        null]
+    - [ok,        INITIAL_REVIEW_COMPLETED,   REVISION,         null,                             true,  revise+fix,  ok,               true,  false, true,  editable, editable, fix+revise,  null]
+    - [ok,        INITIAL_REVIEW_IN_PROGRESS, EDIT_DRAFT,       ROLE_DENIED,                      false, save+submit, ok,               true,  false, true,  editable, editable, save+submit, null]
+    - [ok,        INITIAL_REVIEW_IN_PROGRESS, null,             null,                             false, null,        ok,               false, false, true,  locked,   locked,   start,       null]
+    - [forbidden, null,                       null,             null,                             false, null,        ok,               false, true,  false, none,     null,     null,        null]
+    - [not_found, null,                       null,             null,                             false, null,        ok,               false, true,  false, none,     null,     null,        null]
+    - [failed,    null,                       null,             null,                             false, null,        ok,               false, true,  false, none,     null,     null,        null]
+    - [pending,   null,                       null,             null,                             false, null,        ok,               false, false, true,  locked,   locked,   start,       null]
