@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d172-dashboard-page-rules",
+  "decision": "D-172",
+  "reason": "D-172 的修法 PR 1：裁決 D-172（UI-015 儀表板的頁面行為規格，草稿 115 的 P-1～P-7 都照建議）；新增 specs-ui/dashboard-page/rules.yaml（規則 UI015-PAGE-01～04，範例 14 列）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第六份；頁面規格 UI-015 §6 補充。不改程式；執行器在之後的建構 PR。14 列都與實測相同",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}

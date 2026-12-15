@@ -6957,6 +6957,39 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - 本修法：`specs-ui/case-list-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui009案件列表頁.md`（§4.2.1）；草稿 `docs/harness/114-case-list-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 34～36 項）
 - 之後：兩個元件、執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
 
+## D-172 — UI-015 儀表板的頁面行為規格（前端頁面全面寫 spec 的第五個範圍）
+
+### Status
+
+`accepted`（2026-12-15，負責人對 `docs/harness/115-dashboard-page-spec-draft.md` P-1～P-7 的裁決：「都照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。
+
+1. **立法的檔案（P-1 選 A）**：`report-dashboard-page.component.ts` 一個，在規格與執行器都進 `main` 之後列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/dashboard-page/`）。
+2. **不先抽函式（P-2 選 A）**：與 D-170 第 2 點、D-171 第 2 點相同。執行器畫整頁：真的登入脈絡服務、權限服務、頁面元件與專案選單，只有 `ReportDashboardService`、`ReviewProjectsService` 是假的。
+3. **多角色（P-3 選 A）**：照後端（RC-DSH-03、RC-DSH-04）與頁面規格 §3.1：持有 `SYSTEM_ADMIN` 就有院區欄位、預設全部院區，不管還有什麼角色；其他人不送院區條件，院區範圍是「本院」。不改程式。
+4. **走不到的登入脈絡（P-4 選 A）**：列兩列：只有 `REVIEWER`、沒有解析，期望是不自動查詢、不載入專案清單。與 D-170 第 9 點、D-171 第 8 點不同：這一頁對這些人的行為是「什麼都不送」，是頁面自己寫明要擋的（外殼裡身分分段送達的中間狀態）。
+5. **沒有院區的管理者（P-5 選 A）**：不放進範例。後端對沒有院區的 `HOSPITAL_MANAGER` 回什麼沒有查過；列進題目清單「還沒有立題的事項」。
+6. **院區是文字框、標題（P-6 選 A）**：不放進這份規格。文字框列進題目清單「還沒有立題的事項」；標題不處理。
+7. **格式與 PR 的順序（P-7 選 A）**：`specs-ui/dashboard-page/rules.yaml`，欄位 `[roles, typed_hospital, auto_query, hospital_field, sent_hospital, scope]`。①本修法（本裁決、規格、重新產生的 `ui-rules.generated.ts`、題目清單）→ ②建構（執行器、弄壞實驗；不改頁面的程式）→ ③修法（檔案列為 `legislated`、執行器列為閘門）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-15 指定第五個範圍是 UI-015 儀表板。
+- **實測**（2026-12-15，`main` = `742ef72a`，草稿 115 第二節）：暫時的 Karma 測試畫整頁，11 種登入脈絡，每一種再把院區強行填成 `H-9` 查一次（ChromeHeadless，1 個測試通過），做完已刪除。沒有在瀏覽器裡操作，沒有對執行中的後端驗證，沒有跑 E2E。
+- **對照權威文件（D-128）**：草稿 115 第三節，對照頁面規格 UI-015、`permission-matrix.md` §4 與補充（D-100）、後端 `GetDashboardSummary`（RC-DSH-01～09）。沒有找到不一致的地方。
+- **這份規格在建構之前沒有被執行**。14 列都與 2026-12-15 的實測相同；建構 PR 的執行器應該一開始就全綠，靠弄壞實驗證明它守得住。
+- **是不是漏網**：檔案不在 `law/coverage.txt`，當時沒有立法，不記漏網。
+- **與既有裁決的關係**：D-141、D-170（第 2 點）、D-171（第 2、4 點）、D-168（ROUTE-03）、D-042／D-047（院區範圍）、D-100（UI-015 不套用白名單）、D-117、D-139（專案選單）。
+- **守不到的**：執行器裡的 `ReportDashboardService`、`ReviewProjectsService` 是假的；後端「不是 `SYSTEM_ADMIN` 的人給了 `hospitalId` 也不採用」由 `specs/review-case/` 的範例守；頁面開著時身分改變、日期區間、專案選單、卡片的數字、錯誤訊息由現有的單元測試守，不在範例裡；第 5、6 點的事項在立題之前沒有範例守著。
+
+### Mapping
+
+- 本修法：`specs-ui/dashboard-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui015儀表板頁.md`（§6）；草稿 `docs/harness/115-dashboard-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 37、38 項）
+- 之後：執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+
 ## D-173 — 核准修法的金鑰不限於實體金鑰
 
 ### Status
