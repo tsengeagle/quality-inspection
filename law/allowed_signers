@@ -19,3 +19,10 @@ tsengeagle namespaces="law-amendment" sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1
 # 公鑰由負責人本人於 2026-11-18 在 Windows 上產生並提供；同日用它簽的測試訊息已驗章通過。
 # 指紋 SHA256:rS7z3tq+vz0s6m6qBkFARIy3QIa1I2bswzGsapguxM4
 tsengeagle namespaces="law-amendment" sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIFMq/6rN+uUA6lMQ0Z4+nlpaAssVJ/8EUavnoSXsFPD3AAAAEXNzaDpsYXctYW1lbmRtZW50 law-amendment tsengeagle-backup-nano
+#
+# tsengeagle 第二線：有密碼保護的私鑰檔（ed25519，不是實體金鑰；D-173 第 2 點第 4 種做法）。
+# 在負責人的 Windows 電腦（DESKTOP-LDTI2BQ）上，私鑰檔 ~/.ssh/law_amendment_key，簽章要輸入密碼。
+# 防的是「實體金鑰不在手邊」。防線只有密碼：不載入 ssh-agent，只用來核准修法（D-173 第 3 點）。
+# 公鑰由負責人本人於 2026-12-15 產生並提供；同日核准工具判定私鑰檔有密碼保護、沒有載入 ssh-agent。
+# 指紋 SHA256:Gfq8SlxMiqu9wKCB7n3dhVpAts+umJgKJhafYxbWY1s
+tsengeagle namespaces="law-amendment" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOIXwa66ytpAlA0DUxVuYDY2usjYdFpDBbhSkXw6ZDS1 law-amendment tsengeagle passphrase
