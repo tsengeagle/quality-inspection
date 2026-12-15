@@ -9,7 +9,7 @@ import { RevisionStageTab } from '../../revision-history-page.component';
   selector: 'app-revision-timeline',
   template: `
     <div class="revision-timeline">
-      <div *ngIf="filteredRevisions.length === 0" class="empty-hint">目前沒有 revision 記錄。</div>
+      <div *ngIf="loaded && filteredRevisions.length === 0" class="empty-hint">目前沒有 revision 記錄。</div>
       <div
         *ngFor="let rev of filteredRevisions; let i = index"
         class="revision-node">
@@ -46,6 +46,8 @@ export class RevisionTimelineComponent {
   readonly displayTime = formatTaipeiDateTime;
   @Input() revisions: RevisionHistoryItem[] = [];
   @Input() stageTab: RevisionStageTab = 'ALL';
+  /** 讀到資料了沒有；讀取中與讀取失敗時不顯示「沒有 revision 記錄」（D-176 第 5 點）。 */
+  @Input() loaded = false;
 
   get filteredRevisions(): RevisionHistoryItem[] {
     if (this.stageTab === 'INITIAL_ONLY') {
