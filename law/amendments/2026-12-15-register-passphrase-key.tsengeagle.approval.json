@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-register-passphrase-key",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:c69430cd2c704e8012df5cc7c020275a74797ddd01aadcc0c5625811ca8c5fa4",
+  "reviewed_commit": "020a8d4584225a8c126843c4b9ec1ff0795f7355",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEBCk8wbAnQdovlkiXmkcnPzj+eYXEjKqQx7NEeHk1w2evUfdpZ2Ih9/\n9q8rKxyFvSa+H9LVzu4jMAmx/c4+VlcMAQAAAwk=\n-----END SSH SIGNATURE-----\n"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-15-register-passphrase-key",
+  "decision": "D-173",
+  "reason": "在 law/allowed_signers 為核准者 tsengeagle 登記第二線金鑰：有密碼保護的 ed25519 私鑰檔（D-173 第 2 點第 4 種做法、第 6 點的登記），指紋 SHA256:Gfq8SlxMiqu9wKCB7n3dhVpAts+umJgKJhafYxbWY1s，在負責人的 Windows 電腦上，公鑰由負責人本人於 2026-12-15 產生並提供。起因：負責人要一個實體金鑰不在手邊時也能用的第二線。原本想用 Windows Hello（PIN），但這台電腦的登入選項只有密碼，沒有 Windows Hello；ssh-keygen -t ecdsa-sk 因此走到實體金鑰，改用有密碼保護的私鑰檔。驗證（2026-12-15，在那台電腦上）：提供的公鑰與 ~/.ssh/law_amendment_key.pub 相同，也與私鑰檔裡的公鑰相同；核准工具的 check_key 判定私鑰檔有密碼保護、沒有載入 ssh-agent。沒有驗證的：沒有用這把金鑰實際簽一段訊息再驗章（密碼只有負責人本人能輸入）；合併後第一次用它核准時才會驗證到。這把金鑰比清單上三把實體金鑰弱：防線只有密碼，同一台電腦上的程式側錄到密碼就能簽（D-173「這個機制擋不到的」第 2 點）。核准者清單讀的是合併目標分支上的版本，所以本筆修法要用既有的實體金鑰簽章；新金鑰合併後才生效。不改判決程式與核准工具。",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/allowed_signers"
+  ]
+}
