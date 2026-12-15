@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-d176-revision-history-page-rules",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:ac64867e631fb00aac25eef4aad6b8bc6cd5bb6d771cecbc0a64d82ad81ad1ff",
+  "reviewed_commit": "f18938b698308748cf639cc5ff6b95b4808505c0",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAn2mm9eBAk68KOa6gEnz1c04svH1ZBgOcOdY65+BN5EsJ5I1+Gv3RM\n76UXV8Mp5+b0AbLcdFQ55JXDI5TunMUNAQAAAxs=\n-----END SSH SIGNATURE-----\n"
+}
