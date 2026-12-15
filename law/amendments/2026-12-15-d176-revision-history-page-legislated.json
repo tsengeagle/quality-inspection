@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d176-revision-history-page-legislated",
+  "decision": "D-176",
+  "reason": "D-176 的修法 PR 2（第 1、8 點）：規格（#459）與執行器（#460）都已進 main。revision-history-page.component.ts、revision-timeline.component.ts、revision-compare-summary.component.ts 列進 law/coverage.txt（問題側，legislated，指向 specs-ui/revision-history-page/）；執行器 revision-history-page.ui-rules.spec.ts 列進 law/manifest.txt（gate）。decision-log 的 D-176 補上建構 PR 與本修法的紀錄。不改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}
