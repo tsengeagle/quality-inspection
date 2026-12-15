@@ -6992,3 +6992,42 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/dashboard-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui015儀表板頁.md`（§6）；草稿 `docs/harness/115-dashboard-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 37、38 項）
 - 之後：執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+
+## D-173 — 核准修法的金鑰不限於實體金鑰
+
+### Status
+
+`accepted`（2026-12-15，負責人：「不是所有人都有實體金鑰，我需要除了實體金鑰以外的替代方案」；看過四種做法的比較與建議之後裁決「替代金鑰立裁決」）
+
+### Decision
+
+1. **核准者可以用實體金鑰以外的金鑰核准修法。** `docs/harness/08-legislation-design.md` 第五節「私鑰放在 AI 拿不到的地方，建議用需要實體觸碰的硬體金鑰」仍然是首選，不再是唯一的做法。
+2. **四種做法，依優先順序**：
+   1. 實體金鑰（`sk-` 類型，觸碰才能簽）。
+   2. 電腦內建的驗證器（`sk-` 類型，例如 Windows Hello：每次簽章要 PIN、指紋或臉）。
+   3. 由 agent 保管、每次簽章都要求本人驗證的金鑰（例如 macOS 上用 Secure Enclave 與 Touch ID 的 agent）。
+   4. 有密碼保護的私鑰檔。每一台電腦都能用的最低限度；能用前三種就不用這一種。
+3. **有密碼保護的私鑰檔的規則**：一定要設密碼；不載入 ssh-agent、不存進系統的鑰匙圈；只用來核准修法；密碼不寫在任何檔案、環境變數或 AI 工具讀得到的地方。
+4. **核准工具的檢查**（`law_approve.py`、`law_sign.py` 共用）：拒絕沒有密碼保護的私鑰檔；拒絕已經載入 ssh-agent 的有密碼私鑰；印出這把金鑰是哪一種。`--allow-unprotected-key` 只給測試用。
+5. **判決程式不改。** `ssh` 方案本來就只看簽章對不對得上核准者清單裡的公鑰，不限定金鑰的種類；清冊也不新增限制金鑰類型的指示。
+6. **登記**：公鑰加進 `law/allowed_signers` 仍然是一次修法，要現有核准者簽章。清單上的註解寫明這把金鑰是哪一種做法、在哪一台電腦上。公鑰類型不是 `sk-` 開頭時，從公鑰看不出私鑰怎麼保護，由核准這次登記的人向本人確認。
+7. **本裁決不登記任何新的金鑰**，也不新增核准者；那是之後各自的修法。
+
+### 這個機制擋不到的
+
+1. 第 3 點的規則靠核准者自律。CI 只看得到公鑰，分不出私鑰檔有沒有密碼、有沒有載入 agent；第 4 點的檢查在核准者自己的電腦上執行，防的是不小心，直接呼叫 `ssh-keygen` 就繞得過。
+2. 有密碼保護的私鑰檔的防線只有密碼。同一台電腦上的程式（包含在本機執行的 AI 工具）側錄到密碼、或讀到寫著密碼的檔案，就能簽章。實體金鑰與每次都要本人手勢的做法沒有這個弱點。
+3. 第 2 點第 3 種：agent 設成只在解鎖時驗證一次的話，和沒有密碼的私鑰檔沒有差別。核准工具看不到 agent 的設定，只會提醒。
+
+### Relationship / Evidence
+
+- **起因**：負責人 2026-12-15 的要求。目前 `law/allowed_signers` 的三把金鑰都是同一位核准者的實體金鑰；之後的核准者不一定有實體金鑰。
+- **實測**（2026-12-15）：有密碼的 `ed25519` 金鑰經核准工具簽章，`law_check.py` 的驗證函式驗章通過；換一段訊息則失敗。密碼是用 `SSH_ASKPASS` 餵的，沒有在終端機手動輸入。核准工具對沒有密碼的私鑰檔、有密碼的私鑰檔、公鑰檔、`sk-` 類型把手檔的判斷各有測試；`sk-` 的把手檔是測試自己組的，不是真的實體金鑰產生的。
+- **沒有實測的**：第 2 點第 2、3 種做法。Win32-OpenSSH 對 Windows Hello 有還沒解決的問題回報（PowerShell/Win32-OpenSSH #2040、#2408），能不能用以各人電腦上探測成功為準。「已載入 ssh-agent 就拒絕」只讀過程式，沒有在有 agent 的環境實測。
+- **與既有設計的關係**：`docs/harness/08-legislation-design.md` 第五節與第十節（簽章金鑰、實體金鑰）；`law/README.md`「這個機制擋什麼、不擋什麼」補上有密碼私鑰檔的弱點。
+- **沒有採用的**：在清冊加一個只接受 `sk-` 類型公鑰的指示（那會擋掉第 3、4 種，等於不解決起因）；自然人憑證（X.509，`08-legislation-design.md` 第十節列為要另外評估）；Sigstore 之類以帳號身分簽章的做法（要連外部服務，沒有評估）。
+
+### Mapping
+
+- 本修法：`harness-core/law_approve.py`、`harness-core/law_sign.py`、兩者的測試、`harness-core/APPROVING.md` 第七節、`harness-core/README.md`、`law/README.md`、`harness-core/VERSION`（0.11.0）
+- 之後：各核准者登記公鑰的修法

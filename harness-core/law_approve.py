@@ -14,6 +14,9 @@
 
 平常用 law_sign.py：給它 PR／MR 編號，它做完同步、顯示差異、簽章、推上核准檔，簽章這一步用的是這支程式。
 
+--key 可以是三種：實體金鑰或平台驗證器的把手檔（sk- 類型）、有密碼保護的私鑰檔、公鑰檔（由 ssh-agent 簽章）。
+沒有密碼保護的私鑰檔會被拒絕：同一台電腦上的任何程式都能拿它簽章。
+
 流程：
     1. 找出 --head 相對於 --base 的那一筆新增的修法紀錄。
     2. 列出這次修法改了哪些律法檔案，以及內容雜湊。請先看過這些修改再簽。
@@ -23,10 +26,12 @@
 簽的是 --head 那個 commit 的內容。簽完之後律法檔案或修法紀錄再改，簽章就失效，要重簽。
 """
 import argparse
+import base64
 import importlib.util
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -83,6 +88,78 @@ def refuse_untrusted_copy(repo, base):
             "請先 git switch main，再用 --head 指定要核准的分支" % base)
 
 
+def key_protection(key):
+    """金鑰檔靠什麼保護。回傳 (種類, 公鑰的 base64；讀不出來時是 None)。
+
+    種類：
+      sk           實體金鑰或平台驗證器的把手檔（sk- 類型）。簽章要本人在場
+      encrypted    有密碼保護的私鑰檔。簽章要輸入密碼
+      unprotected  沒有密碼保護的私鑰檔
+      agent        不是私鑰檔（通常是公鑰檔）。ssh-keygen 會請 ssh-agent 簽章
+    """
+    try:
+        with open(key, "rb") as f:
+            text = f.read().decode("ascii", "replace")
+    except OSError as error:
+        raise law_check.NotEvaluated("讀不到金鑰檔 %s：%s" % (key, error.strerror or error))
+    if "PRIVATE KEY-----" not in text:
+        return "agent", None
+    if "BEGIN OPENSSH PRIVATE KEY" not in text:
+        # 舊的 PEM 與 PKCS#8 格式：有加密時檔頭會寫明
+        return ("encrypted" if "ENCRYPTED" in text else "unprotected"), None
+    try:
+        body = base64.b64decode("".join(line for line in text.splitlines() if line and not line.startswith("-----")))
+        magic = b"openssh-key-v1\0"
+        if not body.startswith(magic):
+            raise ValueError("magic")
+        fields, pos = [], len(magic)
+        for index in range(4):          # 加密方式、金鑰衍生方式、衍生參數、（金鑰數量）、公鑰
+            if index == 3:
+                pos += 4
+            size = struct.unpack(">I", body[pos:pos + 4])[0]
+            fields.append(body[pos + 4:pos + 4 + size])
+            if len(fields[-1]) != size:
+                raise ValueError("truncated")
+            pos += 4 + size
+        cipher, public = fields[0], fields[3]
+        kind = public[4:4 + struct.unpack(">I", public[:4])[0]].decode("ascii")
+    except (ValueError, struct.error, UnicodeDecodeError):
+        raise law_check.NotEvaluated("看不懂金鑰檔 %s 的格式" % key)
+    blob = base64.b64encode(public).decode("ascii")
+    if kind.startswith("sk-"):
+        return "sk", blob
+    return ("unprotected" if cipher == b"none" else "encrypted"), blob
+
+
+def check_key(key, allow_unprotected=False):
+    """簽章之前檢查金鑰檔。回傳給人看的說明。
+
+    這是防止核准者不小心用了沒有保護的金鑰，不是判決的一部分：CI 只看得到公鑰，
+    分不出私鑰有沒有密碼。sk- 類型是例外，公鑰的類型就寫著。
+    """
+    kind, blob = key_protection(key)
+    if kind == "sk":
+        return "實體金鑰或平台驗證器（sk- 類型），簽章要本人在場"
+    if kind == "agent":
+        return "不是私鑰檔，由 ssh-agent 簽章。要確認 agent 每次簽章都會要求本人同意"
+    if kind == "unprotected":
+        if allow_unprotected:
+            return "沒有密碼保護的私鑰檔（已用 --allow-unprotected-key 放行）"
+        raise law_check.NotEvaluated(
+            "金鑰檔 %s 沒有密碼保護，同一台電腦上的任何程式都能拿它簽章。"
+            "請用 ssh-keygen -p -f <金鑰檔> 加上密碼，或改用實體金鑰" % key)
+    # 有密碼的私鑰：載入 ssh-agent 之後，ssh-keygen 會直接請 agent 簽，不再問密碼
+    if blob:
+        try:
+            listed = subprocess.run(["ssh-add", "-L"], capture_output=True, timeout=10, stdin=subprocess.DEVNULL)
+        except (OSError, subprocess.TimeoutExpired):
+            listed = None
+        if listed is not None and blob.encode("ascii") in listed.stdout:
+            raise law_check.NotEvaluated(
+                "這把金鑰已經載入 ssh-agent，簽章不會再問密碼。請先 ssh-add -d <金鑰檔> 把它移出 agent")
+    return "有密碼保護的私鑰檔，簽章要輸入密碼"
+
+
 def sign_ssh(key, digest):
     with tempfile.TemporaryDirectory() as tmp:
         message = os.path.join(tmp, "message")
@@ -105,6 +182,8 @@ def main(argv=None):
     parser.add_argument("--head", required=True, help="要核准的 commit，例如 origin/<修法的分支>")
     parser.add_argument("--repo", default=".", help="git 工作目錄（預設：目前目錄）")
     parser.add_argument("--manifest", default=law_check.DEFAULT_MANIFEST_PATH)
+    parser.add_argument("--allow-unprotected-key", action="store_true",
+                        help="接受沒有密碼保護的私鑰檔。只給測試用；核准修法不要用")
     args = parser.parse_args(argv)
     args.key = os.path.expanduser(args.key)
     if not re.match(r"^[A-Za-z0-9._@+-]+$", args.signer):
@@ -112,6 +191,7 @@ def main(argv=None):
         return 2
     try:
         refuse_untrusted_copy(args.repo, args.base)
+        key_note = check_key(args.key, args.allow_unprotected_key)
         head = law_check.git(args.repo, "rev-parse", "--verify", args.head + "^{commit}").stdout.decode().strip()
         record_path, record_id, law_paths, digest = find_amendment(args.repo, args.base, head, args.manifest)
         print("修法紀錄：%s" % record_path)
@@ -120,6 +200,7 @@ def main(argv=None):
             print("  - %s" % path)
         print("內容雜湊：%s" % digest)
         print("核准的 commit：%s" % head)
+        print("金鑰：%s" % key_note)
         signature = sign_ssh(args.key, digest)
         target, destination = write_approval(args.repo, record_path, record_id, args.signer, digest, head, signature)
     except law_check.NotEvaluated as error:

@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d173-alternative-approval-keys",
+  "decision": "D-173",
+  "reason": "核准修法的金鑰不限於實體金鑰（D-173，負責人 2026-12-15 裁決）。判決程式 law_check.py 沒有修改：ssh 方案本來就不限定金鑰的種類。law_approve.py 新增 key_protection 與 check_key：簽章之前判斷金鑰檔是 sk- 類型的把手檔、有密碼保護的私鑰檔、沒有密碼保護的私鑰檔、或不是私鑰檔（由 ssh-agent 簽章）；拒絕沒有密碼保護的私鑰檔，拒絕已經載入 ssh-agent 的有密碼私鑰，並印出金鑰是哪一種；新增只給測試用的 --allow-unprotected-key。law_sign.py 在顯示差異之前做同一項檢查。既有測試用的是沒有密碼的金鑰，呼叫核准工具的五處加上這個旗標；新增測試 7 個。APPROVING.md 新增第七節「沒有實體金鑰時」：四種做法的比較、各自驗證到什麼程度、有密碼私鑰檔的規則、登記的方式；常見問題新增兩列；標題與開頭不再只講實體金鑰。harness-core 與 law 的 README 同步；版本 0.11.0。驗證：有密碼的 ed25519 金鑰經核准工具簽章、判決程式的驗證函式驗章通過，換一段訊息失敗（密碼用 SSH_ASKPASS 餵，沒有在終端機手動輸入）。沒有實測的：Windows Hello 與由 agent 保管的金鑰兩種做法；已載入 ssh-agent 就拒絕的那一項。核准工具的檢查防的是不小心：CI 只看得到公鑰，分不出私鑰檔有沒有密碼。本修法不登記任何新的金鑰。疊在 2026-12-15-law-sign-script（#446）之上，那一張合併之後才送審。",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "harness-core/",
+    "law/README.md"
+  ]
+}
