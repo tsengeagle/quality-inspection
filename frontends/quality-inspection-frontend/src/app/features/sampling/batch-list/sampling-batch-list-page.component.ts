@@ -5,6 +5,7 @@ import { SamplingService, SamplingBatchSummaryItem } from '../services/sampling.
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { CanonicalActorRole } from '@core/actor-context/actor-context.model';
 import { AccessControlService } from '@shared/access/access-control.service';
+import { LoadError, classifyLoadError } from '@shared/http/load-error';
 
 export type SamplingBatchListRole = CanonicalActorRole;
 
@@ -49,6 +50,19 @@ export class SamplingBatchListPageComponent implements OnInit {
 
   retryTargetBatchId: string | null = null;
   showRetryModal = false;
+
+  /** 讀到清單了沒有。讀取中與讀取失敗都不顯示數字與清單，不可以顯示成「沒有批次」（D-181 第 2 點，UI007-PAGE-09）。 */
+  loaded = false;
+  loadError: LoadError | null = null;
+  /** 最近一次重跑失敗（D-181 第 5 點，UI007-PAGE-10）。 */
+  retryFailed = false;
+
+  get loadErrorMessage(): string {
+    if (!this.loadError) {
+      return '';
+    }
+    return this.loadError === 'FORBIDDEN' ? '無權限查看抽選批次' : '抽選批次載入失敗';
+  }
 
   get totalCount(): number {
     return this.totalElements;
@@ -149,6 +163,8 @@ export class SamplingBatchListPageComponent implements OnInit {
   }
 
   private _loadBatches(): void {
+    this.loaded = false;
+    this.loadError = null;
     this.samplingService.getBatches({
       role: this.role,
       status: this.uiState.status,
@@ -156,10 +172,19 @@ export class SamplingBatchListPageComponent implements OnInit {
       batchId: this.filters.batchId || undefined,
       page: this.uiState.page,
       size: this.uiState.size
-    }).subscribe(result => {
-      this.batches = result.items;
-      this.totalElements = result.totalElements;
-      this.totalPages = result.totalPages;
+    }).subscribe({
+      next: result => {
+        this.batches = result.items;
+        this.totalElements = result.totalElements;
+        this.totalPages = result.totalPages;
+        this.loaded = true;
+      },
+      error: (error: unknown) => {
+        this.batches = [];
+        this.totalElements = 0;
+        this.totalPages = 0;
+        this.loadError = classifyLoadError(error);
+      }
     });
   }
 
@@ -221,6 +246,12 @@ export class SamplingBatchListPageComponent implements OnInit {
     // F-001: 呼叫真實 POST /sampling-batches/{batchId}/retry
     this.samplingService.retrySamplingBatch(batchId).subscribe({
       next: () => {
+        this.retryFailed = false;
+        this._loadBatches();
+      },
+      error: () => {
+        // 最常見的原因是別人已經重跑過：重讀之後那一列的「重跑」自然消失（D-181 第 5 點）
+        this.retryFailed = true;
         this._loadBatches();
       }
     });
