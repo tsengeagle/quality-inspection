@@ -4,6 +4,12 @@
 
 所有步驟都在核准者**自己的電腦**上做。私鑰留在實體金鑰裡，取不出來；AI 工具和 CI 都碰不到它。
 
+每次核准用一個指令（第四節「平常的做法」）：
+
+```bash
+python3 -I harness-core/law_sign.py <PR 或 MR 的編號>
+```
+
 ## 一、準備
 
 | 需要 | 說明 |
@@ -39,7 +45,7 @@ Win32-OpenSSH 不直接存取 USB 金鑰，而是透過 Windows 的 WebAuthn，�
 | 視窗列出好幾個選項（1Password、此 Windows 裝置、手機、安全性金鑰） | **一定選「安全性金鑰」**，再碰一下金鑰。選其他項目的話，產生的憑證不在實體金鑰裡，不符合這份文件的前提 |
 | 選單裡有 1Password 等通行金鑰提供者，容易誤選 | 可以在 Windows 設定 → 帳戶 → 通行金鑰 → 進階選項，或 1Password 自己的設定裡，關閉它作為通行金鑰提供者。不關也可以，只要每次都選對 |
 | 文件裡的 `/tmp/...` | Windows 通常沒有這個目錄。改用 `$env:TEMP\...` |
-| 文件裡的 `~/.ssh/...` | PowerShell 不一定會替外部程式展開 `~`，核准工具也不會展開。改寫成 `$HOME\.ssh\...` |
+| 文件裡的 `~/.ssh/...` | PowerShell 不一定會替外部程式展開 `~`。直接執行 `ssh-keygen` 時改寫成 `$HOME\.ssh\...`；核准工具的 `--key` 與 `law.key` 從 0.10.0 起會自己展開 `~` |
 | 用到的 `ssh-keygen` 不是探測成功的那一個 | 核准工具呼叫的是 PATH 裡的第一個 `ssh-keygen`。用 `Get-Command ssh-keygen` 看它的路徑，`ssh -V` 看版本（8.9 以上）。裝了 Git for Windows 或另裝新版 OpenSSH 時，PATH 可能先找到別的版本；要確定 PATH 第一個找到的，就是探測成功的那一個 |
 | 以系統管理員身分開啟 PowerShell | 不需要。用一般權限的視窗即可 |
 
@@ -137,7 +143,47 @@ tsengeagle namespaces="law-amendment" sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1
 - **被核准的 commit 記在核准檔裡，由工具自動填入，不用自己寫。** 它不在簽章裡，但判決程式會驗證它。有人把它改掉，也只能改成另一個內容完全相同的 commit，不能用來假造「核准者看過什麼」。
 - 核准後若改了律法又改回原樣，簽章仍然有效：最後的內容就是你看過、簽過的那一份。
 
-整個流程分三段：**簽之前確認、簽章、推上核准檔**。下面的指令可以整段照抄，只有第 0 步要填一個值。
+### 平常的做法：一個指令
+
+只做一次的設定（之後不用再打核准者名稱與金鑰的路徑）：
+
+```bash
+git config --global law.signer <核准者名稱>
+git config --global law.key ~/.ssh/law_amendment_sk        # Windows 一樣這樣寫，工具會展開 ~
+```
+
+每次核准，在 PR 的檢查與審查都結束之後（下面第 1 步的三項）：
+
+```bash
+git switch main
+python3 -I harness-core/law_sign.py <GitHub 的 PR 編號，或 GitLab 的 MR 編號>
+```
+
+Windows 上把 `python3` 換成 `python`，用 PowerShell 或 Windows Terminal 執行；Git Bash 的視窗讀不到單一按鍵，工具會拒絕。
+
+| 工具做的事 | 說明 |
+|---|---|
+| 同步 | `git fetch`；工作目錄停在 `main` 時把它快轉到遠端的最新版本（等於 `git pull --ff-only`）。工具自己因此更新時，用新的版本重新執行 |
+| 由編號找出分支 | 只用 git：GitHub 讀 `refs/pull/<編號>/head`，GitLab 讀 `refs/merge-requests/<編號>/head`，再找停在同一個 commit 的分支。不需要 `gh` 或 `glab`。找不出來時（來自 fork、好幾個分支停在同一個 commit）用 `--branch` 指定 |
+| 顯示全部修改 | 提交、改了哪些檔案、全部差異。一次一頁，**按空白鍵才往下**；`q` 或 Ctrl+C 是中止。沒有翻到最後一頁，不會出現簽章的問題 |
+| 問要不要簽 | 印出修法紀錄、內容雜湊、核准的 commit。輸入 `yes` 才簽；其他輸入都是中止 |
+| 簽章 | 簽之前再問一次遠端：你看差異的這段時間 PR 有新的推送的話，拒絕簽章。然後呼叫 `ssh-keygen`（碰金鑰） |
+| 推上核准檔 | 在你看過的那個 commit 上加一個只含核准檔的 commit，先在本機跑一次判決並印出結果，輸入 `yes` 才推送。遠端的分支不在你看過的那個 commit 上時，推送會失敗 |
+
+要知道的事：
+
+- **工具不簽出修法的分支**，工作目錄停在哪個分支、有沒有還沒 commit 的修改（`harness-core/` 以外）都不受影響。
+- **差異裡的控制字元會顯示成 `<U+XXXX>`**。差異來自待核准的分支：終端機的控制序列能清掉畫面、改寫已經顯示的行，雙向文字的控制字元能讓顯示的順序和實際的不同。看到 `<U+…>` 時要弄清楚它為什麼在那裡。
+- **工具擋不了「按空白鍵卻沒有讀」。** 它只保證每一頁都在畫面上停過。
+- 工具印出的內容雜湊仍然要和 PR 上 `law-check` 報告的核對（下面第 1 步第三項）。
+- 工作目錄不在 `main` 上也可以執行（例如另一個 worktree），條件是簽出的 commit 已經在 `origin/main` 裡，而且 `harness-core/` 和 `origin/main` 上的相同；不符合時工具會說明。
+- 結束代碼：`0` 完成（包含簽了但選擇不推送），`1` 核准者中止，`2` 無法核准。
+
+工具不能用的時候（例如來自 fork 的 PR），照下面手動的做法。
+
+### 手動的做法
+
+分三段：**簽之前確認、簽章、推上核准檔**。下面的指令可以整段照抄，只有第 0 步要填一個值。第 1 步的確認，用工具時也要做。
 
 ### 0. 填入修法的分支名稱
 
@@ -228,7 +274,11 @@ PR 上的 `law-check` 會自動重跑。通過時報告會出現「核准者：<
 | `git diff` 什麼都沒顯示 | 分頁器離開後畫面被清掉；或 `$BRANCH` 沒有設定 | 用 `--no-pager`；`echo $BRANCH` 確認變數 |
 | 碰了金鑰仍顯示 `invalid format` 或簽章失敗 | 常見是 FIDO2 PIN 輸入錯誤 | 用 `ykman fido info` 看剩餘嘗試次數，確認 PIN 後重試 |
 | Windows 上跳出「選擇要儲存金鑰的位置」 | 系統內建的 OpenSSH 透過 Windows 的 WebAuthn 使用金鑰 | 選「安全性金鑰」再碰金鑰。見第一節的「Windows 注意事項」 |
-| Windows 上簽章失敗，而 `--key` 寫的是 `~/.ssh/...` | `~` 可能沒有被展開，`ssh-keygen` 找不到把手檔 | 改成 `"$HOME\.ssh\law_amendment_sk"` |
+| Windows 上簽章失敗，而 `--key` 寫的是 `~/.ssh/...` | 0.10.0 以前的工具不展開 `~`，`ssh-keygen` 找不到把手檔 | 更新到最新的 `main`；0.10.0 起工具會展開 `~` |
+| `law_sign.py` 說「要在終端機裡由核准者本人操作」 | 輸入或輸出被轉向，或用的是 Git Bash 的視窗 | 在 PowerShell、Windows Terminal 或一般的終端機裡直接執行，不要接管線 |
+| `law_sign.py` 說「沒有分支停在 … 的最新 commit」 | PR 已經合併、來自 fork，或剛好有新的推送 | 再執行一次；分支在這個遠端上時用 `--branch` 指定；來自 fork 時用手動的做法 |
+| `law_sign.py` 說「核准工具和 origin/main 上的不同」 | 工作目錄的 `harness-core/` 比 `main` 舊 | `git switch main` 再執行，或 `git merge --ff-only origin/main` |
+| `law_sign.py` 說「你在看差異的時候有新的推送」 | PR 在你閱讀時被更新 | 重新執行，看新的內容 |
 
 ## 五、要知道的事
 

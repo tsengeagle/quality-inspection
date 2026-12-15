@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-law-sign-script",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:48e918f6fa66431781e26e47c3130765c56e6a536b427fbd658ab1c7cc101756",
+  "reviewed_commit": "d67ac801738c6dc1eaa2569b8df988b9d5641831",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAMIXxlAcV3Slei4IeDs2slm5sCRRGmCAOYb0AOceyDm91Wq0uDH+Ke\nCs1T0+8WecQr+YRPsPortTvxZpIzamUGAQAAAuk=\n-----END SSH SIGNATURE-----\n"
+}

@@ -12,6 +12,8 @@
     git switch main && git pull && git fetch origin
     python3 -I harness-core/law_approve.py --head origin/<修法的分支> --signer <核准者名稱> --key <金鑰把手檔>
 
+平常用 law_sign.py：給它 PR／MR 編號，它做完同步、顯示差異、簽章、推上核准檔，簽章這一步用的是這支程式。
+
 流程：
     1. 找出 --head 相對於 --base 的那一筆新增的修法紀錄。
     2. 列出這次修法改了哪些律法檔案，以及內容雜湊。請先看過這些修改再簽。
@@ -53,17 +55,23 @@ def find_amendment(repo, base, head, manifest_path):
     return records[0], record_id, law_paths, digest
 
 
+def tool_dir_in_repo(repo):
+    """這支程式所在的目錄在 repo 裡的相對路徑（用 /）；不在 repo 裡時回傳 None。"""
+    top = os.path.realpath(law_check.git(repo, "rev-parse", "--show-toplevel").stdout.decode().strip())
+    here = os.path.realpath(HERE)
+    try:
+        inside = os.path.commonpath([top, here]) == top
+    except ValueError:
+        inside = False      # Windows：兩者在不同的磁碟機
+    return os.path.relpath(here, top).replace(os.sep, "/") if inside else None
+
+
 def refuse_untrusted_copy(repo, base):
     """這支程式若位在被檢查的 repo 裡，工作目錄簽出的必須是 base 已經包含的 commit。
 
     否則執行中的這份程式可能來自待核准的修改，不能信任它顯示的內容。
     """
-    top = law_check.git(repo, "rev-parse", "--show-toplevel").stdout.decode().strip()
-    try:
-        inside = os.path.commonpath([os.path.realpath(top), os.path.realpath(HERE)]) == os.path.realpath(top)
-    except ValueError:
-        inside = False      # Windows：兩者在不同的磁碟機
-    if not inside:
+    if tool_dir_in_repo(repo) is None:
         return
     # 只看 git 追蹤的檔案有沒有被改過。沒被追蹤的檔案（例如快取）不會被這支程式載入
     if law_check.git(repo, "status", "--porcelain", "--untracked-files=no", "--", HERE).stdout.strip():
@@ -98,6 +106,7 @@ def main(argv=None):
     parser.add_argument("--repo", default=".", help="git 工作目錄（預設：目前目錄）")
     parser.add_argument("--manifest", default=law_check.DEFAULT_MANIFEST_PATH)
     args = parser.parse_args(argv)
+    args.key = os.path.expanduser(args.key)
     if not re.match(r"^[A-Za-z0-9._@+-]+$", args.signer):
         print("無法核准：核准者名稱只能用英數字與 . _ @ + -", file=sys.stderr)
         return 2
@@ -112,26 +121,33 @@ def main(argv=None):
         print("內容雜湊：%s" % digest)
         print("核准的 commit：%s" % head)
         signature = sign_ssh(args.key, digest)
+        target, destination = write_approval(args.repo, record_path, record_id, args.signer, digest, head, signature)
     except law_check.NotEvaluated as error:
         print("無法核准：%s" % error, file=sys.stderr)
         return 2
-    # 每位核准者一個檔案，檔名帶核准者名稱；多位核准者依序簽章時不會互相覆蓋。
-    # 先寫到 .git 底下：不受切換分支影響，也不會被誤 commit 到別的分支。
-    name = "%s.%s%s" % (os.path.basename(record_path)[:-len(".json")], args.signer, law_check.APPROVAL_SUFFIX)
-    git_dir = law_check.git(args.repo, "rev-parse", "--absolute-git-dir").stdout.decode().strip()
+    print("已寫入核准檔：%s" % target)
+    for line in next_steps(args.head, target, destination, record_id, head):
+        print(line)
+    return 0
+
+
+def write_approval(repo, record_path, record_id, signer, digest, head, signature):
+    """把核准檔寫到 .git/law-approvals/。回傳 (寫到哪裡, 它在 repo 裡該放的路徑)。
+
+    每位核准者一個檔案，檔名帶核准者名稱；多位核准者依序簽章時不會互相覆蓋。
+    先寫到 .git 底下：不受切換分支影響，也不會被誤 commit 到別的分支。
+    """
+    name = "%s.%s%s" % (os.path.basename(record_path)[:-len(".json")], signer, law_check.APPROVAL_SUFFIX)
+    git_dir = law_check.git(repo, "rev-parse", "--absolute-git-dir").stdout.decode().strip()
     out_dir = os.path.join(git_dir, "law-approvals")
     os.makedirs(out_dir, exist_ok=True)
     target = os.path.join(out_dir, name)
     with open(target, "w", encoding="utf-8", newline="\n") as f:
         # reviewed_commit 不在簽章裡；判決程式會驗證它存在、在修改的歷史裡、內容就是簽的那一份
-        json.dump({"amendment": record_id, "scheme": "ssh", "signer": args.signer, "digest": digest,
+        json.dump({"amendment": record_id, "scheme": "ssh", "signer": signer, "digest": digest,
                    "reviewed_commit": head, "signature": signature}, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    destination = os.path.join(os.path.dirname(record_path), name)
-    print("已寫入核准檔：%s" % target)
-    for line in next_steps(args.head, target, destination, record_id, head):
-        print(line)
-    return 0
+    return target, os.path.join(os.path.dirname(record_path), name)
 
 
 def next_steps(head, target, destination, record_id, reviewed_commit):

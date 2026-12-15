@@ -2,7 +2,7 @@
 
 本目錄是這個專案的律法資料：律法清冊與修法紀錄。判決程式在 `harness-core/`，它是不分專案的核心，說明見 `harness-core/README.md`。設計與分期見 `docs/harness/08-legislation-design.md`。
 
-**目前的狀態**：核准簽章已啟用。修法 PR 除了修法紀錄，還要有核准者（`law/allowed_signers`）對這次修改內容的簽章才會通過。核准的步驟見 `harness-core/APPROVING.md`。
+**目前的狀態**：核准簽章已啟用。修法 PR 除了修法紀錄，還要有核准者（`law/allowed_signers`）對這次修改內容的簽章才會通過。核准用一個指令：`python3 -I harness-core/law_sign.py <PR 或 MR 的編號>`；準備金鑰與細節見 `harness-core/APPROVING.md`。
 
 ## 檔案
 
