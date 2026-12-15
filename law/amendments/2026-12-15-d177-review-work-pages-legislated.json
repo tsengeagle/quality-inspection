@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d177-review-work-pages-legislated",
+  "decision": "D-177",
+  "reason": "D-177 的修法 PR 2（第 1、9 點）：規格（#462）與執行器（#463）都已進 main。initial-review-page.component.ts、rereview-page.component.ts 列進 law/coverage.txt（問題側，legislated，分別指向 specs-ui/initial-review-page/、specs-ui/rereview-page/）；執行器 initial-review-page.ui-rules.spec.ts、rereview-page.ui-rules.spec.ts 列進 law/manifest.txt（gate）。decision-log 的 D-177 補上建構 PR 與本修法的紀錄。不改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}

@@ -123,6 +123,10 @@ frontends/quality-inspection-frontend/src/app/features/reports/report-export/rep
 frontends/quality-inspection-frontend/src/app/features/sampling/sampling-execute/sampling-execute-page.ui-rules.spec.ts   gate
 # 執行 revision 歷程頁範例的測試（D-176）：逐列執行 specs-ui/revision-history-page/，畫整頁；改弱它，這份規格的紅燈就會消失
 frontends/quality-inspection-frontend/src/app/features/cases/revision-history/revision-history-page.ui-rules.spec.ts   gate
+# 執行初審作業頁範例的測試（D-177）：逐列執行 specs-ui/initial-review-page/，畫整頁；改弱它，這份規格的紅燈就會消失
+frontends/quality-inspection-frontend/src/app/features/cases/cases-initial-review/initial-review-page.ui-rules.spec.ts   gate
+# 執行複審作業頁範例的測試（D-177）：逐列執行 specs-ui/rereview-page/，畫整頁，並檢查初審的分數與評語沒有出現；改弱它，這份規格的紅燈就會消失
+frontends/quality-inspection-frontend/src/app/features/cases/cases-rereview/rereview-page.ui-rules.spec.ts   gate
 # specs-ui/ 產生的檔案（D-168 第 8 點）：內容完全由 specs-ui/ 決定，generate.js --check 比對兩者要同步，所以它跟著規格在修法 PR 裡一起改
 frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts   spec
 # 凍結基線

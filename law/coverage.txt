@@ -44,6 +44,8 @@
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/revision-history/revision-history-page.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/revision-history/components/revision-timeline/revision-timeline.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/revision-history/components/revision-compare-summary/revision-compare-summary.component.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-initial-review/initial-review-page.component.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-rereview/rereview-page.component.ts
 
 # ---- 已立法 ----
 # 逐一列出檔案（D-127）：原本以整個目錄登記的六個範圍（domain/project、application/project、domain/scoresheet、
@@ -380,3 +382,5 @@ frontends/quality-inspection-frontend/src/app/features/sampling/sampling-execute
 frontends/quality-inspection-frontend/src/app/features/cases/revision-history/revision-history-page.component.ts  legislated  specs-ui/revision-history-page/
 frontends/quality-inspection-frontend/src/app/features/cases/revision-history/components/revision-timeline/revision-timeline.component.ts  legislated  specs-ui/revision-history-page/
 frontends/quality-inspection-frontend/src/app/features/cases/revision-history/components/revision-compare-summary/revision-compare-summary.component.ts  legislated  specs-ui/revision-history-page/
+frontends/quality-inspection-frontend/src/app/features/cases/cases-initial-review/initial-review-page.component.ts  legislated  specs-ui/initial-review-page/
+frontends/quality-inspection-frontend/src/app/features/cases/cases-rereview/rereview-page.component.ts  legislated  specs-ui/rereview-page/
