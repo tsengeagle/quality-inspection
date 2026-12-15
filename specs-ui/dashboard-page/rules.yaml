@@ -1,0 +1,41 @@
+# 頁面行為的規則與範例（D-141、D-172）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 儀表板（UI-015）裡依登入者決定看得到什麼、送出什麼的部分。誰進得了這一頁在 specs-ui/route-access/（ROUTE-03）。
+# 日期區間、專案選單、卡片的數字與比率、錯誤訊息、身分改變時的處理，不在這一份（D-172）。
+spec_version: 1
+kind: ui-rules
+page: UI-015
+component: report-dashboard-page
+sources:
+  - { decision: D-172 }
+  - { doc: docs/05-ui/ui-page-spec-ui015儀表板頁.md, section: "§3.1、§3.2、§6" }
+  - { doc: docs/02-ddd/permission-matrix.md, section: "§4" }
+
+rules:
+  - { id: UI015-PAGE-01, text: 院區欄位只給持有 SYSTEM_ADMIN 的人，不管還持有什麼角色, source: [{ decision: D-172 }, { doc: docs/05-ui/ui-page-spec-ui015儀表板頁.md, section: "§3.1" }] }
+  - { id: UI015-PAGE-02, text: 持有 SYSTEM_ADMIN 的人才送院區條件；其他人即使表單裡留著院區也不送, source: [{ decision: D-172 }, { decision: D-042 }, { decision: D-047 }] }
+  - { id: UI015-PAGE-03, text: 條件摘要的院區範圍：持有 SYSTEM_ADMIN 是所選的院區，沒有選是「全部院區」；其他人是「本院」, source: [{ decision: D-172 }, { doc: docs/05-ui/ui-page-spec-ui015儀表板頁.md, section: "§3.2" }] }
+  - { id: UI015-PAGE-04, text: 登入脈絡已經解析而且持有 HOSPITAL_MANAGER、AUDITOR、SYSTEM_ADMIN 任何一個，進頁面才自動查詢、才載入專案清單；否則什麼都不送, source: [{ decision: D-172 }, { doc: docs/05-ui/ui-page-spec-ui015儀表板頁.md, section: "§1、§3.1" }] }
+
+examples:
+  columns: [roles, typed_hospital, auto_query, hospital_field, sent_hospital, scope]
+  # roles：登入者持有的角色，多個用 + 連接；none 是還沒有解析的登入脈絡。
+  # typed_hospital：執行器在表單裡填的院區，填完按查詢；null 是不填。對沒有院區欄位的人也填，檢查「表單裡留著值也不送」。
+  # auto_query：進頁面有沒有自動查詢（也是有沒有載入專案清單）。hospital_field：有沒有院區欄位。
+  # sent_hospital：最後一次查詢送出的院區，null 是沒有送院區（或根本沒有查詢）。
+  # scope：條件摘要的院區範圍，null 是沒有摘要。
+  rows:
+    - [HOSPITAL_MANAGER,              null, true,  false, null, 本院]
+    - [HOSPITAL_MANAGER,              H-9,  true,  false, null, 本院]
+    - [AUDITOR,                       null, true,  false, null, 本院]
+    - [AUDITOR,                       H-9,  true,  false, null, 本院]
+    - [HOSPITAL_MANAGER+AUDITOR,      null, true,  false, null, 本院]
+    - [REVIEWER+AUDITOR,              H-9,  true,  false, null, 本院]
+    - [SYSTEM_ADMIN,                  null, true,  true,  null, 全部院區]
+    - [SYSTEM_ADMIN,                  H-9,  true,  true,  H-9,  H-9]
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN, null, true,  true,  null, 全部院區]
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN, H-9,  true,  true,  H-9,  H-9]
+    - [AUDITOR+SYSTEM_ADMIN,          H-9,  true,  true,  H-9,  H-9]
+    - [REVIEWER+SYSTEM_ADMIN,         null, true,  true,  null, 全部院區]
+    - [REVIEWER,                      null, false, false, null, null]
+    - [none,                          null, false, false, null, null]
