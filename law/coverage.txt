@@ -35,6 +35,8 @@
 @problem-side frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/sampling-batch-list-page.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-table/batch-table.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-filter-bar/batch-filter-bar.component.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/case-list-page.component.ts
+@problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/components/case-work-queue-table/case-work-queue-table.component.ts
 
 # ---- 已立法 ----
 # 逐一列出檔案（D-127）：原本以整個目錄登記的六個範圍（domain/project、application/project、domain/scoresheet、
@@ -362,3 +364,5 @@ frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/compo
 frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/sampling-batch-list-page.component.ts  legislated  specs-ui/batch-list-page/
 frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-table/batch-table.component.ts  legislated  specs-ui/batch-list-page/
 frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-filter-bar/batch-filter-bar.component.ts  legislated  specs-ui/batch-list-page/
+frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/case-list-page.component.ts  legislated  specs-ui/case-list-page/
+frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/components/case-work-queue-table/case-work-queue-table.component.ts  legislated  specs-ui/case-list-page/
