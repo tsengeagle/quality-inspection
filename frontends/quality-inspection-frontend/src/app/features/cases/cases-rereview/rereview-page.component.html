@@ -30,7 +30,7 @@
 <section class="rereview-shell" *ngIf="!loadError">
 	<h1 class="rereview-title">複審作業頁</h1>
 
-	<section class="initial-summary-reference" data-testid="rereview-initial-summary-reference">
+	<section *ngIf="detailLoaded" class="initial-summary-reference" data-testid="rereview-initial-summary-reference">
 		<h2>C18 初審摘要參照</h2>
 		<p>submission: {{ context.initialSubmissionId }}</p>
 		<p>reviewer: {{ context.initialReviewerName }}</p>
@@ -72,7 +72,7 @@
 				name="rereview-comment"
 				[ngModel]="formComment"
 				(ngModelChange)="onCommentChange($event)"
-				[disabled]="formLocked"
+				[disabled]="answersLocked"
 				data-testid="rereview-comment-input"></textarea>
 		</label>
 	</section>

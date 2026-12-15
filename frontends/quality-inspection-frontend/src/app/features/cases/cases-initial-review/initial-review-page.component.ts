@@ -371,7 +371,7 @@ export class InitialReviewPageComponent implements OnInit {
     });
   }
 
-  /** 還沒有開始（NEW）時沒有草稿可以存，題目只供閱讀。 */
+  /** 還沒有開始（NEW）時沒有草稿可以存，題目只供閱讀；評語也跟著鎖住（D-177 第 2 點）。 */
   get answersLocked(): boolean {
     return this.formLocked || this.mode === 'NEW';
   }

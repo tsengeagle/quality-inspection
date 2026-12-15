@@ -82,6 +82,8 @@ export class RereviewPageComponent implements OnInit {
   bannerMessage = '';
   /** 進頁面時案件詳情載入失敗的種類；有值時不顯示表單與操作列（Forbidden 等頁面狀態） */
   loadError: CaseLoadError | null = null;
+  /** 案件詳情載入成功了沒有；成功之後才顯示初審摘要參照（D-177 第 3 點）。 */
+  detailLoaded = false;
   commandPending = false;
   /** 命令成功或失敗後重新載入頁面，載入完成前視同命令仍在進行 */
   reloadPending = false;
@@ -128,6 +130,7 @@ export class RereviewPageComponent implements OnInit {
 
   applyCaseDetail(detail: CaseDetailViewModel): void {
     const bootstrap = detail.rereviewContext;
+    this.detailLoaded = true;
     this.bootstrap = bootstrap;
 
     this.applyContext({
@@ -381,7 +384,7 @@ export class RereviewPageComponent implements OnInit {
     });
   }
 
-  /** 還沒有開始（NEW）時沒有草稿可以存，題目只供閱讀。 */
+  /** 還沒有開始（NEW）時沒有草稿可以存，題目只供閱讀；評語也跟著鎖住（D-177 第 2 點）。 */
   get answersLocked(): boolean {
     return this.formLocked || this.mode === 'NEW';
   }
@@ -424,8 +427,8 @@ export class RereviewPageComponent implements OnInit {
       blockedReason: null,
       hasDraft: false,
       hasSubmittedBase: false,
-      initialSubmissionId: 'SUB-INITIAL-001',
-      initialReviewerName: '原初審醫師'
+      initialSubmissionId: '',
+      initialReviewerName: ''
     };
   }
 

@@ -68,7 +68,7 @@
 				name="initial-review-comment"
 				[ngModel]="formComment"
 				(ngModelChange)="onCommentChange($event)"
-				[disabled]="formLocked"
+				[disabled]="answersLocked"
 				data-testid="initial-review-comment-input"></textarea>
 		</label>
 	</section>
