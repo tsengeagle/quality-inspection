@@ -1,0 +1,10 @@
+{
+  "id": "2026-12-15-law-sign-script",
+  "decision": "none",
+  "reason": "核准的步驟合成一個指令，不改任何判決規則（law_check.py 沒有修改）。起因：負責人 2026-12-15 指出每次核准要輸入多次指令，要求一支腳本，參數是 GitHub 的 PR 編號或 GitLab 的 MR 編號，流程是 pull、fetch、diff、把差異顯示給核准者、確保看過全部差異（按空白鍵往下）、提示簽章。新增 harness-core/law_sign.py：git fetch，工作目錄停在合併目標的分支時快轉（工具自己被更新時用新版重新執行）；只用 git 由編號找出最新 commit 與分支（refs/pull/<編號>/head、refs/merge-requests/<編號>/head，不需要 gh 或 glab）；顯示提交、檔案清單、全部差異，一次一頁，按空白鍵才往下，沒有翻到最後一頁不會問簽章；差異裡的控制字元與雙向文字字元改成看得見的 <U+XXXX>；輸入 yes 才簽，簽之前再問一次遠端，閱讀期間有新的推送就拒絕；簽完在看過的 commit 上用 git 的底層指令加一個只含核准檔的 commit（不簽出修法的分支、不動工作目錄），在本機跑一次判決，輸入 yes 才用帶條件的推送（遠端分支不在看過的 commit 上就失敗）。核准者名稱與金鑰路徑讀 git config 的 law.signer、law.key。工具在 repo 裡時必須和合併目標上的相同。law_approve.py：抽出 tool_dir_in_repo 與 write_approval 供 law_sign.py 共用，--key 展開 ~，行為其餘不變。APPROVING.md 第四節新增「平常的做法：一個指令」，原步驟保留為手動的做法；常見問題新增四列；harness-core 與 law 的 README 同步；版本 0.10.0。驗證：新增測試 28 個（tests/test_law_sign.py，暫存 repo 加暫存遠端，終端機用假的）；撰寫中一個測試抓到推送沒有確認遠端分支位置，已改為帶條件的推送。2026-12-15 對 GitHub 上的 #444 執行唯讀的步驟（找分支、認定修法內容、產生顯示內容），內容雜湊與該 PR 的 law-check 報告相同。沒有驗證的：真的終端機裡的按鍵讀取（Windows 的 msvcrt、POSIX 的 termios）與實體金鑰觸碰，自動測試跑不到；GitLab 只在暫存遠端上以相同名稱的 ref 測試，沒有對真的 GitLab 執行。限制：擋不了按空白鍵卻沒有讀；來自 fork 的 PR 找不到分支，要用手動的做法。這張 PR 本身用原來的手動流程核准。",
+  "drafted_by": "claude-code",
+  "paths": [
+    "harness-core/",
+    "law/README.md"
+  ]
+}
