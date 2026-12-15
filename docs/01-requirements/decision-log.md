@@ -7104,3 +7104,37 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/sampling-execute-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui006抽選執行頁.md`（§5.6、§7.4）；草稿 `docs/harness/117-sampling-execute-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 40～43 項）
 - 之後：執行器與頁面元件的修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+
+## D-176 — UI-014 revision 歷程頁的頁面行為規格（前端頁面全面寫 spec 的第八個範圍）
+
+### Status
+
+`accepted`（2026-12-15，負責人對 `docs/harness/118-revision-history-page-spec-draft.md` P-1～P-8 的裁決：「都照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。
+
+1. **立法的檔案（P-1 選 A）**：三個：`revision-history-page.component.ts`、`revision-timeline.component.ts`、`revision-compare-summary.component.ts`。在規格與執行器都進 `main` 之後列進 `law/coverage.txt`（問題側，`legislated`，指向 `specs-ui/revision-history-page/`）。
+2. **`SYSTEM_ADMIN` 看終止狀態的案件（P-2 選 A）**：**改程式**，照頁面規格 §6.5。案件是 `CLOSED` 或 `CANCELLED` 時，metadata 形狀也顯示終止狀態的提示；頁首的 metadata 提示與差異摘要區的「不適用」照舊。「是不是 metadata 形狀」與「是不是終止狀態」是兩個各自的判斷。
+3. **分數摘要（P-3 選 A）**：這一輪立「時間軸對任何人都不顯示分數與評語」。頁面規格 §7.1、§7.3 的分數摘要還沒有做，列進題目清單（第 44 項）；之後要加，先修這一份規格。
+4. **導頁（P-4 選 A）**：這一輪立「本頁除了三個頁籤之外沒有任何按鈕或連結」。頁面規格 §5.5、§8.3 的「返回案件詳情」與「導向作業頁」列進題目清單（第 45 項）；之後要加，先修這一份規格。
+5. **讀取失敗與讀取中（P-5 選 A）**：**改程式**。「目前沒有 revision 記錄。」只在讀到資料、而且沒有任何提交時顯示；讀取中與讀取失敗時不顯示。讀取失敗時要顯示什麼訊息不在這一輪，列進題目清單（第 46 項）。
+6. **`CLOSED` 與 `CANCELLED` 的提示（P-6 選 A）**：維持同一句「此案件處於終止狀態，僅可檢視歷程。」。規格只立有沒有提示，不立文字。
+7. **身分改變、整理（P-7 選 A）**：不放進這份規格，列進題目清單（第 47 項）。
+8. **格式與 PR 的順序（P-8 選 A）**：`specs-ui/revision-history-page/rules.yaml`，欄位 `[load, shape, case_status, actor_role, tab_param, banner, metadata_notice, tab, rows, empty_hint]`。①本修法（本裁決、規格、重新產生的 `ui-rules.generated.ts`、頁面規格的補充、題目清單）→ ②建構（執行器、第 2、5 點的程式修改、弄壞實驗）→ ③修法（檔案列為 `legislated`、執行器列為閘門）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-15：「先把第 22 題收完」。負責人沒有指定下一頁，照估計表的順序選了 UI-014。
+- **實測**（2026-12-15，`main` = `3b3484d8`，草稿 118 第二節）：暫時的 Karma 測試畫整頁（真的頁面元件、六個子元件、真的登入脈絡服務，只有 `CasesService`、`Router` 是假的），20 種情況（ChromeHeadless，通過），做完已刪除。沒有在瀏覽器裡操作，沒有對執行中的後端驗證，沒有跑 E2E。
+- **對照權威文件（D-128）**：草稿 118 第三節，對照頁面規格 UI-014、後端 `GetRevisionHistory`（RC-RVH-01～08、RC-VIS-01～05）、`GetReviewCaseDetail`（RC-DET-04、RC-DET-06）、D-032、D-033、D-107、D-119。分數與評語沒有外洩；一處與頁面規格不同（F-4，第 2 點處理）；一處畫面說錯話（F-8，第 5 點處理）。
+- **這份規格在建構之前沒有被執行**。17 列裡與 2026-12-15 的實測相同的是第 1～9、12～15 列（13 列）。其餘 4 列是第 2、5 點要改的：第 10、11 列（metadata 形狀 × `CLOSED`、`CANCELLED` 要有終止提示）、第 16、17 列（讀取失敗、讀取中不顯示「沒有 revision 記錄」）。讀取中（第 17 列）沒有實測過，是讀程式得知現況與讀取失敗相同。建構 PR 的執行器在改程式之前應該正好紅這 4 列。
+- **是不是漏網**：三個檔案都不在 `law/coverage.txt`，當時沒有立法，不記漏網。
+- **與既有裁決的關係**：D-141、D-168（ROUTE-06）、D-170～D-175（執行器畫整頁、不先抽函式）、D-032（`CLOSED` 沒有任何修正入口）、D-033（複審醫師不能取得初審的分數）、D-107（同時具備兩個醫師角色時後端採用的身分）、D-119（歷程不列草稿，由後端決定）。
+- **守不到的**：執行器裡的 `CasesService` 是假的；後端遮了哪些欄位、採用哪一個身分由 `specs/review-case/` 守。`cases.service.ts` 怎麼把兩個端點合成一份資料不在這一份的檔案範圍，由 `cases.service.spec.ts` 守。提示的文字不立。第 3、4、5、7 點列進題目清單的事項在立題之前沒有範例守著。
+
+### Mapping
+
+- 本修法：`specs-ui/revision-history-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui014revision歷程頁.md`（§5.5、§6.5、§7.3、§8、§9.4）；草稿 `docs/harness/118-revision-history-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 44～47 項）
+- 之後：執行器與頁面元件的修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
