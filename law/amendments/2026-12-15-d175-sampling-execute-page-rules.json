@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d175-sampling-execute-page-rules",
+  "decision": "D-175",
+  "reason": "D-175 的修法 PR 1：裁決 D-175（UI-006 抽選執行頁的頁面行為規格，草稿 117 的 P-1～P-8 都照建議）；新增 specs-ui/sampling-execute-page/rules.yaml（規則 UI006-PAGE-01～06，範例 18 列）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第八份；頁面規格 UI-006 §5.6、§7.4 補充。不改程式；執行器與頁面的修改在之後的建構 PR。18 列裡 9 列與實測相同，另外 9 列是 D-175 第 3、4 點要改的",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}

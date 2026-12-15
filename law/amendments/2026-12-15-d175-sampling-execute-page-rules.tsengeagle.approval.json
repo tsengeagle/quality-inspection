@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-d175-sampling-execute-page-rules",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:c6cb566fb19ef0b8cc206b9927422be5b8cf37977767c8d6d238fab6c2bf6e03",
+  "reviewed_commit": "026dac136b00168de98f95a1f852851a13805b8f",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEB/aeJU3PXOw6hvkXgdiKVxhJi5qFhbE6wLclpB+k+bzl2PAkx5FP9J\n1PKcBd+NQmxngB9HWN9Cn55W5R18prQBAQAAAw4=\n-----END SSH SIGNATURE-----\n"
+}
