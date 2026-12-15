@@ -1,0 +1,62 @@
+# 頁面行為的規則與範例（D-141、D-180）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 登入脈絡的角色：shell 給的角色字串怎麼整理成五個正式角色、主要角色是哪一個。
+# 每一頁與每一個守衛都從這裡拿角色。shell 實際送什麼（事件名稱、欄位）在轉接器，不在這一份。
+# 角色有哪些權限在 specs-ui/access-permissions/。
+spec_version: 1
+kind: ui-rules
+page: SHARED
+component: actor-roles
+sources:
+  - { decision: D-180 }
+  - { decision: D-030 }
+  - { decision: D-029 }
+
+rules:
+  - { id: ACTOR-01, text: shell 給的角色字串整理成五個正式角色（SYSTEM_ADMIN、HOSPITAL_MANAGER、AUDITOR、REREVIEWER、REVIEWER）：去掉前後空白、不分大小寫；MANAGER 當成 HOSPITAL_MANAGER，ADMIN、SYSADMIN 當成 SYSTEM_ADMIN；不認得的丟掉；重複的合併, source: [{ decision: D-180 }] }
+  - { id: ACTOR-02, text: 持有的角色只看 userRoles。currRole 只有在整理之後的 userRoles 裡才採用；不在裡面或不認得時當成沒有 currRole, source: [{ decision: D-180 }, { decision: D-030 }] }
+  - { id: ACTOR-03, text: 主要角色是 currRole（照 ACTOR-02）；沒有時照 SYSTEM_ADMIN、HOSPITAL_MANAGER、AUDITOR、REREVIEWER、REVIEWER 的順序取持有的第一個；沒有任何角色時是空的，頁面用自己的預設值, source: [{ decision: D-180 }] }
+  - { id: ACTOR-04, text: 後端給的 actorRole 用與 ACTOR-01 相同的整理；不認得或沒有時是空的, source: [{ decision: D-180 }] }
+
+examples:
+  columns: [user_roles, curr_role, actor_role, roles, primary_role, canonical_actor_role]
+  # 一列是兩種情況之一：
+  #   登入脈絡（ACTOR-01～03）：user_roles、curr_role 是 shell 給的；roles、primary_role 是整理之後的結果。
+  #   後端的 actorRole（ACTOR-04）：actor_role 是後端給的字串；canonical_actor_role 是整理之後的結果。
+  # user_roles：shell 給的角色字串，用逗號隔開，空白與大小寫照寫的原樣；none 是空的清單。
+  # curr_role、actor_role：字串原樣；null 是沒有。actor_role 那一欄寫 absent 表示這一列不是 ACTOR-04 的列。
+  # roles：整理之後持有的角色，用 + 連接；none 是沒有。只比對有哪些，不比順序。
+  # primary_role：主要角色；null 是空的。空的時候另外檢查：頁面拿到的是自己給的預設值（ACTOR-03）。
+  rows:
+    # ACTOR-01：整理
+    - ["REVIEWER",                                                    null,                absent,  REVIEWER,                                                    REVIEWER,          null]
+    - ["HOSPITAL_MANAGER",                                            null,                absent,  HOSPITAL_MANAGER,                                            HOSPITAL_MANAGER,  null]
+    - ["manager",                                                     null,                absent,  HOSPITAL_MANAGER,                                            HOSPITAL_MANAGER,  null]
+    - ["ADMIN",                                                       null,                absent,  SYSTEM_ADMIN,                                                SYSTEM_ADMIN,      null]
+    - ["SysAdmin",                                                    null,                absent,  SYSTEM_ADMIN,                                                SYSTEM_ADMIN,      null]
+    - [" auditor ",                                                   null,                absent,  AUDITOR,                                                     AUDITOR,           null]
+    - ["rereviewer",                                                  null,                absent,  REREVIEWER,                                                  REREVIEWER,        null]
+    - ["NURSE",                                                       null,                absent,  none,                                                        null,              null]
+    - ["NURSE,REVIEWER",                                              null,                absent,  REVIEWER,                                                    REVIEWER,          null]
+    - ["REVIEWER,reviewer,REVIEWER",                                  null,                absent,  REVIEWER,                                                    REVIEWER,          null]
+    - ["manager,HOSPITAL_MANAGER",                                    null,                absent,  HOSPITAL_MANAGER,                                            HOSPITAL_MANAGER,  null]
+    - [none,                                                          null,                absent,  none,                                                        null,              null]
+    # ACTOR-03：沒有 currRole 時照順序
+    - ["REVIEWER,REREVIEWER",                                         null,                absent,  REREVIEWER+REVIEWER,                                         REREVIEWER,        null]
+    - ["REVIEWER,AUDITOR",                                            null,                absent,  AUDITOR+REVIEWER,                                            AUDITOR,           null]
+    - ["AUDITOR,HOSPITAL_MANAGER",                                    null,                absent,  HOSPITAL_MANAGER+AUDITOR,                                    HOSPITAL_MANAGER,  null]
+    - ["HOSPITAL_MANAGER,SYSTEM_ADMIN",                               null,                absent,  SYSTEM_ADMIN+HOSPITAL_MANAGER,                               SYSTEM_ADMIN,      null]
+    - ["REVIEWER,REREVIEWER,AUDITOR,HOSPITAL_MANAGER,SYSTEM_ADMIN",   null,                absent,  SYSTEM_ADMIN+HOSPITAL_MANAGER+AUDITOR+REREVIEWER+REVIEWER,   SYSTEM_ADMIN,      null]
+    # ACTOR-02、03：currRole
+    - ["HOSPITAL_MANAGER,SYSTEM_ADMIN",                               "HOSPITAL_MANAGER",  absent,  SYSTEM_ADMIN+HOSPITAL_MANAGER,                               HOSPITAL_MANAGER,  null]
+    - ["HOSPITAL_MANAGER,SYSTEM_ADMIN",                               "manager",           absent,  SYSTEM_ADMIN+HOSPITAL_MANAGER,                               HOSPITAL_MANAGER,  null]
+    - ["REVIEWER,REREVIEWER",                                         "REVIEWER",          absent,  REREVIEWER+REVIEWER,                                         REVIEWER,          null]
+    - ["REVIEWER",                                                    "HOSPITAL_MANAGER",  absent,  REVIEWER,                                                    REVIEWER,          null]
+    - [none,                                                          "REVIEWER",          absent,  none,                                                        null,              null]
+    - ["SYSTEM_ADMIN,HOSPITAL_MANAGER",                               "NURSE",             absent,  SYSTEM_ADMIN+HOSPITAL_MANAGER,                               SYSTEM_ADMIN,      null]
+    # ACTOR-04：後端的 actorRole
+    - [none,                                                          null,                "REVIEWER",          none,  null,  REVIEWER]
+    - [none,                                                          null,                "manager",           none,  null,  HOSPITAL_MANAGER]
+    - [none,                                                          null,                " System_Admin ",    none,  null,  SYSTEM_ADMIN]
+    - [none,                                                          null,                "NURSE",             none,  null,  null]
+    - [none,                                                          null,                null,                none,  null,  null]

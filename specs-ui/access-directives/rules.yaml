@@ -1,0 +1,42 @@
+# 頁面行為的規則與範例（D-141、D-180）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 畫面上「有權限才顯示」的兩個 directive：appHasPermission、appCanAccess。
+# 哪個角色有哪個權限在 specs-ui/access-permissions/；各頁拿它們顯示什麼在各頁的規格。
+# 這一份只立 directive 自己；各頁「開著的時候身分改變」要不要重新讀資料不在這一份。
+spec_version: 1
+kind: ui-rules
+page: SHARED
+component: access-directives
+sources:
+  - { decision: D-180 }
+  - { decision: D-029 }
+
+rules:
+  - { id: DIRECTIVE-01, text: appHasPermission：登入者有指定的權限才顯示內容, source: [{ decision: D-180 }, { decision: D-029 }] }
+  - { id: DIRECTIVE-02, text: appCanAccess：登入者符合條件（指定的權限，或某一頁的進入條件）才顯示內容, source: [{ decision: D-180 }, { decision: D-029 }] }
+  - { id: DIRECTIVE-03, text: 沒有給條件（null、空的清單、空的條件）時不顯示, source: [{ decision: D-180 }] }
+  - { id: DIRECTIVE-04, text: 登入脈絡改變時重新判斷：原本顯示的可能收起來，原本沒有的可能出現, source: [{ decision: D-180 }] }
+
+examples:
+  columns: [directive, condition, roles, shown, then_roles, then_shown]
+  # directive：has_permission 是 appHasPermission，can_access 是 appCanAccess。
+  # condition：給 directive 的條件。
+  #   has_permission：權限的名稱；empty 是空的清單；null 是 null。
+  #   can_access：permission:<權限> 是「有這個權限」；page:<頁面> 是「符合這一頁的進入條件」；empty 是空的條件；null 是 null。
+  # roles：一開始登入者持有的角色；none 是沒有登入脈絡。shown：內容有沒有顯示。
+  # then_roles、then_shown：登入脈絡改成這些角色之後，內容有沒有顯示；null 是這一列不改。
+  rows:
+    - [has_permission,  RETRY_SAMPLING_BATCH,               HOSPITAL_MANAGER,  true,   AUDITOR,           false]
+    - [has_permission,  RETRY_SAMPLING_BATCH,               AUDITOR,           false,  HOSPITAL_MANAGER,  true]
+    - [has_permission,  VIEW_SAMPLING_BATCH_CASES,          SYSTEM_ADMIN,      true,   none,              false]
+    - [has_permission,  VIEW_SAMPLING_BATCH_METRICS,        none,              false,  AUDITOR,           true]
+    - [has_permission,  VIEW_SAMPLING_BATCH_LIST,           REVIEWER,          false,  null,              null]
+    - [has_permission,  empty,                              HOSPITAL_MANAGER,  false,  null,              null]
+    - [has_permission,  null,                               HOSPITAL_MANAGER,  false,  null,              null]
+    - [can_access,      permission:RETRY_SAMPLING_BATCH,    HOSPITAL_MANAGER,  true,   SYSTEM_ADMIN,      false]
+    - [can_access,      permission:RETRY_SAMPLING_BATCH,    AUDITOR,           false,  HOSPITAL_MANAGER,  true]
+    - [can_access,      page:UI_006_SAMPLING_EXECUTE,       HOSPITAL_MANAGER,  true,   none,              false]
+    - [can_access,      page:UI_011_CASE_ASSIGNMENT,        AUDITOR,           false,  HOSPITAL_MANAGER,  true]
+    - [can_access,      page:UI_007_BATCH_LIST,             REVIEWER,          false,  null,              null]
+    - [can_access,      empty,                              HOSPITAL_MANAGER,  false,  null,              null]
+    - [can_access,      null,                               HOSPITAL_MANAGER,  false,  null,              null]

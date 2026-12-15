@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d180-shared-access-rules",
+  "decision": "D-180",
+  "reason": "D-180 的修法 PR 1：裁決 D-180（前端共用的登入脈絡與權限檔案，草稿 122 的 P-1～P-10 都照建議，另加第 11 點空的條件不顯示）；新增三份規格 specs-ui/actor-roles/（28 列）、specs-ui/access-permissions/（15 列）、specs-ui/access-directives/（14 列）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第十四到十六份。不改程式；執行器、刪除與修改在之後的建構 PR。本地先執行過一次：57 列裡 52 列與現況相同，另外 5 列是 D-180 第 6、11 點要改的",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}

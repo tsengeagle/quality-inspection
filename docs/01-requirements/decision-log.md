@@ -7255,3 +7255,45 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/case-assignment-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui011案件分派頁.md`（§5.3、§6.7、§8.1、§9.1、§9.4）；草稿 `docs/harness/121-case-assignment-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 54～57 項）
 - 之後：執行器與頁面的修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+
+## D-180 — 前端共用的登入脈絡與權限檔案（前端頁面全面寫 spec 的最後 8 個檔案）
+
+### Status
+
+`accepted`（2026-12-15，負責人對 `docs/harness/122-shared-access-files-spec-draft.md` P-1～P-10 的裁決：「都照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。第 11 點不在草稿裡，是寫條文時才決定的，請負責人在簽章時確認。
+
+1. **怎麼立法（P-1 選 A）**：新增規格，直接對這些零件立範例；既有規格間接守住的部分不重複立。留下來的檔案在規格與執行器都進 `main` 之後改 `legislated`。執行器不畫頁面，直接呼叫真的服務與 directive，只有 shell 的來源是假的。
+2. **沒有用到的程式（P-2 選 A）**：**刪掉**。`has-role.directive.ts`（整個檔案與 `SharedModule` 裡的宣告）、`hasAllPermissions`、`hasScopes`、`getProjectionType`、`getCurrentProfile`、`isMetadataOnlyRole`、`hasRoleContext`、`AccessCheck` 的 `anyRoles` 與 `allPermissions`，以及只測它們的單元測試。
+3. **`ProjectionGuard` 與投影種類（P-3 選 A）**：**刪掉**。`projection.guard.ts`、它的單元測試、三個上層路由上的掛載、`AccessProfile` 的 `projectionType` 與 `canAccess` 裡的投影判斷。metadata 視角由後端回應的形狀決定（各頁的規格照回應的形狀立），前端不另外用守衛判斷。**D-029 的「RoleGuard、ScopeGuard、ProjectionGuard」改成兩個守衛；D-168 第 6 點（`ProjectionGuard` 不動、維持 `grandfathered`）由這一點取代。**
+4. **範圍那一層與重複的「解析了沒有」（P-4 選 A）**：**拿掉**。角色 → 範圍的對照表、`requiredScopes`、`canAccess` 裡的範圍判斷；`isResolvedContext` 與呼叫它的地方（守衛、儀表板）。院區仍由 `ScopeGuard` 看 `hospitalId`（ROUTE-04）。題目清單裡「儀表板的 `isResolvedContext` 是重複的」跟著結掉。
+5. **角色的別名（P-5 選 A）**：`MANAGER`、`ADMIN`、`SYSADMIN` 三個別名與不分大小寫都留著，照現況立範例。**D-030 Consequences 的「`MANAGER` / `ADMIN` legacy alias 在下次碰到時應同步清除」不執行**：shell 實際送什麼沒有查證，拿掉之後 shell 如果送別名，使用者會變成沒有角色。之後確認 shell 只送五個正式名稱時再另外裁決。
+6. **`currRole` 不在 `userRoles` 裡（P-6 選 A）**：**改程式**。持有的角色只看 `userRoles`；`currRole` 只有在整理之後的 `userRoles` 裡才採用，不在裡面或不認得時當成沒有 `currRole`，主要角色照優先序（D-030：角色的來源是 `roles` 欄位）。
+7. **主要角色的兩套寫法（P-7 選 A）**：服務的 `resolvePrimaryRole` 拿掉走不到的「取第一個角色」，只留「登入脈絡的主要角色，沒有就用頁面的預設值」。行為不變。
+8. **身分改變時重畫（P-8 選 A）**：放進規格（DIRECTIVE-04）。只立 directive 自己；各頁「開著的時候身分改變」的事項（題目清單第 42、47、49、52、57 項）不在這次處理。
+9. **規則與範例（P-9）**：`kind: ui-rules` 一份檔案只能有一張表，所以草稿寫的 `specs-ui/actor-access/` 拆成三份：
+   - `specs-ui/actor-roles/`：ACTOR-01～04，28 列。欄位 `[user_roles, curr_role, actor_role, roles, primary_role, canonical_actor_role]`。
+   - `specs-ui/access-permissions/`：ACCESS-01～04，15 列。欄位 `[roles, curr_role, batch_list, batch_metrics, batch_cases, retry, execute_sampling, assign_page, ui006, ui007, ui011]`。
+   - `specs-ui/access-directives/`：DIRECTIVE-01～04，14 列。欄位 `[directive, condition, roles, shown, then_roles, then_shown]`。
+10. **PR 的順序（P-10 選 A）**：①本修法 → ②建構（三支執行器；第 2、3、4、7 點的刪除；第 6、11 點的修改；弄壞實驗重做）→ ③修法（留下來的檔案改 `legislated`、刪掉的檔案從 `law/coverage.txt` 移除、執行器列為閘門）。做完之後前端沒有 `grandfathered` 的檔案。
+11. **空的條件不顯示（不在草稿裡）**：`appCanAccess` 拿到空的條件（`{}`）時不顯示（DIRECTIVE-03）。現況是「只要有登入脈絡就顯示」；第 4 點拿掉「解析了沒有」之後，會變成「沒有登入脈絡也顯示」。沒有任何頁面傳空的條件；與 `appHasPermission` 拿到空的清單時不顯示一致，寧可不顯示。**這是改程式。**
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 22 題（D-141 第 7 點）；負責人 2026-12-15：「寫共用檔案草稿」。估計表上的頁面在 D-168～D-179 都立完了，前端只剩這 8 個檔案是 `grandfathered`。
+- **弄壞實驗**（2026-12-15，`main` = `bb333ef4`，草稿 122 第二節，逐筆在 `docs/harness/122-shared-access-mutations.tsv`）：把 8 個檔案逐一改壞一處，共 45 個，每次跑全部前端單元測試（828 個）。執行器抓到 22 個、只有單元測試抓到 11 個、沒有測試抓到 12 個。每個做完都還原。
+- **邊界實測**（同日）：暫時的 Karma 測試，真的服務與三個 directive，9 種登入脈絡與 directive 在身分改變時的反應（通過，做完已刪除）。
+- **對照權威文件（D-128）**：草稿 122 第三節。與權威文件不一致的是 F-1（`currRole` 不在 `userRoles` 裡也被採用，與 D-030 不一致；第 6 點處理）。F-2（別名，D-030 說要清）由第 5 點裁決不清。F-3（`ProjectionGuard`，D-029 說要正式實作）由第 3 點裁決刪掉。其餘是沒有用到或重複的程式。
+- **這三份規格在送修法之前執行過一次**（2026-12-15，本地，執行器還沒有進 `main`、程式還沒有改）：61 個測試（57 列加 4 個檢查），紅 5 個：`actor-roles` 第 21、22 列與 `access-permissions` 第 14、15 列（`currRole` 不在 `userRoles` 裡也被採用，第 6 點）、`access-directives` 第 13 列（空的條件有顯示，第 11 點）。其餘 52 列與現況相同。
+- **是不是漏網**：這 8 個檔案當時是暫准，沒有立法，不記漏網。
+- **與既有裁決的關係**：D-029（第 3 點改成兩個守衛）、D-030（第 5 點不執行清除別名那一句；第 6 點照「`roles` 欄位為來源」）、D-141、D-168（第 6 點被取代；第 5、7 點不變）、D-169 第 3 點與 D-170 第 3 點（`SYSTEM_ADMIN` 的權限，不變）。
+- **守不到的**：shell 實際送什麼在轉接器，不在這次的範圍，只有單元測試。前端的權限對照表與後端的授權各自維護，一致靠各頁規格對照後端規格時人工核對。45 個弄壞實驗是挑的，不是窮舉。第 2、3、4、7 點「行為不變」以全部測試不變色為證，現有測試沒有涵蓋的行為如果改變看不出來。沒有在瀏覽器裡操作，沒有對執行中的後端驗證。
+
+### Mapping
+
+- 本修法：`specs-ui/actor-roles/rules.yaml`、`specs-ui/access-permissions/rules.yaml`、`specs-ui/access-directives/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`；草稿 `docs/harness/122-shared-access-files-spec-draft.md`、`docs/harness/122-shared-access-mutations.tsv`；`docs/harness/25-topic-backlog.md`（第 22 題）
+- 之後：三支執行器與程式的刪除、修改（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+
