@@ -17,10 +17,11 @@
 | 檔案 | 用途 |
 |---|---|
 | `law_check.py` | 判決程式。只用 Python 標準函式庫與 git |
-| `law_approve.py` | 核准工具。核准者在自己的電腦上執行，對修法的內容雜湊簽章 |
+| `law_sign.py` | 核准的入口。給它 PR／MR 的編號，它做完同步、顯示全部差異（一次一頁，看完才能簽）、簽章、推上核准檔。只用 Python 標準函式庫與 git |
+| `law_approve.py` | 核准工具。核准者在自己的電腦上執行，對修法的內容雜湊簽章。`law_sign.py` 簽章時用的是它 |
 | `APPROVING.md` | 核准者指引：準備實體金鑰、登記公鑰、每次怎麼核准 |
 | `spec_lint.py` | 規格格式的檢查程式（格式見所在專案的 `specs/README.md`）。需要 PyYAML |
-| `tests/` | 判決程式與核准工具的測試 |
+| `tests/` | 判決程式、核准工具、核准入口的測試 |
 | `ci/github/law-check.yml` | GitHub Actions 的 workflow 範本 |
 | `VERSION` | 版本號 |
 
