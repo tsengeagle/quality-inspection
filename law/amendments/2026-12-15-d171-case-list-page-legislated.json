@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d171-case-list-page-legislated",
+  "decision": "D-171",
+  "reason": "D-171 的修法 PR 2（第 1、10 點）：規格（#442）與執行器（#443）都已進 main。case-list-page.component.ts、case-work-queue-table.component.ts 列進 law/coverage.txt（問題側，legislated，指向 specs-ui/case-list-page/）；執行器 case-list-page.ui-rules.spec.ts 列進 law/manifest.txt（gate）。decision-log 的 D-171 補上建構 PR 與本修法的紀錄。不改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}

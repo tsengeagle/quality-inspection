@@ -6949,6 +6949,9 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **與既有裁決的關係**：D-141、D-170（第 2、6、9 點的做法）、D-168（第 7 點）、D-100（metadata 形狀）、D-109（我的佇列）、D-117（專案的篩選）、D-140（建立日期的篩選）。
 - **守不到的**：執行器裡的 `CasesService`、`ReviewProjectsService` 是假的；假的回應「持有 `SYSTEM_ADMIN` 就給 metadata」是照 RC-LST-03 寫的，後端那一邊由 `specs/review-case/` 的範例守；頁面開著時身分改變、按了狀態按鈕之後的查詢、日期的換算由現有的單元測試守，不在範例裡；第 9 點的缺陷在立題之前沒有範例守著。
 
+- **建構 PR**（2026-12-15，#443）：執行器 `case-list-page.ui-rules.spec.ts` 逐列執行 21 列，畫整頁。程式修改都在頁面元件：metadata 視角的判定（第 3 點）、網址的 `tab`（第 6 點）、稽核的標示（第 7 點）；樣板把同一個 metadata 判定交給表格，「所有案件」頁籤加 `data-testid`。執行器對上未修改的行為是 6 條紅（第 5、13、14、15、16、18 列），與修法 PR 預告的 6 列相同；修改後前端單元測試 630 個通過（現有測試不用改）、Playwright 22 個通過。弄壞實驗八個都變紅：metadata 視角只看回應（第 13 列）、「我的佇列」不檢查看不看得到（第 14～16 列）、不認得的 `tab` 照樣採用（第 18 列等）、稽核的標示改回「審查佇列」（第 5、15 列）、頁面沒有把 metadata 交給表格（第 6、10～12、16 列）、「我管理的專案」給同時是 `SYSTEM_ADMIN` 的管理者（第 10 列）、建立日期的篩選給所有人（第 6、10～13、16 列）、「我的佇列」給所有人（11 列）。
+- **修法 PR 2**（2026-12-15，#443 之後）：兩個元件列進 `law/coverage.txt`（`legislated`，指向 `specs-ui/case-list-page/`）；執行器列為閘門。
+
 ### Mapping
 
 - 本修法：`specs-ui/case-list-page/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、`docs/05-ui/ui-page-spec-ui009案件列表頁.md`（§4.2.1）；草稿 `docs/harness/114-case-list-page-spec-draft.md`；`docs/harness/25-topic-backlog.md`（第 22 題、還沒有立題的事項第 34～36 項）
