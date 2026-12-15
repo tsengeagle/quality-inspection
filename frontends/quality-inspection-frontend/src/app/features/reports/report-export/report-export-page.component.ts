@@ -3,7 +3,7 @@ import { ALL_PROJECTS_LABEL, ProjectSelection } from '@shared/projects/project-s
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, finalize, merge, takeUntil } from 'rxjs';
 
-import { ActorContext } from '@core/actor-context/actor-context.model';
+import { ActorContext, CanonicalActorRole } from '@core/actor-context/actor-context.model';
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { AccessControlService } from '@shared/access/access-control.service';
 import { formatTaipeiDateTime } from '@shared/time/taipei-time';
@@ -44,6 +44,9 @@ interface AppliedQuery {
   criteria: ExportCriteria;
 }
 
+/** 可以用這一頁的角色（UI-017 §1）。 */
+const REPORT_ROLES: CanonicalActorRole[] = ['HOSPITAL_MANAGER', 'AUDITOR', 'SYSTEM_ADMIN'];
+
 const EMPTY_VALUE = '—';
 const TIME_FIELDS: readonly ExportField[] = ['createdAt', 'closedAt'];
 
@@ -66,6 +69,8 @@ export class ReportExportPageComponent implements OnInit, OnDestroy {
   projectHospitalId = '';
 
   isSystemAdmin = false;
+  /** D-174 第 4 點：持有報表角色（登入脈絡也就已經解析），才載入專案清單、才可以查詢與下載。 */
+  reportAuthorized = false;
   status: ExportPageStatus = 'initial';
   result: ExportPageResult | null = null;
   errorMessage = '';
@@ -105,6 +110,8 @@ export class ReportExportPageComponent implements OnInit, OnDestroy {
    */
   private applyActorContext(context: ActorContext): void {
     this.isSystemAdmin = this.accessControlService.hasAnyRole('SYSTEM_ADMIN', context);
+    // 還沒有解析的登入脈絡沒有任何角色，所以這一個檢查也擋住它
+    this.reportAuthorized = this.accessControlService.hasAnyRole(REPORT_ROLES, context);
     const key = JSON.stringify([
       context.userId, context.hospitalId, context.currentRole, [...context.roles].sort()
     ]);
@@ -154,7 +161,12 @@ export class ReportExportPageComponent implements OnInit, OnDestroy {
   }
 
   get canQuery(): boolean {
-    return this.rangeValid && !this.controlsLocked;
+    return this.reportAuthorized && this.rangeValid && !this.controlsLocked;
+  }
+
+  /** 專案清單跟著身分載入；身分還沒確定、或沒有報表角色時是 null，不載入（D-117、D-174 第 4 點）。 */
+  get projectListKey(): string | null {
+    return this.reportAuthorized ? this.contextKey : null;
   }
 
   /** 只有「目前表單條件」查過且為零筆時才停用下載；條件改了就不沿用舊結果（UI-017 §6）。 */
@@ -162,7 +174,7 @@ export class ReportExportPageComponent implements OnInit, OnDestroy {
     const knownEmpty = this.status === 'loaded'
       && this.result?.totalElements === 0
       && this.formMatchesApplied();
-    return this.rangeValid && !this.controlsLocked && !knownEmpty;
+    return this.reportAuthorized && this.rangeValid && !this.controlsLocked && !knownEmpty;
   }
 
   get scopeLabel(): string {
