@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d179-case-assignment-page-rules",
+  "decision": "D-179",
+  "reason": "D-179 的修法 PR 1：裁決 D-179（UI-011 案件分派頁的頁面行為規格，草稿 121 的 P-1～P-11 都照建議）；新增 specs-ui/case-assignment-page/rules.yaml（UI011-PAGE-01～09，30 列）與重新產生的 ui-rules.generated.ts；specs-ui/README.md 說明第十三份；頁面規格 UI-011 補充。不改程式；執行器與頁面的修改在之後的建構 PR。本地先執行過一次：30 列裡 19 列與現況相同，另外 11 列是 D-179 第 2～5 點要改的",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}

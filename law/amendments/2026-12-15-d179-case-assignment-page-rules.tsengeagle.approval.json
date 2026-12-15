@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-d179-case-assignment-page-rules",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:f83f468a4b5a691e12bfad0740519d2f252860e6f6563d7b7ab0406a3b6ed478",
+  "reviewed_commit": "006a9784a86126dd2e2863555a74b18576a501ba",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDHB21dEp0ZjfJXW4T+47fBV+lJQDlYVi/NdxE49m9vlEsd7J9lExb3\nXjIk4eiwKzMjDUwK3MWLhCb2Smkt09YIAQAAAzg=\n-----END SSH SIGNATURE-----\n"
+}
