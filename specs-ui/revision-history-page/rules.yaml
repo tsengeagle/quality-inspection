@@ -9,6 +9,7 @@ page: UI-014
 component: revision-history-page
 sources:
   - { decision: D-176 }
+  - { decision: D-181 }
   - { doc: docs/05-ui/ui-page-spec-ui014revision歷程頁.md, section: "§5.2、§5.3、§6.5、§8、§9" }
 
 rules:
@@ -16,35 +17,43 @@ rules:
   - { id: UI014-PAGE-02, text: 案件是 CLOSED 或 CANCELLED 時顯示終止狀態的提示，不論是不是 metadata 形狀；其他狀態不顯示, source: [{ decision: D-176 }, { decision: D-032 }, { doc: docs/05-ui/ui-page-spec-ui014revision歷程頁.md, section: "§6.5、§8.1、§8.2" }] }
   - { id: UI014-PAGE-03, text: 預設的頁籤：網址有合法的 stageTab 就用它；否則後端這次採用的身分是 REVIEWER 用「僅初審」、REREVIEWER 用「僅複審」，其他身分與 metadata 形狀用「全部」, source: [{ decision: D-176 }, { decision: D-107 }, { doc: docs/05-ui/ui-page-spec-ui014revision歷程頁.md, section: "§5.2" }] }
   - { id: UI014-PAGE-04, text: 時間軸依頁籤只列對應階段的提交；對任何人都不顯示分數與評語, source: [{ decision: D-176 }, { decision: D-033 }] }
-  - { id: UI014-PAGE-05, text: 本頁除了三個頁籤之外沒有任何按鈕或連結（沒有修正的入口）, source: [{ decision: D-176 }, { decision: D-032 }] }
+  - { id: UI014-PAGE-05, text: 讀到資料與讀取中，本頁除了三個頁籤之外沒有任何按鈕或連結（沒有修正的入口）；讀取失敗時只有「返回案件詳情」, source: [{ decision: D-176 }, { decision: D-032 }, { decision: D-181 }] }
   - { id: UI014-PAGE-06, text: 「沒有 revision 記錄」的提示只在讀到資料、而且沒有任何提交時顯示；讀取中與讀取失敗時不顯示, source: [{ decision: D-176 }, { doc: docs/05-ui/ui-page-spec-ui014revision歷程頁.md, section: "§9.2、§9.4" }] }
+  - { id: UI014-PAGE-07, text: 讀取失敗時只顯示頁首、一句訊息與「返回案件詳情」（導到 /cases/:caseId），不顯示頁籤、時間軸與差異摘要區；訊息依 HTTP 狀態碼分三種：403「無權限查看此案件的修訂歷程」、404「案件不存在」、其他（含連線失敗）「修訂歷程載入失敗」, source: [{ decision: D-181 }, { decision: D-118 }, { doc: docs/05-ui/ui-page-spec-ui014revision歷程頁.md, section: "§9.4" }] }
 
 examples:
-  columns: [load, shape, case_status, actor_role, tab_param, banner, metadata_notice, tab, rows, empty_hint]
+  columns: [load, shape, case_status, actor_role, tab_param, banner, metadata_notice, tab, rows, empty_hint, message, buttons]
   # load：假的案件服務怎麼回。ok 回三筆提交（初審兩筆、複審一筆，每一筆都帶分數與評語）；
-  #   empty 回零筆；failed 回錯誤（403）；pending 一直不回。
+  #   empty 回零筆；forbidden、not_found、failed 回錯誤（403、404、500）；offline 連線失敗（狀態碼 0）；pending 一直不回。
   # shape：案件詳情的形狀，FULL 或 METADATA。case_status：案件的狀態。
   # actor_role：後端這次讀取採用的身分；metadata 形狀沒有這一欄，是 null。
   # tab_param：網址的 stageTab，null 是沒有帶。
   # 下面的欄位是畫面。banner：有沒有終止狀態的提示。metadata_notice：頁首有沒有 metadata 的提示，
-  #   而且差異摘要區是「不適用」（兩者要一致）。tab：選中的頁籤。rows：時間軸的列數。
+  #   而且差異摘要區是「不適用」（兩者要一致）。tab：選中的頁籤，null 是沒有頁籤。rows：時間軸的列數。
   # empty_hint：有沒有「沒有 revision 記錄」的提示。
-  # 每一列另外檢查：畫面上沒有任何一筆的分數與評語（UI014-PAGE-04）、按鈕與連結只有三個頁籤（UI014-PAGE-05）。
+  # message：讀取失敗的訊息，null 是沒有。
+  # buttons：頁面上所有的按鈕與連結。tabs 是三個頁籤；back 是「返回案件詳情」，執行器按下去檢查前往的路由。
+  #   buttons 是 back 的列另外檢查：沒有時間軸與差異摘要區。
+  # 每一列另外檢查：畫面上沒有任何一筆的分數與評語（UI014-PAGE-04）。
   rows:
-    - [ok,      FULL,     REREVIEW_IN_PROGRESS, HOSPITAL_MANAGER, null,         false, false, ALL,           3, false]
-    - [ok,      FULL,     REREVIEW_IN_PROGRESS, AUDITOR,          null,         false, false, ALL,           3, false]
-    - [ok,      FULL,     REREVIEW_IN_PROGRESS, REVIEWER,         null,         false, false, INITIAL_ONLY,  2, false]
-    - [ok,      FULL,     REREVIEW_IN_PROGRESS, REREVIEWER,       null,         false, false, REREVIEW_ONLY, 1, false]
-    - [ok,      METADATA, REREVIEW_IN_PROGRESS, null,             null,         false, true,  ALL,           3, false]
-    - [ok,      FULL,     CLOSED,               HOSPITAL_MANAGER, null,         true,  false, ALL,           3, false]
-    - [ok,      FULL,     CLOSED,               REREVIEWER,       null,         true,  false, REREVIEW_ONLY, 1, false]
-    - [ok,      FULL,     CANCELLED,            AUDITOR,          null,         true,  false, ALL,           3, false]
-    - [ok,      FULL,     CANCELLED,            REVIEWER,         null,         true,  false, INITIAL_ONLY,  2, false]
-    - [ok,      METADATA, CLOSED,               null,             null,         true,  true,  ALL,           3, false]
-    - [ok,      METADATA, CANCELLED,            null,             null,         true,  true,  ALL,           3, false]
-    - [ok,      FULL,     REREVIEW_IN_PROGRESS, REREVIEWER,       ALL,          false, false, ALL,           3, false]
-    - [ok,      FULL,     REREVIEW_IN_PROGRESS, REREVIEWER,       INITIAL_ONLY, false, false, INITIAL_ONLY,  2, false]
-    - [ok,      FULL,     REREVIEW_IN_PROGRESS, REVIEWER,         XX,           false, false, INITIAL_ONLY,  2, false]
-    - [empty,   FULL,     ASSIGNED,             HOSPITAL_MANAGER, null,         false, false, ALL,           0, true]
-    - [failed,  null,     null,                 null,             null,         false, false, ALL,           0, false]
-    - [pending, null,     null,                 null,             null,         false, false, ALL,           0, false]
+    - [ok,      FULL,     REREVIEW_IN_PROGRESS, HOSPITAL_MANAGER, null,         false, false, ALL,           3, false, null, tabs]
+    - [ok,      FULL,     REREVIEW_IN_PROGRESS, AUDITOR,          null,         false, false, ALL,           3, false, null, tabs]
+    - [ok,      FULL,     REREVIEW_IN_PROGRESS, REVIEWER,         null,         false, false, INITIAL_ONLY,  2, false, null, tabs]
+    - [ok,      FULL,     REREVIEW_IN_PROGRESS, REREVIEWER,       null,         false, false, REREVIEW_ONLY, 1, false, null, tabs]
+    - [ok,      METADATA, REREVIEW_IN_PROGRESS, null,             null,         false, true,  ALL,           3, false, null, tabs]
+    - [ok,      FULL,     CLOSED,               HOSPITAL_MANAGER, null,         true,  false, ALL,           3, false, null, tabs]
+    - [ok,      FULL,     CLOSED,               REREVIEWER,       null,         true,  false, REREVIEW_ONLY, 1, false, null, tabs]
+    - [ok,      FULL,     CANCELLED,            AUDITOR,          null,         true,  false, ALL,           3, false, null, tabs]
+    - [ok,      FULL,     CANCELLED,            REVIEWER,         null,         true,  false, INITIAL_ONLY,  2, false, null, tabs]
+    - [ok,      METADATA, CLOSED,               null,             null,         true,  true,  ALL,           3, false, null, tabs]
+    - [ok,      METADATA, CANCELLED,            null,             null,         true,  true,  ALL,           3, false, null, tabs]
+    - [ok,      FULL,     REREVIEW_IN_PROGRESS, REREVIEWER,       ALL,          false, false, ALL,           3, false, null, tabs]
+    - [ok,      FULL,     REREVIEW_IN_PROGRESS, REREVIEWER,       INITIAL_ONLY, false, false, INITIAL_ONLY,  2, false, null, tabs]
+    - [ok,      FULL,     REREVIEW_IN_PROGRESS, REVIEWER,         XX,           false, false, INITIAL_ONLY,  2, false, null, tabs]
+    - [empty,   FULL,     ASSIGNED,             HOSPITAL_MANAGER, null,         false, false, ALL,           0, true, null, tabs]
+    - [forbidden, null,   null,                 null,             null,         false, false, null,          0, false, 無權限查看此案件的修訂歷程, back]
+    - [not_found, null,   null,                 null,             null,         false, false, null,          0, false, 案件不存在, back]
+    - [failed,  null,     null,                 null,             null,         false, false, null,          0, false, 修訂歷程載入失敗, back]
+    - [offline, null,     null,                 null,             null,         false, false, null,          0, false, 修訂歷程載入失敗, back]
+    - [forbidden, null,   null,                 null,             INITIAL_ONLY, false, false, null,          0, false, 無權限查看此案件的修訂歷程, back]
+    - [pending, null,     null,                 null,             null,         false, false, ALL,           0, false, null, tabs]

@@ -1,0 +1,33 @@
+編號	檔案	改壞的地方	執行器紅的列數	紅的規格	單元測試紅的個數	結果
+01	load-error.ts	共用分類：403 不再是沒有權限	5	specs-ui/batch-list-page,specs-ui/revision-history-page,specs-ui/sampling-execute-page	5	執行器抓到
+02	load-error.ts	共用分類：404 不再是不存在	2	specs-ui/revision-history-page,specs-ui/sampling-execute-page	5	執行器抓到
+03	sampling-execute-page.component.ts	UI-006：404 的訊息變成一般失敗	1	specs-ui/sampling-execute-page	0	執行器抓到
+04	sampling-execute-page.component.ts	UI-006：預估失敗不顯示訊息	4	specs-ui/sampling-execute-page	0	執行器抓到
+05	sampling-execute-page.component.ts	UI-006：預估失敗不清掉舊的預估	1	specs-ui/sampling-execute-page	0	執行器抓到
+06	sampling-execute-page.component.ts	UI-006：預估成功後訊息不消失	1	specs-ui/sampling-execute-page	0	執行器抓到
+07	sampling-execute-page.component.ts	UI-006：讀取中沒有「載入中」	1	specs-ui/sampling-execute-page	0	執行器抓到
+08	sampling-execute-page.component.ts	UI-006：403 的階段文字錯	1	specs-ui/sampling-execute-page	0	執行器抓到
+09	sampling-execute-page.component.ts	UI-006：讀取失敗不記錄（回到空白）	4	specs-ui/sampling-execute-page	0	執行器抓到
+10	sampling-batch-list-page.component.html	UI-007：數字一律顯示（失敗顯示成 0）	7	specs-ui/batch-list-page	0	執行器抓到
+11	sampling-batch-list-page.component.html	UI-007：清單一律顯示（失敗顯示成沒有批次）	7	specs-ui/batch-list-page	0	執行器抓到
+12	sampling-batch-list-page.component.ts	UI-007：403 的訊息變成一般失敗	2	specs-ui/batch-list-page	0	執行器抓到
+13	sampling-batch-list-page.component.ts	UI-007：重跑失敗後不重讀清單	1	specs-ui/batch-list-page	0	執行器抓到
+14	sampling-batch-list-page.component.ts	UI-007：重跑失敗不顯示訊息	1	specs-ui/batch-list-page	0	執行器抓到
+15	sampling-batch-list-page.component.ts	UI-007：讀取失敗當成讀到零筆	6	specs-ui/batch-list-page	0	執行器抓到
+16	case-list-page.component.html	UI-009：表格一律顯示（失敗與查詢中顯示成沒有案件）	8	specs-ui/case-list-page	0	執行器抓到
+17	case-list-page.component.ts	UI-009：400 不用後端的訊息	1	specs-ui/case-list-page	0	執行器抓到
+18	case-list-page.component.ts	UI-009：403 沒有自己的訊息	2	specs-ui/case-list-page	0	執行器抓到
+19	case-list-page.component.ts	UI-009：沒有「查詢中」	2	specs-ui/case-list-page	0	執行器抓到
+20	case-list-page.component.ts	UI-009：查詢失敗當成查到零筆	6	specs-ui/case-list-page	0	執行器抓到
+21	case-list-page.component.ts	UI-009：查到之後「查詢中」不消失	21	specs-ui/case-list-page	0	執行器抓到
+22	case-list-page.component.ts	UI-009：任何失敗都用後端的訊息	2	specs-ui/case-list-page	0	執行器抓到
+23	revision-history-page.component.html	UI-014：讀取失敗還是顯示頁籤與時間軸	5	specs-ui/revision-history-page	0	執行器抓到
+24	revision-history-page.component.ts	UI-014：返回導到案件列表	5	specs-ui/revision-history-page	0	執行器抓到
+25	revision-history-page.component.ts	UI-014：其他失敗說成案件不存在	2	specs-ui/revision-history-page	0	執行器抓到
+26	revision-history-page.component.ts	UI-014：讀取失敗不記錄（回到沒有訊息）	5	specs-ui/revision-history-page	0	執行器抓到
+27	case-assignment-page.component.ts	UI-011：初審候選人失敗不顯示訊息	1	specs-ui/case-assignment-page	0	執行器抓到
+28	case-assignment-page.component.ts	UI-011：複審候選人失敗不顯示訊息	1	specs-ui/case-assignment-page	0	執行器抓到
+29	case-assignment-page.component.ts	UI-011：重新讀到候選人後訊息不消失	0		0	沒有測試抓到
+30	case-assignment-page.component.html	UI-011：初審一律顯示載入失敗	9	specs-ui/case-assignment-page	0	執行器抓到
+31	case-assignment-page.component.html	UI-011：複審一律顯示載入失敗	5	specs-ui/case-assignment-page	0	執行器抓到
+32	sampling-execute-page.component.ts	UI-006：讀取失敗不重設模式	0		0	沒有測試抓到

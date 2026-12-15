@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 
 import { UI_RULES } from '../../../contract/ui-rules.generated';
 import { SamplingExecuteContext, SamplingService } from '../services/sampling.service';
@@ -19,7 +19,7 @@ import { SamplingExecutePageComponent } from './sampling-execute-page.component'
  * 頁面元件與五個子元件都是真的；只有 SamplingService、Router 是假的（D-175 第 2 點）。
  * 規則改了就改 specs-ui/ 再執行 node tools/ui-rules/generate.js；這裡不手寫期望值。
  *
- * 後端在什麼情況回哪一種 execute-context、讀不到與預估失敗時的處理、摘要卡與訊息的文字不在這裡。
+ * 後端在什麼情況回哪一種 execute-context、摘要卡的文字不在這裡。讀取中、讀不到、預估失敗是 UI006-PAGE-07～09（D-181）。
  */
 const PROJECT_ID = 'P-1';
 const OLD_BATCH = 'B-OLD';
@@ -61,17 +61,33 @@ const BLOCKED_REASON: Record<string, string> = {
   NOT_ACTIVE: 'PROJECT_NOT_ACTIVE'
 };
 
+/** 讀不到 execute-context 的幾種情況（UI006-PAGE-07、08）；null 是讀得到。 */
+function loadFailureOf(name: string): Observable<SamplingExecuteContext> | null {
+  switch (name) {
+    case 'PENDING': return NEVER;
+    case 'LOAD_403': return throwError(() => new HttpErrorResponse({ status: 403 }));
+    case 'LOAD_404': return throwError(() => new HttpErrorResponse({ status: 404 }));
+    case 'LOAD_500': return throwError(() => new HttpErrorResponse({ status: 500 }));
+    case 'LOAD_OFFLINE': return throwError(() => new HttpErrorResponse({ status: 0 }));
+    default: return null;
+  }
+}
+
 async function run(contextName: string, steps: string | null) {
+  const loadFailure = loadFailureOf(contextName);
   // execute-context 目前回的內容；execute 成功之後換成「最新的批次是完成的新批次」
-  let current = contextOf(contextName);
+  let current = loadFailure ? ACTIVE : contextOf(contextName);
   let latestBatch: string | null = current.executedBatchId;
+  let previewFails = false;
   let executed = 0;
   let eligible = 5;
   let executeFails = false;
 
   const sampling = jasmine.createSpyObj<SamplingService>('SamplingService', ['getExecuteContext', 'previewSampling', 'executeSampling']);
-  sampling.getExecuteContext.and.callFake(() => of(current));
-  sampling.previewSampling.and.callFake(() => of({ populationCount: 5, eligibleCount: eligible, excludedCount: 5 - eligible }));
+  sampling.getExecuteContext.and.callFake(() => loadFailure ?? of(current));
+  sampling.previewSampling.and.callFake(() => previewFails
+    ? throwError(() => new HttpErrorResponse({ status: 422, error: { error: { code: 'PROJECT_NOT_ACTIVE', message: '專案已停用' } } }))
+    : of({ populationCount: 5, eligibleCount: eligible, excludedCount: 5 - eligible }));
   sampling.executeSampling.and.callFake(() => {
     if (executeFails) {
       return throwError(() => new HttpErrorResponse({ status: 422 }));
@@ -115,6 +131,8 @@ async function run(contextName: string, steps: string | null) {
     switch (step) {
       case 'preview':
       case 'preview0':
+      case 'preview_fail':
+        previewFails = step === 'preview_fail';
         eligible = step === 'preview0' ? 0 : 5;
         click('.preview-btn', '預估按鈕');
         break;
@@ -137,6 +155,8 @@ async function run(contextName: string, steps: string | null) {
   }
 
   const banner = one('.blocked-banner');
+  const messages = Array.from(root.querySelectorAll<HTMLElement>('[data-testid="sampling-execute-load-error"] .load-error-panel__message, [data-testid="sampling-preview-error"]'))
+    .map(element => (element.textContent ?? '').trim());
   const navButtons = Array.from(root.querySelectorAll<HTMLElement>('.post-execute-actions button'));
   navButtons.forEach(button => button.click());
   const destinations = router.navigate.calls.allArgs().map(args => {
@@ -156,6 +176,9 @@ async function run(contextName: string, steps: string | null) {
       ? null
       : one('.post-execute-region--failed') !== null ? 'failed' : 'success',
     destinations,
+    messages,
+    body: one('.page-content') !== null || one('[data-testid="sampling-execute-summary-grid"]') !== null,
+    notLoaded: loadFailure !== null,
     latestBatch,
     executeRequests,
     executeCalls: sampling.executeSampling.calls.count()
@@ -189,6 +212,10 @@ describe('UI-006 抽選執行頁（specs-ui/sampling-execute-page）', () => {
         }
       });
       expect(page.destinations).withContext('導覽按鈕前往的網址').toEqual(expectedDestinations);
+      // UI006-PAGE-08、09
+      expect(page.messages).withContext('讀取失敗或預估失敗的訊息').toEqual(row.message === null ? [] : [row.message as string]);
+      // UI006-PAGE-07、08：讀取中與讀取失敗沒有摘要與流程區
+      expect(page.body).withContext('摘要與流程區').toBe(!page.notLoaded);
       // 每確認一次只送出一次（UI006-PAGE-02）
       expect(page.executeCalls).withContext('送出執行的次數').toBe(page.executeRequests);
     });
