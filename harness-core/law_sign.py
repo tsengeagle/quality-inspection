@@ -73,7 +73,7 @@ def git(repo, *args, env=None):
 # --- 同步 ---
 
 def sync(repo, remote, base_branch):
-    """git fetch，並在工作目錄停在合併目標的分支時把它快轉。回傳 (base 的名稱, HEAD 有沒有移動)。"""
+    """git fetch，並在工作目錄停在合併目標的分支時把它快轉。回傳 (base 的名稱, HEAD 移動前的 commit)；沒有移動時後者是 None。"""
     git(repo, "fetch", "--quiet", remote)
     base = "%s/%s" % (remote, base_branch)
     git(repo, "rev-parse", "--verify", "--quiet", base + "^{commit}")
@@ -85,7 +85,18 @@ def sync(repo, remote, base_branch):
         if result.returncode != 0:
             raise law_check.NotEvaluated(
                 "本機的 %s 不能快轉到 %s：%s" % (base_branch, base, result.stderr.decode("utf-8", "replace").strip()))
-    return base, text(git(repo, "rev-parse", "HEAD")) != before
+    return base, (before if text(git(repo, "rev-parse", "HEAD")) != before else None)
+
+
+def tool_updated(repo, previous):
+    """同步把 HEAD 從 previous 移走之後，repo 裡的核准工具有沒有跟著變。
+
+    看的是工具所在的目錄，不是 HEAD：合併目標常常前進，多數時候工具並沒有變，
+    那時執行中的這一份就是最新的，不需要重新執行。"""
+    tool_dir = law_approve.tool_dir_in_repo(repo)
+    if previous is None or tool_dir is None:
+        return False
+    return law_check.git(repo, "diff", "--quiet", previous, "HEAD", "--", tool_dir, check=False).returncode != 0
 
 
 def require_current_tool(repo, base):
@@ -294,8 +305,8 @@ def run(args, ui):
         raise law_check.NotEvaluated("核准者名稱只能用英數字與 . _ @ + -")
 
     ui.write("同步 %s …\n" % args.remote)
-    base, moved = sync(repo, args.remote, args.base_branch)
-    if moved and law_approve.tool_dir_in_repo(repo) is not None:
+    base, previous = sync(repo, args.remote, args.base_branch)
+    if tool_updated(repo, previous):
         return RESTART
     require_current_tool(repo, base)
     key_note = law_approve.check_key(key, args.allow_unprotected_key)
