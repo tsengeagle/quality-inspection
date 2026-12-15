@@ -24,6 +24,7 @@
   </button>
   <button
     class="tab-btn"
+    data-testid="case-list-tab-all-cases"
     [class.active]="uiState.tab === 'ALL_CASES'"
     (click)="onTabChange('ALL_CASES')">
     所有案件
@@ -83,7 +84,7 @@
 <!-- C06 Table -->
 <app-case-work-queue-table
   [cases]="cases"
-  [metadataOnly]="projectionType === 'METADATA_ONLY'"
+  [metadataOnly]="isMetadataView"
   [actorUserId]="actorUserId"
   [canAssign]="canAssign"
   [showBusinessCommands]="showBusinessCommands">

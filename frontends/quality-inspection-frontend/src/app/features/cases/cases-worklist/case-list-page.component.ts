@@ -191,11 +191,14 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** 網址的 tab 是登入者看得到的頁籤才採用；看不到的、不認得的都改用預設頁籤（D-171 第 6 點）。 */
   private _tabAvailable(tab: string | undefined): tab is string {
-    if (!tab) {
-      return false;
+    switch (tab) {
+      case 'MY_QUEUE': return this.showMyQueueTab;
+      case 'ALL_CASES': return true;
+      case 'MY_MANAGED_PROJECTS': return this.showManagedProjectsTab;
+      default: return false;
     }
-    return tab !== 'MY_MANAGED_PROJECTS' || this.showManagedProjectsTab;
   }
 
   /** 依 role 設定 default tab */
@@ -222,9 +225,17 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Mode resolution: role + backend projectionType → modeLabel + command visibility */
+  /**
+   * metadata 視角（D-171 第 3、4 點）：回應是 METADATA_ONLY，或登入者持有 SYSTEM_ADMIN，任何一個成立就是。
+   * 後端也是持有就算（RC-LST-03）；看角色是為了這一頁沒有案件、回應判斷不出來的時候。
+   */
+  get isMetadataView(): boolean {
+    return this.projectionType === 'METADATA_ONLY' || this.actorRoles.includes('SYSTEM_ADMIN');
+  }
+
+  /** 視角的標示與業務按鈕（D-171 第 7 點）：metadata、管理者、醫師，其他（稽核）是查詢視角。 */
   private _resolveMode(): void {
-    if (this.projectionType === 'METADATA_ONLY') {
+    if (this.isMetadataView) {
       this.showBusinessCommands = false;
       this.showProjectionNotice = true;
       this.modeLabel = '唯讀（metadata-only）';
@@ -233,7 +244,7 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
       this.showProjectionNotice = false;
       this.modeLabel = this.actorContextService.isManagementRole(this.role)
         ? '管理者視角'
-        : '審查佇列';
+        : this.showMyQueueTab ? '審查佇列' : '查詢視角';
     }
   }
 
