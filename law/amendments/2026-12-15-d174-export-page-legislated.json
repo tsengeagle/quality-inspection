@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d174-export-page-legislated",
+  "decision": "D-174",
+  "reason": "D-174 的修法 PR 2（第 1、7 點）：規格（#451）與執行器（#452）都已進 main。report-export-page.component.ts、export-csv.ts 列進 law/coverage.txt（問題側，legislated，指向 specs-ui/export-page/）；執行器 report-export-page.ui-rules.spec.ts 列進 law/manifest.txt（gate）。decision-log 的 D-174 補上建構 PR 與本修法的紀錄。不改程式",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}
