@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-16-d184-law-and-build",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:f7428828c7e64711640966b7355502a3f6a54bc76b56f930e9d8aaeddbbc713a",
+  "reviewed_commit": "1bd90d978b2cd0e2eac732dc88e93abaebf5ea45",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEB5fP26HBCSAUUbwtNUl7yZ5FCtlhXrddYwk78a9/nMEcLRczwTt9re\naFOPALQtGpENPF9d4N4AYksf2w3U2RMEAQAAA0k=\n-----END SSH SIGNATURE-----\n"
+}

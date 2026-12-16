@@ -325,7 +325,7 @@ def run(args, ui):
     def summary():
         ui.write("\n%s #%d　分支 %s\n" % (request.platform, request.number, request.branch))
         ui.write("修法紀錄：%s\n" % record_path)
-        ui.write("這次修法改動的律法檔案（%d）：\n" % len(law_paths))
+        ui.write("簽章涵蓋的檔案（律法；宣告夾帶建構時含程式）（%d）：\n" % len(law_paths))
         for path in law_paths:
             ui.write("  - %s\n" % sanitize(path))
         ui.write("內容雜湊：%s\n" % digest)
