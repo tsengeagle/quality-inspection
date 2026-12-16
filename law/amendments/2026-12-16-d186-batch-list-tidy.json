@@ -1,0 +1,14 @@
+{
+  "id": "2026-12-16-d186-batch-list-tidy",
+  "decision": "D-186",
+  "reason": "D-186：UI-007 的整理（草稿 127 的 P-1～P-8 都照建議；多決定的事在第 9 點）。裁決寫進 decision-log；specs-ui/batch-list-page/ 的 UI007-PAGE-02 加標題「抽選批次列表」、新規則 UI007-PAGE-12（輸入框顯示網址的專案、空的專案不寫進網址），範例表加 project_input 一欄與 1 列，specs-ui/README.md 說明新欄，重新產生 ui-rules.generated.ts；已經是閘門的執行器每一列檢查輸入框，D-185 的「重置」固定測試改成 null，另加五個固定的測試。依 D-184 與建構合成一張（law+build）：頁面、篩選列、表格、每一列的按鈕、服務、樣板、單元測試與 Playwright。1014 個測試全過，4 個弄壞實驗都被執行器抓到",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/batch-list-page/rules.yaml",
+    "specs-ui/README.md",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts",
+    "frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/sampling-batch-list-page.ui-rules.spec.ts"
+  ],
+  "carries_build": "specs-ui/batch-list-page/ 修訂之後，執行器 36 個測試裡 9 個要等 UI-007 的程式改了才會通過；律法與建構分兩張時，中間那張一定是紅的。frontend-check 是必要檢查，所以依 D-184 一起送"
+}

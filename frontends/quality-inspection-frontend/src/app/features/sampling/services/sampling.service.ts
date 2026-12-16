@@ -87,11 +87,9 @@ export interface SamplingExecuteContext {
 
 /** 抽選批次查詢條件 */
 export interface SamplingBatchQueryCriteria {
-  role?: string;
   status?: string;
   page?: number;
   size?: number;
-  hospitalId?: string;
   projectId?: string;
 }
 

@@ -22,7 +22,7 @@ import { SamplingBatchListPageComponent } from './sampling-batch-list-page.compo
  * 規則改了就改 specs-ui/ 再執行 node tools/ui-rules/generate.js；這裡不手寫期望值。
  *
  * 送給後端的請求、後端回什麼、重跑的確認視窗不在這裡。讀取中、讀清單失敗、重跑失敗是 UI007-PAGE-09、10（D-181）。
- * 網址的篩選參數與篩選列是 UI007-PAGE-11（D-185）。
+ * 網址的篩選參數與篩選列是 UI007-PAGE-11（D-185）、UI007-PAGE-12（D-186）。
  */
 
 /** 「a=1&b=2」寫法的篩選參數；null 是沒有。 */
@@ -104,6 +104,9 @@ async function open(roles: string, queryParams: Params, load = 'ok') {
 
   const fixture = TestBed.createComponent(SamplingBatchListPageComponent);
   fixture.detectChanges();
+  // ngModel 把值寫進輸入框是非同步的（UI007-PAGE-12 要看輸入框）
+  await fixture.whenStable();
+  fixture.detectChanges();
   const root = fixture.nativeElement as HTMLElement;
   if (load === 'retry_fail') {
     const click = (selector: string, what: string): void => {
@@ -167,6 +170,9 @@ describe('UI-007 整頁（specs-ui/batch-list-page）', () => {
       expect(sentFilter(criteria)).withContext('交給查詢的 projectId、batchId').toBe(row.sent_filter);
       const otherChips = page.texts('[data-testid="batch-active-filter-chip"]').filter(text => !text.startsWith('狀態：'));
       expect(otherChips).withContext('狀態以外的篩選標籤').toEqual(row.filter_chips === null ? [] : String(row.filter_chips).split('/'));
+
+      // UI007-PAGE-12：輸入框顯示網址的 projectId
+      expect((page.one('batch-filter-project-id') as HTMLInputElement | null)?.value).withContext('專案輸入框').toBe(row.project_input === null ? '' : String(row.project_input));
     });
   });
 
@@ -196,6 +202,31 @@ describe('UI-007 整頁（specs-ui/batch-list-page）', () => {
     (page.root.querySelector('.batch-filter-bar .filter-action.secondary') as HTMLElement | null)?.click();
 
     const written = page.router.navigate.calls.allArgs().map(args => (args[1] as { queryParams: Params }).queryParams);
-    expect(written).toEqual([{ projectId: 'P1', page: null }, { projectId: '', page: null }]);
+    // UI007-PAGE-12：專案是空的時把 projectId 從網址拿掉
+    expect(written).toEqual([{ projectId: 'P1', page: null }, { projectId: null, page: null }]);
+  });
+
+  it('UI007-PAGE-12：輸入框空著按「查詢」，把 projectId 從網址拿掉', async () => {
+    const page = await open('HOSPITAL_MANAGER', {});
+
+    page.root.querySelector<HTMLElement>('.batch-filter-bar .filter-action.primary')?.click();
+
+    expect(page.router.navigate).toHaveBeenCalledOnceWith([], jasmine.objectContaining({ queryParams: { projectId: null, page: null } }));
+  });
+
+  it('UI007-PAGE-12：網址帶著專案進來，不輸入直接按「查詢」，專案的篩選留著', async () => {
+    const page = await open('HOSPITAL_MANAGER', { projectId: 'P1', tab: 'FAILED' });
+
+    page.root.querySelector<HTMLElement>('.batch-filter-bar .filter-action.primary')?.click();
+
+    expect(page.router.navigate).toHaveBeenCalledOnceWith([], jasmine.objectContaining({ queryParams: { projectId: 'P1', page: null } }));
+  });
+
+  ['HOSPITAL_MANAGER', 'AUDITOR', 'SYSTEM_ADMIN'].forEach(roles => {
+    it(`UI007-PAGE-02：標題是「抽選批次列表」（${roles}）`, async () => {
+      const page = await open(roles, {});
+
+      expect(page.texts('h1')).toEqual(['抽選批次列表']);
+    });
   });
 });

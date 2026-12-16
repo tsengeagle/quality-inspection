@@ -7513,6 +7513,72 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法（`law+build: D-185`，一張）：`specs-ui/batch-list-page/rules.yaml`、`ui-rules.generated.ts`、執行器 `sampling-batch-list-page.ui-rules.spec.ts`；建構：`batch-filter-bar.component.ts`、`sampling-batch-list-page.component.ts`、`sampling-batch-list-page.component.spec.ts`、`sampling.service.ts`；文件：頁面規格 §5.3、`specs-ui/README.md`、草稿 126 與弄壞實驗紀錄、題目清單
 
+## D-186 — UI-007 的整理：輸入框顯示網址的專案、空的專案不寫進網址、標題與說明文字
+
+### Status
+
+`accepted`（2026-12-16，負責人對 `docs/harness/127-batch-list-tidy-draft.md` P-1～P-8 的裁決：「草稿127照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。寫條文與做建構時多決定的事列在第 9 點，請負責人在簽章時確認。
+
+1. **沒有用到的欄位（P-1 選 A）**：頁面不再算 `role`、不交給查詢與表格；`batch-table` 拿掉 `role` 輸入；`SamplingBatchQueryCriteria` 拿掉 `role`、`hospitalId`。院區由後端依登入者決定（`api-spec.md` §9.5，D-047）。行為不變，不立規則。
+2. **輸入框顯示網址的專案（P-2 選 A）**：篩選列的專案輸入框顯示網址的 `projectId`（開頁與網址改變時）；按「查詢」送出的是輸入框裡的字。規則 UI007-PAGE-12。
+3. **空的專案不寫進網址（P-3 選 A）**：專案是空的時，按「查詢」「重置」把 `projectId` 從網址拿掉（`null`），不留空字串。D-185 執行器裡「重置」寫 `''` 的固定測試改成 `null`。條件沒變時按「查詢」不重查，**維持**，列進題目清單。
+4. **給開發者看的字（P-4 選 A）**：
+   - 頁首上方的「UI-007 抽選批次列表」拿掉。
+   - 篩選區的說明改成「依專案查詢；資料範圍依登入者的院區與授權。」
+   - 清單區的說明改成「依狀態、抽選件數與時間檢視每一次抽選；可前往該批次的案件。」
+   - 清單下方的 deferred 提示拿掉。
+   - 每一列的按鈕改成「查看詳情（未開放）」（頁面規格 §5.5）。
+
+   這些字不進規則。
+5. **標題（P-5 選 A）**：「抽選批次列表」，與頁面規格 §5.1、頁面清單一致。寫進 UI007-PAGE-02，由執行器的固定測試檢查（三種登入者）。
+6. **骨架畫面與「沒有批次」時的重置按鈕（P-6）**：這次不做，併進題目清單第 59 項（讀取中與重查時的畫面）。
+7. **律法（P-7）**：
+   - `specs-ui/batch-list-page/`：UI007-PAGE-02 加標題；新規則 UI007-PAGE-12。
+   - 範例表加一欄 `project_input`：原有 26 列由網址的 `projectId` 決定，另加 1 列。
+   - 執行器：每一列檢查輸入框；D-185 的「重置」固定測試改成 `null`；另加五個固定的測試：空白的「查詢」、帶專案直接按「查詢」、三種登入者的標題。
+   - 修改既有的規格，依 D-184 與建構合成一張 `law+build:`。檔案已經是 `legislated`、執行器已經是閘門，沒有修法 ③。
+8. **漏網（P-8）**：不記。這幾件從草稿 113 起就在題目清單上；D-185 照程式寫「重置」寫 `''` 時，沒有權威文件談到這件事。
+9. **寫條文與做建構時多決定的事**：
+    1. **頁面不再注入 `ActorContextService`**：它只用來算 `role`。metadata 視角仍由 `AccessControlService` 決定（UI007-PAGE-01），身分改變時頁面由外層元件重新建立（D-182），都不受影響。
+    2. **執行器打開頁面後多等一次 `whenStable`**：`ngModel` 把值寫進輸入框是非同步的，不等就讀不到輸入框的字。對其他列沒有影響（30 列原本的檢查照舊通過）。
+    3. **原有的單元測試**：拿掉 `component.role` 與查詢條件裡的 `role`；「清單下方的 deferred 提示」那一個改成檢查畫面上沒有「deferred」，而且不開詳情的流程。Playwright：按鈕的字、標題，與 demo 流程裡的兩處標題。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「還沒有立題的事項」第 33 項（草稿 113 的 F-8、F-9、F-11，D-170 第 8 點）。負責人 2026-12-16：「繼續下一項」。
+- **現況**（草稿 127 第二節）：探測用的 Karma 測試（真的 Router，量完已刪）。
+  - 開 `/b?projectId=P1` 時，輸入框是空的，但篩選標籤是「專案：P1」。
+  - 這時不輸入直接按「查詢」，網址變成 `?projectId=&tab=FAILED`，專案的篩選消失。
+  - 「重置」留下 `?projectId=`。
+  - 條件沒變時按「查詢」，讀清單的次數不變。
+- **對照權威文件**（草稿第三節）：頁面規格 §5.1、`ui-page-inventory.md` 的標題是「抽選批次列表」；§5.5 要「未開放文案」；`api-spec.md` §9.5 院區由後端決定。沒有權威文件談到「重置」留空字串或輸入框不顯示網址的值。
+- **建構在本機先做過一次**（2026-12-16，分支在 `claude/draft-127` 的頭上）：
+  - 規格先寫、程式沒改時，執行器 36 個測試 9 個紅，理由都是預期的：三種登入者的標題、「重置」寫 `''`、兩個新的固定測試、三列輸入框是空的。
+  - 改程式之後：前端單元測試 1014 個全過，typecheck（含 e2e）、契約檢查通過，Playwright 22 通過、3 略過。後端沒有改。
+- **弄壞實驗**（同日，本機，`docs/harness/127-batch-list-tidy-mutations.tsv`）：4 個，每次跑這份規格的執行器，都抓到：
+  - 頁面不把專案交給篩選列（4 紅）；
+  - 寫回空字串（2 紅）；
+  - 空的時沿用之前的專案（1 紅）；
+  - 標題改回舊的（3 紅）。
+
+  每個做完都還原。
+- **與既有裁決的關係**：D-170（UI007-PAGE-02 只加標題，次標題不變）、D-185（UI007-PAGE-11 不變；它的「重置」固定測試改成 `null`）、D-183（「查詢」「重置」回到第一頁，不變）、D-182（身分改變重新建立頁面，不變）、D-169（UI007-ROW-01「查看詳情」永遠停用，只改字）、D-181（讀取中不顯示清單，不變）。
+- **守不到的**：
+  - 執行器的 Router 是假的。改了之後另用真的 Router 探測過一次（量完已刪）：開 `/b?projectId=P1&tab=FAILED` 時輸入框是 P1；直接按「查詢」，網址不變、仍帶 `projectId: P1`；按「重置」後網址是 `/b?tab=FAILED`，沒有留下 `projectId=`。這個探測沒有放進閘門。
+  - 說明文字沒有測試守。
+  - 沒有在真的瀏覽器接真的後端看過。
+
+### Mapping
+
+- 本修法（`law+build: D-186`，一張）：
+  - 律法：`specs-ui/batch-list-page/rules.yaml`、`specs-ui/README.md`、`ui-rules.generated.ts`、執行器 `sampling-batch-list-page.ui-rules.spec.ts`。
+  - 建構：`sampling-batch-list-page.component.ts`、`.html`、`.spec.ts`，`batch-filter-bar.component.ts`、`batch-table.component.ts`、`batch-row-actions.component.ts`、`sampling.service.ts`，`e2e/src/app.e2e.spec.ts`、`e2e/src/demo-support/demo-flow.ts`。
+  - 文件：頁面規格 §5.3 的補充，草稿 127 與弄壞實驗紀錄，題目清單。
+
 ## D-187 — 評分分布：已結案案件的初審分數與最終分數，換算成百分制分十組；不遮罩（D-055 第 6 點的例外）
 
 ### Status
@@ -7557,4 +7623,4 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/usecases.yaml`（`GetScoreDistribution`、`ScoreBucket`）、`specs/review-case/examples.yaml`、`specs/review-case/http.yaml`
 - `law/coverage.txt`、`services/quality-inspection-service/known-test-failures.txt`
 - `docs/02-ddd/permission-matrix.md`、`docs/03-contracts/api-spec.md` §15.3、`docs/05-ui/ui-page-spec-ui015儀表板頁.md` §9
-- 草稿 `docs/harness/128-score-distribution-draft.md`；`docs/harness/25-topic-backlog.md`（第 31 題、「還沒有立題的事項」第 23、66 項）
+- 草稿 `docs/harness/128-score-distribution-draft.md`；`docs/harness/25-topic-backlog.md`（第 31 題、「還沒有立題的事項」第 23、67 項）

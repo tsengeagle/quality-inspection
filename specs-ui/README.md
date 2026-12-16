@@ -24,7 +24,7 @@
 
 第三份是 `batch-list/`（D-169）：抽選批次列表（UI-007）每一列的三個按鈕。一列是一種登入脈絡看一種狀態的批次。
 
-第四份是 `batch-list-page/`（D-170）：抽選批次列表（UI-007）整頁裡依登入者決定看得到什麼的部分。一列是一種登入脈絡用一種網址參數開這一頁；執行器畫整頁，不先抽函式（D-170 第 2 點）。 D-181 加了 `load`、`metrics`、`message`、`reads` 四欄：讀取中、讀清單失敗、重跑失敗時的畫面（UI007-PAGE-09、10）。 D-185 加了 `url_filter`、`sent_filter`、`filter_chips` 三欄：網址的 `batchId` 不採用（UI007-PAGE-11）。
+第四份是 `batch-list-page/`（D-170）：抽選批次列表（UI-007）整頁裡依登入者決定看得到什麼的部分。一列是一種登入脈絡用一種網址參數開這一頁；執行器畫整頁，不先抽函式（D-170 第 2 點）。 D-181 加了 `load`、`metrics`、`message`、`reads` 四欄：讀取中、讀清單失敗、重跑失敗時的畫面（UI007-PAGE-09、10）。 D-185 加了 `url_filter`、`sent_filter`、`filter_chips` 三欄：網址的 `batchId` 不採用（UI007-PAGE-11）。 D-186 加了 `project_input` 一欄：專案輸入框顯示網址的 projectId（UI007-PAGE-12）。
 
 第五份是 `case-list-page/`（D-171）：案件列表（UI-009）整頁裡依登入者決定看得到什麼的部分。一列是一種登入脈絡、一種假的回應、一種網址參數；`response` 欄決定假的查詢回完整形狀、metadata 形狀或沒有案件。 D-181 加了 `empty_hint`、`message` 兩欄，`response` 多了查詢失敗與一直不回的值（UI009-PAGE-10、11）。
 
