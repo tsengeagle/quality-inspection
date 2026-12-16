@@ -845,7 +845,7 @@ export const UI_RULES = {
       },
       {
         "id": "UI007-PAGE-02",
-        "text": "次標題：持有 HOSPITAL_MANAGER 是「本院抽選批次追蹤」；否則持有 AUDITOR 是「授權範圍批次查詢」；metadata 視角是「抽選批次 metadata 監控」"
+        "text": "標題是「抽選批次列表」（D-186）。次標題：持有 HOSPITAL_MANAGER 是「本院抽選批次追蹤」；否則持有 AUDITOR 是「授權範圍批次查詢」；metadata 視角是「抽選批次 metadata 監控」"
       },
       {
         "id": "UI007-PAGE-03",
@@ -878,6 +878,10 @@ export const UI_RULES = {
       {
         "id": "UI007-PAGE-11",
         "text": "篩選列只有「專案代碼」一個輸入欄位，沒有「批次代碼」；按「查詢」「重置」寫進網址的只有 projectId。網址的 batchId 不採用：不交給查詢、不顯示篩選標籤（後端的批次清單沒有這個參數，api-spec §9.5）"
+      },
+      {
+        "id": "UI007-PAGE-12",
+        "text": "篩選列的專案輸入框顯示網址的 projectId（開頁與網址改變時）；按「查詢」送出的是輸入框裡的字。專案是空的時，按「查詢」「重置」把 projectId 從網址拿掉，不留空字串"
       }
     ],
     "rows": [
@@ -897,7 +901,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "AUDITOR",
@@ -915,7 +920,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -933,7 +939,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
@@ -951,7 +958,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "AUDITOR+SYSTEM_ADMIN",
@@ -969,7 +977,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER+AUDITOR",
@@ -987,7 +996,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1005,7 +1015,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1023,7 +1034,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1041,7 +1053,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -1059,7 +1072,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "AUDITOR",
@@ -1077,7 +1091,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -1095,7 +1110,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1113,7 +1129,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1131,7 +1148,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1149,7 +1167,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1167,7 +1186,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1185,7 +1205,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -1203,7 +1224,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "AUDITOR",
@@ -1221,7 +1243,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1239,7 +1262,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1257,7 +1281,8 @@ export const UI_RULES = {
         "reads": 2,
         "url_filter": null,
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1275,7 +1300,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": "batchId=B9",
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1293,7 +1319,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": "projectId=P1",
         "sent_filter": "projectId=P1",
-        "filter_chips": "專案：P1"
+        "filter_chips": "專案：P1",
+        "project_input": "P1"
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1311,7 +1338,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": "projectId=P1&batchId=B9",
         "sent_filter": "projectId=P1",
-        "filter_chips": "專案：P1"
+        "filter_chips": "專案：P1",
+        "project_input": "P1"
       },
       {
         "roles": "AUDITOR",
@@ -1329,7 +1357,8 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": "batchId=B9",
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -1347,7 +1376,27 @@ export const UI_RULES = {
         "reads": 1,
         "url_filter": "batchId=B9",
         "sent_filter": null,
-        "filter_chips": null
+        "filter_chips": null,
+        "project_input": null
+      },
+      {
+        "roles": "AUDITOR",
+        "url_tab": "COMPLETED",
+        "summary": "授權範圍批次查詢",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗",
+        "active_tab": "成功",
+        "query_status": "COMPLETED",
+        "scope_hint": true,
+        "counts": true,
+        "load": "ok",
+        "metrics": "本次查詢筆數",
+        "message": null,
+        "reads": 1,
+        "url_filter": "projectId=P2",
+        "sent_filter": "projectId=P2",
+        "filter_chips": "專案：P2",
+        "project_input": "P2"
       }
     ]
   },

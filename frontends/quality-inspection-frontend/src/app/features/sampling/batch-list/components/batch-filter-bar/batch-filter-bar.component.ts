@@ -99,7 +99,8 @@ export class BatchFilterBarComponent {
   /** D-185（UI007-PAGE-11）：只有專案代碼；後端的批次清單沒有 batchId 參數（api-spec §9.5） */
   @Output() filterChange = new EventEmitter<{ projectId: string }>();
 
-  projectId = '';
+  /** D-186（UI007-PAGE-12）：顯示網址的 projectId；使用者可以改，按「查詢」送出的是輸入框裡的字 */
+  @Input() projectId = '';
 
   onApplyFilters(): void {
     this.filterChange.emit({ projectId: this.projectId.trim() });

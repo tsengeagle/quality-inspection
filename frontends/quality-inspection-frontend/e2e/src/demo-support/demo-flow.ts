@@ -159,7 +159,7 @@ async function openSamplingBatchListPage(page: Page, mode: DemoFlowMode): Promis
   const responsePromise = page.waitForResponse(response => response.url().includes('/sampling-batches') && response.status() === 200);
   await page.goto(DEMO_ROUTES.samplingBatches);
   const response = await responsePromise;
-  await expect(page.getByRole('heading', { name: '抽選批次追蹤' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '抽選批次列表' })).toBeVisible();
   await waitForPageStable(page, mode);
   return response.json();
 }
@@ -184,7 +184,7 @@ async function verifySamplingBatchListPage(page: Page, payload: JsonObject, mode
   }
 
   if (verifyReload) {
-    await reloadAndAssert(page, url => url.includes('/sampling-batches'), '抽選批次追蹤');
+    await reloadAndAssert(page, url => url.includes('/sampling-batches'), '抽選批次列表');
   }
 }
 

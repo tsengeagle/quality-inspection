@@ -140,7 +140,6 @@ export class BatchTableComponent {
   /** 畫面上的時間固定以 Asia/Taipei 顯示（D-075 第 5 點）。 */
   readonly displayTime = formatTaipeiDateTime;
   @Input() batches: SamplingBatchSummaryItem[] = [];
-  @Input() role = 'HOSPITAL_MANAGER';
   @Output() viewCases = new EventEmitter<string>();
   @Output() retryBatch = new EventEmitter<string>();
 

@@ -221,12 +221,12 @@ test.describe('frontend smoke baseline', () => {
     await expect(page.locator('.batch-filter-bar')).toBeVisible();
   });
 
-  test('marks batch detail as deferred on /sampling/batches', async ({ page }) => {
+  test('marks batch detail as not yet available on /sampling/batches', async ({ page }) => {
     await mockSamplingApi(page);
     await page.goto('/sampling/batches');
 
-    await expect(page.getByRole('button', { name: '查看詳情（Deferred）' }).first()).toBeDisabled();
-    await expect(page.locator('.deferred-note')).toContainText('批次詳情仍屬 deferred；展示流程請以「查看案件」延續至案件列表。');
+    await expect(page.getByRole('button', { name: '查看詳情（未開放）' }).first()).toBeDisabled();
+    await expect(page.locator('.batch-list-page')).not.toContainText('deferred');
   });
 
   test('loads the sampling execute route without being shadowed by /sampling/batches', async ({ page }) => {
@@ -241,7 +241,7 @@ test.describe('frontend smoke baseline', () => {
     await page.goto('/sampling/batches');
 
     await expect(page.locator('.sampling-page-title')).toHaveCount(0);
-    await expect(page.locator('.batch-list-title')).toHaveText('抽選批次追蹤');
+    await expect(page.locator('.batch-list-title')).toHaveText('抽選批次列表');
   });
 
   test('loads the Wave 3 case detail control center route', async ({ page }) => {
