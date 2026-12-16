@@ -120,6 +120,7 @@
 | `94-audit-detail-inventory-draft.md` | 其餘稽核 action 的 `detail` 盤點（題目清單第 26 題；N-1～N-6 全部照建議裁決，條文是 D-145）：32 種 action，D-144 之後還有 22 種沒有規則 |
 | `95-mgd-knowledge-map.md` | MGD 論文的上下游知識地圖：Table 1 的十條命題與七條治理原則、古典上游（Alexander、Jackson、設計科學）、AI 時代的同儕、下游接受度（2026-12-09 零引用）、對本專案 harness 的啟示與未查證事項。研究筆記，非權威 |
 | `128-score-distribution-draft.md` | 評分分布（題目清單「還沒有立題的事項」第 23 項；條文是 D-187），兼第一次「從便利貼開始」的試走：白板（mermaid 圖與表）、便利貼怎麼對到規格、負責人對紅色便利貼的回答、試走紀錄（第七節，逐段補） |
+| `130-score-item-weight-not-negative-draft.md` | 題目清單第 32 題：評分題目的權重不可為負（D-187 第 11 點）。P-1～P-4，等負責人裁決 |
 | `93-unruled-behaviours-draft.md` | 程式有做、規格沒有規則的其餘五項（題目清單第 25 題；M-1～M-7 全部照建議裁決，條文是 D-144；其餘稽核 action 的 `detail` 另立第 26 題）：固定者與固定的提交、手工送複審的事件、`updatedAt`、幾種稽核 `detail`、`AuditEntry` 的欄位 |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
