@@ -2,13 +2,15 @@
 #
 # 抽選執行頁（UI-006）在哪一種狀態下看得到哪些區塊、可以按哪些按鈕。這一頁不看登入者；
 # 誰進得了這一頁在 specs-ui/route-access/（ROUTE-04）。
-# 讀不到 execute-context、預估失敗、身分改變時的處理、摘要卡與訊息的文字，不在這一份（D-175）。
+# 讀取中、讀不到 execute-context、預估失敗時的畫面在 UI006-PAGE-07～09（D-181）。
+# 身分改變時的處理、摘要卡的文字，不在這一份（D-175）。
 spec_version: 1
 kind: ui-rules
 page: UI-006
 component: sampling-execute-page
 sources:
   - { decision: D-175 }
+  - { decision: D-181 }
   - { doc: docs/05-ui/ui-page-spec-ui006抽選執行頁.md, section: "§4.4、§4.5、§5.3～§5.6、§7" }
 
 rules:
@@ -18,37 +20,54 @@ rules:
   - { id: UI006-PAGE-04, text: 最新的批次還在執行時沒有任何按鈕, source: [{ decision: D-175 }, { doc: docs/05-ui/ui-page-spec-ui006抽選執行頁.md, section: "§7.5" }] }
   - { id: UI006-PAGE-05, text: 最新的批次是完成的（進頁面時就是，或在這一頁剛執行成功）：顯示結果、「前往抽選批次列表」與「前往案件列表」（帶這個批次），同時可以再次預估、再執行, source: [{ decision: D-175 }, { decision: D-007 }, { doc: docs/05-ui/ui-page-spec-ui006抽選執行頁.md, section: "§5.6、§7.1、§7.6" }] }
   - { id: UI006-PAGE-06, text: 最新的批次是失敗的（進頁面時就是，或在這一頁剛執行失敗）：顯示失敗的結果與「前往抽選批次列表」，不自動重跑，可以重新預估、再執行, source: [{ decision: D-175 }, { doc: docs/05-ui/ui-page-spec-ui006抽選執行頁.md, section: "§5.6、§7.7" }] }
+  - { id: UI006-PAGE-07, text: execute-context 還沒有回來時，階段顯示「載入中」，沒有摘要、流程、按鈕與結果, source: [{ decision: D-181 }] }
+  - { id: UI006-PAGE-08, text: 讀不到 execute-context 時只顯示頁首、一句訊息與「前往抽選批次列表」；訊息依 HTTP 狀態碼分三種：403「無權限執行此專案的抽選」、404「專案不存在」、其他（含連線失敗）「抽選資料載入失敗」；階段依序顯示「無權限」「專案不存在」「載入失敗」, source: [{ decision: D-181 }, { decision: D-118 }, { doc: docs/05-ui/ui-page-spec-ui006抽選執行頁.md, section: "§4.4、§4.5" }] }
+  - { id: UI006-PAGE-09, text: 預估失敗時在預估區顯示「預估失敗，請稍後再試。」；先前的預估結果清掉，沒有「正式執行抽選」；可以再按預估，下一次預估成功時訊息消失, source: [{ decision: D-181 }] }
 
 examples:
-  columns: [context, steps, stage, blocked, preview_button, stats, execute_button, result, nav]
+  columns: [context, steps, stage, blocked, preview_button, stats, execute_button, result, nav, message]
   # context：假的 execute-context 回的狀態。READY 專案啟用中、沒有批次；NOT_PUBLISHED 版本未發布；NOT_ACTIVE 專案不是啟用中；
   #   NOT_ACTIVE_WITH_BATCH 專案不是啟用中、以前有完成的批次；COMPLETED 啟用中、最新的批次是完成的；
   #   FAILED 啟用中、最新的批次是失敗的；RUNNING 啟用中、最新的批次還在執行。
+  #   PENDING 一直不回；LOAD_403、LOAD_404、LOAD_500 回那個狀態碼的錯誤；LOAD_OFFLINE 連線失敗（狀態碼 0）。
   # steps：執行器進頁面之後依序做的事，用 + 連接；null 是只看進頁面時。
   #   preview 按預估（成功，符合 5 件）；preview0 按預估（成功，符合 0 件）；
   #   execute 按正式執行抽選、確認（成功，之後 execute-context 回最新的批次是完成的新批次）；
-  #   execute_fail 按正式執行抽選、確認（失敗）。某一步的按鈕不存在時這一列失敗。
+  #   execute_fail 按正式執行抽選、確認（失敗）；preview_fail 按預估（後端回 422）。某一步的按鈕不存在時這一列失敗。
   # 下面的欄位是做完所有步驟之後的畫面。
   # stage：畫面上的階段文字。blocked：擋下的原因（NOT_PUBLISHED、NOT_ACTIVE），null 是沒有擋。
   # preview_button：預估按鈕的文字，null 是沒有。stats：有沒有預估的卡片。execute_button：有沒有「正式執行抽選」。
   # result：執行結果區（success、failed），null 是沒有。
   # nav：導覽按鈕（batches、batches+cases），null 是沒有；執行器按下去檢查前往的網址，cases 要帶最新的批次。
+  # message：讀取失敗或預估失敗的訊息，null 是沒有。讀取中與讀取失敗的列另外檢查：沒有摘要與流程區。
   rows:
-    - [READY,                 null,                                 待預估,   null,          預估母體,     false, false, null,    null]
-    - [NOT_PUBLISHED,         null,                                 不可執行, NOT_PUBLISHED, null,         false, false, null,    null]
-    - [NOT_ACTIVE,            null,                                 不可執行, NOT_ACTIVE,    null,         false, false, null,    null]
-    - [NOT_ACTIVE_WITH_BATCH, null,                                 不可執行, NOT_ACTIVE,    null,         false, false, null,    null]
-    - [COMPLETED,             null,                                 抽選完成, null,          再次預估母體, false, false, success, batches+cases]
-    - [FAILED,                null,                                 執行失敗, null,          重新預估母體, false, false, failed,  batches]
-    - [RUNNING,               null,                                 執行中,   null,          null,         false, false, null,    null]
-    - [READY,                 preview,                              預估完成, null,          null,         true,  true,  null,    null]
-    - [READY,                 preview0,                             預估完成, null,          重新預估母體, true,  false, null,    null]
-    - [READY,                 preview0+preview,                     預估完成, null,          null,         true,  true,  null,    null]
-    - [READY,                 preview+execute,                      抽選完成, null,          再次預估母體, false, false, success, batches+cases]
-    - [READY,                 preview+execute_fail,                 執行失敗, null,          重新預估母體, true,  false, failed,  batches]
-    - [READY,                 preview+execute_fail+preview+execute, 抽選完成, null,          再次預估母體, false, false, success, batches+cases]
-    - [READY,                 preview+execute+preview,              預估完成, null,          null,         true,  true,  null,    null]
-    - [COMPLETED,             preview,                              預估完成, null,          null,         true,  true,  null,    null]
-    - [COMPLETED,             preview+execute,                      抽選完成, null,          再次預估母體, false, false, success, batches+cases]
-    - [FAILED,                preview,                              預估完成, null,          null,         true,  true,  null,    null]
-    - [FAILED,                preview+execute,                      抽選完成, null,          再次預估母體, false, false, success, batches+cases]
+    - [READY,                 null,                                 待預估,   null,          預估母體,     false, false, null,    null, null]
+    - [NOT_PUBLISHED,         null,                                 不可執行, NOT_PUBLISHED, null,         false, false, null,    null, null]
+    - [NOT_ACTIVE,            null,                                 不可執行, NOT_ACTIVE,    null,         false, false, null,    null, null]
+    - [NOT_ACTIVE_WITH_BATCH, null,                                 不可執行, NOT_ACTIVE,    null,         false, false, null,    null, null]
+    - [COMPLETED,             null,                                 抽選完成, null,          再次預估母體, false, false, success, batches+cases, null]
+    - [FAILED,                null,                                 執行失敗, null,          重新預估母體, false, false, failed,  batches, null]
+    - [RUNNING,               null,                                 執行中,   null,          null,         false, false, null,    null, null]
+    - [READY,                 preview,                              預估完成, null,          null,         true,  true,  null,    null, null]
+    - [READY,                 preview0,                             預估完成, null,          重新預估母體, true,  false, null,    null, null]
+    - [READY,                 preview0+preview,                     預估完成, null,          null,         true,  true,  null,    null, null]
+    - [READY,                 preview+execute,                      抽選完成, null,          再次預估母體, false, false, success, batches+cases, null]
+    - [READY,                 preview+execute_fail,                 執行失敗, null,          重新預估母體, true,  false, failed,  batches, null]
+    - [READY,                 preview+execute_fail+preview+execute, 抽選完成, null,          再次預估母體, false, false, success, batches+cases, null]
+    - [READY,                 preview+execute+preview,              預估完成, null,          null,         true,  true,  null,    null, null]
+    - [COMPLETED,             preview,                              預估完成, null,          null,         true,  true,  null,    null, null]
+    - [COMPLETED,             preview+execute,                      抽選完成, null,          再次預估母體, false, false, success, batches+cases, null]
+    - [FAILED,                preview,                              預估完成, null,          null,         true,  true,  null,    null, null]
+    - [FAILED,                preview+execute,                      抽選完成, null,          再次預估母體, false, false, success, batches+cases, null]
+    # 讀取中、讀取失敗、預估失敗（D-181）
+    - [PENDING,               null,                                 載入中,     null, null,         false, false, null,    null,          null]
+    - [LOAD_403,              null,                                 無權限,     null, null,         false, false, null,    batches,       無權限執行此專案的抽選]
+    - [LOAD_404,              null,                                 專案不存在, null, null,         false, false, null,    batches,       專案不存在]
+    - [LOAD_500,              null,                                 載入失敗,   null, null,         false, false, null,    batches,       抽選資料載入失敗]
+    - [LOAD_OFFLINE,          null,                                 載入失敗,   null, null,         false, false, null,    batches,       抽選資料載入失敗]
+    - [READY,                 preview_fail,                         待預估,     null, 預估母體,     false, false, null,    null,          "預估失敗，請稍後再試。"]
+    - [READY,                 preview0+preview_fail,                待預估,     null, 預估母體,     false, false, null,    null,          "預估失敗，請稍後再試。"]
+    - [READY,                 preview0+preview_fail+preview,        預估完成,   null, null,         true,  true,  null,    null,          null]
+    - [READY,                 preview_fail+preview0,                預估完成,   null, 重新預估母體, true,  false, null,    null,          null]
+    - [COMPLETED,             preview_fail,                         抽選完成,   null, 再次預估母體, false, false, success, batches+cases, "預估失敗，請稍後再試。"]
+    - [FAILED,                preview_fail,                         執行失敗,   null, 重新預估母體, false, false, failed,  batches,       "預估失敗，請稍後再試。"]

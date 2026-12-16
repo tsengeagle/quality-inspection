@@ -82,7 +82,9 @@
 </div>
 
 <!-- C06 Table -->
+<p *ngIf="listMessage" class="case-list-message" data-testid="case-list-message" role="status">{{ listMessage }}</p>
 <app-case-work-queue-table
+  *ngIf="listLoaded"
   [cases]="cases"
   [metadataOnly]="isMetadataView"
   [actorUserId]="actorUserId"

@@ -5,7 +5,7 @@
   [caseId]="caseId"
   caseTitle="Revision 歷程"
   [status]="vm?.status ?? ''"
-  [stageLabel]="vm?.status ?? ''"
+  [stageLabel]="headerStageLabel"
   [showProjectionNotice]="mode === 'METADATA_HISTORY'">
 </app-case-summary-header>
 
@@ -15,6 +15,12 @@
   [message]="bannerMessage">
 </app-status-or-blocked-banner>
 
+<section class="load-error-panel" *ngIf="loadError" data-testid="revision-history-load-error" role="alert">
+  <p class="load-error-panel__message">{{ loadErrorMessage }}</p>
+  <button type="button" class="back-btn" data-testid="revision-history-back" (click)="navigateBackToDetail()">返回案件詳情</button>
+</section>
+
+<ng-container *ngIf="!loadError">
 <!-- C03 ModeIndicatorStrip -->
 <app-mode-indicator-strip [modeLabel]="modeLabel"></app-mode-indicator-strip>
 
@@ -37,4 +43,4 @@
   [mode]="mode"
   [showMetadataOnlyNotice]="showMetadataOnlyNotice">
 </app-revision-compare-summary>
-
+</ng-container>

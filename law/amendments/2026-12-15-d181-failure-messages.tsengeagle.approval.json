@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-d181-failure-messages",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:6100a9e68326d94b53c3c69964c2650c59162db1ba346557d8721a6444081595",
+  "reviewed_commit": "6b6d778a09cd5954a54611cd9fe91f0f1933250b",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEC/mmnZ6QWo9JNbDhTrRvsSuRR0Z2zqygST5qX6aqkoUM+fja5d7T80\n5PKxo6Wj1YS1VPVbK4q19jwLTNNKqXYKAQAAA04=\n-----END SSH SIGNATURE-----\n"
+}

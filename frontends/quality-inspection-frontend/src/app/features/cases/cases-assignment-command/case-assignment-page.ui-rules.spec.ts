@@ -185,6 +185,8 @@ describe('案件分派頁的規則（specs-ui/case-assignment-page）', () => {
 
       // UI011-PAGE-06
       expect(has('.candidate-list__empty')).withContext('「沒有候選人」的提示').toBe(row.empty_hint);
+      // UI011-PAGE-10
+      expect(has('.candidate-list__error')).withContext('「候選人載入失敗」').toBe(row.candidates_error);
 
       // UI011-PAGE-07、08：分派脈絡沒有讀到時沒有模式列、摘要與指派區
       if (row.load !== 'ok') {

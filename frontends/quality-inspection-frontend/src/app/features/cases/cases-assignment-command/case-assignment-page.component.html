@@ -69,6 +69,7 @@
 			<small class="candidate-option__meta" *ngIf="candidate.blockedReason">{{ formatCandidateBlockedReason(candidate.blockedReason) }}</small>
 		</label>
 		<p class="candidate-list__empty" *ngIf="reviewerCandidatesLoaded && !reviewerCandidates.length && !reviewerLoading">目前沒有可顯示的初審候選人。</p>
+		<p class="candidate-list__error" *ngIf="reviewerCandidatesFailed && !reviewerLoading" data-testid="reviewer-candidates-error" role="alert">候選人載入失敗</p>
 	</div>
 	<label class="due-date-input-group">
 		<span>初審截止日</span>
@@ -129,6 +130,7 @@
 			<small class="candidate-option__meta" *ngIf="candidate.blockedReason">{{ formatCandidateBlockedReason(candidate.blockedReason) }}</small>
 		</label>
 		<p class="candidate-list__empty" *ngIf="rereviewerCandidatesLoaded && !rereviewerCandidates.length && !rereviewerLoading">目前沒有可顯示的複審候選人。</p>
+		<p class="candidate-list__error" *ngIf="rereviewerCandidatesFailed && !rereviewerLoading" data-testid="rereviewer-candidates-error" role="alert">候選人載入失敗</p>
 	</div>
 	<label class="due-date-input-group">
 		<span>複審截止日</span>

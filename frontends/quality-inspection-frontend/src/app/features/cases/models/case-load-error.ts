@@ -1,21 +1,13 @@
+import { LoadError, classifyLoadError } from '@shared/http/load-error';
+
 /**
  * 案件載入失敗的種類。頁面要分得出「沒有權限」「案件不存在」「其他失敗」，
  * 不可以把載入失敗顯示成案件的某一種狀態（UI-010 §9.2、§9.3；UI-012 §4.3、§9.5；UI-013 §9.5）。
  */
-export type CaseLoadError = 'FORBIDDEN' | 'NOT_FOUND' | 'FAILED';
+export type CaseLoadError = LoadError;
 
-/** 只看 HTTP 狀態碼：403 是沒有權限，404 是不存在，其餘（含非 HTTP 的錯誤）一律是載入失敗。 */
-export function classifyCaseLoadError(error: unknown): CaseLoadError {
-  const status = (error as { status?: unknown } | null | undefined)?.status;
-
-  if (status === 403) {
-    return 'FORBIDDEN';
-  }
-  if (status === 404) {
-    return 'NOT_FOUND';
-  }
-  return 'FAILED';
-}
+/** 分類的規則在 shared/http/load-error.ts（D-181 第 1 點：抽選的頁面也用同一套）。 */
+export const classifyCaseLoadError = classifyLoadError;
 
 /** 頁首「階段」欄位在載入失敗時顯示的文字。 */
 export function caseLoadErrorLabel(error: CaseLoadError): string {

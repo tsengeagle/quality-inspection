@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 
 import { RawShellContextState } from '@core/actor-context/actor-context.model';
 import { ActorContextService } from '@core/actor-context/actor-context.service';
@@ -48,6 +49,23 @@ function listResult(response: string): CaseListResult {
   return { items: [item], page: 0, size: 20, totalElements: 1, totalPages: 1, projectionType: item.projectionType };
 }
 
+/** ERR_400 時後端回的訊息；範例的 message 欄要和它一樣（UI009-PAGE-10）。 */
+const BACKEND_400_MESSAGE = 'status 不是合法的值';
+
+function responseOf(response: string): Observable<CaseListResult> {
+  switch (response) {
+    case 'ERR_403': return throwError(() => new HttpErrorResponse({ status: 403, error: { error: { code: 'ACCESS_DENIED', message: '後端的 403 訊息' } } }));
+    case 'ERR_400': return throwError(() => new HttpErrorResponse({ status: 400, error: { error: { code: 'VALIDATION_ERROR', message: BACKEND_400_MESSAGE } } }));
+    case 'ERR_500': return throwError(() => new HttpErrorResponse({ status: 500, error: { error: { code: 'INTERNAL_ERROR', message: '後端的 500 訊息' } } }));
+    case 'ERR_OFFLINE': return throwError(() => new HttpErrorResponse({ status: 0 }));
+    case 'PENDING': return NEVER;
+    case 'FULL':
+    case 'METADATA_ONLY':
+    case 'EMPTY': return of(listResult(response));
+    default: throw new Error(`規格裡有不認得的 response：${response}`);
+  }
+}
+
 /** 把頁面交給查詢的條件寫成範例的說法：awaiting、status:<狀態>、all。 */
 function describeQuery(criteria: CasesQueryCriteria): string {
   const parts: string[] = [];
@@ -68,7 +86,7 @@ async function open(roles: string, response: string, queryParams: Params) {
   actor.initialize();
   const router = jasmine.createSpyObj<Router>('Router', ['navigate']);
   const cases = jasmine.createSpyObj<CasesService>('CasesService', ['getCases']);
-  cases.getCases.and.returnValue(of(listResult(response)));
+  cases.getCases.and.callFake(() => responseOf(response));
   const projects = jasmine.createSpyObj<ReviewProjectsService>('ReviewProjectsService', ['listOptions']);
   projects.listOptions.and.returnValue(of([]));
 
@@ -123,11 +141,15 @@ describe('UI-009 整頁（specs-ui/case-list-page）', () => {
 
       const headers = page.texts('th');
       if (row.content_columns === null) {
-        expect(headers).withContext('沒有案件時沒有表格').toEqual([]);
+        expect(headers).withContext('沒有表格').toEqual([]);
       } else {
         expect(headers.includes('來源案件') && headers.includes('病歷類型')).withContext('來源案件、病歷類型兩欄').toBe(row.content_columns);
         expect(headers.includes('來源案件') || headers.includes('病歷類型')).withContext('兩欄要一起有或一起沒有').toBe(row.content_columns);
       }
+
+      // UI009-PAGE-10、11
+      expect(page.has('.empty-state')).withContext('「目前沒有案件」').toBe(row.empty_hint);
+      expect(page.texts('[data-testid="case-list-message"]')).withContext('清單位置的訊息').toEqual(row.message === null ? [] : [row.message as string]);
     });
   });
 });

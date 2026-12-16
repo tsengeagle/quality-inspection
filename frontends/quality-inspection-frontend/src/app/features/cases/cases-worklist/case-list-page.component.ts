@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { Subject, Subscription, takeUntil } from 'rxjs';
@@ -66,6 +67,13 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
    * 也交給專案的選單，讓它重新載入選項（D-117）。
    */
   contextKey: string | null = null;
+
+  /**
+   * 清單位置顯示什麼（D-181 第 3 點，UI009-PAGE-10、11）：查到了才顯示表格或「目前沒有案件」；
+   * 查詢中與查詢失敗顯示 listMessage，不可以顯示成「沒有案件」。
+   */
+  listLoaded = false;
+  listMessage: string | null = '查詢中';
 
   private readonly destroy$ = new Subject<void>();
   /** 進行中的列表查詢；換身分或換條件時取消，上一個的回應不會蓋掉新的。 */
@@ -265,11 +273,34 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
       size: this.uiState.size
     };
     this.loading?.unsubscribe();
-    this.loading = this.casesService.getCases(criteria).subscribe((result: CaseListResult) => {
-      this.cases = result.items;
-      this.projectionType = result.projectionType;
-      this._resolveMode();
+    this.listLoaded = false;
+    this.listMessage = '查詢中';
+    // 視角的標示不等查詢回來（查詢失敗時也要有）；回應是 metadata 形狀時回來之後再更新
+    this.projectionType = undefined;
+    this._resolveMode();
+    this.loading = this.casesService.getCases(criteria).subscribe({
+      next: (result: CaseListResult) => {
+        this.cases = result.items;
+        this.projectionType = result.projectionType;
+        this.listLoaded = true;
+        this.listMessage = null;
+        this._resolveMode();
+      },
+      error: (error: unknown) => {
+        this.cases = [];
+        this.listMessage = this._queryErrorMessage(error);
+      }
     });
+  }
+
+  /** 403 是沒有權限；400 用後端的訊息（例如網址帶了不認得的 status，RC-LST-02）；其他一律是查詢失敗。 */
+  private _queryErrorMessage(error: unknown): string {
+    const status = error instanceof HttpErrorResponse ? error.status : null;
+    if (status === 403) {
+      return '無權限查看案件列表';
+    }
+    const backendMessage = status === 400 ? (error as HttpErrorResponse).error?.error?.message : null;
+    return typeof backendMessage === 'string' && backendMessage.trim() ? backendMessage : '查詢失敗，請稍後再試';
   }
 
   /** tab 切換 → query params 持久化 */
