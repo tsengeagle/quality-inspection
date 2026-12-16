@@ -3326,6 +3326,216 @@ export const UI_RULES = {
       }
     ]
   },
+  "identity-change": {
+    "page": "SHARED",
+    "component": "identity-change",
+    "rules": [
+      {
+        "id": "IDENTITY-01",
+        "text": "使用者、院區、目前角色、持有的角色，任何一樣不同就是身分改變。持有的角色只是順序不同、只有顯示名稱不同、登入脈絡重送一次一樣的內容，都不算"
+      },
+      {
+        "id": "IDENTITY-02",
+        "text": "UI-006、UI-007、UI-010、UI-011、UI-012、UI-013、UI-014：頁面開著時身分改變，頁面整個重新建立、從頭讀一次資料。上一個身分讀到的內容與還沒有存的輸入不留在畫面上，不詢問"
+      },
+      {
+        "id": "IDENTITY-03",
+        "text": "UI-009、UI-015：頁面開著時身分改變，頁面留著、照新的身分重新查詢一次"
+      },
+      {
+        "id": "IDENTITY-04",
+        "text": "身分沒有改變時不重新建立、不重新讀取"
+      }
+    ],
+    "rows": [
+      {
+        "page": "UI-010",
+        "change": "user",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-010",
+        "change": "hospital",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-010",
+        "change": "current_role",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-010",
+        "change": "roles",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-010",
+        "change": "roles_order",
+        "new_page": false,
+        "reads": 1
+      },
+      {
+        "page": "UI-010",
+        "change": "user_name",
+        "new_page": false,
+        "reads": 1
+      },
+      {
+        "page": "UI-010",
+        "change": "same",
+        "new_page": false,
+        "reads": 1
+      },
+      {
+        "page": "UI-006",
+        "change": "current_role",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-006",
+        "change": "hospital",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-006",
+        "change": "user_name",
+        "new_page": false,
+        "reads": 1
+      },
+      {
+        "page": "UI-007",
+        "change": "current_role",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-007",
+        "change": "hospital",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-007",
+        "change": "user_name",
+        "new_page": false,
+        "reads": 1
+      },
+      {
+        "page": "UI-011",
+        "change": "current_role",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-011",
+        "change": "hospital",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-011",
+        "change": "user_name",
+        "new_page": false,
+        "reads": 1
+      },
+      {
+        "page": "UI-012",
+        "change": "current_role",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-012",
+        "change": "hospital",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-012",
+        "change": "user_name",
+        "new_page": false,
+        "reads": 1
+      },
+      {
+        "page": "UI-013",
+        "change": "current_role",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-013",
+        "change": "hospital",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-013",
+        "change": "user_name",
+        "new_page": false,
+        "reads": 1
+      },
+      {
+        "page": "UI-014",
+        "change": "current_role",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-014",
+        "change": "hospital",
+        "new_page": true,
+        "reads": 2
+      },
+      {
+        "page": "UI-014",
+        "change": "user_name",
+        "new_page": false,
+        "reads": 1
+      },
+      {
+        "page": "UI-009",
+        "change": "current_role",
+        "new_page": false,
+        "reads": 2
+      },
+      {
+        "page": "UI-009",
+        "change": "hospital",
+        "new_page": false,
+        "reads": 2
+      },
+      {
+        "page": "UI-009",
+        "change": "user_name",
+        "new_page": false,
+        "reads": 1
+      },
+      {
+        "page": "UI-015",
+        "change": "current_role",
+        "new_page": false,
+        "reads": 2
+      },
+      {
+        "page": "UI-015",
+        "change": "hospital",
+        "new_page": false,
+        "reads": 2
+      },
+      {
+        "page": "UI-015",
+        "change": "user_name",
+        "new_page": false,
+        "reads": 1
+      }
+    ]
+  },
   "initial-review-page": {
     "page": "UI-012",
     "component": "initial-review-page",

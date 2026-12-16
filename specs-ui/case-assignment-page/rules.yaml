@@ -3,7 +3,8 @@
 # 案件分派頁（UI-011）讀到資料之後畫面上有哪些輸入、哪些按鈕、提交按鈕能不能按。
 # 誰進得了這一頁在 specs-ui/route-access/（ROUTE-04）；在什麼狀態給哪一種模式與動作、哪些候選人可選由後端決定
 # （specs/review-case/ 的 GetCaseAssignmentContext、ListCaseAssignmentCandidates）。
-# 按下提交送出哪一個命令與內容、成功與失敗的訊息、身分改變時的處理、提示的文字，不在這一份（D-179）。
+# 按下提交送出哪一個命令與內容、成功與失敗的訊息、提示的文字，不在這一份（D-179）。
+# 頁面開著時身分改變在 specs-ui/identity-change/（D-182）。
 spec_version: 1
 kind: ui-rules
 page: UI-011

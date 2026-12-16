@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-d182-identity-change",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:d608b882c0d55321ffd281624f8678060f91ac73c1245346fabf7845ba88691a",
+  "reviewed_commit": "e3d65db3617a38700e4af696e1c3e02458cab318",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEDEjvkjYYdBXHbH7sH/fZHZ2Ntt76mAzyTv+pNZIKOMdrcISmiScj0X\n629/OFOOVjctdky5gT//Kh8GHfmwOOcMAQAAA1I=\n-----END SSH SIGNATURE-----\n"
+}
