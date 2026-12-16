@@ -1,0 +1,327 @@
+{
+  "batches": {
+    "examples__application-rest": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.application.audit.*",
+        "com.tzuchi.his.quality.inspection.application.common.*",
+        "com.tzuchi.his.quality.inspection.application.project.*",
+        "com.tzuchi.his.quality.inspection.application.sampling.*",
+        "com.tzuchi.his.quality.inspection.application.scoresheet.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T10:57:29Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 12.2,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T10:45:18Z",
+        "threads": "24"
+      },
+      "round": "examples",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "examples__application-reviewcase": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.application.reviewcase.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T10:45:17Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 20.5,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T10:24:49Z",
+        "threads": "24"
+      },
+      "round": "examples",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "examples__domain": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.domain.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T10:24:49Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 47.6,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T09:37:12Z",
+        "threads": "24"
+      },
+      "round": "examples",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "examples__infrastructure": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.infrastructure.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T11:34:19Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 36.8,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T10:57:29Z",
+        "threads": "24"
+      },
+      "round": "examples",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "examples__interfaces": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.interfaces.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T11:40:59Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 6.7,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T11:34:19Z",
+        "threads": "24"
+      },
+      "round": "examples",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "examples__reporting": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.reporting.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T11:43:22Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 2.4,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T11:41:00Z",
+        "threads": "24"
+      },
+      "round": "examples",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "others__application-rest": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.application.audit.*",
+        "com.tzuchi.his.quality.inspection.application.common.*",
+        "com.tzuchi.his.quality.inspection.application.project.*",
+        "com.tzuchi.his.quality.inspection.application.sampling.*",
+        "com.tzuchi.his.quality.inspection.application.scoresheet.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T12:56:30Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 25.3,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T12:31:11Z",
+        "threads": "24"
+      },
+      "round": "others",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "others__application-reviewcase": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.application.reviewcase.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T12:31:11Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 21.2,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T12:09:58Z",
+        "threads": "24"
+      },
+      "round": "others",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "others__domain": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.domain.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T12:09:58Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 26.6,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T11:43:23Z",
+        "threads": "24"
+      },
+      "round": "others",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "others__infrastructure": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.infrastructure.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T13:31:41Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 35.2,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T12:56:30Z",
+        "threads": "24"
+      },
+      "round": "others",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "others__interfaces": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.interfaces.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T13:59:59Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 28.3,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T13:31:42Z",
+        "threads": "24"
+      },
+      "round": "others",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    },
+    "others__reporting": {
+      "classes": [
+        "com.tzuchi.his.quality.inspection.reporting.*"
+      ],
+      "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+      "init_script_sha256": "25ea218db087c7227d99a935f83d7a08eb9079d68e5391b83e816d1b78b80b98",
+      "measured": {
+        "cpu_count": 24,
+        "finished_at": "2026-12-15T14:06:11Z",
+        "gradle_reused": false,
+        "java": "openjdk version \"17.0.16\" 2025-07-15 LTS",
+        "minutes": 6.2,
+        "os": "Windows 11",
+        "pitest": "1.15.8",
+        "started_at": "2026-12-15T14:00:00Z",
+        "threads": "24"
+      },
+      "round": "others",
+      "timeout_const_ms": "60000",
+      "timeout_factor": "1.25",
+      "uncommitted_changes": false
+    }
+  },
+  "batches_without_meta": [],
+  "categories": {
+    "兩邊都殺得掉": 2000,
+    "只有其他測試殺得掉": 491,
+    "只有範例殺得掉": 263,
+    "都殺不掉": 184
+  },
+  "categories_if_unreliable_not_killed": {
+    "兩邊都殺得掉": 2000,
+    "只有其他測試殺得掉": 491,
+    "只有範例殺得掉": 263,
+    "都殺不掉": 184
+  },
+  "commit": "bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4",
+  "cpu_count": [
+    "24"
+  ],
+  "finished_at": "2026-12-15T14:06:11Z",
+  "java": [
+    "openjdk version \"17.0.16\" 2025-07-15 LTS"
+  ],
+  "law_round": "examples",
+  "mutations": 2938,
+  "os": [
+    "Windows 11"
+  ],
+  "pitest": [
+    "1.15.8"
+  ],
+  "rounds": {
+    "examples": 6,
+    "others": 6
+  },
+  "started_at": "2026-12-15T09:37:12Z",
+  "statuses": {
+    "examples": {
+      "KILLED": 2263,
+      "NO_COVERAGE": 335,
+      "SURVIVED": 340
+    },
+    "others": {
+      "KILLED": 2491,
+      "NO_COVERAGE": 175,
+      "SURVIVED": 272
+    }
+  },
+  "uncommitted_changes": false,
+  "unreliable_kills": {
+    "examples": 0,
+    "others": 0
+  }
+}
