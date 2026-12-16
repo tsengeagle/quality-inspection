@@ -7476,3 +7476,39 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - `harness-core/law_check.py`、`law_approve.py`、`law_sign.py`、`tests/test_law_check.py`、`README.md`、`APPROVING.md`、`VERSION`
 - `AGENTS.md` §5.0.1
+
+## D-185 — UI-007 拿掉「批次代碼」的篩選：後端的批次清單沒有這個參數
+
+### Status
+
+`accepted`（2026-12-16，負責人對 `docs/harness/126-batch-id-filter-draft.md` P-1～P-5 的裁決：「草稿126照建議裁決」）
+
+### Decision
+
+點號對應草稿的題號（第 n 點是 P-n）。寫條文與做建構時多決定的事列在第 6 點，請負責人在簽章時確認。
+
+1. **前端拿掉（P-1 選 A）**：UI-007 的篩選列拿掉「批次代碼」欄位。頁面不讀網址的 `batchId`，不交給查詢，不顯示「批次：」篩選標籤。`SamplingService.getBatches` 的查詢條件拿掉 `batchId`。後端不改：`api-spec.md` §9.5 的 `GET /sampling-batches` 本來就沒有這個參數，後端照它做是對的。要以批次代碼精準查詢時，先改 `api-spec.md`，當成後端的新功能另行裁決。
+2. **律法（P-2）**：`specs-ui/batch-list-page/` 加規則 UI007-PAGE-11。範例表加三欄：`url_filter`（網址上 tab 以外的篩選參數）、`sent_filter`（交給查詢的 projectId、batchId）、`filter_chips`（狀態以外的篩選標籤）；原有 21 列這三欄都是 null，另加 5 列。篩選列只有「專案代碼」、按「查詢」「重置」寫進網址的只有 projectId，這兩件由執行器裡固定的測試檢查（同 UI007-PAGE-08 的做法）。這是修改既有的規格，依 D-184 與建構合成一張 `law+build:`。檔案已經是 `legislated`、執行器已經是閘門，`coverage.txt`、`manifest.txt` 都不用改，所以沒有修法 ③。
+3. **頁面規格 §5.3（P-3）**：batchId 那一列保留，備註改成「不提供：後端沒有這個參數（api-spec §9.5），見 D-185」。§5.3 其他還沒做的欄位不動。
+4. **另外兩件事列進題目清單（P-4）**：「專案代碼」要輸入完整的 projectId（草稿 F-4），以及 §5.3 其他建議的篩選欄位（草稿 F-5）。這次不做。
+5. **漏網（P-5）**：不記。前端律法當時明文不管「篩選有沒有作用」（D-170 第 8 點），後端律法沒有這個參數、後端也沒有。
+6. **寫條文與做建構時多決定的事**：
+    1. **篩選列的說明文字**從「支援最小必要的專案與批次精準查詢；資料範圍仍以角色授權為準。」改成「依專案代碼查詢；資料範圍仍以角色授權為準。」。這句不在規格裡，執行器不檢查。
+    2. **規格開頭的說明**：「篩選有沒有作用……不在這一份」改成只把「專案代碼要輸入完整的 projectId」與重跑的兩件事排除；批次代碼由 UI007-PAGE-11 管。
+    3. **原有的一個單元測試**（`sampling-batch-list-page.component.spec.ts`，比對 `getBatches` 的參數）拿掉 `batchId: undefined`。
+
+### Relationship / Evidence
+
+- **起因**：題目清單「還沒有立題的事項」第 29 項（草稿 113 的 F-5，D-170 第 8 點）。負責人 2026-12-16：「繼續下一項」。
+- **現況**（草稿 126 第二節）：在 `SamplingControllerApiTest` 暫時加一個測試，送 `GET /sampling-batches?batchId=NO-SUCH-BATCH`，回 `200`、`totalElements: 1`，是那個本院唯一的批次。量完已刪。前端照樣送 `batchId`，並顯示「批次：…」，下面是沒有篩選的清單。沒有別的頁面以網址帶 `batchId` 進 UI-007。
+- **對照權威文件**（草稿第三節）：`api-spec.md` §9.5 沒有 `batchId`；頁面規格 §5.3 是「建議篩選欄位」，權威較低。前端多做了一個後端接不到的欄位，不是後端漏做。
+- **建構在本機先做過一次**（2026-12-16，分支在 `claude/draft-126` 的頭上）：
+  - 規格先寫、程式沒改時執行器 30 個測試 6 個紅：第 22、24、25、26 列（網址帶 `batchId` 的四列）與兩個固定的測試。理由是預期的：`batchId=B9` 被交給查詢、顯示「批次：B9」、篩選列有「批次代碼」、「重置」寫進網址的有 `batchId: ''`。第 23 列（只有 projectId）原本就過。
+  - 改程式之後：前端單元測試 1008 個全過，typecheck、契約檢查通過，Playwright 22 通過、3 略過。後端沒有改。
+- **弄壞實驗**（同日，本機，`docs/harness/126-batch-id-filter-mutations.tsv`）：4 個，每次跑這份規格的執行器，都抓到：篩選列加回欄位（1 紅）、頁面讀網址的 `batchId` 交給查詢（4 紅）、加回「批次：」標籤（4 紅）、「重置」多帶 `batchId`（1 紅）。每個做完都還原。
+- **與既有裁決的關係**：D-170（UI007-PAGE-05 的狀態標籤不變；第 8 點的「篩選有沒有作用」，批次代碼這一件由本條收掉）、D-183（「查詢」「重置」回到第一頁，LISTPAGE-05，不變）、D-086 第 11 點（時間區間不在後端，不變）、D-184（PR 的安排）。
+- **守不到的**：執行器的服務與 Router 是假的；沒有在真的瀏覽器接真的後端看過。「專案代碼」的篩選效果不在規格裡（第 4 點）。
+
+### Mapping
+
+- 本修法（`law+build: D-185`，一張）：`specs-ui/batch-list-page/rules.yaml`、`ui-rules.generated.ts`、執行器 `sampling-batch-list-page.ui-rules.spec.ts`；建構：`batch-filter-bar.component.ts`、`sampling-batch-list-page.component.ts`、`sampling-batch-list-page.component.spec.ts`、`sampling.service.ts`；文件：頁面規格 §5.3、`specs-ui/README.md`、草稿 126 與弄壞實驗紀錄、題目清單

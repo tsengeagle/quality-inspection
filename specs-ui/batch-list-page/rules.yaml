@@ -3,7 +3,8 @@
 # 抽選批次列表（UI-007）整頁裡依登入者決定看得到什麼的部分。每一列的三個按鈕在 specs-ui/batch-list/。
 # 讀取中、讀清單失敗、重跑失敗時的畫面在 UI007-PAGE-09、10（D-181）。
 # 換頁在 specs-ui/list-paging/（D-183）。
-# 篩選有沒有作用、重跑的確認視窗與成功時的後端呼叫，不在這一份（D-170 第 8 點）。
+# 篩選列只有「專案代碼」，網址的 batchId 不採用（UI007-PAGE-11，D-185）。專案代碼要輸入完整的 projectId 這件事、
+# 重跑的確認視窗與成功時的後端呼叫，不在這一份（D-170 第 8 點、D-185 第 4 點）。
 spec_version: 1
 kind: ui-rules
 page: UI-007
@@ -12,7 +13,9 @@ sources:
   - { decision: D-170 }
   - { decision: D-181 }
   - { decision: D-183 }
-  - { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.1、§5.2、§5.4、§8、§11.3" }
+  - { decision: D-185 }
+  - { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.1、§5.2、§5.3、§5.4、§8、§11.3" }
+  - { doc: docs/03-contracts/api-spec.md, section: "§9.5" }
   - { doc: docs/02-ddd/permission-matrix.md, section: "§4、§5.1" }
 
 rules:
@@ -26,9 +29,10 @@ rules:
   - { id: UI007-PAGE-08, text: 按「查看案件」導到 /cases，查詢參數 batchId 是那一列的批次, source: [{ decision: D-170 }, { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§11.3、§13" }] }
   - { id: UI007-PAGE-09, text: 上方的數字（本次查詢筆數，後端回的總筆數；只有這一個，D-183 第 7 點）與清單只在讀到清單之後顯示。讀取中都不顯示；讀清單失敗時也不顯示，改顯示一句訊息：403「無權限查看抽選批次」、其他（含連線失敗）「抽選批次載入失敗」。失敗與讀取中都不可以顯示成「沒有批次」。頁籤與篩選照常, source: [{ decision: D-181 }, { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§9.4" }] }
   - { id: UI007-PAGE-10, text: 重跑失敗時在清單上方顯示「重跑失敗，請重新整理後再試。」，並且重新讀一次清單, source: [{ decision: D-181 }] }
+  - { id: UI007-PAGE-11, text: 篩選列只有「專案代碼」一個輸入欄位，沒有「批次代碼」；按「查詢」「重置」寫進網址的只有 projectId。網址的 batchId 不採用：不交給查詢、不顯示篩選標籤（後端的批次清單沒有這個參數，api-spec §9.5）, source: [{ decision: D-185 }, { doc: docs/03-contracts/api-spec.md, section: "§9.5" }, { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.3" }] }
 
 examples:
-  columns: [roles, url_tab, summary, notice, tabs, active_tab, query_status, scope_hint, counts, load, metrics, message, reads]
+  columns: [roles, url_tab, summary, notice, tabs, active_tab, query_status, scope_hint, counts, load, metrics, message, reads, url_filter, sent_filter, filter_chips]
   # roles：登入者持有的角色，多個用 + 連接。url_tab：網址的 tab 參數，null 是沒有帶。
   # summary：次標題。notice：有沒有 metadata 的提示。tabs：看得到的頁籤，用 / 連接。active_tab：選中的頁籤。
   # query_status：頁面交給查詢的狀態，null 是不篩選；RETRYABLE 是前端的說法，送給後端時是 FAILED。
@@ -38,27 +42,37 @@ examples:
   #   retry_fail 是回批次之後，使用者按一筆失敗批次的「重跑」並確認，後端回 422。
   # metrics：上方的摘要卡，用 / 連接；null 是沒有。D-183 之後只有「本次查詢筆數」。
   # message：讀清單失敗或重跑失敗的訊息，null 是沒有。reads：頁面讀了幾次清單。
+  # url_filter：網址上 tab 以外的篩選參數，用 & 連接；null 是沒有帶。
+  # sent_filter：頁面交給查詢的 projectId、batchId，寫法同 url_filter；null 是兩個都沒有。
+  # filter_chips：狀態以外的篩選標籤，用 / 連接；null 是沒有。
+  # UI007-PAGE-11 的篩選列（沒有「批次代碼」、按「查詢」「重置」寫進網址的參數）由執行器裡固定的測試檢查。
   # UI007-PAGE-08（導頁）不在表格裡，由執行器裡一個固定的測試檢查。
   rows:
-    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1]
-    - [AUDITOR, null, 授權範圍批次查詢, false, 全部批次/成功/失敗, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1]
-    - [SYSTEM_ADMIN, null, 抽選批次 metadata 監控, true, 全部批次/失敗, 全部批次, null, false, true, ok, 本次查詢筆數, null, 1]
-    - [HOSPITAL_MANAGER+SYSTEM_ADMIN, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1]
-    - [AUDITOR+SYSTEM_ADMIN, null, 授權範圍批次查詢, false, 全部批次/成功/失敗, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1]
-    - [HOSPITAL_MANAGER+AUDITOR, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1]
-    - [HOSPITAL_MANAGER, COMPLETED, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 成功, COMPLETED, true, true, ok, 本次查詢筆數, null, 1]
-    - [HOSPITAL_MANAGER, FAILED, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 失敗, FAILED, true, true, ok, 本次查詢筆數, null, 1]
-    - [HOSPITAL_MANAGER, RETRYABLE, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 可重跑, RETRYABLE, true, true, ok, 本次查詢筆數, null, 1]
-    - [SYSTEM_ADMIN, FAILED, 抽選批次 metadata 監控, true, 全部批次/失敗, 失敗, FAILED, false, true, ok, 本次查詢筆數, null, 1]
-    - [AUDITOR, RETRYABLE, 授權範圍批次查詢, false, 全部批次/成功/失敗, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1]
-    - [SYSTEM_ADMIN, COMPLETED, 抽選批次 metadata 監控, true, 全部批次/失敗, 全部批次, null, false, true, ok, 本次查詢筆數, null, 1]
-    - [HOSPITAL_MANAGER, BOGUS, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1]
+    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [AUDITOR, null, 授權範圍批次查詢, false, 全部批次/成功/失敗, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [SYSTEM_ADMIN, null, 抽選批次 metadata 監控, true, 全部批次/失敗, 全部批次, null, false, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [AUDITOR+SYSTEM_ADMIN, null, 授權範圍批次查詢, false, 全部批次/成功/失敗, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [HOSPITAL_MANAGER+AUDITOR, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [HOSPITAL_MANAGER, COMPLETED, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 成功, COMPLETED, true, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [HOSPITAL_MANAGER, FAILED, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 失敗, FAILED, true, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [HOSPITAL_MANAGER, RETRYABLE, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 可重跑, RETRYABLE, true, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [SYSTEM_ADMIN, FAILED, 抽選批次 metadata 監控, true, 全部批次/失敗, 失敗, FAILED, false, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [AUDITOR, RETRYABLE, 授權範圍批次查詢, false, 全部批次/成功/失敗, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [SYSTEM_ADMIN, COMPLETED, 抽選批次 metadata 監控, true, 全部批次/失敗, 全部批次, null, false, true, ok, 本次查詢筆數, null, 1, null, null, null]
+    - [HOSPITAL_MANAGER, BOGUS, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1, null, null, null]
     # 讀取中、讀清單失敗、重跑失敗（D-181）
-    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, null, 403, null, 無權限查看抽選批次, 1]
-    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, null, 500, null, 抽選批次載入失敗, 1]
-    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, null, offline, null, 抽選批次載入失敗, 1]
-    - [HOSPITAL_MANAGER, FAILED, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 失敗, FAILED, true, null, 500, null, 抽選批次載入失敗, 1]
-    - [SYSTEM_ADMIN, null, 抽選批次 metadata 監控, true, 全部批次/失敗, 全部批次, null, false, null, 403, null, 無權限查看抽選批次, 1]
-    - [AUDITOR, null, 授權範圍批次查詢, false, 全部批次/成功/失敗, 全部批次, null, true, null, 500, null, 抽選批次載入失敗, 1]
-    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, null, pending, null, null, 1]
-    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, retry_fail, 本次查詢筆數, "重跑失敗，請重新整理後再試。", 2]
+    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, null, 403, null, 無權限查看抽選批次, 1, null, null, null]
+    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, null, 500, null, 抽選批次載入失敗, 1, null, null, null]
+    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, null, offline, null, 抽選批次載入失敗, 1, null, null, null]
+    - [HOSPITAL_MANAGER, FAILED, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 失敗, FAILED, true, null, 500, null, 抽選批次載入失敗, 1, null, null, null]
+    - [SYSTEM_ADMIN, null, 抽選批次 metadata 監控, true, 全部批次/失敗, 全部批次, null, false, null, 403, null, 無權限查看抽選批次, 1, null, null, null]
+    - [AUDITOR, null, 授權範圍批次查詢, false, 全部批次/成功/失敗, 全部批次, null, true, null, 500, null, 抽選批次載入失敗, 1, null, null, null]
+    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, null, pending, null, null, 1, null, null, null]
+    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, retry_fail, 本次查詢筆數, "重跑失敗，請重新整理後再試。", 2, null, null, null]
+    # 網址的篩選參數（D-185）
+    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1, batchId=B9, null, null]
+    - [HOSPITAL_MANAGER, null, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1, projectId=P1, projectId=P1, 專案：P1]
+    - [HOSPITAL_MANAGER, FAILED, 本院抽選批次追蹤, false, 全部批次/成功/失敗/可重跑, 失敗, FAILED, true, true, ok, 本次查詢筆數, null, 1, projectId=P1&batchId=B9, projectId=P1, 專案：P1]
+    - [AUDITOR, null, 授權範圍批次查詢, false, 全部批次/成功/失敗, 全部批次, null, true, true, ok, 本次查詢筆數, null, 1, batchId=B9, null, null]
+    - [SYSTEM_ADMIN, null, 抽選批次 metadata 監控, true, 全部批次/失敗, 全部批次, null, false, true, ok, 本次查詢筆數, null, 1, batchId=B9, null, null]

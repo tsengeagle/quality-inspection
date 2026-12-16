@@ -93,7 +93,6 @@ export interface SamplingBatchQueryCriteria {
   size?: number;
   hospitalId?: string;
   projectId?: string;
-  batchId?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -115,9 +114,6 @@ export class SamplingService {
     }
     if (criteria.projectId) {
       params = params.set('projectId', criteria.projectId);
-    }
-    if (criteria.batchId) {
-      params = params.set('batchId', criteria.batchId);
     }
     if (criteria.page != null) {
       params = params.set('page', String(criteria.page));

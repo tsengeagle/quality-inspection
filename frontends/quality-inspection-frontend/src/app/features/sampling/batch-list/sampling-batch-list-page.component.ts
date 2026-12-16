@@ -20,9 +20,9 @@ export interface BatchListUIState {
   size: number;
 }
 
+/** D-185（UI007-PAGE-11）：網址的 batchId 不採用 */
 export interface BatchFilterState {
   projectId: string;
-  batchId: string;
 }
 
 @Component({
@@ -42,8 +42,7 @@ export class SamplingBatchListPageComponent implements OnInit, OnDestroy {
   };
 
   filters: BatchFilterState = {
-    projectId: '',
-    batchId: ''
+    projectId: ''
   };
 
   batches: SamplingBatchSummaryItem[] = [];
@@ -82,9 +81,6 @@ export class SamplingBatchListPageComponent implements OnInit, OnDestroy {
     }
     if (this.filters.projectId) {
       chips.push(`專案：${this.filters.projectId}`);
-    }
-    if (this.filters.batchId) {
-      chips.push(`批次：${this.filters.batchId}`);
     }
 
     return chips;
@@ -151,8 +147,7 @@ export class SamplingBatchListPageComponent implements OnInit, OnDestroy {
       // D-183 第 2、3 點：頁碼放網址；不合理的值當成第一頁
       this.uiState.page = parsePageParam(params['page']);
       this.filters = {
-        projectId: params['projectId'] ?? '',
-        batchId: params['batchId'] ?? ''
+        projectId: params['projectId'] ?? ''
       };
       this._loadBatches();
     });
@@ -177,7 +172,6 @@ export class SamplingBatchListPageComponent implements OnInit, OnDestroy {
       role: this.role,
       status: this.uiState.status,
       projectId: this.filters.projectId || undefined,
-      batchId: this.filters.batchId || undefined,
       page: this.uiState.page,
       size: this.uiState.size
     }).subscribe({

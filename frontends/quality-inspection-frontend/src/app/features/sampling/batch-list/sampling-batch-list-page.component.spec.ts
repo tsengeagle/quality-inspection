@@ -120,7 +120,6 @@ describe('SamplingBatchListPageComponent', () => {
       role: 'SYSTEM_ADMIN',
       status: '',
       projectId: undefined,
-      batchId: undefined,
       page: 0,
       size: 20
     });

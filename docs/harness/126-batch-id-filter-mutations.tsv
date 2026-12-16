@@ -1,0 +1,5 @@
+編號	弄壞的地方	檔案	結果	紅的測試數	備註
+01	篩選列加回「批次代碼」欄位	batch-list/components/batch-filter-bar/batch-filter-bar.component.ts	抓到	1	執行器 30 個測試
+02	頁面讀網址的 batchId 交給查詢	batch-list/sampling-batch-list-page.component.ts	抓到	4	執行器 30 個測試
+03	加回「批次：」篩選標籤（取自網址）	batch-list/sampling-batch-list-page.component.ts	抓到	4	執行器 30 個測試
+04	「重置」寫進網址時多帶 batchId	batch-list/components/batch-filter-bar/batch-filter-bar.component.ts	抓到	1	執行器 30 個測試
