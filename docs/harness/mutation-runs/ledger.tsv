@@ -1,0 +1,2 @@
+recorded_at	directory	commit	kind	base_commit	rounds	mutations	兩邊都殺得掉	只有範例殺得掉	只有其他測試殺得掉	都殺不掉	unreliable_kills	stale	minutes	measured	note
+2026-12-15T23:59:14Z	2026-12-15-bb333ef4	bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4	full		examples,others	2938	2000	263	491	184	examples=0,others=0	0	269.0	2026-12-15T09:37:12Z..2026-12-15T14:06:11Z	整輪（main bb333ef4，#470 之後）；mutation-runs 的第一筆紀錄，之後的增量以它為底稿
