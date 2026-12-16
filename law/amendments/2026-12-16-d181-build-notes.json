@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-16-d181-build-notes",
+  "decision": "D-181",
+  "reason": "D-181 的修法 PR 2：律法與建構（#474，依 D-184 同一張）已進 main。decision-log 的 D-181 補上建構的紀錄（CI 結果、弄壞實驗沒抓到的 2 個、副作用、之後寫草稿的做法）；題目清單第 32、35、40、41、46 項結掉、第 55 項前半結掉。law/coverage.txt、law/manifest.txt 不用改（五支執行器原本就是閘門）。不改程式、不改規格",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md"
+  ]
+}
