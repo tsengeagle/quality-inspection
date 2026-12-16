@@ -41,7 +41,6 @@ describe('AccessControlService', () => {
     // D-170 第 3 點：批次的筆數不是案件的內容，SYSTEM_ADMIN 看得到件數；重跑仍然不行
     expect(service.hasAnyPermission('VIEW_SAMPLING_BATCH_METRICS')).toBeTrue();
     expect(service.hasAnyPermission('RETRY_SAMPLING_BATCH')).toBeFalse();
-    expect(service.getProjectionType()).toBe('METADATA_ONLY');
   });
 
   it('allows manager-only hospital scoped pages when manager context is resolved', () => {

@@ -8,51 +8,33 @@ export type AccessPermission =
   | 'EXECUTE_SAMPLING'
   | 'VIEW_CASE_ASSIGNMENT_PAGE';
 
-export type AccessScope =
-  | 'GLOBAL_METADATA'
-  | 'HOSPITAL'
-  | 'AUTHORIZED_HOSPITALS'
-  | 'SELF_ASSIGNED'
-  | 'SELF_SUBMITTED';
-
-export type AccessProjectionType = 'FULL' | 'METADATA_ONLY';
-
 export type AccessPage = 'UI_006_SAMPLING_EXECUTE' | 'UI_007_BATCH_LIST' | 'UI_011_CASE_ASSIGNMENT';
 
+/** 一個條件：符合某一頁的進入條件，或有其中一個權限。兩個都給時都要成立；都沒給時不成立（DIRECTIVE-03）。 */
 export interface AccessCheck {
   page?: AccessPage;
-  anyRoles?: CanonicalActorRole[];
   anyPermissions?: AccessPermission[];
-  allPermissions?: AccessPermission[];
-  requiredScopes?: AccessScope[];
-  projectionType?: AccessProjectionType;
 }
 
 export interface AccessProfile {
-  currentRole: CanonicalActorRole | null;
+  /** 持有的角色：只看登入脈絡的 roles（ACCESS-03） */
   actorRoles: CanonicalActorRole[];
   permissions: AccessPermission[];
-  scopes: AccessScope[];
-  projectionType: AccessProjectionType;
-  hospitalId: string | null;
-  userId: string | null;
-  isResolved: boolean;
 }
 
 export interface AccessPagePolicy extends Omit<AccessCheck, 'page'> {}
 
+/** 頁面的進入條件（specs-ui/access-permissions/ 的 ACCESS-04）。院區由 ScopeGuard 看 hospitalId（ROUTE-04）。 */
 export const ACCESS_PAGE_POLICIES: Record<AccessPage, AccessPagePolicy> = {
-  // D-168 第 7 點：不要求 FULL 投影。同時持有 SYSTEM_ADMIN 的管理者也進得了（後端只檢查持有 HOSPITAL_MANAGER）
+  // D-168 第 7 點：同時持有 SYSTEM_ADMIN 的管理者也進得了（後端只檢查持有 HOSPITAL_MANAGER）
   UI_006_SAMPLING_EXECUTE: {
-    anyPermissions: ['EXECUTE_SAMPLING'],
-    requiredScopes: ['HOSPITAL']
+    anyPermissions: ['EXECUTE_SAMPLING']
   },
   UI_007_BATCH_LIST: {
     anyPermissions: ['VIEW_SAMPLING_BATCH_LIST']
   },
   UI_011_CASE_ASSIGNMENT: {
-    anyPermissions: ['VIEW_CASE_ASSIGNMENT_PAGE'],
-    requiredScopes: ['HOSPITAL']
+    anyPermissions: ['VIEW_CASE_ASSIGNMENT_PAGE']
   }
 };
 
@@ -75,12 +57,4 @@ export const ROLE_PERMISSION_MAP: Record<CanonicalActorRole, AccessPermission[]>
   ],
   REREVIEWER: [],
   REVIEWER: []
-};
-
-export const ROLE_SCOPE_MAP: Record<CanonicalActorRole, AccessScope[]> = {
-  SYSTEM_ADMIN: ['GLOBAL_METADATA'],
-  HOSPITAL_MANAGER: ['HOSPITAL'],
-  AUDITOR: ['AUTHORIZED_HOSPITALS'],
-  REREVIEWER: ['SELF_ASSIGNED', 'SELF_SUBMITTED'],
-  REVIEWER: ['SELF_ASSIGNED', 'SELF_SUBMITTED']
 };

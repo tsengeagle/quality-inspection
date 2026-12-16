@@ -1,5 +1,4 @@
 import { appRoutes } from '../../app-routing.module';
-import { ProjectionGuard } from '../../guards/projection.guard';
 import { RoleGuard } from '../../guards/role.guard';
 import { ScopeGuard } from '../../guards/scope.guard';
 import { ReportDashboardPageComponent } from './report-dashboard/report-dashboard-page.component';
@@ -11,8 +10,9 @@ describe('reports routes', () => {
   it('lazy-loads /reports behind the same guards as the other features', () => {
     const route = appRoutes.find(r => r.path === 'reports');
     expect(route?.loadChildren).toBeDefined();
-    expect(route?.canActivate).toEqual([RoleGuard, ScopeGuard, ProjectionGuard]);
-    expect(route?.canActivateChild).toEqual([RoleGuard, ScopeGuard, ProjectionGuard]);
+    // D-180 第 3 點：ProjectionGuard 刪掉了，守衛是兩個
+    expect(route?.canActivate).toEqual([RoleGuard, ScopeGuard]);
+    expect(route?.canActivateChild).toEqual([RoleGuard, ScopeGuard]);
     expect(appRoutes.indexOf(route!)).toBeLessThan(appRoutes.findIndex(r => r.path === '**'));
   });
 
