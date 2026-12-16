@@ -7347,6 +7347,9 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - 本修法：`specs-ui/sampling-execute-page/rules.yaml`、`specs-ui/batch-list-page/rules.yaml`、`specs-ui/case-list-page/rules.yaml`、`specs-ui/revision-history-page/rules.yaml`、`specs-ui/case-assignment-page/rules.yaml`、`ui-rules.generated.ts`、五支既有的執行器（`*.ui-rules.spec.ts`）、`specs-ui/README.md`；五頁的頁面規格（`docs/05-ui/`）；草稿 `docs/harness/123-failure-without-message-draft.md`、`docs/harness/123-failure-mutations.tsv`；`docs/harness/12-escaped-defects.md`（E-19、E-20）；`docs/harness/25-topic-backlog.md`
 - 之後：五個頁面的程式（建構 ②）；decision-log 的建構補記（修法 ③；`law/coverage.txt`、`law/manifest.txt` 不用改）
 - **PR 的安排改變（2026-12-16，D-184 第 5 點）**：第 7 點「執行器放在修法 PR 1、建構 PR 合併之前紅 45 個」的安排，因為 `frontend-check` 是必要檢查、紅著合併不了而改掉：修法 PR 1（#473）與建構 PR（#474）合成一張 `law+build: D-181`，五個頁面的程式也在這一張，簽章的內容雜湊包含程式。第 7 點的其餘內容（規則、欄位、不新增執行器）不變。建構補記仍在修法 ③。
+- **律法加建構**（2026-12-16 合併，#474，依 D-184）：五個頁面的程式與共用的 `shared/http/load-error.ts`（403、404、其他三類；案件那一邊原本的名稱留著、指向同一個函式），五個頁面的 scss 各加一段訊息的樣式；原有的單元測試與 E2E 沒有改。CI：前端單元測試 918 個全過（只有律法時紅 45 個），E2E 22 通過、3 略過，`law-check` 在簽章後通過。弄壞實驗 32 個（2026-12-15，本地）：執行器抓到 30 個，2 個沒有測試抓到——UI-011「重新讀到候選人之後訊息不消失」（範例沒有「失敗之後再搜尋一次」的步驟）、UI-006「讀取失敗時不重設模式」（只有執行失敗、接著重讀又失敗時才看得出來），逐筆在 `docs/harness/123-failure-mutations.tsv`；兩者都沒有補範例。副作用：UI-007、UI-009 每次換條件重查都先收起清單（題目清單第 59 項，沒有裁決）。沒有在瀏覽器裡對真的後端操作過。
+- **修法 PR 2**（2026-12-16，#474 之後）：只補本段紀錄與題目清單（第 32、35、40、41、46 項結掉，第 55 項的前半結掉）；`law/coverage.txt`、`law/manifest.txt` 不用改（五支執行器原本就是閘門）。不改程式、不改規格。
+- **之後寫草稿的做法**：草稿 123 的探針沒有畫子元件，所以 UI-009、UI-007「失敗顯示成沒有資料」是寫執行器時才看到。之後的草稿，每一個讀取都用真的子元件試過「失敗」與「讀取中」兩種情況，再寫發現。
 
 ## D-184 — 修改既有的規格時，修法 PR 可以夾帶建構（標題 `law+build:`）
 
