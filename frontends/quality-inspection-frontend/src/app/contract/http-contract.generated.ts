@@ -540,6 +540,22 @@ export type GetDashboardSummaryData = {
   overdueRate: number;
 };
 
+/** GET /reports/score-distribution（GetScoreDistribution） */
+export type GetScoreDistributionData = {
+  closedCases: number;
+  excludedCases: number;
+  initialScoreBuckets: {
+    lowerBound: number;
+    upperBound: number;
+    cases: number;
+  }[];
+  finalScoreBuckets: {
+    lowerBound: number;
+    upperBound: number;
+    cases: number;
+  }[];
+};
+
 /** POST /reports/export（ExportReport，形狀 full） */
 export type ExportReportFullData = {
   reportType: ReportType;
@@ -902,6 +918,7 @@ export interface HttpContract {
   "GET /review-submissions/{submissionId}": { usecase: 'GetSubmissionDetail'; status: 200; data: GetSubmissionDetailData; variants: { full: GetSubmissionDetailFullData; masked: GetSubmissionDetailMaskedData; whitelist: GetSubmissionDetailWhitelistData } };
   "GET /audit-trails": { usecase: 'ListAuditTrails'; status: 200; data: ListAuditTrailsData };
   "GET /reports/dashboard-summary": { usecase: 'GetDashboardSummary'; status: 200; data: GetDashboardSummaryData };
+  "GET /reports/score-distribution": { usecase: 'GetScoreDistribution'; status: 200; data: GetScoreDistributionData };
   "POST /reports/export": { usecase: 'ExportReport'; status: 200; data: ExportReportData; variants: { full: ExportReportFullData; metadata: ExportReportMetadataData } };
   "POST /review-projects": { usecase: 'CreateReviewProject'; status: 201; data: CreateReviewProjectData };
   "PUT /review-projects/{projectId}": { usecase: 'UpdateReviewProjectDraft'; status: 200; data: UpdateReviewProjectDraftData };
