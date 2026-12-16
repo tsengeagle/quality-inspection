@@ -131,6 +131,12 @@ frontends/quality-inspection-frontend/src/app/features/cases/cases-rereview/rere
 frontends/quality-inspection-frontend/src/app/features/cases/case-detail/case-detail-page.ui-rules.spec.ts   gate
 # 執行案件分派頁範例的測試（D-179）：逐列執行 specs-ui/case-assignment-page/，畫整頁、替使用者點候選人與填截止日，檢查輸入、按鈕與提交按鈕能不能按；改弱它，這份規格的紅燈就會消失
 frontends/quality-inspection-frontend/src/app/features/cases/cases-assignment-command/case-assignment-page.ui-rules.spec.ts   gate
+# 執行角色整理範例的測試（D-180）：逐列執行 specs-ui/actor-roles/，直接呼叫真的登入脈絡服務，只有 shell 的來源是假的；改弱它，這份規格的紅燈就會消失
+frontends/quality-inspection-frontend/src/app/core/actor-context/actor-roles.ui-rules.spec.ts   gate
+# 執行權限對照範例的測試（D-180）：逐列執行 specs-ui/access-permissions/，直接呼叫真的權限服務；改弱它，這份規格的紅燈就會消失
+frontends/quality-inspection-frontend/src/app/shared/access/access-permissions.ui-rules.spec.ts   gate
+# 執行權限指令範例的測試（D-180）：逐列執行 specs-ui/access-directives/，畫真的 directive 並在身分改變後再比一次；改弱它，這份規格的紅燈就會消失
+frontends/quality-inspection-frontend/src/app/shared/access/access-directives.ui-rules.spec.ts   gate
 # specs-ui/ 產生的檔案（D-168 第 8 點）：內容完全由 specs-ui/ 決定，generate.js --check 比對兩者要同步，所以它跟著規格在修法 PR 裡一起改
 frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts   spec
 # 凍結基線
