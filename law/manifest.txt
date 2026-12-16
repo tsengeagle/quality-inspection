@@ -68,6 +68,8 @@ services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspect
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/infrastructure/audit/AuditTrailListenerIntegrationTest.java   gate
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/infrastructure/audit/ListAuditTrailsSideEffectsIntegrationTest.java   gate
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/reporting/ScoreDistributionSideEffectsIntegrationTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/reporting/GetScoreDistributionUseCaseTest.java   gate
+services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/scoresheet/ScoreSheetWeightTest.java   gate
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/reviewcase/ScoreCalculationServiceTest.java   gate
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/sampling/SamplingBatchTest.java   gate
 services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/application/project/BindScoreSheetToProjectUseCaseTest.java   gate
