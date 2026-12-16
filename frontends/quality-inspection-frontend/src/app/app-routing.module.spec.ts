@@ -5,8 +5,9 @@ describe('app route policy rollout', () => {
     const samplingRoute = appRoutes.find(route => route.path === 'sampling');
     const casesRoute = appRoutes.find(route => route.path === 'cases');
 
-    expect(samplingRoute?.canActivateChild?.length).toBe(3);
-    expect(casesRoute?.canActivateChild?.length).toBe(3);
+    // D-180 第 3 點：ProjectionGuard 刪掉了，守衛是 RoleGuard、ScopeGuard 兩個
+    expect(samplingRoute?.canActivateChild?.length).toBe(2);
+    expect(casesRoute?.canActivateChild?.length).toBe(2);
   });
 
   it('has a forbidden page for routes the guards deny', () => {

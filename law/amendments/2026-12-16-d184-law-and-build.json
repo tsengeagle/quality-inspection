@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-16-d184-law-and-build",
+  "decision": "D-184",
+  "reason": "修改既有的規格時，規格新寫的列要等程式改了才會通過；frontend-check 是 main 的必要檢查，修法 PR 因此合併不了（#473、#478）。負責人選擇規格與程式同一張，並要求 PR／MR 寫清楚是 law+build。判決程式加上 carries_build 的例外：理由要是非空的字串、要修改既有的規格、要有 law+build: D-<編號> 開頭的提交標題；夾帶的程式算進內容雜湊。核准工具列出簽章涵蓋的檔案。README、APPROVING、AGENTS.md §5.0.1 寫明做法，VERSION 0.12.0。沒有宣告時判決與雜湊都不變",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "harness-core/",
+    "AGENTS.md"
+  ]
+}

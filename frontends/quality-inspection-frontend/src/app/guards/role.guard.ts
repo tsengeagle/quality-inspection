@@ -35,10 +35,6 @@ export class RoleGuard implements CanActivate, CanActivateChild {
           return true;
         }
 
-        if (!this.accessControlService.isResolvedContext(context)) {
-          return false;
-        }
-
         if (accessPage) {
           return this.accessControlService.canAccessPage(accessPage, context);
         }

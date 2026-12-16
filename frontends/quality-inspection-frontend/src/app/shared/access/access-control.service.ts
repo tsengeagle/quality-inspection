@@ -8,37 +8,23 @@ import {
   AccessCheck,
   AccessPage,
   AccessProfile,
-  AccessProjectionType,
-  AccessScope,
   AccessPermission,
-  ROLE_PERMISSION_MAP,
-  ROLE_SCOPE_MAP
+  ROLE_PERMISSION_MAP
 } from './access-control.model';
 
+/**
+ * 前端的權限判斷（specs-ui/access-permissions/，D-180）。
+ * 持有的角色只看登入脈絡的 roles；權限是各角色的聯集；沒有角色時沒有任何權限。
+ */
 @Injectable({ providedIn: 'root' })
 export class AccessControlService {
   constructor(private readonly actorContextService: ActorContextService) {}
 
-  getCurrentProfile(): AccessProfile {
-    return this.getProfile(this.actorContextService.getSnapshot());
-  }
-
   getProfile(context: ActorContext): AccessProfile {
-    const actorRoles = this.getDistinctRoles(context);
-    const permissions = this.flattenMappedValues(actorRoles, ROLE_PERMISSION_MAP);
-    const scopes = this.flattenMappedValues(actorRoles, ROLE_SCOPE_MAP);
-    const projectionType = actorRoles.includes('SYSTEM_ADMIN') ? 'METADATA_ONLY' : 'FULL';
+    const actorRoles = Array.from(new Set(context.roles));
+    const permissions = Array.from(new Set(actorRoles.flatMap(role => ROLE_PERMISSION_MAP[role] ?? [])));
 
-    return {
-      currentRole: context.currentRole,
-      actorRoles,
-      permissions,
-      scopes,
-      projectionType,
-      hospitalId: context.hospitalId,
-      userId: context.userId,
-      isResolved: this.isResolvedContext(context)
-    };
+    return { actorRoles, permissions };
   }
 
   hasAnyRole(roles: CanonicalActorRole[] | CanonicalActorRole, context: ActorContext = this.actorContextService.getSnapshot()): boolean {
@@ -55,90 +41,25 @@ export class AccessControlService {
     return expectedPermissions.some(permission => profile.permissions.includes(permission));
   }
 
-  hasAllPermissions(permissions: AccessPermission[] | AccessPermission, context: ActorContext = this.actorContextService.getSnapshot()): boolean {
-    const expectedPermissions = Array.isArray(permissions) ? permissions : [permissions];
-    const profile = this.getProfile(context);
-
-    return expectedPermissions.every(permission => profile.permissions.includes(permission));
-  }
-
-  hasScopes(scopes: AccessScope[] | AccessScope, context: ActorContext = this.actorContextService.getSnapshot()): boolean {
-    const expectedScopes = Array.isArray(scopes) ? scopes : [scopes];
-    const profile = this.getProfile(context);
-
-    return expectedScopes.every(scope => profile.scopes.includes(scope));
-  }
-
-  getProjectionType(context: ActorContext = this.actorContextService.getSnapshot()): AccessProjectionType {
-    return this.getProfile(context).projectionType;
-  }
-
+  /** 條件裡給的每一項都要成立；什麼都沒給時不成立（DIRECTIVE-03，D-180 第 11 點）。 */
   canAccess(check: AccessCheck, context: ActorContext = this.actorContextService.getSnapshot()): boolean {
     const profile = this.getProfile(context);
-    const effectiveCheck = this.expandPagePolicy(check.page, check);
+    const groups: AccessPermission[][] = [];
 
-    if (!profile.isResolved) {
+    if (check.page) {
+      groups.push(ACCESS_PAGE_POLICIES[check.page].anyPermissions ?? []);
+    }
+    if (check.anyPermissions?.length) {
+      groups.push(check.anyPermissions);
+    }
+    if (groups.length === 0) {
       return false;
     }
 
-    if (effectiveCheck.anyRoles?.length && !effectiveCheck.anyRoles.some(role => profile.actorRoles.includes(role))) {
-      return false;
-    }
-
-    if (effectiveCheck.anyPermissions?.length && !effectiveCheck.anyPermissions.some(permission => profile.permissions.includes(permission))) {
-      return false;
-    }
-
-    if (effectiveCheck.allPermissions?.length && !effectiveCheck.allPermissions.every(permission => profile.permissions.includes(permission))) {
-      return false;
-    }
-
-    if (effectiveCheck.requiredScopes?.length && !effectiveCheck.requiredScopes.every(scope => profile.scopes.includes(scope))) {
-      return false;
-    }
-
-    if (effectiveCheck.projectionType && effectiveCheck.projectionType !== profile.projectionType) {
-      return false;
-    }
-
-    return true;
+    return groups.every(group => group.some(permission => profile.permissions.includes(permission)));
   }
 
   canAccessPage(page: AccessPage, context: ActorContext = this.actorContextService.getSnapshot()): boolean {
     return this.canAccess({ page }, context);
-  }
-
-  isResolvedContext(context: ActorContext = this.actorContextService.getSnapshot()): boolean {
-    return context.currentRole !== null
-      || context.roles.length > 0
-      || context.userId !== null
-      || context.userName !== null
-      || context.hospitalId !== null;
-  }
-
-  private getDistinctRoles(context: ActorContext): CanonicalActorRole[] {
-    const roles = context.currentRole ? [context.currentRole, ...context.roles] : context.roles;
-
-    return Array.from(new Set(roles));
-  }
-
-  private flattenMappedValues<T extends string>(roles: CanonicalActorRole[], mapping: Record<CanonicalActorRole, T[]>): T[] {
-    return Array.from(new Set(roles.flatMap(role => mapping[role] ?? [])));
-  }
-
-  private expandPagePolicy(page: AccessPage | undefined, check: AccessCheck): AccessCheck {
-    if (!page) {
-      return check;
-    }
-
-    const pagePolicy = ACCESS_PAGE_POLICIES[page];
-
-    return {
-      anyRoles: [...(pagePolicy.anyRoles ?? []), ...(check.anyRoles ?? [])],
-      anyPermissions: [...(pagePolicy.anyPermissions ?? []), ...(check.anyPermissions ?? [])],
-      allPermissions: [...(pagePolicy.allPermissions ?? []), ...(check.allPermissions ?? [])],
-      requiredScopes: [...(pagePolicy.requiredScopes ?? []), ...(check.requiredScopes ?? [])],
-      projectionType: check.projectionType ?? pagePolicy.projectionType
-    };
   }
 }

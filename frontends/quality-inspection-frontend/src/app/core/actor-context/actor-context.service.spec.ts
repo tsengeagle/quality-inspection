@@ -54,7 +54,6 @@ describe('ActorContextService', () => {
     service.initialize();
 
     expect(service.resolvePrimaryRole('HOSPITAL_MANAGER')).toBe('HOSPITAL_MANAGER');
-    expect(service.hasRoleContext()).toBeFalse();
     expect(service.hasHospitalScope()).toBeFalse();
   });
 
@@ -63,6 +62,5 @@ describe('ActorContextService', () => {
 
     expect(service.toCanonicalRole('admin')).toBe('SYSTEM_ADMIN');
     expect(service.isManagementRole('MANAGER')).toBeTrue();
-    expect(service.isMetadataOnlyRole('SYSADMIN')).toBeTrue();
   });
 });

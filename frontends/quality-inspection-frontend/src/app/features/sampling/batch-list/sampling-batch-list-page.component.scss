@@ -137,3 +137,22 @@
     flex-direction: column;
   }
 }
+
+/* 讀取失敗、動作失敗的訊息（D-181） */
+.load-error-panel,
+.preview-error,
+.batch-list-error,
+.case-list-message,
+.candidate-list__error {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--qi-border-subtle);
+  background: var(--qi-surface-subtle);
+  color: var(--qi-text-primary);
+}
+
+.load-error-panel__message {
+  margin: 0 0 12px;
+  font-weight: 600;
+}

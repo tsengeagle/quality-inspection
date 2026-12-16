@@ -1,11 +1,14 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CaseListResult, CasesService, CaseSummaryItem, CasesQueryCriteria } from '../services/cases.service';
 import { createdRangeQuery, dueRangeInvalid, dueRangeQuery } from '../models/case-due-date';
 
+import { actorIdentityKey } from '@core/actor-context/actor-identity';
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { ActorContext, CanonicalActorRole } from '@core/actor-context/actor-context.model';
+import { LIST_PAGE_SIZE, lastPageWhenBeyondEnd, pageQueryParam, parsePageParam } from '@shared/paging/page-param';
 
 /** 可以列出專案的角色（RP-G-01）。 */
 const PROJECT_LISTING_ROLES: readonly string[] = ['SYSTEM_ADMIN', 'HOSPITAL_MANAGER', 'AUDITOR'];
@@ -47,7 +50,7 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
   projectionType?: 'FULL' | 'METADATA_ONLY';
 
   /** 當前 UI state（驅動 filter/tab） */
-  uiState: CaseListUIState = { tab: 'MY_QUEUE', page: 0, size: 20 };
+  uiState: CaseListUIState = { tab: 'MY_QUEUE', page: 0, size: LIST_PAGE_SIZE };
 
   /** mode 決定是否顯示 business commands（metadata-only → hidden） */
   showBusinessCommands = true;
@@ -60,12 +63,22 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
 
   /** 案件列表 */
   cases: CaseSummaryItem[] = [];
+  /** 後端回的總筆數與總頁數，給換頁列用（D-183，LISTPAGE-01）。 */
+  totalElements = 0;
+  totalPages = 0;
 
   /**
    * 目前身分的識別（使用者、院區、角色）。頁面開著時身分改變，整頁照新的身分重新載入；
    * 也交給專案的選單，讓它重新載入選項（D-117）。
    */
   contextKey: string | null = null;
+
+  /**
+   * 清單位置顯示什麼（D-181 第 3 點，UI009-PAGE-10、11）：查到了才顯示表格或「目前沒有案件」；
+   * 查詢中與查詢失敗顯示 listMessage，不可以顯示成「沒有案件」。
+   */
+  listLoaded = false;
+  listMessage: string | null = '查詢中';
 
   private readonly destroy$ = new Subject<void>();
   /** 進行中的列表查詢；換身分或換條件時取消，上一個的回應不會蓋掉新的。 */
@@ -157,8 +170,9 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
       dueToDate: params['dueTo'] || undefined,
       createdFromDate: params['createdFrom'] || undefined,
       createdToDate: params['createdTo'] || undefined,
-      page: parseInt(params['page'] ?? '0', 10),
-      size: parseInt(params['size'] ?? '20', 10)
+      // D-183 第 3、6 點：不合理的 page 當成第一頁；每頁固定 20 筆，網址的 size 不採用
+      page: parsePageParam(params['page']),
+      size: LIST_PAGE_SIZE
     };
     this._loadCases();
   }
@@ -169,9 +183,7 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
    * 專案回到全部、頁碼回到第一頁（上一個身分選的專案，新的身分不一定看得到）。
    */
   private _applyActorContext(context: ActorContext): void {
-    const key = JSON.stringify([
-      context.userId, context.hospitalId, context.currentRole, [...context.roles].sort()
-    ]);
+    const key = actorIdentityKey(context);
     const changed = this.contextKey !== null && this.contextKey !== key;
     this.contextKey = key;
     if (!changed) {
@@ -181,14 +193,20 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
     this.cases = [];
     const hadScopedParams = this.lastParams['projectId'] != null || this.lastParams['page'] != null;
     this.lastParams = { ...this.lastParams, projectId: undefined, page: undefined };
-    this._applyParams(this.lastParams);
     if (hadScopedParams) {
+      // 網址要改：改完之後網址的變化會帶出唯一的一次查詢（IDENTITY-03、LISTPAGE-05）。
+      // 先取消進行中的查詢並收起清單，上一個身分的回應不會在這段時間顯示出來
+      this.loading?.unsubscribe();
+      this.listLoaded = false;
+      this.listMessage = '查詢中';
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: { projectId: null, page: null },
         queryParamsHandling: 'merge'
       });
+      return;
     }
+    this._applyParams(this.lastParams);
   }
 
   /** 網址的 tab 是登入者看得到的頁籤才採用；看不到的、不認得的都改用預設頁籤（D-171 第 6 點）。 */
@@ -265,19 +283,64 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
       size: this.uiState.size
     };
     this.loading?.unsubscribe();
-    this.loading = this.casesService.getCases(criteria).subscribe((result: CaseListResult) => {
-      this.cases = result.items;
-      this.projectionType = result.projectionType;
-      this._resolveMode();
+    this.listLoaded = false;
+    this.listMessage = '查詢中';
+    // 視角的標示不等查詢回來（查詢失敗時也要有）；回應是 metadata 形狀時回來之後再更新
+    this.projectionType = undefined;
+    this._resolveMode();
+    this.loading = this.casesService.getCases(criteria).subscribe({
+      next: (result: CaseListResult) => {
+        // D-183 第 4 點（LISTPAGE-04）：頁碼超過最後一頁時改到最後一頁再查，不可以顯示成「沒有案件」
+        const lastPage = lastPageWhenBeyondEnd(this.uiState.page, result);
+        if (lastPage !== null) {
+          this._navigateToPage(lastPage, true);
+          return;
+        }
+        this.cases = result.items;
+        this.totalElements = result.totalElements;
+        this.totalPages = result.totalPages;
+        this.projectionType = result.projectionType;
+        this.listLoaded = true;
+        this.listMessage = null;
+        this._resolveMode();
+      },
+      error: (error: unknown) => {
+        this.cases = [];
+        this.listMessage = this._queryErrorMessage(error);
+      }
     });
   }
 
-  /** tab 切換 → query params 持久化 */
+  /** 403 是沒有權限；400 用後端的訊息（例如網址帶了不認得的 status，RC-LST-02）；其他一律是查詢失敗。 */
+  private _queryErrorMessage(error: unknown): string {
+    const status = error instanceof HttpErrorResponse ? error.status : null;
+    if (status === 403) {
+      return '無權限查看案件列表';
+    }
+    const backendMessage = status === 400 ? (error as HttpErrorResponse).error?.error?.message : null;
+    return typeof backendMessage === 'string' && backendMessage.trim() ? backendMessage : '查詢失敗，請稍後再試';
+  }
+
+  /** 換頁（LISTPAGE-02）：頁碼放網址，第一頁不帶參數。 */
+  onPageChange(page: number): void {
+    this._navigateToPage(page, false);
+  }
+
+  private _navigateToPage(page: number, replaceUrl: boolean): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page: pageQueryParam(page) },
+      queryParamsHandling: 'merge',
+      replaceUrl
+    });
+  }
+
+  /** tab 切換 → query params 持久化；回到第一頁（LISTPAGE-05） */
   onTabChange(tab: string): void {
     const status = this._defaultStatus(tab);
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { tab, status: status ?? null },
+      queryParams: { tab, status: status ?? null, page: null },
       queryParamsHandling: 'merge'
     });
   }
@@ -286,7 +349,7 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
   onFilterChange(status: string): void {
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { status: status === this.uiState.status ? null : status, tab: this.uiState.tab },
+      queryParams: { status: status === this.uiState.status ? null : status, tab: this.uiState.tab, page: null },
       queryParamsHandling: 'merge'
     });
   }
@@ -336,7 +399,7 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
   clearBatchFilter(): void {
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { batchId: null },
+      queryParams: { batchId: null, page: null },
       queryParamsHandling: 'merge'
     });
   }

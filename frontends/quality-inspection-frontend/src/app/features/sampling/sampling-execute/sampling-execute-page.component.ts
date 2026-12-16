@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ProjectStatus } from '../../../contract/http-contract.generated';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LoadError, classifyLoadError } from '@shared/http/load-error';
 import {
   SamplingExecuteBlockedReason,
   SamplingExecuteContext,
@@ -38,7 +39,26 @@ export class SamplingExecutePageComponent implements OnInit {
 
   mode: SamplingExecuteMode = 'READY_FOR_PREVIEW';
   blockedReason: BlockedReason = null;
-  modeLabel = '';
+  /** execute-context 回來之前是「載入中」（D-181 第 4 點，UI006-PAGE-07）。 */
+  modeLabel = '載入中';
+
+  /** 讀不到 execute-context（D-181 第 1、2 點，UI006-PAGE-08）。不是擋下的原因，不放在 blockedReason。 */
+  loadError: LoadError | null = null;
+  /** 最近一次預估失敗（D-181 第 5 點，UI006-PAGE-09）。 */
+  previewFailed = false;
+
+  get loadErrorMessage(): string {
+    switch (this.loadError) {
+      case 'FORBIDDEN':
+        return '無權限執行此專案的抽選';
+      case 'NOT_FOUND':
+        return '專案不存在';
+      case 'FAILED':
+        return '抽選資料載入失敗';
+      default:
+        return '';
+    }
+  }
 
   showConfirmModal = false;
 
@@ -231,6 +251,7 @@ export class SamplingExecutePageComponent implements OnInit {
     }
     this.samplingService.previewSampling(this.projectId).subscribe({
       next: stats => {
+        this.previewFailed = false;
         this.localPreviewStats = stats;
         this.executeFailureFallback = null;
         this.context = {
@@ -243,6 +264,15 @@ export class SamplingExecutePageComponent implements OnInit {
           postExecuteSummary: null
         };
         this.resolveMode(this.context);
+      },
+      error: () => {
+        // 先前的預估結果清掉：預估失敗之後不可以拿舊的預估去執行（D-181 第 5 點）
+        this.previewFailed = true;
+        this.localPreviewStats = null;
+        if (this.context) {
+          this.context = { ...this.context, previewReady: false, previewStats: null };
+          this.resolveMode(this.context);
+        }
       }
     });
   }
@@ -301,22 +331,32 @@ export class SamplingExecutePageComponent implements OnInit {
       this.localPreviewStats = null;
     }
 
-    this.samplingService.getExecuteContext(this.projectId).subscribe(context => {
-      const previewStats = preserveLocalPreviewStats
-        ? this.localPreviewStats ?? this.context?.previewStats ?? context.previewStats
-        : context.previewStats;
+    this.samplingService.getExecuteContext(this.projectId).subscribe({
+      next: context => {
+        this.loadError = null;
+        const previewStats = preserveLocalPreviewStats
+          ? this.localPreviewStats ?? this.context?.previewStats ?? context.previewStats
+          : context.previewStats;
 
-      this.context = {
-        ...context,
-        previewStats,
-        ...(this.executeFailureFallback
-          ? {
-              executeFailed: true,
-              postExecuteSummary: this.executeFailureFallback
-            }
-          : {})
-      };
-      this.resolveMode(this.context);
+        this.context = {
+          ...context,
+          previewStats,
+          ...(this.executeFailureFallback
+            ? {
+                executeFailed: true,
+                postExecuteSummary: this.executeFailureFallback
+              }
+            : {})
+        };
+        this.resolveMode(this.context);
+      },
+      error: (error: unknown) => {
+        this.loadError = classifyLoadError(error);
+        this.context = null;
+        this.mode = 'READY_FOR_PREVIEW';
+        this.blockedReason = null;
+        this.modeLabel = this.loadError === 'FORBIDDEN' ? '無權限' : this.loadError === 'NOT_FOUND' ? '專案不存在' : '載入失敗';
+      }
     });
   }
 }

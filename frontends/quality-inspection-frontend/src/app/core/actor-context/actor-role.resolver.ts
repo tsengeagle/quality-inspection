@@ -41,14 +41,18 @@ export function canonicalizeRoles(inputs: readonly string[]): CanonicalActorRole
   return Array.from(new Set(roles));
 }
 
+/**
+ * 主要角色（specs-ui/actor-roles/ 的 ACTOR-02、03，D-180 第 6 點）：
+ * currRole 只有在持有的角色（userRoles）裡才採用；不在裡面或不認得時照固定的順序取持有的第一個。
+ */
 export function resolvePrimaryRole(currentRole: string | null | undefined,
                                    userRoles: readonly string[]): CanonicalActorRole | null {
+  const canonicalRoles = canonicalizeRoles(userRoles);
   const canonicalCurrentRole = canonicalizeRole(currentRole);
-  if (canonicalCurrentRole) {
+  if (canonicalCurrentRole && canonicalRoles.includes(canonicalCurrentRole)) {
     return canonicalCurrentRole;
   }
 
-  const canonicalRoles = canonicalizeRoles(userRoles);
   return ROLE_PRIORITY_ORDER.find(role => canonicalRoles.includes(role)) ?? null;
 }
 

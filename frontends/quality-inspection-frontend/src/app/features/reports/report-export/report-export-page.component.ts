@@ -4,6 +4,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, finalize, merge, takeUntil } from 'rxjs';
 
 import { ActorContext, CanonicalActorRole } from '@core/actor-context/actor-context.model';
+import { actorIdentityKey } from '@core/actor-context/actor-identity';
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { AccessControlService } from '@shared/access/access-control.service';
 import { formatTaipeiDateTime } from '@shared/time/taipei-time';
@@ -112,9 +113,7 @@ export class ReportExportPageComponent implements OnInit, OnDestroy {
     this.isSystemAdmin = this.accessControlService.hasAnyRole('SYSTEM_ADMIN', context);
     // 還沒有解析的登入脈絡沒有任何角色，所以這一個檢查也擋住它
     this.reportAuthorized = this.accessControlService.hasAnyRole(REPORT_ROLES, context);
-    const key = JSON.stringify([
-      context.userId, context.hospitalId, context.currentRole, [...context.roles].sort()
-    ]);
+    const key = actorIdentityKey(context);
     if (this.contextKey !== null && this.contextKey !== key) {
       this.resetForNewContext();
     }

@@ -3,13 +3,15 @@
 # 案件分派頁（UI-011）讀到資料之後畫面上有哪些輸入、哪些按鈕、提交按鈕能不能按。
 # 誰進得了這一頁在 specs-ui/route-access/（ROUTE-04）；在什麼狀態給哪一種模式與動作、哪些候選人可選由後端決定
 # （specs/review-case/ 的 GetCaseAssignmentContext、ListCaseAssignmentCandidates）。
-# 按下提交送出哪一個命令與內容、成功與失敗的訊息、身分改變時的處理、提示的文字，不在這一份（D-179）。
+# 按下提交送出哪一個命令與內容、成功與失敗的訊息、提示的文字，不在這一份（D-179）。
+# 頁面開著時身分改變在 specs-ui/identity-change/（D-182）。
 spec_version: 1
 kind: ui-rules
 page: UI-011
 component: case-assignment-page
 sources:
   - { decision: D-179 }
+  - { decision: D-181 }
   - { doc: docs/05-ui/ui-page-spec-ui011案件分派頁.md, section: "§4、§5.3、§5.4、§5.5、§8、§9" }
 
 rules:
@@ -22,9 +24,10 @@ rules:
   - { id: UI011-PAGE-07, text: 分派脈絡載入失敗（無權限、案件不存在、其他）時只有提示與「返回案件詳情」，沒有模式列、摘要、指派區與提交按鈕, source: [{ decision: D-179 }, { decision: D-118 }, { doc: docs/05-ui/ui-page-spec-ui011案件分派頁.md, section: "§9.4" }] }
   - { id: UI011-PAGE-08, text: 分派脈絡回來之前只顯示頁首與「返回案件詳情」：沒有提示、模式列、摘要、指派區與提交按鈕, source: [{ decision: D-179 }, { doc: docs/05-ui/ui-page-spec-ui011案件分派頁.md, section: "§9.1" }] }
   - { id: UI011-PAGE-09, text: 頁面上除了「搜尋候選人」、提交按鈕、「返回案件詳情」之外沒有其他按鈕或連結；「返回案件詳情」導到 /cases/:caseId, source: [{ decision: D-179 }] }
+  - { id: UI011-PAGE-10, text: 候選人清單讀取失敗時，在看得到的那一個輸入區顯示「候選人載入失敗」；讀取中、讀到資料（包含零筆）時不顯示, source: [{ decision: D-181 }] }
 
 examples:
-  columns: [load, case_status, page_mode, blocked, actions, candidates, pick, due, banner, reviewer_inputs, rereviewer_inputs, buttons, submit_enabled, empty_hint]
+  columns: [load, case_status, page_mode, blocked, actions, candidates, pick, due, banner, reviewer_inputs, rereviewer_inputs, buttons, submit_enabled, empty_hint, candidates_error]
   # load：假的案件服務怎麼回分派脈絡。ok 回脈絡；forbidden、not_found、failed 回錯誤（403、404、500）；pending 一直不回。
   # case_status、page_mode、blocked：分派脈絡的案件狀態、pageMode、blocked。
   # actions：分派脈絡允許的動作，用 + 連接。assign_r 是 ASSIGN_REVIEWER、reassign_r 是 REASSIGN_REVIEWER、
@@ -37,44 +40,45 @@ examples:
   # reviewer_inputs、rereviewer_inputs：有沒有初審、複審的輸入（搜尋、候選人、截止日）。
   # buttons：頁面上所有的按鈕，用 + 連接、照畫面的順序。search 搜尋候選人、submit 提交、back 返回案件詳情。
   # submit_enabled：提交按鈕能不能按；沒有提交按鈕時是 null。empty_hint：有沒有「沒有候選人」的提示。
+  # candidates_error：有沒有「候選人載入失敗」。
   # 每一列另外檢查：被選中的候選人只有使用者點的那一個（UI011-PAGE-05）；load 不是 ok 時沒有模式列與摘要（UI011-PAGE-07、08）；
   #   「返回案件詳情」導到的路由、頁面上沒有連結（UI011-PAGE-09）。
   rows:
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     ok,               none,          none,       false,  true,   false,  search+submit+back,  false,  false]
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     ok,               first,         none,       false,  true,   false,  search+submit+back,  false,  false]
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     ok,               first,         typed,      false,  true,   false,  search+submit+back,  true,   false]
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     ok,               none,          typed,      false,  true,   false,  search+submit+back,  false,  false]
-    - [ok,         PENDING_INITIAL_REVIEW,       REASSIGN_INITIAL,  false,  reassign_r,   ok,               none,          prefilled,  false,  true,   false,  search+submit+back,  false,  false]
-    - [ok,         PENDING_INITIAL_REVIEW,       REASSIGN_INITIAL,  false,  reassign_r,   ok,               first,         prefilled,  false,  true,   false,  search+submit+back,  true,   false]
-    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  assign_rr,    ok,               none,          none,       false,  false,  true,   search+submit+back,  false,  false]
-    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  assign_rr,    ok,               first,         typed,      false,  false,  true,   search+submit+back,  true,   false]
-    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  reassign_rr,  ok,               none,          prefilled,  false,  false,  true,   search+submit+back,  false,  false]
-    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  reassign_rr,  ok,               first,         prefilled,  false,  false,  true,   search+submit+back,  true,   false]
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     ok,               unselectable,  typed,      false,  true,   false,  search+submit+back,  false,  false]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     ok,               none,          none,       false,  true,   false,  search+submit+back,  false,  false,  false]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     ok,               first,         none,       false,  true,   false,  search+submit+back,  false,  false,  false]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     ok,               first,         typed,      false,  true,   false,  search+submit+back,  true,   false,  false]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     ok,               none,          typed,      false,  true,   false,  search+submit+back,  false,  false,  false]
+    - [ok,         PENDING_INITIAL_REVIEW,       REASSIGN_INITIAL,  false,  reassign_r,   ok,               none,          prefilled,  false,  true,   false,  search+submit+back,  false,  false,  false]
+    - [ok,         PENDING_INITIAL_REVIEW,       REASSIGN_INITIAL,  false,  reassign_r,   ok,               first,         prefilled,  false,  true,   false,  search+submit+back,  true,   false,  false]
+    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  assign_rr,    ok,               none,          none,       false,  false,  true,   search+submit+back,  false,  false,  false]
+    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  assign_rr,    ok,               first,         typed,      false,  false,  true,   search+submit+back,  true,   false,  false]
+    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  reassign_rr,  ok,               none,          prefilled,  false,  false,  true,   search+submit+back,  false,  false,  false]
+    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  reassign_rr,  ok,               first,         prefilled,  false,  false,  true,   search+submit+back,  true,   false,  false]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     ok,               unselectable,  typed,      false,  true,   false,  search+submit+back,  false,  false,  false]
 
-    - [ok,         RETURNED,                     READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false]
-    - [ok,         INITIAL_REVIEW_IN_PROGRESS,   READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false]
-    - [ok,         INITIAL_REVIEW_COMPLETED,     READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false]
-    - [ok,         REREVIEW_IN_PROGRESS,         READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false]
-    - [ok,         CLOSED,                       READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false]
-    - [ok,         CANCELLED,                    READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false]
+    - [ok,         RETURNED,                     READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false,  false]
+    - [ok,         INITIAL_REVIEW_IN_PROGRESS,   READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false,  false]
+    - [ok,         INITIAL_REVIEW_COMPLETED,     READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false,  false]
+    - [ok,         REREVIEW_IN_PROGRESS,         READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false,  false]
+    - [ok,         CLOSED,                       READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false,  false]
+    - [ok,         CANCELLED,                    READONLY_BLOCKED,  true,   null,         ok,               none,          none,       true,   false,  false,  back,                null,   false,  false]
 
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  null,         ok,               none,          none,       false,  false,  false,  submit+back,         false,  false]
-    - [ok,         CLOSED,                       ASSIGN_INITIAL,    false,  assign_r,     ok,               none,          none,       true,   false,  false,  back,                null,   false]
-    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  reassign_r,   ok,               none,          none,       false,  false,  false,  submit+back,         false,  false]
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    true,   assign_r,     ok,               none,          none,       true,   false,  false,  back,                null,   false]
-    - [ok,         PENDING_INITIAL_REVIEW,       REASSIGN_INITIAL,  false,  assign_rr,    ok,               none,          none,       false,  false,  false,  submit+back,         false,  false]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  null,         ok,               none,          none,       false,  false,  false,  submit+back,         false,  false,  false]
+    - [ok,         CLOSED,                       ASSIGN_INITIAL,    false,  assign_r,     ok,               none,          none,       true,   false,  false,  back,                null,   false,  false]
+    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  reassign_r,   ok,               none,          none,       false,  false,  false,  submit+back,         false,  false,  false]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    true,   assign_r,     ok,               none,          none,       true,   false,  false,  back,                null,   false,  false]
+    - [ok,         PENDING_INITIAL_REVIEW,       REASSIGN_INITIAL,  false,  assign_rr,    ok,               none,          none,       false,  false,  false,  submit+back,         false,  false,  false]
 
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     none_selectable,  none,          typed,      false,  true,   false,  search+submit+back,  false,  false]
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     failed,           none,          typed,      false,  true,   false,  search+submit+back,  false,  false]
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     empty,            none,          typed,      false,  true,   false,  search+submit+back,  false,  true]
-    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     pending,          none,          typed,      false,  true,   false,  search+submit+back,  false,  false]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     none_selectable,  none,          typed,      false,  true,   false,  search+submit+back,  false,  false,  false]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     failed,           none,          typed,      false,  true,   false,  search+submit+back,  false,  false,  true]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     empty,            none,          typed,      false,  true,   false,  search+submit+back,  false,  true,  false]
+    - [ok,         SELECTED_PENDING_ASSIGNMENT,  ASSIGN_INITIAL,    false,  assign_r,     pending,          none,          typed,      false,  true,   false,  search+submit+back,  false,  false,  false]
 
-    - [forbidden,  null,                         null,              null,   null,         null,             null,          null,       true,   false,  false,  back,                null,   false]
-    - [not_found,  null,                         null,              null,   null,         null,             null,          null,       true,   false,  false,  back,                null,   false]
-    - [failed,     null,                         null,              null,   null,         null,             null,          null,       true,   false,  false,  back,                null,   false]
+    - [forbidden,  null,                         null,              null,   null,         null,             null,          null,       true,   false,  false,  back,                null,   false,  false]
+    - [not_found,  null,                         null,              null,   null,         null,             null,          null,       true,   false,  false,  back,                null,   false,  false]
+    - [failed,     null,                         null,              null,   null,         null,             null,          null,       true,   false,  false,  back,                null,   false,  false]
 
-    - [pending,    null,                         null,              null,   null,         null,             null,          null,       false,  false,  false,  back,                null,   false]
+    - [pending,    null,                         null,              null,   null,         null,             null,          null,       false,  false,  false,  back,                null,   false,  false]
     # 複審那一側（D-179 修法 PR 2 補的兩列：建構 PR 的弄壞實驗發現前面 30 列沒有這兩種情況）
-    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  assign_rr,    ok,               first,         none,       false,  false,  true,   search+submit+back,  false,  false]
-    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  assign_rr,    failed,           none,          typed,      false,  false,  true,   search+submit+back,  false,  false]
+    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  assign_rr,    ok,               first,         none,       false,  false,  true,   search+submit+back,  false,  false,  false]
+    - [ok,         PENDING_REREVIEW,             MIXED_ASSIGNMENT,  false,  assign_rr,    failed,           none,          typed,      false,  false,  true,   search+submit+back,  false,  false,  true]

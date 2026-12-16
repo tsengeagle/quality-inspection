@@ -27,6 +27,7 @@ MANIFEST = """\
 docs/decision-log.md   ruling
 law/                   gate
 rules/                 gate
+specs/                 spec
 baseline.txt           baseline
 AGENTS.md              tradition
 """
@@ -39,6 +40,7 @@ BASE_FILES = {
     "AGENTS.md": "不得自行修法\n",
     "src/App.java": "class App {}\n",
     "docs/guide.md": "說明\n",
+    "specs/rows.yaml": "rows:\n  - [a, 1]\n",
 }
 
 
@@ -46,6 +48,13 @@ def record(record_id="2026-01-01-change", decision="D-001", paths=("rules/",), r
     return ("law/amendments/%s.json" % record_id,
             json.dumps({"id": record_id, "decision": decision, "reason": reason, "paths": list(paths)},
                        ensure_ascii=False, indent=2) + "\n")
+
+
+def build_record(record_id="2026-01-01-change", paths=("specs/", "rules/"), carries="規格改了既有的列，程式要一起改"):
+    """宣告夾帶建構的修法紀錄（D-184）。carries 為 None 時欄位照寫 null。"""
+    return ("law/amendments/%s.json" % record_id,
+            json.dumps({"id": record_id, "decision": "D-001", "reason": "改既有的規格", "paths": list(paths),
+                        "carries_build": carries}, ensure_ascii=False, indent=2) + "\n")
 
 
 def temporary_directory():
@@ -92,10 +101,10 @@ class RepoCase(unittest.TestCase):
         self.git("commit", "-q", "-m", message)
         return self.git("rev-parse", "HEAD").strip()
 
-    def judge(self, files):
+    def judge(self, files, message="change"):
         """套用修改後跑判決，回傳 (是否通過, 報告全文)。"""
         self.write(files)
-        head = self.commit("change")
+        head = self.commit(message)
         passed, report = check.evaluate(self.repo, self.base, head)
         return passed, "\n".join(report)
 
@@ -244,6 +253,92 @@ class LawCheckTest(RepoCase):
                                      path: content})
         self.assertFalse(passed, report)
         self.assertIn("src/App.java", report)
+
+    # --- D-184：修改既有的規格時，修法 PR 可以夾帶建構 ---
+
+    TITLE = "law+build: D-001 改既有的規格並夾帶建構"
+
+    def test_declared_build_with_a_modified_spec_passes_and_lists_the_program(self):
+        path, content = build_record()
+        passed, report = self.judge({"specs/rows.yaml": "rows:\n  - [a, 2]\n",
+                                     "rules/Rule.java": "class Rule {}\n",
+                                     "src/App.java": "class App { int x; }\n", path: content}, self.TITLE)
+        self.assertTrue(passed, report)
+        self.assertIn("夾帶的建構（D-184，算進內容雜湊）：\n  - src/App.java", report)
+        self.assertNotIn("P4", report)
+
+    def test_declared_build_without_modifying_an_existing_spec_fails(self):
+        # 只新增規格（新的範圍）不算：新的範圍照修法、建構、修法三張 PR
+        path, content = build_record()
+        passed, report = self.judge({"specs/new.yaml": "rows: []\n", "src/App.java": "class App { int x; }\n",
+                                     path: content}, self.TITLE)
+        self.assertFalse(passed, report)
+        self.assertIn("[未通過] 夾帶建構時修改了既有的規格（D-184）", report)
+
+    def test_declared_build_with_only_a_gate_change_fails(self):
+        path, content = build_record(paths=("rules/",))
+        passed, report = self.judge({"rules/Rule.java": "class Rule {}\n", "src/App.java": "class App { int x; }\n",
+                                     path: content}, self.TITLE)
+        self.assertFalse(passed, report)
+        self.assertIn("[未通過] 夾帶建構時修改了既有的規格（D-184）", report)
+
+    def test_deleting_a_spec_file_does_not_count_as_modifying_it(self):
+        path, content = build_record()
+        passed, report = self.judge({"specs/rows.yaml": None, "src/App.java": "class App { int x; }\n",
+                                     path: content}, self.TITLE)
+        self.assertFalse(passed, report)
+
+    def test_declared_build_needs_a_reason(self):
+        for carries in (None, "", "  ", True, ["src/"]):
+            with self.subTest(carries=carries):
+                self.git("reset", "-q", "--hard", self.base)
+                path, content = build_record(carries=carries)
+                passed, report = self.judge({"specs/rows.yaml": "rows:\n  - [a, 2]\n",
+                                             "src/App.java": "class App { int x; }\n", path: content}, self.TITLE)
+                self.assertFalse(passed, report)
+                self.assertIn("[未通過] 夾帶建構的理由（carries_build）", report)
+
+    def test_declared_build_still_checks_the_record_paths(self):
+        path, content = build_record(paths=("specs/",))
+        passed, report = self.judge({"specs/rows.yaml": "rows:\n  - [a, 2]\n",
+                                     "rules/Rule.java": "class Rule {}\n",
+                                     "src/App.java": "class App { int x; }\n", path: content}, self.TITLE)
+        self.assertFalse(passed, report)
+        self.assertIn("超出範圍：rules/Rule.java", report)
+
+    def test_declared_build_needs_a_law_and_build_title(self):
+        for title in ("law: D-001 改既有的規格", "build: D-001 改程式", "law+build: 沒有寫裁決",
+                      "law+build: D-0012 位數不同", "改既有的規格 law+build: D-001"):
+            with self.subTest(title=title):
+                self.git("reset", "-q", "--hard", self.base)
+                path, content = build_record()
+                passed, report = self.judge({"specs/rows.yaml": "rows:\n  - [a, 2]\n",
+                                             "src/App.java": "class App { int x; }\n", path: content}, title)
+                self.assertFalse(passed, report)
+                self.assertIn("[未通過] 夾帶建構的提交標題以「law+build:」開頭並寫出裁決（D-184）", report)
+
+    def test_declared_build_title_may_be_on_any_commit_of_the_range(self):
+        self.write({"specs/rows.yaml": "rows:\n  - [a, 2]\n"})
+        self.commit(self.TITLE)
+        path, content = build_record()
+        passed, report = self.judge({"src/App.java": "class App { int x; }\n", path: content}, "build: 補程式")
+        self.assertTrue(passed, report)
+
+    def test_declared_build_cannot_use_decision_none(self):
+        path, content = build_record()
+        content = content.replace('"decision": "D-001"', '"decision": "none"')
+        passed, report = self.judge({"specs/rows.yaml": "rows:\n  - [a, 2]\n",
+                                     "src/App.java": "class App { int x; }\n", path: content},
+                                    "law+build: none 改規格")
+        self.assertFalse(passed, report)
+        self.assertIn("[未通過] 夾帶建構的提交標題", report)
+
+    def test_modified_spec_without_declaration_still_fails_p4(self):
+        path, content = record(paths=("specs/",))
+        passed, report = self.judge({"specs/rows.yaml": "rows:\n  - [a, 2]\n",
+                                     "src/App.java": "class App { int x; }\n", path: content}, self.TITLE)
+        self.assertFalse(passed, report)
+        self.assertIn("[未通過] 修法 PR 沒有夾帶律法與文件以外的修改（P4）", report)
 
     # --- 判決用的是 base 的清冊 ---
 
@@ -431,6 +526,62 @@ law/allowed_signers    gate
         self.commit("add a law file after approval")
         passed, report = self.verdict()
         self.assertFalse(passed, report)
+
+    # --- D-184：夾帶的建構算進內容雜湊 ---
+
+    def amend_with_build(self):
+        path, content = build_record()
+        self.write({"specs/rows.yaml": "rows:\n  - [a, 2]\n", "src/App.java": "class App { int x; }\n",
+                    path: content})
+        return self.commit("law+build: D-001 改既有的規格並夾帶建構")
+
+    def test_amendment_with_declared_build_approved_passes(self):
+        self.amend_with_build()
+        self.approve()
+        passed, report = self.verdict()
+        self.assertTrue(passed, report)
+
+    def test_changing_carried_program_after_approval_invalidates_it(self):
+        self.amend_with_build()
+        self.approve()
+        self.write({"src/App.java": "class App { int x; int sneaked; }\n"})
+        self.commit("change the program after approval")
+        passed, report = self.verdict()
+        self.assertFalse(passed, report)
+        self.assertIn("簽的是另一份內容", report)
+
+    def test_adding_a_program_file_after_approval_invalidates_it(self):
+        self.amend_with_build()
+        self.approve()
+        self.write({"src/Extra.java": "class Extra {}\n"})
+        self.commit("add a program file after approval")
+        passed, report = self.verdict()
+        self.assertFalse(passed, report)
+
+    def test_docs_alongside_a_declared_build_are_not_signed(self):
+        self.amend_with_build()
+        self.approve()
+        self.write({"docs/guide.md": "事後補的說明\n"})
+        self.commit("docs after approval")
+        passed, report = self.verdict()
+        self.assertTrue(passed, report)
+
+    def test_digest_without_declaration_is_unchanged(self):
+        # 沒有宣告夾帶建構的修法，雜湊的算法與以前相同：已經簽過的修法不必重簽
+        self.amend()
+        head = self.git("rev-parse", "HEAD").strip()
+        manifest = check.Manifest(self.SIGNED_MANIFEST)
+        records, signed = check.amendment_content(self.repo, manifest, self.base, head)
+        self.assertEqual(["rules/Rule.java"], signed)
+        self.assertEqual(check.amendment_digest(self.repo, head, records[0], ["rules/Rule.java"]),
+                         check.amendment_digest(self.repo, head, records[0], signed))
+
+    def test_approval_tool_signs_the_carried_program(self):
+        self.amend_with_build()
+        head = self.git("rev-parse", "HEAD").strip()
+        manifest = check.Manifest(self.SIGNED_MANIFEST)
+        records, signed = check.amendment_content(self.repo, manifest, self.base, head)
+        self.assertEqual(["specs/rows.yaml", "src/App.java"], signed)
 
     def test_signature_by_an_unlisted_key_fails(self):
         self.amend()

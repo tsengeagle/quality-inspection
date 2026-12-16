@@ -1,0 +1,47 @@
+# 頁面行為的規則與範例（D-141、D-180）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 前端的權限對照表：持有哪些角色就有哪些權限、進得了哪些有進入條件的頁面。
+# 這是前端決定「畫面上出現哪些入口」用的；能不能真的做由後端授權。兩邊各自維護。
+# 各頁用這些權限顯示什麼在各頁的規格（specs-ui/batch-list/、batch-list-page/、route-access/ 等）；
+# 角色怎麼從 shell 來在 specs-ui/actor-roles/。
+spec_version: 1
+kind: ui-rules
+page: SHARED
+component: access-permissions
+sources:
+  - { decision: D-180 }
+  - { decision: D-168 }
+  - { decision: D-169 }
+  - { decision: D-170 }
+  - { doc: docs/02-ddd/permission-matrix.md }
+
+rules:
+  - { id: ACCESS-01, text: 批次列表、批次的件數、查看批次的案件：HOSPITAL_MANAGER、AUDITOR、SYSTEM_ADMIN 有；重試批次、執行抽選、案件分派頁：只有 HOSPITAL_MANAGER 有；REVIEWER、REREVIEWER 六個都沒有, source: [{ decision: D-180 }, { decision: D-168 }, { decision: D-169 }, { decision: D-170 }] }
+  - { id: ACCESS-02, text: 同時持有多個角色的人，權限是各角色的聯集；沒有角色時沒有任何權限, source: [{ decision: D-180 }, { decision: D-168 }] }
+  - { id: ACCESS-03, text: 權限只看持有的角色（userRoles），currRole 不增加也不減少權限, source: [{ decision: D-180 }, { decision: D-030 }] }
+  - { id: ACCESS-04, text: 頁面的進入條件：UI-006 要「執行抽選」，UI-007 要「批次列表」，UI-011 要「案件分派頁」。院區另外由路由檢查（specs-ui/route-access/ 的 ROUTE-04）, source: [{ decision: D-180 }, { decision: D-168 }] }
+
+examples:
+  columns: [roles, curr_role, batch_list, batch_metrics, batch_cases, retry, execute_sampling, assign_page, ui006, ui007, ui011]
+  # roles：shell 給的 userRoles，多個用 + 連接；none 是沒有。curr_role：shell 給的 currRole；null 是沒有。
+  # batch_list～assign_page：有沒有這個權限。依序是 VIEW_SAMPLING_BATCH_LIST、VIEW_SAMPLING_BATCH_METRICS、
+  #   VIEW_SAMPLING_BATCH_CASES、RETRY_SAMPLING_BATCH、EXECUTE_SAMPLING、VIEW_CASE_ASSIGNMENT_PAGE。
+  # ui006、ui007、ui011：照頁面的進入條件，進不進得了（不含院區）。
+  rows:
+    - [SYSTEM_ADMIN,                   null,              true,   true,   true,   false,  false,  false,  false,  true,   false]
+    - [HOSPITAL_MANAGER,               null,              true,   true,   true,   true,   true,   true,   true,   true,   true]
+    - [AUDITOR,                        null,              true,   true,   true,   false,  false,  false,  false,  true,   false]
+    - [REREVIEWER,                     null,              false,  false,  false,  false,  false,  false,  false,  false,  false]
+    - [REVIEWER,                       null,              false,  false,  false,  false,  false,  false,  false,  false,  false]
+    - [none,                           null,              false,  false,  false,  false,  false,  false,  false,  false,  false]
+    # ACCESS-02：多角色
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN,  null,              true,   true,   true,   true,   true,   true,   true,   true,   true]
+    - [SYSTEM_ADMIN+AUDITOR,           null,              true,   true,   true,   false,  false,  false,  false,  true,   false]
+    - [AUDITOR+REVIEWER,               null,              true,   true,   true,   false,  false,  false,  false,  true,   false]
+    - [REVIEWER+REREVIEWER,            null,              false,  false,  false,  false,  false,  false,  false,  false,  false]
+    - [HOSPITAL_MANAGER+REVIEWER,      null,              true,   true,   true,   true,   true,   true,   true,   true,   true]
+    # ACCESS-03：currRole 不影響
+    - [HOSPITAL_MANAGER+SYSTEM_ADMIN,  SYSTEM_ADMIN,      true,   true,   true,   true,   true,   true,   true,   true,   true]
+    - [HOSPITAL_MANAGER+REVIEWER,      REVIEWER,          true,   true,   true,   true,   true,   true,   true,   true,   true]
+    - [REVIEWER,                       HOSPITAL_MANAGER,  false,  false,  false,  false,  false,  false,  false,  false,  false]
+    - [none,                           HOSPITAL_MANAGER,  false,  false,  false,  false,  false,  false,  false,  false,  false]

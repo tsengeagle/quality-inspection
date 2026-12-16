@@ -32,9 +32,8 @@ export class ActorContextService {
   }
 
   resolvePrimaryRole(fallbackRole: CanonicalActorRole): CanonicalActorRole {
-    return this.currentSnapshot.currentRole
-      ?? this.currentSnapshot.roles[0]
-      ?? fallbackRole;
+    // 登入脈絡的主要角色已經照 ACTOR-03 決定好；沒有任何角色時才用頁面給的預設值（D-180 第 7 點）
+    return this.currentSnapshot.currentRole ?? fallbackRole;
   }
 
   toCanonicalRole(role: string | null | undefined): CanonicalActorRole | null {
@@ -43,14 +42,6 @@ export class ActorContextService {
 
   isManagementRole(role: string | null | undefined): boolean {
     return this.toCanonicalRole(role) === 'HOSPITAL_MANAGER';
-  }
-
-  isMetadataOnlyRole(role: string | null | undefined): boolean {
-    return this.toCanonicalRole(role) === 'SYSTEM_ADMIN';
-  }
-
-  hasRoleContext(context: ActorContext = this.currentSnapshot): boolean {
-    return context.currentRole !== null || context.roles.length > 0;
   }
 
   hasHospitalScope(context: ActorContext = this.currentSnapshot): boolean {
