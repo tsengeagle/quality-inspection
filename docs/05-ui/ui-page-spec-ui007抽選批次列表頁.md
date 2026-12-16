@@ -213,7 +213,7 @@ tab_filters:
 | startedAt 區間   | datetime range        | 常用                                                   |
 | finishedAt 區間  | datetime range        | 可選                                                   |
 | retryOfBatchId | text / autocomplete   | 可選                                                   |
-| batchId        | text                  | 精準查詢                                                 |
+| batchId        | text                  | 不提供：後端沒有這個參數（api-spec §9.5），見 D-185            |
 
 ### 篩選區操作
 

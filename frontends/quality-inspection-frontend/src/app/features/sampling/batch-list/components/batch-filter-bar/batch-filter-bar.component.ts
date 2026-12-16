@@ -4,7 +4,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   selector: 'app-batch-filter-bar',
   template: `
     <div class="batch-filter-card batch-filter-bar">
-      <p class="batch-filter-card__hint">支援最小必要的專案與批次精準查詢；資料範圍仍以角色授權為準。</p>
+      <p class="batch-filter-card__hint">依專案代碼查詢；資料範圍仍以角色授權為準。</p>
       <div class="batch-filter-fields">
         <label class="field-group">
           <span>專案代碼</span>
@@ -14,16 +14,6 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
             (ngModelChange)="projectId = $event"
             placeholder="輸入專案代碼"
             data-testid="batch-filter-project-id">
-        </label>
-
-        <label class="field-group">
-          <span>批次代碼</span>
-          <input
-            type="text"
-            [ngModel]="batchId"
-            (ngModelChange)="batchId = $event"
-            placeholder="輸入批次代碼"
-            data-testid="batch-filter-batch-id">
         </label>
 
         <div class="field-group" *ngIf="!metadataOnly">
@@ -106,21 +96,17 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class BatchFilterBarComponent {
   @Input() metadataOnly = false;
-  @Output() filterChange = new EventEmitter<{ projectId?: string; batchId?: string }>();
+  /** D-185（UI007-PAGE-11）：只有專案代碼；後端的批次清單沒有 batchId 參數（api-spec §9.5） */
+  @Output() filterChange = new EventEmitter<{ projectId: string }>();
 
   projectId = '';
-  batchId = '';
 
   onApplyFilters(): void {
-    this.filterChange.emit({
-      projectId: this.projectId.trim(),
-      batchId: this.batchId.trim()
-    });
+    this.filterChange.emit({ projectId: this.projectId.trim() });
   }
 
   onResetFilters(): void {
     this.projectId = '';
-    this.batchId = '';
-    this.filterChange.emit({ projectId: '', batchId: '' });
+    this.filterChange.emit({ projectId: '' });
   }
 }

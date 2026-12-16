@@ -1,0 +1,14 @@
+{
+  "id": "2026-12-16-d185-batch-id-filter",
+  "decision": "D-185",
+  "reason": "D-185：UI-007 拿掉「批次代碼」的篩選（草稿 126 的 P-1～P-5 都照建議；多決定的事在第 6 點）。裁決寫進 decision-log；specs-ui/batch-list-page/ 加規則 UI007-PAGE-11、範例表加 url_filter、sent_filter、filter_chips 三欄與 5 列，重新產生 ui-rules.generated.ts；已經是閘門的執行器 sampling-batch-list-page.ui-rules.spec.ts 讀新的三欄，另加兩個固定的測試（篩選列只有專案代碼、「查詢」「重置」寫進網址的只有 projectId）。依 D-184 與建構合成一張（law+build）：篩選列、頁面、服務拿掉 batchId，原有一個單元測試配合。1008 個測試全過，4 個弄壞實驗都被執行器抓到",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/batch-list-page/rules.yaml",
+    "specs-ui/README.md",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts",
+    "frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/sampling-batch-list-page.ui-rules.spec.ts"
+  ],
+  "carries_build": "specs-ui/batch-list-page/ 修訂之後，第 22、24、25、26 列與兩個固定的測試要等 UI-007 的程式改了才會通過；律法與建構分兩張時，中間那張一定是紅的。frontend-check 是必要檢查，所以依 D-184 一起送"
+}

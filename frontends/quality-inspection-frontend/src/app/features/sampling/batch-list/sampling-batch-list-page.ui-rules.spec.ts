@@ -22,7 +22,21 @@ import { SamplingBatchListPageComponent } from './sampling-batch-list-page.compo
  * 規則改了就改 specs-ui/ 再執行 node tools/ui-rules/generate.js；這裡不手寫期望值。
  *
  * 送給後端的請求、後端回什麼、重跑的確認視窗不在這裡。讀取中、讀清單失敗、重跑失敗是 UI007-PAGE-09、10（D-181）。
+ * 網址的篩選參數與篩選列是 UI007-PAGE-11（D-185）。
  */
+
+/** 「a=1&b=2」寫法的篩選參數；null 是沒有。 */
+function filterParams(text: unknown): Params {
+  return text === null ? {} : Object.fromEntries(String(text).split('&').map(pair => pair.split('=')));
+}
+
+/** 頁面交給查詢的 projectId、batchId，寫成與 sent_filter 相同的樣子；兩個都沒有時是 null。 */
+function sentFilter(criteria: Record<string, unknown>): string | null {
+  const parts = ['projectId', 'batchId']
+    .filter(key => criteria[key] !== undefined && criteria[key] !== null && criteria[key] !== '')
+    .map(key => `${key}=${criteria[key]}`);
+  return parts.length === 0 ? null : parts.join('&');
+}
 function rawState(roles: string): RawShellContextState {
   return {
     userInfo: { userId: 'U-1', userName: 'User One', hospitalId: 'H-1' },
@@ -106,6 +120,7 @@ async function open(roles: string, queryParams: Params, load = 'ok') {
   return {
     router,
     sampling,
+    root,
     one: (id: string): HTMLElement | null => root.querySelector(`[data-testid="${id}"]`),
     texts: (selector: string): string[] => Array.from(root.querySelectorAll(selector)).map(e => (e.textContent ?? '').trim())
   };
@@ -120,7 +135,8 @@ describe('UI-007 整頁（specs-ui/batch-list-page）', () => {
 
   spec.rows.forEach((row, index) => {
     it(`第 ${index + 1} 列：${row.roles}、tab=${row.url_tab} → ${row.tabs}、選中 ${row.active_tab}`, async () => {
-      const page = await open(row.roles, row.url_tab === null ? {} : { tab: row.url_tab }, String((row as { load: unknown }).load));
+      const query = { ...filterParams(row.url_filter), ...(row.url_tab === null ? {} : { tab: row.url_tab }) };
+      const page = await open(row.roles, query, String((row as { load: unknown }).load));
 
       expect(page.one('batch-list-summary')?.textContent?.trim()).withContext('次標題').toBe(row.summary);
       expect(page.one('batch-list-metadata-notice') !== null).withContext('metadata 的提示').toBe(row.notice);
@@ -145,6 +161,12 @@ describe('UI-007 整頁（specs-ui/batch-list-page）', () => {
       // UI007-PAGE-05：狀態的篩選標籤跟著選中的頁籤；選中全部批次時沒有
       const statusChips = page.texts('[data-testid="batch-active-filter-chip"]').filter(text => text.startsWith('狀態：'));
       expect(statusChips).withContext('狀態的篩選標籤').toEqual(row.active_tab === '全部批次' ? [] : [`狀態：${row.active_tab}`]);
+
+      // UI007-PAGE-11：網址的 batchId 不採用
+      const criteria = page.sampling.getBatches.calls.mostRecent().args[0] as unknown as Record<string, unknown>;
+      expect(sentFilter(criteria)).withContext('交給查詢的 projectId、batchId').toBe(row.sent_filter);
+      const otherChips = page.texts('[data-testid="batch-active-filter-chip"]').filter(text => !text.startsWith('狀態：'));
+      expect(otherChips).withContext('狀態以外的篩選標籤').toEqual(row.filter_chips === null ? [] : String(row.filter_chips).split('/'));
     });
   });
 
@@ -154,5 +176,26 @@ describe('UI-007 整頁（specs-ui/batch-list-page）', () => {
     page.one('batch-row-view-cases')?.click();
 
     expect(page.router.navigate).toHaveBeenCalledOnceWith(['/cases'], { queryParams: { batchId: 'B1' } });
+  });
+
+  it('UI007-PAGE-11：篩選列只有「專案代碼」，沒有「批次代碼」', async () => {
+    const page = await open('HOSPITAL_MANAGER', {});
+
+    expect(page.one('batch-filter-project-id')).withContext('專案代碼').not.toBeNull();
+    expect(page.one('batch-filter-batch-id')).withContext('批次代碼').toBeNull();
+    expect(page.texts('.batch-filter-bar label')).withContext('篩選列的欄位').toEqual(['專案代碼']);
+  });
+
+  it('UI007-PAGE-11：按「查詢」「重置」寫進網址的篩選參數只有 projectId', async () => {
+    const page = await open('HOSPITAL_MANAGER', { batchId: 'B9' });
+    const input = page.one('batch-filter-project-id') as HTMLInputElement;
+    input.value = ' P1 ';
+    input.dispatchEvent(new Event('input'));
+
+    (page.root.querySelector('.batch-filter-bar .filter-action.primary') as HTMLElement | null)?.click();
+    (page.root.querySelector('.batch-filter-bar .filter-action.secondary') as HTMLElement | null)?.click();
+
+    const written = page.router.navigate.calls.allArgs().map(args => (args[1] as { queryParams: Params }).queryParams);
+    expect(written).toEqual([{ projectId: 'P1', page: null }, { projectId: '', page: null }]);
   });
 });

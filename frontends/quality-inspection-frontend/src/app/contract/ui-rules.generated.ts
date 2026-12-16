@@ -874,6 +874,10 @@ export const UI_RULES = {
       {
         "id": "UI007-PAGE-10",
         "text": "重跑失敗時在清單上方顯示「重跑失敗，請重新整理後再試。」，並且重新讀一次清單"
+      },
+      {
+        "id": "UI007-PAGE-11",
+        "text": "篩選列只有「專案代碼」一個輸入欄位，沒有「批次代碼」；按「查詢」「重置」寫進網址的只有 projectId。網址的 batchId 不採用：不交給查詢、不顯示篩選標籤（後端的批次清單沒有這個參數，api-spec §9.5）"
       }
     ],
     "rows": [
@@ -890,7 +894,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "AUDITOR",
@@ -905,7 +912,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -920,7 +930,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
@@ -935,7 +948,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "AUDITOR+SYSTEM_ADMIN",
@@ -950,7 +966,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER+AUDITOR",
@@ -965,7 +984,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -980,7 +1002,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -995,7 +1020,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1010,7 +1038,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -1025,7 +1056,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "AUDITOR",
@@ -1040,7 +1074,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -1055,7 +1092,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1070,7 +1110,10 @@ export const UI_RULES = {
         "load": "ok",
         "metrics": "本次查詢筆數",
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1085,7 +1128,10 @@ export const UI_RULES = {
         "load": 403,
         "metrics": null,
         "message": "無權限查看抽選批次",
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1100,7 +1146,10 @@ export const UI_RULES = {
         "load": 500,
         "metrics": null,
         "message": "抽選批次載入失敗",
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1115,7 +1164,10 @@ export const UI_RULES = {
         "load": "offline",
         "metrics": null,
         "message": "抽選批次載入失敗",
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1130,7 +1182,10 @@ export const UI_RULES = {
         "load": 500,
         "metrics": null,
         "message": "抽選批次載入失敗",
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -1145,7 +1200,10 @@ export const UI_RULES = {
         "load": 403,
         "metrics": null,
         "message": "無權限查看抽選批次",
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "AUDITOR",
@@ -1160,7 +1218,10 @@ export const UI_RULES = {
         "load": 500,
         "metrics": null,
         "message": "抽選批次載入失敗",
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1175,7 +1236,10 @@ export const UI_RULES = {
         "load": "pending",
         "metrics": null,
         "message": null,
-        "reads": 1
+        "reads": 1,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1190,7 +1254,100 @@ export const UI_RULES = {
         "load": "retry_fail",
         "metrics": "本次查詢筆數",
         "message": "重跑失敗，請重新整理後再試。",
-        "reads": 2
+        "reads": 2,
+        "url_filter": null,
+        "sent_filter": null,
+        "filter_chips": null
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": null,
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "scope_hint": true,
+        "counts": true,
+        "load": "ok",
+        "metrics": "本次查詢筆數",
+        "message": null,
+        "reads": 1,
+        "url_filter": "batchId=B9",
+        "sent_filter": null,
+        "filter_chips": null
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": null,
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "scope_hint": true,
+        "counts": true,
+        "load": "ok",
+        "metrics": "本次查詢筆數",
+        "message": null,
+        "reads": 1,
+        "url_filter": "projectId=P1",
+        "sent_filter": "projectId=P1",
+        "filter_chips": "專案：P1"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": "FAILED",
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "失敗",
+        "query_status": "FAILED",
+        "scope_hint": true,
+        "counts": true,
+        "load": "ok",
+        "metrics": "本次查詢筆數",
+        "message": null,
+        "reads": 1,
+        "url_filter": "projectId=P1&batchId=B9",
+        "sent_filter": "projectId=P1",
+        "filter_chips": "專案：P1"
+      },
+      {
+        "roles": "AUDITOR",
+        "url_tab": null,
+        "summary": "授權範圍批次查詢",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "scope_hint": true,
+        "counts": true,
+        "load": "ok",
+        "metrics": "本次查詢筆數",
+        "message": null,
+        "reads": 1,
+        "url_filter": "batchId=B9",
+        "sent_filter": null,
+        "filter_chips": null
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "url_tab": null,
+        "summary": "抽選批次 metadata 監控",
+        "notice": true,
+        "tabs": "全部批次/失敗",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "scope_hint": false,
+        "counts": true,
+        "load": "ok",
+        "metrics": "本次查詢筆數",
+        "message": null,
+        "reads": 1,
+        "url_filter": "batchId=B9",
+        "sent_filter": null,
+        "filter_chips": null
       }
     ]
   },
