@@ -7609,13 +7609,14 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
     - 後端的建構 PR：use case、`ReportController` 的入口、RC-SCD-12 的測試。
     - 修法 PR 二：`http.yaml` 拿掉 `transition`、加上走 HTTP 的範例、RC-SCD-12 的測試列進律法清冊、涵蓋清單裡沒有用到的列刪掉。
     - 前端（UI-015 加一區）：先修 `specs-ui/dashboard-page/` 與頁面規格，再建構。選了專案或沒選都顯示；本版只用數字，不畫圖。`SYSTEM_ADMIN` 看不到這一區。品質線要不要標在畫面上，到前端那一張再定。
+11. **評分題目的權重不可為負**（負責人 2026-12-16，在簽章前回答「選 B，權重不可為負」）：現在評分表只檢查 `maxScore` 不為負，`weight` 沒有檢查（讀程式得知，沒有實測），所以滿分與百分制可能超出 0～100。在評分表加「權重不可為負」的規則另立一題（題目清單第 32 題），不在本裁決。在那之前，有負權重的評分表算出來的百分制不在 0～100 時放哪一組，本裁決不定義。
 
 ### Relationship / Evidence
 
 - **起因**：需求書 §8.8、§12.6；D-143 第 2 點（延後）；題目清單「還沒有立題的事項」第 23 項。負責人 2026-12-16 拿它當第一次「從便利貼開始」的試走，經過記在草稿 128 第七節。
 - **對照權威文件**：這不是照程式立法（沒有程式）。對照的是需求書與既有裁決：D-033、D-055 第 6 點（第 6 點是明文的例外）、D-042（院區）、D-057（期間）、D-087（儀表板的條件）、D-100（`SYSTEM_ADMIN`）。`permission-matrix.md` 的 UI-015 補充與 §5.1 的說明隨本修法修改。
 - **驗證**（本機，JDK 17）：見修法紀錄的 `reason`。新的準備步驟（三個已結案的案件）先以既有的查詢試跑過；評分分布的範例因為沒有這支 use case 而失敗，與已知失敗清單相同。**範例的預期值沒有對程式跑過**（程式還不存在），是照規則手算的：5 ÷ 20 = 25、10.00 ÷ 20 = 50、20 ÷ 20 = 100。
-- **沒有驗證的**：建構怎麼寫（由案件怎麼找到評分表的滿分；涵蓋清單登記的檔案名稱沒有試寫過）；`weight` 能不能是負數沒有查，若可以，百分制的分數可能小於 0 或大於 100，本裁決沒有定義。
+- **沒有驗證的**：建構怎麼寫（由案件怎麼找到評分表的滿分；涵蓋清單登記的檔案名稱沒有試寫過）；負權重見第 11 點。
 - **守不到的**：第 6 點「範圍只限這支查詢」是文字，沒有閘門阻止之後的查詢援引這個例外；RC-SCD-12 由建構 PR 的測試守，那支測試在修法 PR 二之前不是律法。
 
 ### Mapping
@@ -7623,4 +7624,4 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/usecases.yaml`（`GetScoreDistribution`、`ScoreBucket`）、`specs/review-case/examples.yaml`、`specs/review-case/http.yaml`
 - `law/coverage.txt`、`services/quality-inspection-service/known-test-failures.txt`
 - `docs/02-ddd/permission-matrix.md`、`docs/03-contracts/api-spec.md` §15.3、`docs/05-ui/ui-page-spec-ui015儀表板頁.md` §9
-- 草稿 `docs/harness/128-score-distribution-draft.md`；`docs/harness/25-topic-backlog.md`（第 31 題、「還沒有立題的事項」第 23、67 項）
+- 草稿 `docs/harness/128-score-distribution-draft.md`；`docs/harness/25-topic-backlog.md`（第 31 題、第 32 題、「還沒有立題的事項」第 23、67 項）

@@ -1,7 +1,7 @@
 {
   "id": "2026-12-16-d187-score-distribution",
   "decision": "D-187",
-  "reason": "D-187：評分分布（需求書 §8.8、§12.6；解除 D-143 第 2 點的延後）。新的查詢 GetScoreDistribution：已結案案件的初審分數與 finalScore 換算成百分制，各分十個區間；角色是 HOSPITAL_MANAGER、AUDITOR，SYSTEM_ADMIN 不能執行；不遮罩，是 D-055 第 6 點的明文例外（只限這支查詢）。裁決寫進 decision-log；specs/review-case/usecases.yaml 加 RC-SCD-01～12 與 ScoreBucket；examples.yaml 加 3 個準備步驟、14 個範例（矩陣展開後 18 個）與 RC-SCD-12 的 not_covered；http.yaml 加 GET /reports/score-distribution，整個端點標 transition: D-187（照 D-101 第 7 點的做法）；涵蓋清單登記建構 PR 要建立的 5 個檔案；HttpContractFilesTest 的端點數 53 → 54；已知失敗清單加 18 個範例。驗證（本機）：spec_lint 通過（review-case 規則 347 條，問題 0）；./gradlew check 通過（2361 個測試，失敗的 18 個與已知失敗清單完全相同，都是「找不到 use case GetScoreDistribution」）；HTTP 契約的報告把新端點列為 D-187 過渡中；3 個新的準備步驟與 case_in_CLOSED 另以暫時的範例用既有的查詢跑過（案件是 CLOSED，分數是 5／5、5／10.00、0／0、20／20），跑完已拿掉。範例的預期值是照規則手算的，沒有對程式跑過（程式還不存在）",
+  "reason": "D-187：評分分布（需求書 §8.8、§12.6；解除 D-143 第 2 點的延後）。新的查詢 GetScoreDistribution：已結案案件的初審分數與 finalScore 換算成百分制，各分十個區間；角色是 HOSPITAL_MANAGER、AUDITOR，SYSTEM_ADMIN 不能執行；不遮罩，是 D-055 第 6 點的明文例外（只限這支查詢）；權重不可為負另立一題（第 11 點、題目清單第 32 題）。裁決寫進 decision-log；specs/review-case/usecases.yaml 加 RC-SCD-01～12 與 ScoreBucket；examples.yaml 加 3 個準備步驟、14 個範例（矩陣展開後 18 個）與 RC-SCD-12 的 not_covered；http.yaml 加 GET /reports/score-distribution，整個端點標 transition: D-187（照 D-101 第 7 點的做法）；涵蓋清單登記建構 PR 要建立的 5 個檔案；HttpContractFilesTest 的端點數 53 → 54；已知失敗清單加 18 個範例。驗證（本機）：spec_lint 通過（review-case 規則 347 條，問題 0）；./gradlew check 通過（2361 個測試，失敗的 18 個與已知失敗清單完全相同，都是「找不到 use case GetScoreDistribution」）；HTTP 契約的報告把新端點列為 D-187 過渡中；3 個新的準備步驟與 case_in_CLOSED 另以暫時的範例用既有的查詢跑過（案件是 CLOSED，分數是 5／5、5／10.00、0／0、20／20），跑完已拿掉。範例的預期值是照規則手算的，沒有對程式跑過（程式還不存在）",
   "drafted_by": "claude-code",
   "paths": [
     "docs/01-requirements/decision-log.md",
