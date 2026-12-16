@@ -7625,3 +7625,26 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `law/coverage.txt`、`services/quality-inspection-service/known-test-failures.txt`
 - `docs/02-ddd/permission-matrix.md`、`docs/03-contracts/api-spec.md` §15.3、`docs/05-ui/ui-page-spec-ui015儀表板頁.md` §9
 - 草稿 `docs/harness/128-score-distribution-draft.md`；`docs/harness/25-topic-backlog.md`（第 31 題、第 32 題、「還沒有立題的事項」第 23、67 項）
+
+## D-188 — 改了律法要連帶改的清單寫進流程文件；回報「只差簽章」之前等 CI 全部跑完
+
+### Status
+
+`accepted`（2026-12-16，負責人：「寫進流程文件，列進題目清單，前端與後端應該都會有類似的情境」）
+
+### Decision
+
+1. **流程文件**：`AGENTS.md` 新增 §5.0.3，用一張表列出「改了某個律法，同一張 PR 要連帶改的清單或產生的檔案」，前端與後端共 7 組，每一組寫出依據的裁決與漏了由哪一個 CI 擋。`CLAUDE.md` 的 Key rules 加一行指向它。
+2. **回報的時機**：修法 PR 要等 PR 上的 CI 全部跑完，除了 `law-check` 的簽章那一項以外都通過，才回報「只差簽章」，不只憑本機跑過的檢查。
+3. **讓 `law-check` 自己檢查這些搭配**：列為題目清單第 33 題，另走草稿；本裁決不改判決程式。
+4. 表裡的規定本身不變，各自仍以原來的裁決為準（D-060、D-099 第 4、6 點、D-113、D-120、D-168 第 8 點）；§5.0.3 只是整理。
+
+### Relationship / Evidence
+
+- **起因**：D-187 的修法 #491 改了 `http.yaml`，沒有在 `contract-lag.txt` 登記新端點（D-099 第 4 點）。本機跑過 `spec_lint`、`law_check` 與後端的 `./gradlew check` 都通過，本機沒有安裝前端套件，前端的契約檢查沒有跑；回報「只差簽章」之後，PR 上的 `frontend-check` 才紅。簽章之前補上（#491 的提交 `3457d223`）。
+- 這個規定只寫在 D-099 與清單的檔頭，`AGENTS.md`、D-101 的新端點三步驟都沒有提，`law-check` 也不檢查。
+- **沒有驗證的**：§5.0.3 的 7 組是讀 `law/manifest.txt` 的 `baseline` 與 `spec` 項目、CI 的設定與各清單的檔頭整理的，可能不完整；完整的盤點是第 33 題的工作。
+
+### Mapping
+
+- `AGENTS.md` §5.0.3、`CLAUDE.md`、`docs/harness/25-topic-backlog.md`（第 33 題）
