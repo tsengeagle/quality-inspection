@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-16-d188-law-pr-companion-lists",
+  "decision": "D-188",
+  "reason": "D-187 的修法 #491 漏了前端落後清單（D-099 第 4 點），本機的檢查都通過，到 PR 上的 frontend-check 才紅。負責人要求寫進流程文件並列進題目清單。AGENTS.md 新增 §5.0.3，整理改了律法要在同一張 PR 連帶改的清單（前端與後端 7 組）與回報「只差簽章」的時機；CLAUDE.md 加一行指向它。表裡的規定沿用原裁決，不新增也不改變；讓 law-check 檢查這些搭配列為題目清單第 33 題。不改判決程式與任何閘門",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ]
+}
