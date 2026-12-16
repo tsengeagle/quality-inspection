@@ -132,9 +132,10 @@ reporting/ 底下既有的 GetDashboardSummaryUseCase、ExportReportUseCase 可�
 2. ReportController 加 GET /reports/score-distribution。
 3. 寫 ScoreDistributionSideEffectsIntegrationTest 的兩個方法（名稱見 examples.yaml 的 not_covered，RC-SCD-12）。
 4. 範例變綠後，把它們從 services/quality-inspection-service/known-test-failures.txt 刪掉。
+5. 前端的型別檔跟上契約：在 frontends/quality-inspection-frontend 執行 npm run contract:generate，再把 contract-lag.txt 的「GET /reports/score-distribution  D-187」那一行刪掉；npm run contract:check 要通過。前端畫面不在這次範圍。
 
 規則：
-- 不得修改律法路徑（law/manifest.txt 列的路徑），刪除已知失敗清單的行除外。
+- 不得修改律法路徑（law/manifest.txt 列的路徑），刪除已知失敗清單與前端落後清單的行除外。
 - 覺得規格或範例錯了、或看不懂：停下來回報，不要改規格、不要猜。
 - 每一輪跑 ./gradlew test --tests "*AcceptanceExamplesTest*"，記下紅的範例數。連續三輪沒有減少就停下來回報。
 - 全綠後跑 ./gradlew check。
