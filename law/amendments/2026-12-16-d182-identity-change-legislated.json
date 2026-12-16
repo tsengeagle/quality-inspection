@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-16-d182-identity-change-legislated",
+  "decision": "D-182",
+  "reason": "D-182 的修法 PR 2：規格（#475）與建構（#476）都已進 main。actor-identity.ts、identity-scope.component.ts 列進 law/coverage.txt 的問題側並改 legislated（指向 specs-ui/identity-change/）；執行器 identity-change.ui-rules.spec.ts 列進 law/manifest.txt（gate）。decision-log 的 D-182 補上建構 PR 與本修法的紀錄；題目清單第 42、47、49、52、57 項的身分改變部分結掉。不改程式、不改規格",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}

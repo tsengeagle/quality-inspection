@@ -49,6 +49,8 @@
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/case-detail/case-detail-page.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/case-detail/components/case-control-center-nav/case-control-center-nav.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-assignment-command/case-assignment-page.component.ts
+@problem-side frontends/quality-inspection-frontend/src/app/core/actor-context/actor-identity.ts
+@problem-side frontends/quality-inspection-frontend/src/app/shared/identity/identity-scope.component.ts
 
 # ---- 已立法 ----
 # 逐一列出檔案（D-127）：原本以整個目錄登記的六個範圍（domain/project、application/project、domain/scoresheet、
@@ -388,3 +390,5 @@ frontends/quality-inspection-frontend/src/app/features/cases/cases-rereview/rere
 frontends/quality-inspection-frontend/src/app/features/cases/case-detail/case-detail-page.component.ts  legislated  specs-ui/case-detail-page/
 frontends/quality-inspection-frontend/src/app/features/cases/case-detail/components/case-control-center-nav/case-control-center-nav.component.ts  legislated  specs-ui/case-detail-page/
 frontends/quality-inspection-frontend/src/app/features/cases/cases-assignment-command/case-assignment-page.component.ts  legislated  specs-ui/case-assignment-page/
+frontends/quality-inspection-frontend/src/app/core/actor-context/actor-identity.ts  legislated  specs-ui/identity-change/
+frontends/quality-inspection-frontend/src/app/shared/identity/identity-scope.component.ts  legislated  specs-ui/identity-change/
