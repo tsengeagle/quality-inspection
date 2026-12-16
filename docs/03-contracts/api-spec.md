@@ -2002,6 +2002,55 @@ SYSTEM_ADMIN 也遮罩這四個欄位，且只輸出 permission-matrix §5.1 白
 
 ---
 
+## 15.3 評分分布
+
+### `GET /reports/score-distribution`
+
+D-187。還沒有建構；建構完成之前 HTTP 契約把這個端點標為過渡中。
+
+#### 權限
+
+* `HOSPITAL_MANAGER`
+* `AUDITOR`
+
+`SYSTEM_ADMIN` 不能呼叫（`403 ROLE_DENIED`）。
+
+#### Query Params
+
+* `projectId`
+* `from`
+* `to`
+
+只統計操作者院區、已結案（`CLOSED`）的案件。分數先換算成百分制：分數 ÷ 評分表的滿分（各題 `maxScore` × `weight` 的總和）× 100，四捨五入到兩位小數。`initialScoreBuckets` 用被固定的初審分數，`finalScoreBuckets` 用 `finalScore`；各有十個區間（`lowerBound` 0、10、…、90，含下界、不含上界，100 算在最後一個區間）。滿分是 0 的案件不計入分布，算進 `excludedCases`。不遮罩（D-187 第 6 點）。
+
+`from`、`to` 的規則與 15.1 相同。
+
+#### Response
+
+```json
+{
+  "success": true,
+  "data": {
+    "closedCases": 1,
+    "excludedCases": 0,
+    "initialScoreBuckets": [
+      { "lowerBound": 0, "upperBound": 10, "cases": 0 },
+      { "lowerBound": 20, "upperBound": 30, "cases": 1 }
+    ],
+    "finalScoreBuckets": [
+      { "lowerBound": 0, "upperBound": 10, "cases": 0 },
+      { "lowerBound": 50, "upperBound": 60, "cases": 1 }
+    ]
+  }
+}
+```
+
+範例只列出部分區間；實際的回應兩組各有十個。
+
+規格：`specs/review-case/`（`GetScoreDistribution`）。
+
+---
+
 ## 16. Response View 分級
 
 ### 16.1 Metadata View

@@ -520,6 +520,25 @@ endpoints:
         rereviewRate: decimal
         overdueRate: decimal
 
+  - usecase: GetScoreDistribution
+    method: GET
+    path: /reports/score-distribution
+    # D-187：新的端點，程式由建構 PR 建立；建構完成後的修法 PR 拿掉 transition，並加上走 HTTP 的範例。
+    success:
+      status: 200
+      transition: D-187
+      data:
+        closedCases: int
+        excludedCases: int
+        initialScoreBuckets:
+          - lowerBound: int
+            upperBound: int
+            cases: int
+        finalScoreBuckets:
+          - lowerBound: int
+            upperBound: int
+            cases: int
+
   - usecase: ExportReport
     method: POST
     path: /reports/export

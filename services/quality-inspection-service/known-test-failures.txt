@@ -6,3 +6,24 @@
 # 本清單只能縮短。測試變綠後，在同一個修改裡把它從清單移除。
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
+
+# ---- D-187：評分分布（GetScoreDistribution）。規格先立法，use case 由建構 PR 建立（D-187 第 10 點）----
+# 現在沒有這支 use case，18 個範例都是「找不到 use case GetScoreDistribution」
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_score_distribution_by_a_reviewer_before_checking_the_range
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_score_distribution_for_a_system_admin
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_score_distribution_with_an_empty_range
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_score_distribution_with_only_one_end_of_the_range
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_counts_cases_created_within_the_range
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_counts_full_marks_in_the_last_bucket
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_excludes_a_case_whose_full_marks_are_zero
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_is_limited_to_the_actors_hospital
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_is_not_masked_for_a_former_rereviewer
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_leaves_out_cases_created_at_the_end_of_the_range
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_leaves_out_cases_that_are_not_closed.CANCELLED
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_leaves_out_cases_that_are_not_closed.INITIAL_REVIEW_COMPLETED
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_leaves_out_cases_that_are_not_closed.PENDING_REREVIEW
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_leaves_out_cases_that_are_not_closed.REREVIEW_IN_PROGRESS
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_leaves_out_cases_that_are_not_closed.RETURNED
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_of_a_case_closed_without_rereview
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_of_an_unknown_project_is_empty
+com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/score_distribution_separates_the_initial_and_the_final_score

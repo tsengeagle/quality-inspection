@@ -427,6 +427,91 @@ fixtures:
         input: { caseId: "${c}", reason: "病歷資料有誤" }
 
 # 具名斷言可以包含 result 與 code，所以矩陣的一列可以是「被拒絕」。
+  # ---------- 評分分布（D-187）用的已結案案件 ----------
+
+  # RANGE 題目（滿分 20）、初審 5 分、不經複審結案：初審與最終都是 5 ÷ 20 × 100 = 25。
+  closed_without_rereview_case:
+    steps:
+      - use: low_score_fixed_case
+      - run: CloseWithoutRereview
+        as: manager_h1
+        input: { caseId: "${c}" }
+
+  # RANGE 題目（滿分 20）、初審 5 分、複審 15 分、權重 0.50／0.50：初審 25，最終 10.00 ÷ 20 × 100 = 50。
+  weighted_rereview_closed_case:
+    steps:
+      - use: weighted_rereview_answered
+      - run: SubmitRereview
+        as: rereviewer_h1
+        input: { caseId: "${c}", submissionId: "${s2}", comment: "複審評語" }
+      - run: CloseRereview
+        as: rereviewer_h1
+        input: { caseId: "${c}", submissionId: "${s2}" }
+
+  # 評分表只有一題、maxScore 是 0：滿分是 0（RC-SCD-10）。初審得 0 分，不大於品質線，不經複審結案。
+  zero_full_marks_closed_case:
+    steps:
+      - run: review-project.CreateReviewProject
+        as: manager_h1
+        input: { name: "門診品質審查", description: "2026 年度", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5 }
+        save: { p: projectId }
+      - run: score-sheet.CreateScoreSheetDraft
+        as: manager_h1
+        input: { projectId: "${p}" }
+        save: { s: scoreSheetId }
+      - run: score-sheet.UpdateScoreSheetDraft
+        as: manager_h1
+        input:
+          scoreSheetId: "${s}"
+          addSections:
+            - sectionId: S1
+              title: "完整性"
+              items:
+                - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: RANGE, maxScore: "0", weight: "1", requiredRule: ALWAYS_REQUIRED }
+      - run: score-sheet.PublishScoreSheetVersion
+        as: manager_h1
+        input: { scoreSheetId: "${s}" }
+        save: { sv: scoreSheetVersionId }
+      - run: review-project.BindScoreSheetToProject
+        as: manager_h1
+        input: { projectId: "${p}", scoreSheetVersionId: "${sv}" }
+      - run: review-project.PublishReviewProjectVersion
+        as: manager_h1
+        input: { projectId: "${p}" }
+      - run: review-project.ActivateReviewProject
+        as: manager_h1
+        input: { projectId: "${p}" }
+      - port: sampling-batch.CandidateSource.queryCandidates
+        returns:
+          - { sourceCaseKey: MR-003, hospitalId: H-01, medicalRecordType: OUTPATIENT }
+      - run: sampling-batch.ExecuteSampling
+        as: manager_h1
+        input: { projectId: "${p}" }
+        save: { b: batchId }
+      - run: ListReviewCases
+        as: manager_h1
+        input: { batchId: "${b}" }
+        save: { c: "content[0].caseId" }
+      - run: AssignReviewCase
+        as: manager_h1
+        input: { caseId: "${c}", reviewerId: u-r1, dueAt: "2026-11-26T23:59:59Z" }
+      - run: StartInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+        save: { s1: submissionId }
+      - run: SaveInitialReviewDraft
+        as: reviewer_h1
+        input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "0" }], comment: "初審評語" }
+      - run: SubmitInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}" }
+      - run: FixInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}", submissionId: "${s1}" }
+      - run: CloseWithoutRereview
+        as: manager_h1
+        input: { caseId: "${c}" }
+
 expectations:
   full_content:
     result: SUCCESS
@@ -4026,6 +4111,165 @@ examples:
     when: { run: GetDashboardSummary, as: reviewer_h1, input: { from: "2026-11-19T09:00:00Z" } }
     then: { result: REJECTED, code: ROLE_DENIED }
 
+  # ---------- 評分分布（D-187）。範例的時鐘從 2026-11-19T09:00:00Z 開始，案件的建立時間就是這個時間 ----------
+  # 這一段的範例在建構之前都是紅的（沒有這支 use case），列在已知失敗清單。
+
+  # 不經複審結案：初審與最終都是 25，落在 20～30。完整列出十個區間（RC-SCD-08）。
+  - name: score_distribution_of_a_case_closed_without_rereview
+    basis: [RC-SCD-06, RC-SCD-07, RC-SCD-08, RC-SCD-09, RC-SCD-03]
+    given: [{ use: closed_without_rereview_case }]
+    when: { run: GetScoreDistribution, as: manager_h1, input: { projectId: "${p}" } }
+    then:
+      result: SUCCESS
+      output:
+        closedCases: 1
+        excludedCases: 0
+        initialScoreBuckets:
+          - { lowerBound: 0, upperBound: 10, cases: 0 }
+          - { lowerBound: 10, upperBound: 20, cases: 0 }
+          - { lowerBound: 20, upperBound: 30, cases: 1 }
+          - { lowerBound: 30, upperBound: 40, cases: 0 }
+          - { lowerBound: 40, upperBound: 50, cases: 0 }
+          - { lowerBound: 50, upperBound: 60, cases: 0 }
+          - { lowerBound: 60, upperBound: 70, cases: 0 }
+          - { lowerBound: 70, upperBound: 80, cases: 0 }
+          - { lowerBound: 80, upperBound: 90, cases: 0 }
+          - { lowerBound: 90, upperBound: 100, cases: 0 }
+        finalScoreBuckets:
+          - { lowerBound: 0, upperBound: 10, cases: 0 }
+          - { lowerBound: 10, upperBound: 20, cases: 0 }
+          - { lowerBound: 20, upperBound: 30, cases: 1 }
+          - { lowerBound: 30, upperBound: 40, cases: 0 }
+          - { lowerBound: 40, upperBound: 50, cases: 0 }
+          - { lowerBound: 50, upperBound: 60, cases: 0 }
+          - { lowerBound: 60, upperBound: 70, cases: 0 }
+          - { lowerBound: 70, upperBound: 80, cases: 0 }
+          - { lowerBound: 80, upperBound: 90, cases: 0 }
+          - { lowerBound: 90, upperBound: 100, cases: 0 }
+
+  # 經過複審結案：初審 25（20～30），最終 50。50 在界線上，算在 50～60，不算在 40～50。
+  - name: score_distribution_separates_the_initial_and_the_final_score
+    basis: [RC-SCD-07, RC-SCD-08, RC-SCD-09]
+    given: [{ use: weighted_rereview_closed_case }]
+    when: { run: GetScoreDistribution, as: auditor_h1, input: { projectId: "${p}" } }
+    then:
+      result: SUCCESS
+      output:
+        closedCases: 1
+        excludedCases: 0
+        "initialScoreBuckets[lowerBound=20]": { cases: 1 }
+        "initialScoreBuckets[lowerBound=50]": { cases: 0 }
+        "finalScoreBuckets[lowerBound=50]": { upperBound: 60, cases: 1 }
+        "finalScoreBuckets[lowerBound=40]": { cases: 0 }
+        "finalScoreBuckets[lowerBound=20]": { cases: 0 }
+
+  # 滿分 20 得 20 分：100 算在最後一個區間（90～100）。
+  - name: score_distribution_counts_full_marks_in_the_last_bucket
+    basis: [RC-SCD-08]
+    given: [{ use: case_in_CLOSED }]
+    when: { run: GetScoreDistribution, as: manager_h1, input: { projectId: "${p}" } }
+    then:
+      result: SUCCESS
+      output:
+        closedCases: 1
+        "initialScoreBuckets[lowerBound=90]": { upperBound: 100, cases: 1 }
+        "finalScoreBuckets[lowerBound=90]": { upperBound: 100, cases: 1 }
+
+  # 還沒有結案的、已取消的都不計入。這些案件的初審分數是 20（滿分 20），算進去的話會落在 90～100。
+  - name: score_distribution_leaves_out_cases_that_are_not_closed
+    basis: [RC-SCD-06]
+    matrix:
+      columns: [state]
+      key: [state]
+      rows:
+        - [INITIAL_REVIEW_COMPLETED]
+        - [PENDING_REREVIEW]
+        - [REREVIEW_IN_PROGRESS]
+        - [RETURNED]
+        - [CANCELLED]
+    given: [{ use: "case_in_${state}" }]
+    when: { run: GetScoreDistribution, as: manager_h1, input: { projectId: "${p}" } }
+    then:
+      result: SUCCESS
+      output:
+        closedCases: 0
+        excludedCases: 0
+        "initialScoreBuckets[lowerBound=90]": { cases: 0 }
+        "finalScoreBuckets[lowerBound=90]": { cases: 0 }
+
+  # 滿分是 0 的評分表：案件算在 closedCases 與 excludedCases，不在任何區間。
+  - name: score_distribution_excludes_a_case_whose_full_marks_are_zero
+    basis: [RC-SCD-10]
+    given: [{ use: zero_full_marks_closed_case }]
+    when: { run: GetScoreDistribution, as: manager_h1, input: { projectId: "${p}" } }
+    then:
+      result: SUCCESS
+      output:
+        closedCases: 1
+        excludedCases: 1
+        "initialScoreBuckets[lowerBound=0]": { cases: 0 }
+        "finalScoreBuckets[lowerBound=0]": { cases: 0 }
+
+  - name: score_distribution_is_limited_to_the_actors_hospital
+    basis: [RC-SCD-03]
+    given: [{ use: closed_without_rereview_case }]
+    when: { run: GetScoreDistribution, as: manager_h2, input: { projectId: "${p}" } }
+    then: { result: SUCCESS, output: { closedCases: 0, "initialScoreBuckets[lowerBound=20]": { cases: 0 } } }
+
+  - name: score_distribution_of_an_unknown_project_is_empty
+    basis: [RC-SCD-04]
+    given: [{ use: closed_without_rereview_case }]
+    when: { run: GetScoreDistribution, as: manager_h1, input: { projectId: no-such-project } }
+    then: { result: SUCCESS, output: { closedCases: 0, excludedCases: 0, "finalScoreBuckets[lowerBound=20]": { cases: 0 } } }
+
+  - name: score_distribution_counts_cases_created_within_the_range
+    basis: [RC-SCD-05]
+    given: [{ use: closed_without_rereview_case }]
+    when: { run: GetScoreDistribution, as: manager_h1, input: { projectId: "${p}", from: "2026-11-19T09:00:00Z", to: "2026-11-19T10:00:00Z" } }
+    then: { result: SUCCESS, output: { closedCases: 1, "finalScoreBuckets[lowerBound=20]": { cases: 1 } } }
+
+  # to 不含：案件的建立時間剛好等於 to 時不計入。
+  - name: score_distribution_leaves_out_cases_created_at_the_end_of_the_range
+    basis: [RC-SCD-05]
+    given: [{ use: closed_without_rereview_case }]
+    when: { run: GetScoreDistribution, as: manager_h1, input: { projectId: "${p}", from: "2026-11-19T08:00:00Z", to: "2026-11-19T09:00:00Z" } }
+    then: { result: SUCCESS, output: { closedCases: 0, "finalScoreBuckets[lowerBound=20]": { cases: 0 } } }
+
+  # D-187 第 6 點：u-rr1 是這個案件的複審醫師，之後以 AUDITOR 登入。案件照常計入，初審分數的區間也看得到。
+  - name: score_distribution_is_not_masked_for_a_former_rereviewer
+    basis: [RC-SCD-11]
+    given: [{ use: weighted_rereview_closed_case }]
+    when: { run: GetScoreDistribution, as: rr1_as_auditor_h1, input: { projectId: "${p}" } }
+    then:
+      result: SUCCESS
+      output:
+        closedCases: 1
+        "initialScoreBuckets[lowerBound=20]": { cases: 1 }
+        "finalScoreBuckets[lowerBound=50]": { cases: 1 }
+
+  - name: rejects_score_distribution_with_only_one_end_of_the_range
+    basis: [RC-SCD-01]
+    when: { run: GetScoreDistribution, as: manager_h1, input: { from: "2026-11-19T09:00:00Z" } }
+    then: { result: REJECTED, code: BAD_REQUEST }
+
+  - name: rejects_score_distribution_with_an_empty_range
+    basis: [RC-SCD-02]
+    when: { run: GetScoreDistribution, as: manager_h1, input: { from: "2026-11-19T09:00:00Z", to: "2026-11-19T09:00:00Z" } }
+    then: { result: REJECTED, code: BAD_REQUEST }
+
+  # D-187 第 5 點：SYSTEM_ADMIN 不能看評分分布。
+  - name: rejects_score_distribution_for_a_system_admin
+    basis: [RC-G-01]
+    given: [{ use: closed_without_rereview_case }]
+    when: { run: GetScoreDistribution, as: admin, input: { projectId: "${p}" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  # 角色的檢查在輸入的檢查之前。
+  - name: rejects_score_distribution_by_a_reviewer_before_checking_the_range
+    basis: [RC-G-01]
+    when: { run: GetScoreDistribution, as: reviewer_h1, input: { from: "2026-11-19T09:00:00Z" } }
+    then: { result: REJECTED, code: ROLE_DENIED }
+
   # ---------- 匯出（D-087 第 8 點；D-055 第 6 點、D-057） ----------
 
   # 初審已提交、還沒固定：之後還可能指派複審醫師，分數遮罩。
@@ -5949,6 +6193,12 @@ examples:
 
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
+  - kind: gap
+    rules: [RC-SCD-12]
+    reason: >
+      讀取者紀錄與案件版本沒有查詢 use case 可以觀察（與 RC-RPT-13 相同）。由建構 PR 建立的測試驗證（D-187 第 9 點）：
+      ScoreDistributionSideEffectsIntegrationTest#readingTheDistributionWritesNoReaderRecordsAndDoesNotBumpTheCaseVersion
+      與 #readingTheDistributionLeavesNoAuditRecord；收尾的修法 PR 把它列進律法清冊
   - kind: gap
     item: 「複審指派歷史不完整」時的拒絕（RC-DET-03、RC-RVH-07 的後半）
     reason: >
