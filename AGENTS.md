@@ -477,6 +477,26 @@ Demo launcher / Playwright / preflight / e2e 最小 SOP。
 - 閘門本身的弱點記在 `docs/harness/03-harness-plan.md`，流程的問題列進 `docs/harness/25-topic-backlog.md`。這兩種不記在漏網紀錄。
 - 照現有程式立法（把程式的現況寫成契約或規則）時，草稿要有一節「對照權威文件」：逐項對照 `docs/02-ddd/permission-matrix.md` 與相關裁決，不一致的地方列出來請負責人裁決，不直接照程式寫。
 
+### 5.0.3 改了律法，要連帶改的清單
+
+有些律法改了之後，另一份清單或產生的檔案要在**同一張 PR** 跟著改，否則某個 CI 會紅。這些規定分散在各個裁決與清單的檔頭，`law-check` 不會提醒；本機常跑不到全部的檢查（例如沒有安裝前端套件）。開修法 PR 之前照下表逐項看過：
+
+| 改了什麼 | 同一張 PR 要改 | 依據 | 漏了由誰擋 |
+|---|---|---|---|
+| 問題側新增或搬動的檔案（`domain`、`application`、`interfaces`、`reporting`） | `law/coverage.txt` 登記 | D-060 | `law-check` |
+| `specs/*/examples.yaml` 新增的範例在建構前是紅的 | `services/quality-inspection-service/known-test-failures.txt` 加上那些範例 | 已知失敗清單的檔頭 | `check`（測試閘門） |
+| `specs/*/http.yaml` 新增或刪掉端點 | `HttpContractFilesTest` 的端點數 | 該測試 | `check` |
+| `specs/*/http.yaml` 改了前端型別檔會變的地方（端點、形狀、列舉、外殼） | `frontends/quality-inspection-frontend/contract-lag.txt` 加上受影響的項目 | D-099 第 4 點、D-113 | `frontend-check`（`npm run test:contract`、`contract:check`） |
+| 前端已經呼叫的端點多了一種形狀，測試的假回應還沒有 | `frontends/quality-inspection-frontend/contract-coverage-gaps.txt` | D-099 第 6 點 | `frontend-check`（`contract:check`） |
+| HTTP 契約用到的列舉多了測試到不了的值 | `specs/enum-values-unobserved.txt` | D-120 | `check` |
+| `specs-ui/` 的規則 | 重新產生 `src/app/contract/ui-rules.generated.ts`（`node tools/ui-rules/generate.js`） | D-168 第 8 點 | `frontend-check`（`generate.js --check`） |
+
+上面每一份都要列進修法紀錄的 `paths`。建構 PR 跟上之後，刪掉清單裡對應的行（只刪行免修法）。
+
+**回報「只差簽章」之前**：等 PR 上的 CI 全部跑完，除了 `law-check` 的簽章那一項以外都要通過。不要只憑本機跑過的檢查。
+
+這張表是人工維護的；讓 `law-check` 自己檢查這些搭配是題目清單第 33 題。
+
 ### 5.1 新需求、規則釐清、架構討論
 
 1. `docs/01-requirements/0_品質審查系統規格草案.md`
