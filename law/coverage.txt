@@ -397,7 +397,7 @@ frontends/quality-inspection-frontend/src/app/features/cases/cases-assignment-co
 frontends/quality-inspection-frontend/src/app/core/actor-context/actor-identity.ts  legislated  specs-ui/identity-change/
 frontends/quality-inspection-frontend/src/app/shared/identity/identity-scope.component.ts  legislated  specs-ui/identity-change/
 
-# ---- 已立法：評分分布（D-186 第 10 點）。檔案由建構 PR 建立；建構沒有用到的在收尾的修法 PR 刪掉 ----
+# ---- 已立法：評分分布（D-187 第 10 點）。檔案由建構 PR 建立；建構沒有用到的在收尾的修法 PR 刪掉 ----
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/reporting/GetScoreDistributionUseCase.java  legislated  specs/review-case/
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/reporting/ScoreDistribution.java  legislated  specs/review-case/
 services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspection/reporting/ScoreBucket.java  legislated  specs/review-case/

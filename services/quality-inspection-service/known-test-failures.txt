@@ -7,7 +7,7 @@
 # 新增項目等於同意一個紅燈存在，需要人核准，並註明對應的決策。
 # 參數化測試有多次呼叫失敗時，在行尾加「 xN」，N 是失敗的呼叫次數。
 
-# ---- D-186：評分分布（GetScoreDistribution）。規格先立法，use case 由建構 PR 建立（D-186 第 10 點）----
+# ---- D-187：評分分布（GetScoreDistribution）。規格先立法，use case 由建構 PR 建立（D-187 第 10 點）----
 # 現在沒有這支 use case，18 個範例都是「找不到 use case GetScoreDistribution」
 com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_score_distribution_by_a_reviewer_before_checking_the_range
 com.tzuchi.his.quality.inspection.acceptance.AcceptanceExamplesTest#review-case/rejects_score_distribution_for_a_system_admin

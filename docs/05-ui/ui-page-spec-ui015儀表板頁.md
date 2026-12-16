@@ -170,7 +170,7 @@ Dashboard 頁
 
 ## 9. 不屬於本頁處理的事項
 
-- **評分分布**：已裁決要做（D-186）：後端是另一支查詢 `GET /reports/score-distribution`，只給 `HOSPITAL_MANAGER`、`AUDITOR`，本版只用數字、不畫圖。後端建構完成後，先修 `specs-ui/dashboard-page/` 與本文件的正文，再做這一區；在那之前本頁沒有評分分布。
+- **評分分布**：已裁決要做（D-187）：後端是另一支查詢 `GET /reports/score-distribution`，只給 `HOSPITAL_MANAGER`、`AUDITOR`，本版只用數字、不畫圖。後端建構完成後，先修 `specs-ui/dashboard-page/` 與本文件的正文，再做這一區；在那之前本頁沒有評分分布。
 - 圖表：本版只用數字呈現。
 - 依建立時間以外的時間欄位篩選（D-057 第 1 點只定義建立時間）。
 - 歷史逾期數（區間內曾經逾期的案件）：後端目前只提供查詢當下的逾期數。

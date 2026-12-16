@@ -27,7 +27,7 @@ class HttpContractFilesTest {
         // D-166：沒有被接住的例外的代碼與狀態碼寫在 http-common.yaml
         assertTrue(contract.unexpectedError().isPresent(), "http-common.yaml 要有 unexpected_error（D-166）");
         assertEquals(54, contract.endpoints().size(),
-                "score-sheet 7 個、review-project 9 個、review-case 31 個（D-101、D-186 各加一個）、sampling-batch 7 個端點（D-088），一支 use case 一個");
+                "score-sheet 7 個、review-project 9 個、review-case 31 個（D-101、D-187 各加一個）、sampling-batch 7 個端點（D-088），一支 use case 一個");
     }
 
 }

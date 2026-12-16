@@ -427,7 +427,7 @@ fixtures:
         input: { caseId: "${c}", reason: "病歷資料有誤" }
 
 # 具名斷言可以包含 result 與 code，所以矩陣的一列可以是「被拒絕」。
-  # ---------- 評分分布（D-186）用的已結案案件 ----------
+  # ---------- 評分分布（D-187）用的已結案案件 ----------
 
   # RANGE 題目（滿分 20）、初審 5 分、不經複審結案：初審與最終都是 5 ÷ 20 × 100 = 25。
   closed_without_rereview_case:
@@ -4111,7 +4111,7 @@ examples:
     when: { run: GetDashboardSummary, as: reviewer_h1, input: { from: "2026-11-19T09:00:00Z" } }
     then: { result: REJECTED, code: ROLE_DENIED }
 
-  # ---------- 評分分布（D-186）。範例的時鐘從 2026-11-19T09:00:00Z 開始，案件的建立時間就是這個時間 ----------
+  # ---------- 評分分布（D-187）。範例的時鐘從 2026-11-19T09:00:00Z 開始，案件的建立時間就是這個時間 ----------
   # 這一段的範例在建構之前都是紅的（沒有這支 use case），列在已知失敗清單。
 
   # 不經複審結案：初審與最終都是 25，落在 20～30。完整列出十個區間（RC-SCD-08）。
@@ -4235,7 +4235,7 @@ examples:
     when: { run: GetScoreDistribution, as: manager_h1, input: { projectId: "${p}", from: "2026-11-19T08:00:00Z", to: "2026-11-19T09:00:00Z" } }
     then: { result: SUCCESS, output: { closedCases: 0, "finalScoreBuckets[lowerBound=20]": { cases: 0 } } }
 
-  # D-186 第 6 點：u-rr1 是這個案件的複審醫師，之後以 AUDITOR 登入。案件照常計入，初審分數的區間也看得到。
+  # D-187 第 6 點：u-rr1 是這個案件的複審醫師，之後以 AUDITOR 登入。案件照常計入，初審分數的區間也看得到。
   - name: score_distribution_is_not_masked_for_a_former_rereviewer
     basis: [RC-SCD-11]
     given: [{ use: weighted_rereview_closed_case }]
@@ -4257,7 +4257,7 @@ examples:
     when: { run: GetScoreDistribution, as: manager_h1, input: { from: "2026-11-19T09:00:00Z", to: "2026-11-19T09:00:00Z" } }
     then: { result: REJECTED, code: BAD_REQUEST }
 
-  # D-186 第 5 點：SYSTEM_ADMIN 不能看評分分布。
+  # D-187 第 5 點：SYSTEM_ADMIN 不能看評分分布。
   - name: rejects_score_distribution_for_a_system_admin
     basis: [RC-G-01]
     given: [{ use: closed_without_rereview_case }]
@@ -6196,7 +6196,7 @@ not_covered:
   - kind: gap
     rules: [RC-SCD-12]
     reason: >
-      讀取者紀錄與案件版本沒有查詢 use case 可以觀察（與 RC-RPT-13 相同）。由建構 PR 建立的測試驗證（D-186 第 9 點）：
+      讀取者紀錄與案件版本沒有查詢 use case 可以觀察（與 RC-RPT-13 相同）。由建構 PR 建立的測試驗證（D-187 第 9 點）：
       ScoreDistributionSideEffectsIntegrationTest#readingTheDistributionWritesNoReaderRecordsAndDoesNotBumpTheCaseVersion
       與 #readingTheDistributionLeavesNoAuditRecord；收尾的修法 PR 把它列進律法清冊
   - kind: gap

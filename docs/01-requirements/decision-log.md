@@ -7513,11 +7513,11 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法（`law+build: D-185`，一張）：`specs-ui/batch-list-page/rules.yaml`、`ui-rules.generated.ts`、執行器 `sampling-batch-list-page.ui-rules.spec.ts`；建構：`batch-filter-bar.component.ts`、`sampling-batch-list-page.component.ts`、`sampling-batch-list-page.component.spec.ts`、`sampling.service.ts`；文件：頁面規格 §5.3、`specs-ui/README.md`、草稿 126 與弄壞實驗紀錄、題目清單
 
-## D-186 — 評分分布：已結案案件的初審分數與最終分數，換算成百分制分十組；不遮罩（D-055 第 6 點的例外）
+## D-187 — 評分分布：已結案案件的初審分數與最終分數，換算成百分制分十組；不遮罩（D-055 第 6 點的例外）
 
 ### Status
 
-`accepted`（2026-12-16，負責人對 `docs/harness/127-score-distribution-draft.md` 的回答：白板的 H-1～H-6、N-1～N-3，以及「換算成百分制」）
+`accepted`（2026-12-16，負責人對 `docs/harness/128-score-distribution-draft.md` 的回答：白板的 H-1～H-6、N-1～N-3，以及「換算成百分制」）
 
 ### Decision
 
@@ -7537,16 +7537,16 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
    - 查詢不寫入初審讀取者紀錄，不遞增案件版本，不發事件。
 7. **其餘條件照儀表板**：`from`、`to` 只給一個、或 `from` 不早於 `to` 是 `BAD_REQUEST`；期間依案件的建立時間，`from` 含、`to` 不含；`projectId` 不檢查是否存在。
 8. **品質線與分數的量尺另立一題（N-2）**：題目清單第 31 題。現行「固定的初審分數 > 品質線」的比較（RC-FIX-S1）本裁決不改。負責人：品質線代表合格；滿分先訂為 100。第 31 題用本裁決第 4 點的「滿分」定義。
-9. **「低於品質線打回讓醫師重寫」（N-3）**：負責人說明的流程，規格與程式都沒有。列進題目清單「還沒有立題的事項」第 66 項，屬不屬於本系統還沒有裁決。
+9. **「低於品質線打回讓醫師重寫」（N-3）**：負責人說明的流程，規格與程式都沒有。列進題目清單「還沒有立題的事項」第 67 項，屬不屬於本系統還沒有裁決。
 10. **分批**（照 D-101 的做法）：
-    - 修法 PR 一（本裁決）：`usecases.yaml`（RC-SCD-01～12）、use case 層的範例（建構前是紅的，列進已知失敗清單）、`http.yaml` 的新端點 `GET /reports/score-distribution`（整個端點標 `transition: D-186`）、涵蓋清單登記建構 PR 要建立的檔案。
+    - 修法 PR 一（本裁決）：`usecases.yaml`（RC-SCD-01～12）、use case 層的範例（建構前是紅的，列進已知失敗清單）、`http.yaml` 的新端點 `GET /reports/score-distribution`（整個端點標 `transition: D-187`）、涵蓋清單登記建構 PR 要建立的檔案。
     - 後端的建構 PR：use case、`ReportController` 的入口、RC-SCD-12 的測試。
     - 修法 PR 二：`http.yaml` 拿掉 `transition`、加上走 HTTP 的範例、RC-SCD-12 的測試列進律法清冊、涵蓋清單裡沒有用到的列刪掉。
     - 前端（UI-015 加一區）：先修 `specs-ui/dashboard-page/` 與頁面規格，再建構。選了專案或沒選都顯示；本版只用數字，不畫圖。`SYSTEM_ADMIN` 看不到這一區。品質線要不要標在畫面上，到前端那一張再定。
 
 ### Relationship / Evidence
 
-- **起因**：需求書 §8.8、§12.6；D-143 第 2 點（延後）；題目清單「還沒有立題的事項」第 23 項。負責人 2026-12-16 拿它當第一次「從便利貼開始」的試走，經過記在草稿 127 第七節。
+- **起因**：需求書 §8.8、§12.6；D-143 第 2 點（延後）；題目清單「還沒有立題的事項」第 23 項。負責人 2026-12-16 拿它當第一次「從便利貼開始」的試走，經過記在草稿 128 第七節。
 - **對照權威文件**：這不是照程式立法（沒有程式）。對照的是需求書與既有裁決：D-033、D-055 第 6 點（第 6 點是明文的例外）、D-042（院區）、D-057（期間）、D-087（儀表板的條件）、D-100（`SYSTEM_ADMIN`）。`permission-matrix.md` 的 UI-015 補充與 §5.1 的說明隨本修法修改。
 - **驗證**（本機，JDK 17）：見修法紀錄的 `reason`。新的準備步驟（三個已結案的案件）先以既有的查詢試跑過；評分分布的範例因為沒有這支 use case 而失敗，與已知失敗清單相同。**範例的預期值沒有對程式跑過**（程式還不存在），是照規則手算的：5 ÷ 20 = 25、10.00 ÷ 20 = 50、20 ÷ 20 = 100。
 - **沒有驗證的**：建構怎麼寫（由案件怎麼找到評分表的滿分；涵蓋清單登記的檔案名稱沒有試寫過）；`weight` 能不能是負數沒有查，若可以，百分制的分數可能小於 0 或大於 100，本裁決沒有定義。
@@ -7557,4 +7557,4 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `specs/review-case/usecases.yaml`（`GetScoreDistribution`、`ScoreBucket`）、`specs/review-case/examples.yaml`、`specs/review-case/http.yaml`
 - `law/coverage.txt`、`services/quality-inspection-service/known-test-failures.txt`
 - `docs/02-ddd/permission-matrix.md`、`docs/03-contracts/api-spec.md` §15.3、`docs/05-ui/ui-page-spec-ui015儀表板頁.md` §9
-- 草稿 `docs/harness/127-score-distribution-draft.md`；`docs/harness/25-topic-backlog.md`（第 31 題、「還沒有立題的事項」第 23、66 項）
+- 草稿 `docs/harness/128-score-distribution-draft.md`；`docs/harness/25-topic-backlog.md`（第 31 題、「還沒有立題的事項」第 23、66 項）

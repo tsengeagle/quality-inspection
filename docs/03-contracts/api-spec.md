@@ -2006,7 +2006,7 @@ SYSTEM_ADMIN 也遮罩這四個欄位，且只輸出 permission-matrix §5.1 白
 
 ### `GET /reports/score-distribution`
 
-D-186。還沒有建構；建構完成之前 HTTP 契約把這個端點標為過渡中。
+D-187。還沒有建構；建構完成之前 HTTP 契約把這個端點標為過渡中。
 
 #### 權限
 
@@ -2021,7 +2021,7 @@ D-186。還沒有建構；建構完成之前 HTTP 契約把這個端點標為過
 * `from`
 * `to`
 
-只統計操作者院區、已結案（`CLOSED`）的案件。分數先換算成百分制：分數 ÷ 評分表的滿分（各題 `maxScore` × `weight` 的總和）× 100，四捨五入到兩位小數。`initialScoreBuckets` 用被固定的初審分數，`finalScoreBuckets` 用 `finalScore`；各有十個區間（`lowerBound` 0、10、…、90，含下界、不含上界，100 算在最後一個區間）。滿分是 0 的案件不計入分布，算進 `excludedCases`。不遮罩（D-186 第 6 點）。
+只統計操作者院區、已結案（`CLOSED`）的案件。分數先換算成百分制：分數 ÷ 評分表的滿分（各題 `maxScore` × `weight` 的總和）× 100，四捨五入到兩位小數。`initialScoreBuckets` 用被固定的初審分數，`finalScoreBuckets` 用 `finalScore`；各有十個區間（`lowerBound` 0、10、…、90，含下界、不含上界，100 算在最後一個區間）。滿分是 0 的案件不計入分布，算進 `excludedCases`。不遮罩（D-187 第 6 點）。
 
 `from`、`to` 的規則與 15.1 相同。
 
