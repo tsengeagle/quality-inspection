@@ -127,7 +127,6 @@ describe('UI-007 整頁（specs-ui/batch-list-page）', () => {
       expect(page.texts('[data-testid^="batch-tab-"]').join('/')).withContext('頁籤').toBe(row.tabs);
       expect(page.texts('[data-testid^="batch-tab-"].active').join('/')).withContext('選中的頁籤').toBe(row.active_tab);
       expect(page.sampling.getBatches.calls.mostRecent().args[0].status).withContext('交給查詢的狀態').toBe(row.query_status ?? '');
-      expect(page.one('batch-metric-retryable') !== null).withContext('可重跑批次摘要卡').toBe(row.retry_card);
       expect(page.one('batch-filter-scope-hint') !== null).withContext('資料範圍的說明').toBe(row.scope_hint);
       expect(page.one('batch-row-counts-B1') !== null).withContext('四個件數').toBe(row.counts === true);
       if (row.counts === null) {
@@ -136,7 +135,9 @@ describe('UI-007 整頁（specs-ui/batch-list-page）', () => {
       }
 
       // UI007-PAGE-09、10
-      expect(page.one('batch-metric-grid') !== null).withContext('上方的數字').toBe(row.metrics);
+      // D-183 第 7 點：摘要卡只有「本次查詢筆數」
+      expect(page.texts('.batch-metric-card__label')).withContext('上方的摘要卡').toEqual(row.metrics === null ? [] : String(row.metrics).split('/'));
+      expect(page.one('batch-metric-grid') !== null).withContext('上方的數字').toBe(row.metrics !== null);
       expect(page.texts('[data-testid="batch-list-load-error"], [data-testid="batch-retry-error"]')).withContext('讀清單失敗或重跑失敗的訊息')
         .toEqual(row.message === null ? [] : [row.message as string]);
       expect(page.sampling.getBatches.calls.count()).withContext('讀清單的次數').toBe(row.reads);
