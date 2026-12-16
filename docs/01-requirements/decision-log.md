@@ -7291,6 +7291,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - **是不是漏網**：這 8 個檔案當時是暫准，沒有立法，不記漏網。
 - **與既有裁決的關係**：D-029（第 3 點改成兩個守衛）、D-030（第 5 點不執行清除別名那一句；第 6 點照「`roles` 欄位為來源」）、D-141、D-168（第 6 點被取代；第 5、7 點不變）、D-169 第 3 點與 D-170 第 3 點（`SYSTEM_ADMIN` 的權限，不變）。
 - **守不到的**：shell 實際送什麼在轉接器，不在這次的範圍，只有單元測試。前端的權限對照表與後端的授權各自維護，一致靠各頁規格對照後端規格時人工核對。45 個弄壞實驗是挑的，不是窮舉。第 2、3、4、7 點「行為不變」以全部測試不變色為證，現有測試沒有涵蓋的行為如果改變看不出來。沒有在瀏覽器裡操作，沒有對執行中的後端驗證。
+- **建構 PR**（2026-12-15 做、2026-12-16 合併，#472）：三支執行器 `actor-roles.ui-rules.spec.ts`、`access-permissions.ui-rules.spec.ts`、`access-directives.ui-rules.spec.ts` 逐列執行三份規格的 57 列。照第 2、3、4、7 點刪掉沒有用到的程式（`has-role.directive.ts`、`projection.guard.ts` 與它的測試、三個上層路由上的掛載、範圍的對照表、`isResolvedContext` 等）；照第 6、11 點改行為兩處（`currRole` 不在 `userRoles` 裡時不採用；`appCanAccess` 拿到空的條件時不顯示）。原有的測試改了五個檔案（`actor-role.resolver.spec.ts`、`app-routing.module.spec.ts`、`reports-routing.module.spec.ts`、`actor-context.service.spec.ts`、`access-control.service.spec.ts`）。前端單元測試 887 個全過，typecheck、契約檢查、build 通過，Playwright 22 通過、3 略過。弄壞實驗重做 41 個：執行器抓到 37 個，4 個沒有測試抓到，都是畫面上看不出差別的改法（`hasAnyPermission` 的 some 改 every：沒有地方一次傳兩個權限；`canAccess` 各組條件的 every 改 some：沒有頁面同時給兩組；`appHasPermission` 空清單的特別處理：拿掉之後結果一樣；`distinctUntilChanged`：只影響重畫次數）。
+- **修法 PR 2**（2026-12-16，#472 之後）：留下來的六個檔案在 `law/coverage.txt` 改成 `legislated`——`actor-role.resolver.ts`、`actor-context.service.ts` 指向 `specs-ui/actor-roles/`；`access-control.service.ts`、`access-control.model.ts` 指向 `specs-ui/access-permissions/`；`can-access.directive.ts`、`has-permission.directive.ts` 指向 `specs-ui/access-directives/`。刪掉的兩個檔案（`has-role.directive.ts`、`projection.guard.ts`）從清單移除。三支執行器列為閘門。做完之後前端沒有 `grandfathered` 的檔案（第 10 點）。不改程式。
 
 ### Mapping
 
@@ -7347,6 +7349,9 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - 本修法：`specs-ui/sampling-execute-page/rules.yaml`、`specs-ui/batch-list-page/rules.yaml`、`specs-ui/case-list-page/rules.yaml`、`specs-ui/revision-history-page/rules.yaml`、`specs-ui/case-assignment-page/rules.yaml`、`ui-rules.generated.ts`、五支既有的執行器（`*.ui-rules.spec.ts`）、`specs-ui/README.md`；五頁的頁面規格（`docs/05-ui/`）；草稿 `docs/harness/123-failure-without-message-draft.md`、`docs/harness/123-failure-mutations.tsv`；`docs/harness/12-escaped-defects.md`（E-19、E-20）；`docs/harness/25-topic-backlog.md`
 - 之後：五個頁面的程式（建構 ②）；decision-log 的建構補記（修法 ③；`law/coverage.txt`、`law/manifest.txt` 不用改）
 - **PR 的安排改變（2026-12-16，D-184 第 5 點）**：第 7 點「執行器放在修法 PR 1、建構 PR 合併之前紅 45 個」的安排，因為 `frontend-check` 是必要檢查、紅著合併不了而改掉：修法 PR 1（#473）與建構 PR（#474）合成一張 `law+build: D-181`，五個頁面的程式也在這一張，簽章的內容雜湊包含程式。第 7 點的其餘內容（規則、欄位、不新增執行器）不變。建構補記仍在修法 ③。
+- **律法加建構**（2026-12-16 合併，#474，依 D-184）：五個頁面的程式與共用的 `shared/http/load-error.ts`（403、404、其他三類；案件那一邊原本的名稱留著、指向同一個函式），五個頁面的 scss 各加一段訊息的樣式；原有的單元測試與 E2E 沒有改。CI：前端單元測試 918 個全過（只有律法時紅 45 個），E2E 22 通過、3 略過，`law-check` 在簽章後通過。弄壞實驗 32 個（2026-12-15，本地）：執行器抓到 30 個，2 個沒有測試抓到——UI-011「重新讀到候選人之後訊息不消失」（範例沒有「失敗之後再搜尋一次」的步驟）、UI-006「讀取失敗時不重設模式」（只有執行失敗、接著重讀又失敗時才看得出來），逐筆在 `docs/harness/123-failure-mutations.tsv`；兩者都沒有補範例。副作用：UI-007、UI-009 每次換條件重查都先收起清單（題目清單第 59 項，沒有裁決）。沒有在瀏覽器裡對真的後端操作過。
+- **修法 PR 2**（2026-12-16，#474 之後）：只補本段紀錄與題目清單（第 32、35、40、41、46 項結掉，第 55 項的前半結掉）；`law/coverage.txt`、`law/manifest.txt` 不用改（五支執行器原本就是閘門）。不改程式、不改規格。
+- **之後寫草稿的做法**：草稿 123 的探針沒有畫子元件，所以 UI-009、UI-007「失敗顯示成沒有資料」是寫執行器時才看到。之後的草稿，每一個讀取都用真的子元件試過「失敗」與「讀取中」兩種情況，再寫發現。
 
 ## D-182 — 頁面開著時身分改變：整個頁面重新建立、從頭讀資料
 
@@ -7388,6 +7393,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/identity-change/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、七份既有規格開頭的說明；草稿 `docs/harness/124-identity-change-draft.md`、`docs/harness/124-identity-change-mutations.tsv`；`docs/harness/25-topic-backlog.md`
 - 之後：`actor-identity.ts`、`identity-scope.component.ts`、兩個路由表、三個頁面改用共用函式、執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+- **建構 PR**（2026-12-15 做、2026-12-16 合併，#476）：`actor-identity.ts`（`actorIdentityKey`，「什麼算身分改變」只在這裡說）、外層元件 `identity-scope.component.ts`、兩個路由表把七頁包進外層元件；UI-009、UI-015、UI-017 改用共用函式，行為不變；七個頁面元件自己沒有改。執行器 `identity-change.ui-rules.spec.ts`。原有的測試改了兩個（`cases-routing.module.spec.ts`、`sampling-routing.module.spec.ts`：路由的 `data` 多了 `page`，改成只比權限的部分）。本機：前端單元測試 950 個全過，typecheck、契約檢查、build 通過，Playwright 22 通過、3 略過；弄壞實驗 16 個全部被執行器抓到（`docs/harness/124-identity-change-mutations.tsv`）。CI 全綠。守不到的：沒有在瀏覽器裡切換過身分；hosted 模式啟動時頁面可能被建立多次（題目清單第 61 項）；UI-017 沒有律法（第 60 項）。
+- **修法 PR 2**（2026-12-16，#476 之後）：`actor-identity.ts`、`identity-scope.component.ts` 列進 `law/coverage.txt` 的問題側並改 `legislated`，指向 `specs-ui/identity-change/`；執行器列為閘門。題目清單第 42、47、49、52、57 項的「身分改變」部分結掉（各項其餘的部分照舊）。不改程式、不改規格。
 
 ## D-183 — 兩個清單的分頁：共用的換頁列、頁碼放網址、超過最後一頁改到最後一頁、重查只認最後一次
 

@@ -49,6 +49,8 @@
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/case-detail/case-detail-page.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/case-detail/components/case-control-center-nav/case-control-center-nav.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-assignment-command/case-assignment-page.component.ts
+@problem-side frontends/quality-inspection-frontend/src/app/core/actor-context/actor-identity.ts
+@problem-side frontends/quality-inspection-frontend/src/app/shared/identity/identity-scope.component.ts
 
 # ---- 已立法 ----
 # 逐一列出檔案（D-127）：原本以整個目錄登記的六個範圍（domain/project、application/project、domain/scoresheet、
@@ -359,18 +361,16 @@ services/quality-inspection-service/src/main/java/com/tzuchi/his/quality/inspect
 # ---- 前端，暫准（D-141）：頁面行為只寫在 docs/05-ui/，改到時 AI 先停下來問（D-060 第 4 點） ----
 frontends/quality-inspection-frontend/src/app/guards/role.guard.ts  legislated  specs-ui/route-access/
 frontends/quality-inspection-frontend/src/app/guards/scope.guard.ts  legislated  specs-ui/route-access/
-frontends/quality-inspection-frontend/src/app/guards/projection.guard.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
 frontends/quality-inspection-frontend/src/app/app-routing.module.ts  legislated  specs-ui/route-access/
 frontends/quality-inspection-frontend/src/app/features/cases/cases-routing.module.ts  legislated  specs-ui/route-access/
 frontends/quality-inspection-frontend/src/app/features/reports/reports-routing.module.ts  legislated  specs-ui/route-access/
 frontends/quality-inspection-frontend/src/app/features/sampling/sampling-routing.module.ts  legislated  specs-ui/route-access/
-frontends/quality-inspection-frontend/src/app/shared/access/access-control.service.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/shared/access/access-control.model.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/shared/access/can-access.directive.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/shared/access/has-permission.directive.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/shared/access/has-role.directive.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/core/actor-context/actor-role.resolver.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
-frontends/quality-inspection-frontend/src/app/core/actor-context/actor-context.service.ts  grandfathered  D-141：權限與可見性，頁面規格在 docs/05-ui/
+frontends/quality-inspection-frontend/src/app/shared/access/access-control.service.ts  legislated  specs-ui/access-permissions/
+frontends/quality-inspection-frontend/src/app/shared/access/access-control.model.ts  legislated  specs-ui/access-permissions/
+frontends/quality-inspection-frontend/src/app/shared/access/can-access.directive.ts  legislated  specs-ui/access-directives/
+frontends/quality-inspection-frontend/src/app/shared/access/has-permission.directive.ts  legislated  specs-ui/access-directives/
+frontends/quality-inspection-frontend/src/app/core/actor-context/actor-role.resolver.ts  legislated  specs-ui/actor-roles/
+frontends/quality-inspection-frontend/src/app/core/actor-context/actor-context.service.ts  legislated  specs-ui/actor-roles/
 frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/components/case-row-action-set/case-row-action-set.component.ts  legislated  specs-ui/case-list/
 frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/components/batch-row-actions/batch-row-actions.component.ts  legislated  specs-ui/batch-list/
 frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/sampling-batch-list-page.component.ts  legislated  specs-ui/batch-list-page/
@@ -390,3 +390,5 @@ frontends/quality-inspection-frontend/src/app/features/cases/cases-rereview/rere
 frontends/quality-inspection-frontend/src/app/features/cases/case-detail/case-detail-page.component.ts  legislated  specs-ui/case-detail-page/
 frontends/quality-inspection-frontend/src/app/features/cases/case-detail/components/case-control-center-nav/case-control-center-nav.component.ts  legislated  specs-ui/case-detail-page/
 frontends/quality-inspection-frontend/src/app/features/cases/cases-assignment-command/case-assignment-page.component.ts  legislated  specs-ui/case-assignment-page/
+frontends/quality-inspection-frontend/src/app/core/actor-context/actor-identity.ts  legislated  specs-ui/identity-change/
+frontends/quality-inspection-frontend/src/app/shared/identity/identity-scope.component.ts  legislated  specs-ui/identity-change/
