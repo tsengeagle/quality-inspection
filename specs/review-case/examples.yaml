@@ -4270,6 +4270,36 @@ examples:
     when: { run: GetScoreDistribution, as: reviewer_h1, input: { from: "2026-11-19T09:00:00Z" } }
     then: { result: REJECTED, code: ROLE_DENIED }
 
+  # D-187 第 10 點的修法 PR 二：評分分布走 HTTP。
+  - name: reads_the_score_distribution_over_http
+    basis: [RC-SCD-06, RC-SCD-07, RC-SCD-08]
+    given: [{ use: closed_without_rereview_case }]
+    when:
+      http: { method: GET, path: /reports/score-distribution, query: { projectId: "${p}" } }
+      as: manager_h1
+    then:
+      result: SUCCESS
+      output:
+        closedCases: 1
+        excludedCases: 0
+        "initialScoreBuckets[lowerBound=20]": { upperBound: 30, cases: 1 }
+        "finalScoreBuckets[lowerBound=20]": { upperBound: 30, cases: 1 }
+
+  - name: rejects_the_score_distribution_for_a_system_admin_over_http
+    basis: [RC-G-01]
+    given: [{ use: closed_without_rereview_case }]
+    when:
+      http: { method: GET, path: /reports/score-distribution, query: { projectId: "${p}" } }
+      as: admin
+    then: { result: REJECTED, code: ROLE_DENIED }
+
+  - name: rejects_the_score_distribution_with_only_one_end_over_http
+    basis: [RC-SCD-01]
+    when:
+      http: { method: GET, path: /reports/score-distribution, query: { from: "2026-11-19T09:00:00Z" } }
+      as: manager_h1
+    then: { result: REJECTED, code: BAD_REQUEST }
+
   # ---------- 匯出（D-087 第 8 點；D-055 第 6 點、D-057） ----------
 
   # 初審已提交、還沒固定：之後還可能指派複審醫師，分數遮罩。
@@ -6198,7 +6228,7 @@ not_covered:
     reason: >
       讀取者紀錄與案件版本沒有查詢 use case 可以觀察（與 RC-RPT-13 相同）。由建構 PR 建立的測試驗證（D-187 第 9 點）：
       ScoreDistributionSideEffectsIntegrationTest#readingTheDistributionWritesNoReaderRecordsAndDoesNotBumpTheCaseVersion
-      與 #readingTheDistributionLeavesNoAuditRecord；收尾的修法 PR 把它列進律法清冊
+      與 #readingTheDistributionLeavesNoAuditRecord（D-187 的修法 PR 二起列進律法清冊）
   - kind: gap
     item: 「複審指派歷史不完整」時的拒絕（RC-DET-03、RC-RVH-07 的後半）
     reason: >

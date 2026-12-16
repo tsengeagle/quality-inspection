@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-16-d187-score-distribution-http",
+  "decision": "D-187",
+  "reason": "D-187 第 10 點的修法 PR 二：建構 #493 合併之後，GET /reports/score-distribution 拿掉 transition；加上 3 個走 HTTP 的範例（成功、SYSTEM_ADMIN 的 ROLE_DENIED、只給一端的 BAD_REQUEST）；RC-SCD-12 的 ScoreDistributionSideEffectsIntegrationTest 列進律法清冊，not_covered 的說明跟著改。涵蓋清單登記的 5 個檔案都用到了，沒有要刪的列。本機（JDK 17）AcceptanceExamplesTest、HttpContract*、ScoreDistribution* 共 923 個測試全過，spec_lint 通過。decision-log 的 D-187 補上建構與收尾的紀錄",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-case/http.yaml",
+    "specs/review-case/examples.yaml",
+    "law/manifest.txt"
+  ]
+}
