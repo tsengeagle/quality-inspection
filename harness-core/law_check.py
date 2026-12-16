@@ -368,14 +368,34 @@ VERIFIERS = {"ssh": verify_ssh}
 COMMIT_PATTERN = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
 
 
-def amendment_content(repo, manifest, base, commit):
-    """一個 commit 相對於 base 的修法內容：(新增的修法紀錄清單, 需要修法的律法路徑清單)。
+# 夾帶建構的修法，提交標題的開頭（D-184）
+LAW_AND_BUILD_PREFIX = "law+build: "
 
-    分類規則和 evaluate 相同：核准檔不算；只刪除行的基線修改免修法。
+
+def carries_build(repo, commit, record_path):
+    """修法紀錄有沒有宣告夾帶建構（D-184）。
+
+    回傳 (是否宣告, 宣告的內容)。宣告寫在紀錄的 carries_build 欄位；有這個欄位就算宣告，
+    內容是不是非空的字串由判決另外檢查。紀錄讀不到或不是 JSON 物件時算沒有宣告。
+    """
+    try:
+        parsed = json.loads(show(repo, commit, record_path) or "")
+    except ValueError:
+        return False, None
+    if not isinstance(parsed, dict) or "carries_build" not in parsed:
+        return False, None
+    return True, parsed["carries_build"]
+
+
+def amendment_content(repo, manifest, base, commit):
+    """一個 commit 相對於 base 的修法內容：(新增的修法紀錄清單, 簽章涵蓋的路徑清單)。
+
+    簽章涵蓋需要修法的律法路徑；紀錄宣告夾帶建構（D-184）時，再加上夾帶的程式。
+    分類規則和 evaluate 相同：核准檔不算；只刪除行的基線修改免修法；允許和修法放在一起的文件不算。
     核准工具與 reviewed_commit 的驗證都用這個函式，三者對「修法內容」的認定一致。
     """
     start = git(repo, "merge-base", base, commit).stdout.decode().strip()
-    records, law_paths = [], []
+    records, law_paths, program = [], [], []
     for status, path in changed_files(repo, start, commit):
         if path.startswith(manifest.amendments_dir) and path.endswith(APPROVAL_SUFFIX):
             continue
@@ -385,11 +405,15 @@ def amendment_content(repo, manifest, base, commit):
             continue
         law_class = manifest.classify(path)
         if law_class is None:
+            if not manifest.allowed_alongside(path):
+                program.append(path)
             continue
         counts = line_counts(repo, start, commit, path)
         if law_class == "baseline" and status == "M" and counts is not None and counts[0] == 0:
             continue
         law_paths.append(path)
+    if len(records) == 1 and carries_build(repo, commit, records[0])[0]:
+        law_paths += program
     return records, sorted(law_paths)
 
 
@@ -490,6 +514,7 @@ def evaluate_details(repo, base, head, manifest_path=DEFAULT_MANIFEST_PATH):
     approvals = []          # 核准檔 (狀態, 路徑)
     alongside = []          # 非律法、但允許和修法放在一起
     program = []            # 非律法的其他修改
+    modified_specs = []     # 修改到的既有規格檔（D-184：夾帶建構的前提）
 
     for status, path in changed_files(repo, start, head):
         if path.startswith(manifest.amendments_dir) and path.endswith(APPROVAL_SUFFIX):
@@ -506,6 +531,8 @@ def evaluate_details(repo, base, head, manifest_path=DEFAULT_MANIFEST_PATH):
         if law_class == "baseline" and status == "M" and counts is not None and counts[0] == 0:
             exempt.append(path)
             continue
+        if law_class == "spec" and status == "M":
+            modified_specs.append(path)
         note = ""
         if law_class == "baseline":
             note = "刪除整個檔案" if status == "D" else "新增或改寫了行"
@@ -606,13 +633,35 @@ def evaluate_details(repo, base, head, manifest_path=DEFAULT_MANIFEST_PATH):
             exists = re.search(r"(?m)^#+\s*%s\b" % re.escape(decision), log) is not None
             checks.append(("紀錄指向的裁決存在", exists, "%s 在 %s" % (decision, manifest.decision_log)))
 
-    checks.append(("修法 PR 沒有夾帶律法與文件以外的修改（P4）", not program, "夾帶：" + "、".join(program)))
+    declared, build_reason = (carries_build(repo, head, added_records[0]) if one_record and record is not None
+                              else (False, None))
+    if not declared:
+        checks.append(("修法 PR 沒有夾帶律法與文件以外的修改（P4）", not program, "夾帶：" + "、".join(program)))
+    else:
+        # D-184：修改既有的規格時，修法 PR 可以夾帶這次的建構；夾帶的程式也算進內容雜湊
+        report.append("夾帶的建構（D-184，算進內容雜湊）：")
+        report.extend("  - %s" % p for p in program or ["（沒有）"])
+        checks.append(("夾帶建構的理由（carries_build）", isinstance(build_reason, str) and bool(build_reason.strip()),
+                       "carries_build 必須是非空的字串"))
+        checks.append(("夾帶建構時修改了既有的規格（D-184）", bool(modified_specs),
+                       "這次沒有修改任何已經存在的規格檔；新增的規格照修法、建構、修法三張 PR 的順序"))
+        # 標題要看得出這是律法加建構，並寫出依據的裁決（D-184 第 3 點）
+        decision = record.get("decision")
+        subjects = git(repo, "log", "--no-merges", "--format=%s", "%s..%s" % (start, head)).stdout.decode(
+            "utf-8", "replace").splitlines()
+        titled = isinstance(decision, str) and re.match(r"^D-\d+$", decision) is not None and any(
+            subject.startswith(LAW_AND_BUILD_PREFIX) and re.search(r"\b%s\b" % re.escape(decision), subject)
+            for subject in subjects)
+        checks.append(("夾帶建構的提交標題以「%s」開頭並寫出裁決（D-184）" % LAW_AND_BUILD_PREFIX.strip(), titled,
+                       "要有一個標題像「%s%s …」的提交；夾帶建構不能用 decision: none"
+                       % (LAW_AND_BUILD_PREFIX, decision if isinstance(decision, str) else "D-<編號>")))
 
     # 核准簽章。內容雜湊只在紀錄本身合格時才有意義。
     digest = None
     record_id = record.get("id") if record is not None else None
     if record is not None and isinstance(record_id, str):
-        digest = amendment_digest(repo, head_sha, added_records[0], [p for p, _, _ in needs_amendment])
+        signed = [p for p, _, _ in needs_amendment] + (program if declared else [])
+        digest = amendment_digest(repo, head_sha, added_records[0], signed)
     added_approvals = [p for st, p in approvals if st == "A"]
     prefix = added_records[0][:-len(".json")] if one_record else None
     stray = [p for p in added_approvals if prefix is None or not p.startswith(prefix + ".")]
