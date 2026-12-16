@@ -5,6 +5,7 @@ import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CaseListResult, CasesService, CaseSummaryItem, CasesQueryCriteria } from '../services/cases.service';
 import { createdRangeQuery, dueRangeInvalid, dueRangeQuery } from '../models/case-due-date';
 
+import { actorIdentityKey } from '@core/actor-context/actor-identity';
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { ActorContext, CanonicalActorRole } from '@core/actor-context/actor-context.model';
 
@@ -177,9 +178,7 @@ export class CaseListPageComponent implements OnInit, OnDestroy {
    * 專案回到全部、頁碼回到第一頁（上一個身分選的專案，新的身分不一定看得到）。
    */
   private _applyActorContext(context: ActorContext): void {
-    const key = JSON.stringify([
-      context.userId, context.hospitalId, context.currentRole, [...context.roles].sort()
-    ]);
+    const key = actorIdentityKey(context);
     const changed = this.contextKey !== null && this.contextKey !== key;
     this.contextKey = key;
     if (!changed) {

@@ -3,6 +3,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, merge, takeUntil } from 'rxjs';
 
 import { ActorContext, CanonicalActorRole } from '@core/actor-context/actor-context.model';
+import { actorIdentityKey } from '@core/actor-context/actor-identity';
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { AccessControlService } from '@shared/access/access-control.service';
 import { ALL_PROJECTS_LABEL, ProjectSelection } from '@shared/projects/project-select.component';
@@ -223,9 +224,7 @@ export class ReportDashboardPageComponent implements OnInit, OnDestroy {
   private applyActorContext(context: ActorContext): void {
     this.isSystemAdmin = this.accessControlService.hasAnyRole('SYSTEM_ADMIN', context);
     this.reportAuthorized = this.canAutoQuery(context);
-    const key = JSON.stringify([
-      context.userId, context.hospitalId, context.currentRole, [...context.roles].sort()
-    ]);
+    const key = actorIdentityKey(context);
     const first = this.contextKey === null;
     const changed = !first && this.contextKey !== key;
     this.contextKey = key;
