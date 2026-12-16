@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-16-d183-list-paging-legislated",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:08158f36b3dafba3f65735daacbe1075bbc9a7ab74b4ef4051ddcc515d4c7a6a",
+  "reviewed_commit": "8a75736edc7590cbeefc9f8077032c085979f5aa",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECpt8dQFF76/zay2fvvxdHRA8S7MBaBJw91f0RyR3CiHVnPzNkjM/5P\n++zbCjTvWlsOmxqJE/OicwX+6H333IUGAQAAA2g=\n-----END SSH SIGNATURE-----\n"
+}
