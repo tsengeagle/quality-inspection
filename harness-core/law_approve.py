@@ -195,7 +195,7 @@ def main(argv=None):
         head = law_check.git(args.repo, "rev-parse", "--verify", args.head + "^{commit}").stdout.decode().strip()
         record_path, record_id, law_paths, digest = find_amendment(args.repo, args.base, head, args.manifest)
         print("修法紀錄：%s" % record_path)
-        print("這次修法改動的律法檔案（%d）：" % len(law_paths))
+        print("簽章涵蓋的檔案（律法；宣告夾帶建構時含程式）（%d）：" % len(law_paths))
         for path in law_paths:
             print("  - %s" % path)
         print("內容雜湊：%s" % digest)
