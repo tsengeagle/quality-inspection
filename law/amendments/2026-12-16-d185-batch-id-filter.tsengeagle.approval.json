@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-16-d185-batch-id-filter",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:7a984ad5159aadc5213eaa10b695991687d27c3cd768bfde2d9c7288fb49ffa8",
+  "reviewed_commit": "29ce31e07cafc829933d4cafc3bb7d6124b2bde2",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEB5RX1KXGJ7zlXIKE1DhyL3JZvRclPT/YSLyYQFzXlkHObF1gKi1eCR\nxKm5wQk+5HLRGz8PwD39jol8iRUTr18EAQAAA20=\n-----END SSH SIGNATURE-----\n"
+}
