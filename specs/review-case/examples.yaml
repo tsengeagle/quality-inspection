@@ -488,6 +488,15 @@ examples:
       result: SUCCESS
       output: { page: 0, size: 100, totalElements: 2, totalPages: 1 }
 
+  # D-183：頁碼超過最後一頁。content 是空的，總筆數與總頁數照舊；前端靠這個分辨「這一頁沒有」與「沒有案件」（specs-ui/list-paging/ 的 LISTPAGE-04）。
+  - name: case_list_page_beyond_the_end_is_empty_and_keeps_the_total
+    basis: [RC-LST-09]
+    given: [{ use: two_cases_selected }]
+    when: { run: ListReviewCases, as: manager_h1, input: { batchId: "${b}", page: 5 } }
+    then:
+      result: SUCCESS
+      output: { page: 5, size: 20, totalElements: 2, totalPages: 1, content: [] }
+
   # ---------- ListReviewCases：只列本人的案件（D-108） ----------
 
   - name: my_queue_lists_only_the_cases_assigned_to_the_reviewer

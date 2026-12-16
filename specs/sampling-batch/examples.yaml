@@ -424,6 +424,13 @@ examples:
     when: { run: ListSamplingBatches, as: manager_h1, input: { projectId: "${p}", size: 500 } }
     then: { result: SUCCESS, output: { page: 0, size: 100, totalElements: 1, totalPages: 1 } }
 
+  # D-183：頁碼超過最後一頁。content 是空的，總筆數與總頁數照舊；前端靠這個分辨「這一頁沒有」與「沒有資料」（specs-ui/list-paging/ 的 LISTPAGE-04）。
+  - name: batch_list_page_beyond_the_end_is_empty_and_keeps_the_total
+    basis: [SB-LST-04]
+    given: [{ use: completed_batch }]
+    when: { run: ListSamplingBatches, as: manager_h1, input: { projectId: "${p}", page: 5 } }
+    then: { result: SUCCESS, output: { page: 5, size: 20, totalElements: 1, totalPages: 1, content: [] } }
+
   - name: rejects_listing_by_a_reviewer
     basis: [SB-G-01]
     when: { run: ListSamplingBatches, as: reviewer_h1 }

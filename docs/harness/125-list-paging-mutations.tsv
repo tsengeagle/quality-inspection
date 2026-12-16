@@ -1,0 +1,29 @@
+編號	弄壞的地方	檔案	結果	紅的測試數	紅的是哪些	備註
+01	不合理的 page 照樣採用	shared/paging/page-param.ts	抓到	3	list-paging（第 18、19、21 列）	
+02	超過最後一頁不處理	shared/paging/page-param.ts	抓到	3	list-paging（第 22、23、25 列）	
+03	超過最後一頁時回第一頁而不是最後一頁	shared/paging/page-param.ts	抓到	2	list-paging（第 22、25 列）	
+04	第一頁也把 page=0 寫進網址	shared/paging/page-param.ts	抓到	3	list-paging（第 8、16、23 列）	
+05	UI-009 換頁籤不回第一頁	features/cases/cases-worklist/case-list-page.component.ts	抓到	1	list-paging（第 27 列）	
+06	UI-009 按狀態不回第一頁	features/cases/cases-worklist/case-list-page.component.ts	抓到	1	list-paging（第 28 列）	
+07	UI-009 清除批次不回第一頁	features/cases/cases-worklist/case-list-page.component.ts	抓到	1	list-paging（第 29 列）	
+08	UI-009 重查不取消前一次	features/cases/cases-worklist/case-list-page.component.ts	抓到	2	list-paging（第 35、36 列）	
+09	UI-009 身分改變不拿掉 page	features/cases/cases-worklist/case-list-page.component.ts	抓到	1	list-paging（第 30 列）	
+10	UI-009 身分改變時先查一次再改網址	features/cases/cases-worklist/case-list-page.component.ts	抓到	1	list-paging（第 30 列）	
+11	UI-009 採用網址的 size	features/cases/cases-worklist/case-list-page.component.ts	抓到	1	list-paging	
+12	UI-009 超過最後一頁照樣顯示（沒有案件）	features/cases/cases-worklist/case-list-page.component.ts	抓到	2	list-paging（第 22、23 列）	第一輪這個弄壞的寫法編譯不過（0 個測試執行），換一個寫法重跑
+13	UI-009 查詢中、查詢失敗也顯示換頁列	features/cases/cases-worklist/case-list-page.component.html	抓到	2	list-paging（第 45、46 列）	第一輪沒抓到（46 列時）：第一次查詢的總筆數是 0，換頁列自己就不顯示。補 next_pending、next_fail 四列之後重跑
+14	UI-007 換頁籤不回第一頁	features/sampling/batch-list/sampling-batch-list-page.component.ts	抓到	1	list-paging（第 31 列）	
+15	UI-007 查詢、重置不回第一頁	features/sampling/batch-list/sampling-batch-list-page.component.ts	抓到	2	list-paging（第 32、33 列）	
+16	UI-007 重查不取消前一次	features/sampling/batch-list/sampling-batch-list-page.component.ts	抓到	2	list-paging（第 37、38 列）	
+17	UI-007 銷毀時不取消對網址的訂閱	features/sampling/batch-list/sampling-batch-list-page.component.ts	抓到	2	list-paging（第 34、40 列）	
+18	UI-007 不看網址的 page	features/sampling/batch-list/sampling-batch-list-page.component.ts	抓到	10	list-paging（第 11、12、15、16、25、26、31、32、33、34 列）	
+19	UI-007 讀取中、讀取失敗也顯示換頁列	features/sampling/batch-list/sampling-batch-list-page.component.html	抓到	1	list-paging（第 47 列）	第一輪沒抓到，原因同 13；補列之後重跑。讀取失敗那一列（第 48 列）沒有紅：UI-007 失敗時把總筆數歸零，換頁列自己不顯示
+20	UI-007 多一張摘要卡	features/sampling/batch-list/sampling-batch-list-page.component.html	抓到	14	batch-list-page	
+21	外層元件身分改變時不拿掉 page	shared/identity/identity-scope.component.ts	抓到	1	list-paging（第 34 列）	
+22	外層元件不馬上丟掉舊的頁面	shared/identity/identity-scope.component.ts	抓到	1	list-paging（第 34 列）	
+23	換頁列：第一頁「上一頁」可以按	shared/paging/list-pager.component.ts	抓到	20	list-paging（第 1、5、8、10、16、17、18、19、20、21、27、28、29、30、31、32、33、34、39、40 列）	
+24	換頁列：最後一頁「下一頁」可以按	shared/paging/list-pager.component.ts	抓到	5	list-paging（第 3、9、12、22、25 列）	
+25	換頁列：只有一頁也顯示按鈕	shared/paging/list-pager.component.ts	抓到	7	list-paging（第 4、13、23、35、36、37、38 列）	
+26	換頁列：零筆也顯示	shared/paging/list-pager.component.ts	抓到	4	list-paging（第 6、14、24、26 列）	
+27	換頁列：頁碼從 0 顯示	shared/paging/list-pager.component.ts	抓到	29	list-paging（第 1、2、3、5、7、8、9、10、11、12、15、16、17、18、19、20、21、22、25、27、28、29、30、31、32、33、34、39、40 列）	
+28	換頁列：下一頁跳兩頁	shared/paging/list-pager.component.ts	抓到	3	list-paging（第 7、9、15 列）	

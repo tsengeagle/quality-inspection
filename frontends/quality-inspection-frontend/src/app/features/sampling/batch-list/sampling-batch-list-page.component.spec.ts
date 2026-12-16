@@ -126,19 +126,14 @@ describe('SamplingBatchListPageComponent', () => {
     });
   });
 
-  it('shows retryable metrics only when retry permission exists', () => {
-    actorContextService.setRole('AUDITOR');
+  it('shows only the total as a summary card (D-183)', () => {
+    actorContextService.setRole('HOSPITAL_MANAGER');
     activatedRoute.setQueryParams({});
 
     fixture.detectChanges();
 
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).not.toContain('可重跑批次');
-
-    actorContextService.setRole('HOSPITAL_MANAGER');
-    fixture.detectChanges();
-
-    expect((fixture.nativeElement as HTMLElement).textContent ?? '').toContain('可重跑批次');
+    const labels = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.batch-metric-card__label')).map(e => e.textContent?.trim());
+    expect(labels).toEqual(['本次查詢筆數']);
   });
 
   it('uses the cross-cluster route contract for 查看案件', () => {
@@ -165,7 +160,7 @@ describe('SamplingBatchListPageComponent', () => {
 
     expect(router.navigate).toHaveBeenCalledWith([], {
       relativeTo: activatedRoute as unknown as ActivatedRoute,
-      queryParams: { tab: 'FAILED' },
+      queryParams: { tab: 'FAILED', page: null },
       queryParamsHandling: 'merge'
     });
     expect(component.uiState.status).toBe('FAILED');

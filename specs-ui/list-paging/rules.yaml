@@ -1,0 +1,102 @@
+# 頁面行為的規則與範例（D-141、D-183）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 兩個清單頁（UI-009 案件列表、UI-007 抽選批次列表）的換頁：換頁列顯示什麼、頁碼放在哪裡、
+# 網址的頁碼不合理或超過最後一頁時怎麼辦、換條件與身分改變時回到第一頁、重查時只認最後一次請求。
+# 清單裡每一列顯示什麼、頁籤與篩選給誰看，在兩頁各自的規格。排序、每頁筆數的選擇、匯出不在這一份（D-183 第 9 點）。
+# 後端怎麼分頁是 RC-LST-09、SB-LST-04（specs/）；這裡的後端是假的。
+spec_version: 1
+kind: ui-rules
+page: SHARED
+component: list-paging
+sources:
+  - { decision: D-183 }
+  - { doc: docs/05-ui/ui-page-spec-ui009案件列表頁.md, section: "§4.5" }
+  - { doc: docs/05-ui/ui-page-spec-ui007抽選批次列表頁.md, section: "§5.5" }
+  - { doc: docs/03-contracts/api-spec.md, section: "§3.7" }
+
+rules:
+  - { id: LISTPAGE-01, text: 清單下方的換頁列：「共 n 筆」「上一頁」「第 x / y 頁」「下一頁」。第一頁時「上一頁」不能按，最後一頁時「下一頁」不能按。只有一頁時只顯示「共 n 筆」；零筆時整列不顯示, source: [{ decision: D-183 }] }
+  - { id: LISTPAGE-02, text: 頁碼放在網址的 page，從 0 起算（與後端相同），第一頁時不帶這個參數；畫面上的頁碼從 1 起算。按「上一頁」「下一頁」是改網址的 page，頁面照網址重查, source: [{ decision: D-183 }] }
+  - { id: LISTPAGE-03, text: 網址的 page 不是 0 以上的整數時當成第一頁，不送給後端, source: [{ decision: D-183 }, { decision: D-171 }] }
+  - { id: LISTPAGE-04, text: 網址的頁碼超過最後一頁（後端回總筆數大於 0、這一頁 0 筆）時，頁面把網址的 page 改成最後一頁再查一次，使用者看到最後一頁；不可以顯示成沒有資料。總筆數是 0 時就是沒有資料，不改網址, source: [{ decision: D-183 }, { decision: D-181 }] }
+  - { id: LISTPAGE-05, text: 換條件時回到第一頁（把網址的 page 拿掉）。UI-009 是換頁籤、按狀態、清除批次的篩選（專案與兩個日期原本就會）；UI-007 是換頁籤、按「查詢」、按「重置」。頁面開著時身分改變也回到第一頁, source: [{ decision: D-183 }, { decision: D-182 }] }
+  - { id: LISTPAGE-06, text: 重查時只認最後一次請求：前一次的回應晚到（成功或失敗），畫面不變, source: [{ decision: D-183 }] }
+  - { id: LISTPAGE-07, text: 身分改變之後再換條件，只查一次（UI-007 被重新建立之後，舊的那一份不再聽網址）, source: [{ decision: D-183 }, { decision: D-182 }] }
+  - { id: LISTPAGE-08, text: 每頁固定 20 筆，畫面不提供選擇；網址的 size 不採用, source: [{ decision: D-183 }] }
+  - { id: LISTPAGE-09, text: 查詢中、查詢失敗時不顯示換頁列, source: [{ decision: D-183 }, { decision: D-181 }] }
+
+examples:
+  columns: [page, url_page, total, action, query_pages, shows, pager, prev, next, url_page_after]
+  # 每一列：持有 HOSPITAL_MANAGER、REVIEWER 的人（目前角色 HOSPITAL_MANAGER）帶著網址的 page 開這一頁，然後做 action。
+  #   UI-007 照路由的寫法包在 IdentityScopeComponent 裡畫。假的 Router 會把頁面要改的查詢參數併回網址，頁面收得到。
+  # page：哪一頁。url_page：進頁面時網址的 page，null 是沒有帶。
+  # total：假的後端回的總筆數。每頁 20 筆；回的是被要求的那一頁（超過最後一頁時這一頁 0 筆，總筆數照舊）。
+  # action：none 什麼都不做；next、prev 按「下一頁」「上一頁」；
+  #   tab 換頁籤（UI-009 按「所有案件」，UI-007 按「失敗」）；status 按狀態「已結案」；clear_batch 網址另外帶 batchId，按批次篩選的「清除」；
+  #   search、reset 按「查詢」「重置」；identity 目前角色換成 REVIEWER；identity_then_tab 換身分之後再換頁籤；
+  #   stale_ok、stale_fail：第一次查詢先不回，換頁籤（第二次查詢馬上回 total 筆），然後第一次的回應才到——
+  #     stale_ok 是成功（45 筆），stale_fail 是 500；
+  #   pending 查詢一直不回；fail 查詢回 500；
+  #   next_pending、next_fail：第一頁查到了，按「下一頁」，第二次查詢一直不回、回 500。
+  # query_pages：頁面依序送給後端的 page，用 / 連接。
+  # shows：清單的位置顯示什麼。rows 有資料列；empty「沒有資料」的提示；loading 查詢中（沒有資料列、沒有「沒有資料」）；error 失敗的訊息。
+  # pager：換頁列的文字，「共 n 筆」與「第 x / y 頁」用 ｜ 連接；null 是沒有換頁列。
+  # prev、next：「上一頁」「下一頁」能不能按；null 是沒有這個按鈕。
+  # url_page_after：做完之後網址的 page，null 是沒有這個參數。
+  # LISTPAGE-08（每頁筆數）不在表格裡：執行器檢查每一列每一次查詢送的 size 都是 20，另有一個固定的測試帶 size=500 進頁面。
+  rows:
+    # LISTPAGE-01、02：換頁列與頁碼
+    - [UI-009, null,  45, none, "0",   rows,  "共 45 筆｜第 1 / 3 頁", false, true,  null]
+    - [UI-009, "1",   45, none, "1",   rows,  "共 45 筆｜第 2 / 3 頁", true,  true,  "1"]
+    - [UI-009, "2",   45, none, "2",   rows,  "共 45 筆｜第 3 / 3 頁", true,  false, "2"]
+    - [UI-009, null,  20, none, "0",   rows,  "共 20 筆",              null,  null,  null]
+    - [UI-009, null,  21, none, "0",   rows,  "共 21 筆｜第 1 / 2 頁", false, true,  null]
+    - [UI-009, null,  0,  none, "0",   empty, null,                    null,  null,  null]
+    - [UI-009, null,  45, next, "0/1", rows,  "共 45 筆｜第 2 / 3 頁", true,  true,  "1"]
+    - [UI-009, "1",   45, prev, "1/0", rows,  "共 45 筆｜第 1 / 3 頁", false, true,  null]
+    - [UI-009, "1",   45, next, "1/2", rows,  "共 45 筆｜第 3 / 3 頁", true,  false, "2"]
+    - [UI-007, null,  45, none, "0",   rows,  "共 45 筆｜第 1 / 3 頁", false, true,  null]
+    - [UI-007, "1",   45, none, "1",   rows,  "共 45 筆｜第 2 / 3 頁", true,  true,  "1"]
+    - [UI-007, "2",   45, none, "2",   rows,  "共 45 筆｜第 3 / 3 頁", true,  false, "2"]
+    - [UI-007, null,  20, none, "0",   rows,  "共 20 筆",              null,  null,  null]
+    - [UI-007, null,  0,  none, "0",   empty, null,                    null,  null,  null]
+    - [UI-007, null,  45, next, "0/1", rows,  "共 45 筆｜第 2 / 3 頁", true,  true,  "1"]
+    - [UI-007, "1",   45, prev, "1/0", rows,  "共 45 筆｜第 1 / 3 頁", false, true,  null]
+    # LISTPAGE-03：不合理的 page 當成第一頁（網址不改）
+    - [UI-009, "abc", 45, none, "0",   rows,  "共 45 筆｜第 1 / 3 頁", false, true,  "abc"]
+    - [UI-009, "-1",  45, none, "0",   rows,  "共 45 筆｜第 1 / 3 頁", false, true,  "-1"]
+    - [UI-009, "1.5", 45, none, "0",   rows,  "共 45 筆｜第 1 / 3 頁", false, true,  "1.5"]
+    - [UI-007, "abc", 45, none, "0",   rows,  "共 45 筆｜第 1 / 3 頁", false, true,  "abc"]
+    - [UI-007, "-1",  45, none, "0",   rows,  "共 45 筆｜第 1 / 3 頁", false, true,  "-1"]
+    # LISTPAGE-04：超過最後一頁
+    - [UI-009, "7",   45, none, "7/2", rows,  "共 45 筆｜第 3 / 3 頁", true,  false, "2"]
+    - [UI-009, "7",   5,  none, "7/0", rows,  "共 5 筆",               null,  null,  null]
+    - [UI-009, "7",   0,  none, "7",   empty, null,                    null,  null,  "7"]
+    - [UI-007, "7",   45, none, "7/2", rows,  "共 45 筆｜第 3 / 3 頁", true,  false, "2"]
+    - [UI-007, "7",   0,  none, "7",   empty, null,                    null,  null,  "7"]
+    # LISTPAGE-05：換條件、身分改變回到第一頁
+    - [UI-009, "2",   45, tab,         "2/0", rows, "共 45 筆｜第 1 / 3 頁", false, true, null]
+    - [UI-009, "2",   45, status,      "2/0", rows, "共 45 筆｜第 1 / 3 頁", false, true, null]
+    - [UI-009, "2",   45, clear_batch, "2/0", rows, "共 45 筆｜第 1 / 3 頁", false, true, null]
+    - [UI-009, "2",   45, identity,    "2/0", rows, "共 45 筆｜第 1 / 3 頁", false, true, null]
+    - [UI-007, "2",   45, tab,         "2/0", rows, "共 45 筆｜第 1 / 3 頁", false, true, null]
+    - [UI-007, "2",   45, search,      "2/0", rows, "共 45 筆｜第 1 / 3 頁", false, true, null]
+    - [UI-007, "2",   45, reset,       "2/0", rows, "共 45 筆｜第 1 / 3 頁", false, true, null]
+    - [UI-007, "2",   45, identity,    "2/0", rows, "共 45 筆｜第 1 / 3 頁", false, true, null]
+    # LISTPAGE-06：只認最後一次請求
+    - [UI-009, null,  3,  stale_ok,   "0/0", rows, "共 3 筆", null, null, null]
+    - [UI-009, null,  3,  stale_fail, "0/0", rows, "共 3 筆", null, null, null]
+    - [UI-007, null,  3,  stale_ok,   "0/0", rows, "共 3 筆", null, null, null]
+    - [UI-007, null,  3,  stale_fail, "0/0", rows, "共 3 筆", null, null, null]
+    # LISTPAGE-07：身分改變之後再換條件，只查一次
+    - [UI-009, null,  45, identity_then_tab, "0/0/0", rows, "共 45 筆｜第 1 / 3 頁", false, true, null]
+    - [UI-007, null,  45, identity_then_tab, "0/0/0", rows, "共 45 筆｜第 1 / 3 頁", false, true, null]
+    # LISTPAGE-09：查詢中、查詢失敗
+    - [UI-009, null,  45, pending, "0", loading, null, null, null, null]
+    - [UI-009, null,  45, fail,    "0", error,   null, null, null, null]
+    - [UI-007, null,  45, pending, "0", loading, null, null, null, null]
+    - [UI-007, null,  45, fail,    "0", error,   null, null, null, null]
+    - [UI-009, null,  45, next_pending, "0/1", loading, null, null, null, "1"]
+    - [UI-009, null,  45, next_fail,    "0/1", error,   null, null, null, "1"]
+    - [UI-007, null,  45, next_pending, "0/1", loading, null, null, null, "1"]
+    - [UI-007, null,  45, next_fail,    "0/1", error,   null, null, null, "1"]
