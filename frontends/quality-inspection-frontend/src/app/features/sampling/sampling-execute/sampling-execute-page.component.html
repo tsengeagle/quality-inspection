@@ -22,6 +22,13 @@
     </div>
   </header>
 
+  <section class="load-error-panel" *ngIf="loadError" data-testid="sampling-execute-load-error" role="alert">
+    <p class="load-error-panel__message">{{ loadErrorMessage }}</p>
+    <div class="post-execute-actions">
+      <button type="button" class="navigate-btn" (click)="navigateToBatchList()">前往抽選批次列表</button>
+    </div>
+  </section>
+
   <app-sampling-blocked-banner
     *ngIf="mode === 'READONLY_BLOCKED'"
     [reason]="blockedReason">
@@ -62,6 +69,7 @@
       <div class="action-panel__footer">
         <button type="button" class="preview-btn" (click)="requestPreview()">{{ previewActionLabel }}</button>
       </div>
+      <p class="preview-error" *ngIf="previewFailed" data-testid="sampling-preview-error" role="alert">預估失敗，請稍後再試。</p>
     </section>
 
     <app-sampling-preview-stats

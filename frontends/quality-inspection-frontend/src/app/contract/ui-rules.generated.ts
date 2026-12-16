@@ -870,6 +870,14 @@ export const UI_RULES = {
       {
         "id": "UI007-PAGE-08",
         "text": "按「查看案件」導到 /cases，查詢參數 batchId 是那一列的批次"
+      },
+      {
+        "id": "UI007-PAGE-09",
+        "text": "上方的數字（本次查詢筆數、失敗批次、可重跑批次、目前頁次）與清單只在讀到清單之後顯示。讀取中都不顯示；讀清單失敗時也不顯示，改顯示一句訊息：403「無權限查看抽選批次」、其他（含連線失敗）「抽選批次載入失敗」。失敗與讀取中都不可以顯示成「沒有批次」。頁籤與篩選照常"
+      },
+      {
+        "id": "UI007-PAGE-10",
+        "text": "重跑失敗時在清單上方顯示「重跑失敗，請重新整理後再試。」，並且重新讀一次清單"
       }
     ],
     "rows": [
@@ -883,7 +891,11 @@ export const UI_RULES = {
         "query_status": null,
         "retry_card": true,
         "scope_hint": true,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "AUDITOR",
@@ -895,7 +907,11 @@ export const UI_RULES = {
         "query_status": null,
         "retry_card": false,
         "scope_hint": true,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -907,7 +923,11 @@ export const UI_RULES = {
         "query_status": null,
         "retry_card": false,
         "scope_hint": false,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
@@ -919,7 +939,11 @@ export const UI_RULES = {
         "query_status": null,
         "retry_card": true,
         "scope_hint": true,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "AUDITOR+SYSTEM_ADMIN",
@@ -931,7 +955,11 @@ export const UI_RULES = {
         "query_status": null,
         "retry_card": false,
         "scope_hint": true,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "HOSPITAL_MANAGER+AUDITOR",
@@ -943,7 +971,11 @@ export const UI_RULES = {
         "query_status": null,
         "retry_card": true,
         "scope_hint": true,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -955,7 +987,11 @@ export const UI_RULES = {
         "query_status": "COMPLETED",
         "retry_card": true,
         "scope_hint": true,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -967,7 +1003,11 @@ export const UI_RULES = {
         "query_status": "FAILED",
         "retry_card": true,
         "scope_hint": true,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -979,7 +1019,11 @@ export const UI_RULES = {
         "query_status": "RETRYABLE",
         "retry_card": true,
         "scope_hint": true,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -991,7 +1035,11 @@ export const UI_RULES = {
         "query_status": "FAILED",
         "retry_card": false,
         "scope_hint": false,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "AUDITOR",
@@ -1003,7 +1051,11 @@ export const UI_RULES = {
         "query_status": null,
         "retry_card": false,
         "scope_hint": true,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -1015,7 +1067,11 @@ export const UI_RULES = {
         "query_status": null,
         "retry_card": false,
         "scope_hint": false,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -1027,7 +1083,139 @@ export const UI_RULES = {
         "query_status": null,
         "retry_card": true,
         "scope_hint": true,
-        "counts": true
+        "counts": true,
+        "load": "ok",
+        "metrics": true,
+        "message": null,
+        "reads": 1
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": null,
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": true,
+        "counts": null,
+        "load": 403,
+        "metrics": false,
+        "message": "無權限查看抽選批次",
+        "reads": 1
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": null,
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": true,
+        "counts": null,
+        "load": 500,
+        "metrics": false,
+        "message": "抽選批次載入失敗",
+        "reads": 1
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": null,
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": true,
+        "counts": null,
+        "load": "offline",
+        "metrics": false,
+        "message": "抽選批次載入失敗",
+        "reads": 1
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": "FAILED",
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "失敗",
+        "query_status": "FAILED",
+        "retry_card": false,
+        "scope_hint": true,
+        "counts": null,
+        "load": 500,
+        "metrics": false,
+        "message": "抽選批次載入失敗",
+        "reads": 1
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "url_tab": null,
+        "summary": "抽選批次 metadata 監控",
+        "notice": true,
+        "tabs": "全部批次/失敗",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": false,
+        "counts": null,
+        "load": 403,
+        "metrics": false,
+        "message": "無權限查看抽選批次",
+        "reads": 1
+      },
+      {
+        "roles": "AUDITOR",
+        "url_tab": null,
+        "summary": "授權範圍批次查詢",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": true,
+        "counts": null,
+        "load": 500,
+        "metrics": false,
+        "message": "抽選批次載入失敗",
+        "reads": 1
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": null,
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": false,
+        "scope_hint": true,
+        "counts": null,
+        "load": "pending",
+        "metrics": false,
+        "message": null,
+        "reads": 1
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "url_tab": null,
+        "summary": "本院抽選批次追蹤",
+        "notice": false,
+        "tabs": "全部批次/成功/失敗/可重跑",
+        "active_tab": "全部批次",
+        "query_status": null,
+        "retry_card": true,
+        "scope_hint": true,
+        "counts": true,
+        "load": "retry_fail",
+        "metrics": true,
+        "message": "重跑失敗，請重新整理後再試。",
+        "reads": 2
       }
     ]
   },
@@ -1070,6 +1258,10 @@ export const UI_RULES = {
       {
         "id": "UI011-PAGE-09",
         "text": "頁面上除了「搜尋候選人」、提交按鈕、「返回案件詳情」之外沒有其他按鈕或連結；「返回案件詳情」導到 /cases/:caseId"
+      },
+      {
+        "id": "UI011-PAGE-10",
+        "text": "候選人清單讀取失敗時，在看得到的那一個輸入區顯示「候選人載入失敗」；讀取中、讀到資料（包含零筆）時不顯示"
       }
     ],
     "rows": [
@@ -1087,7 +1279,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1103,7 +1296,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1119,7 +1313,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": true,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1135,7 +1330,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1151,7 +1347,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1167,7 +1364,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": true,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1183,7 +1381,8 @@ export const UI_RULES = {
         "rereviewer_inputs": true,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1199,7 +1398,8 @@ export const UI_RULES = {
         "rereviewer_inputs": true,
         "buttons": "search+submit+back",
         "submit_enabled": true,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1215,7 +1415,8 @@ export const UI_RULES = {
         "rereviewer_inputs": true,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1231,7 +1432,8 @@ export const UI_RULES = {
         "rereviewer_inputs": true,
         "buttons": "search+submit+back",
         "submit_enabled": true,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1247,7 +1449,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1263,7 +1466,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1279,7 +1483,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1295,7 +1500,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1311,7 +1517,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1327,7 +1534,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1343,7 +1551,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1359,7 +1568,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1375,7 +1585,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1391,7 +1602,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1407,7 +1619,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1423,7 +1636,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1439,7 +1653,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1455,7 +1670,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": true
       },
       {
         "load": "ok",
@@ -1471,7 +1687,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": true
+        "empty_hint": true,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1487,7 +1704,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "forbidden",
@@ -1503,7 +1721,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "not_found",
@@ -1519,7 +1738,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "failed",
@@ -1535,7 +1755,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "pending",
@@ -1551,7 +1772,8 @@ export const UI_RULES = {
         "rereviewer_inputs": false,
         "buttons": "back",
         "submit_enabled": null,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1567,7 +1789,8 @@ export const UI_RULES = {
         "rereviewer_inputs": true,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": false
       },
       {
         "load": "ok",
@@ -1583,7 +1806,8 @@ export const UI_RULES = {
         "rereviewer_inputs": true,
         "buttons": "search+submit+back",
         "submit_enabled": false,
-        "empty_hint": false
+        "empty_hint": false,
+        "candidates_error": true
       }
     ]
   },
@@ -2296,6 +2520,14 @@ export const UI_RULES = {
       {
         "id": "UI009-PAGE-09",
         "text": "表格的來源案件、病歷類型兩欄在 metadata 視角不顯示"
+      },
+      {
+        "id": "UI009-PAGE-10",
+        "text": "查詢失敗時訊息取代清單：403「無權限查看案件列表」；400 顯示後端回的訊息；其他（含連線失敗）「查詢失敗，請稍後再試」。不顯示表格，也不顯示「目前沒有案件」。頁籤與篩選照常，沒有另外的重試按鈕"
+      },
+      {
+        "id": "UI009-PAGE-11",
+        "text": "查詢還沒有回來時顯示「查詢中」，不顯示表格，也不顯示「目前沒有案件」；「目前沒有案件」只在查到零筆時顯示"
       }
     ],
     "rows": [
@@ -2310,7 +2542,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "管理者視角",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "REVIEWER",
@@ -2323,7 +2557,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "審查佇列",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "REREVIEWER",
@@ -2336,7 +2572,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "審查佇列",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "REVIEWER+REREVIEWER",
@@ -2349,7 +2587,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "審查佇列",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "AUDITOR",
@@ -2362,7 +2602,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "查詢視角",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -2375,7 +2617,9 @@ export const UI_RULES = {
         "created_filter": false,
         "notice": true,
         "mode": "唯讀（metadata-only）",
-        "content_columns": false
+        "content_columns": false,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "HOSPITAL_MANAGER+REVIEWER",
@@ -2388,7 +2632,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "管理者視角",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "HOSPITAL_MANAGER+AUDITOR",
@@ -2401,7 +2647,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "管理者視角",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "AUDITOR+REVIEWER",
@@ -2414,7 +2662,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "審查佇列",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
@@ -2427,7 +2677,9 @@ export const UI_RULES = {
         "created_filter": false,
         "notice": true,
         "mode": "唯讀（metadata-only）",
-        "content_columns": false
+        "content_columns": false,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "AUDITOR+SYSTEM_ADMIN",
@@ -2440,7 +2692,9 @@ export const UI_RULES = {
         "created_filter": false,
         "notice": true,
         "mode": "唯讀（metadata-only）",
-        "content_columns": false
+        "content_columns": false,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "REVIEWER+SYSTEM_ADMIN",
@@ -2453,7 +2707,9 @@ export const UI_RULES = {
         "created_filter": false,
         "notice": true,
         "mode": "唯讀（metadata-only）",
-        "content_columns": false
+        "content_columns": false,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -2466,7 +2722,9 @@ export const UI_RULES = {
         "created_filter": false,
         "notice": true,
         "mode": "唯讀（metadata-only）",
-        "content_columns": null
+        "content_columns": null,
+        "empty_hint": true,
+        "message": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -2479,7 +2737,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "管理者視角",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "AUDITOR",
@@ -2492,7 +2752,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "查詢視角",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "SYSTEM_ADMIN",
@@ -2505,7 +2767,9 @@ export const UI_RULES = {
         "created_filter": false,
         "notice": true,
         "mode": "唯讀（metadata-only）",
-        "content_columns": false
+        "content_columns": false,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "REVIEWER",
@@ -2518,7 +2782,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "審查佇列",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "REVIEWER",
@@ -2531,7 +2797,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "審查佇列",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "HOSPITAL_MANAGER",
@@ -2544,7 +2812,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "管理者視角",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "REVIEWER",
@@ -2557,7 +2827,9 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "審查佇列",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
       },
       {
         "roles": "HOSPITAL_MANAGER+REVIEWER",
@@ -2570,7 +2842,129 @@ export const UI_RULES = {
         "created_filter": true,
         "notice": false,
         "mode": "管理者視角",
-        "content_columns": true
+        "content_columns": true,
+        "empty_hint": false,
+        "message": null
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "ERR_403",
+        "url_tab": null,
+        "tabs": "所有案件/我管理的專案",
+        "active_tab": "我管理的專案",
+        "query": "status:SELECTED_PENDING_ASSIGNMENT",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": null,
+        "empty_hint": false,
+        "message": "無權限查看案件列表"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "ERR_400",
+        "url_tab": null,
+        "tabs": "所有案件/我管理的專案",
+        "active_tab": "我管理的專案",
+        "query": "status:SELECTED_PENDING_ASSIGNMENT",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": null,
+        "empty_hint": false,
+        "message": "status 不是合法的值"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "ERR_500",
+        "url_tab": null,
+        "tabs": "所有案件/我管理的專案",
+        "active_tab": "我管理的專案",
+        "query": "status:SELECTED_PENDING_ASSIGNMENT",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": null,
+        "empty_hint": false,
+        "message": "查詢失敗，請稍後再試"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "ERR_OFFLINE",
+        "url_tab": null,
+        "tabs": "所有案件/我管理的專案",
+        "active_tab": "我管理的專案",
+        "query": "status:SELECTED_PENDING_ASSIGNMENT",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": null,
+        "empty_hint": false,
+        "message": "查詢失敗，請稍後再試"
+      },
+      {
+        "roles": "REVIEWER",
+        "response": "ERR_500",
+        "url_tab": null,
+        "tabs": "我的佇列/所有案件",
+        "active_tab": "我的佇列",
+        "query": "awaiting",
+        "project_filter": false,
+        "created_filter": true,
+        "notice": false,
+        "mode": "審查佇列",
+        "content_columns": null,
+        "empty_hint": false,
+        "message": "查詢失敗，請稍後再試"
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "response": "ERR_403",
+        "url_tab": null,
+        "tabs": "所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": false,
+        "notice": true,
+        "mode": "唯讀（metadata-only）",
+        "content_columns": null,
+        "empty_hint": false,
+        "message": "無權限查看案件列表"
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "response": "PENDING",
+        "url_tab": null,
+        "tabs": "所有案件/我管理的專案",
+        "active_tab": "我管理的專案",
+        "query": "status:SELECTED_PENDING_ASSIGNMENT",
+        "project_filter": true,
+        "created_filter": true,
+        "notice": false,
+        "mode": "管理者視角",
+        "content_columns": null,
+        "empty_hint": false,
+        "message": "查詢中"
+      },
+      {
+        "roles": "SYSTEM_ADMIN",
+        "response": "PENDING",
+        "url_tab": null,
+        "tabs": "所有案件",
+        "active_tab": "所有案件",
+        "query": "all",
+        "project_filter": true,
+        "created_filter": false,
+        "notice": true,
+        "mode": "唯讀（metadata-only）",
+        "content_columns": null,
+        "empty_hint": false,
+        "message": "查詢中"
       }
     ]
   },
@@ -3900,11 +4294,15 @@ export const UI_RULES = {
       },
       {
         "id": "UI014-PAGE-05",
-        "text": "本頁除了三個頁籤之外沒有任何按鈕或連結（沒有修正的入口）"
+        "text": "讀到資料與讀取中，本頁除了三個頁籤之外沒有任何按鈕或連結（沒有修正的入口）；讀取失敗時只有「返回案件詳情」"
       },
       {
         "id": "UI014-PAGE-06",
         "text": "「沒有 revision 記錄」的提示只在讀到資料、而且沒有任何提交時顯示；讀取中與讀取失敗時不顯示"
+      },
+      {
+        "id": "UI014-PAGE-07",
+        "text": "讀取失敗時只顯示頁首、一句訊息與「返回案件詳情」（導到 /cases/:caseId），不顯示頁籤、時間軸與差異摘要區；訊息依 HTTP 狀態碼分三種：403「無權限查看此案件的修訂歷程」、404「案件不存在」、其他（含連線失敗）「修訂歷程載入失敗」"
       }
     ],
     "rows": [
@@ -3918,7 +4316,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "ALL",
         "rows": 3,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -3930,7 +4330,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "ALL",
         "rows": 3,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -3942,7 +4344,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "INITIAL_ONLY",
         "rows": 2,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -3954,7 +4358,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "REREVIEW_ONLY",
         "rows": 1,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -3966,7 +4372,9 @@ export const UI_RULES = {
         "metadata_notice": true,
         "tab": "ALL",
         "rows": 3,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -3978,7 +4386,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "ALL",
         "rows": 3,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -3990,7 +4400,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "REREVIEW_ONLY",
         "rows": 1,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -4002,7 +4414,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "ALL",
         "rows": 3,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -4014,7 +4428,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "INITIAL_ONLY",
         "rows": 2,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -4026,7 +4442,9 @@ export const UI_RULES = {
         "metadata_notice": true,
         "tab": "ALL",
         "rows": 3,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -4038,7 +4456,9 @@ export const UI_RULES = {
         "metadata_notice": true,
         "tab": "ALL",
         "rows": 3,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -4050,7 +4470,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "ALL",
         "rows": 3,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -4062,7 +4484,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "INITIAL_ONLY",
         "rows": 2,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "ok",
@@ -4074,7 +4498,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "INITIAL_ONLY",
         "rows": 2,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       },
       {
         "load": "empty",
@@ -4086,7 +4512,37 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "ALL",
         "rows": 0,
-        "empty_hint": true
+        "empty_hint": true,
+        "message": null,
+        "buttons": "tabs"
+      },
+      {
+        "load": "forbidden",
+        "shape": null,
+        "case_status": null,
+        "actor_role": null,
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": false,
+        "tab": null,
+        "rows": 0,
+        "empty_hint": false,
+        "message": "無權限查看此案件的修訂歷程",
+        "buttons": "back"
+      },
+      {
+        "load": "not_found",
+        "shape": null,
+        "case_status": null,
+        "actor_role": null,
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": false,
+        "tab": null,
+        "rows": 0,
+        "empty_hint": false,
+        "message": "案件不存在",
+        "buttons": "back"
       },
       {
         "load": "failed",
@@ -4096,9 +4552,39 @@ export const UI_RULES = {
         "tab_param": null,
         "banner": false,
         "metadata_notice": false,
-        "tab": "ALL",
+        "tab": null,
         "rows": 0,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": "修訂歷程載入失敗",
+        "buttons": "back"
+      },
+      {
+        "load": "offline",
+        "shape": null,
+        "case_status": null,
+        "actor_role": null,
+        "tab_param": null,
+        "banner": false,
+        "metadata_notice": false,
+        "tab": null,
+        "rows": 0,
+        "empty_hint": false,
+        "message": "修訂歷程載入失敗",
+        "buttons": "back"
+      },
+      {
+        "load": "forbidden",
+        "shape": null,
+        "case_status": null,
+        "actor_role": null,
+        "tab_param": "INITIAL_ONLY",
+        "banner": false,
+        "metadata_notice": false,
+        "tab": null,
+        "rows": 0,
+        "empty_hint": false,
+        "message": "無權限查看此案件的修訂歷程",
+        "buttons": "back"
       },
       {
         "load": "pending",
@@ -4110,7 +4596,9 @@ export const UI_RULES = {
         "metadata_notice": false,
         "tab": "ALL",
         "rows": 0,
-        "empty_hint": false
+        "empty_hint": false,
+        "message": null,
+        "buttons": "tabs"
       }
     ]
   },
@@ -4717,6 +5205,18 @@ export const UI_RULES = {
       {
         "id": "UI006-PAGE-06",
         "text": "最新的批次是失敗的（進頁面時就是，或在這一頁剛執行失敗）：顯示失敗的結果與「前往抽選批次列表」，不自動重跑，可以重新預估、再執行"
+      },
+      {
+        "id": "UI006-PAGE-07",
+        "text": "execute-context 還沒有回來時，階段顯示「載入中」，沒有摘要、流程、按鈕與結果"
+      },
+      {
+        "id": "UI006-PAGE-08",
+        "text": "讀不到 execute-context 時只顯示頁首、一句訊息與「前往抽選批次列表」；訊息依 HTTP 狀態碼分三種：403「無權限執行此專案的抽選」、404「專案不存在」、其他（含連線失敗）「抽選資料載入失敗」；階段依序顯示「無權限」「專案不存在」「載入失敗」"
+      },
+      {
+        "id": "UI006-PAGE-09",
+        "text": "預估失敗時在預估區顯示「預估失敗，請稍後再試。」；先前的預估結果清掉，沒有「正式執行抽選」；可以再按預估，下一次預估成功時訊息消失"
       }
     ],
     "rows": [
@@ -4729,7 +5229,8 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "NOT_PUBLISHED",
@@ -4740,7 +5241,8 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "NOT_ACTIVE",
@@ -4751,7 +5253,8 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "NOT_ACTIVE_WITH_BATCH",
@@ -4762,7 +5265,8 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "COMPLETED",
@@ -4773,7 +5277,8 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": "success",
-        "nav": "batches+cases"
+        "nav": "batches+cases",
+        "message": null
       },
       {
         "context": "FAILED",
@@ -4784,7 +5289,8 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": "failed",
-        "nav": "batches"
+        "nav": "batches",
+        "message": null
       },
       {
         "context": "RUNNING",
@@ -4795,7 +5301,8 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "READY",
@@ -4806,7 +5313,8 @@ export const UI_RULES = {
         "stats": true,
         "execute_button": true,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "READY",
@@ -4817,7 +5325,8 @@ export const UI_RULES = {
         "stats": true,
         "execute_button": false,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "READY",
@@ -4828,7 +5337,8 @@ export const UI_RULES = {
         "stats": true,
         "execute_button": true,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "READY",
@@ -4839,7 +5349,8 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": "success",
-        "nav": "batches+cases"
+        "nav": "batches+cases",
+        "message": null
       },
       {
         "context": "READY",
@@ -4850,7 +5361,8 @@ export const UI_RULES = {
         "stats": true,
         "execute_button": false,
         "result": "failed",
-        "nav": "batches"
+        "nav": "batches",
+        "message": null
       },
       {
         "context": "READY",
@@ -4861,7 +5373,8 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": "success",
-        "nav": "batches+cases"
+        "nav": "batches+cases",
+        "message": null
       },
       {
         "context": "READY",
@@ -4872,7 +5385,8 @@ export const UI_RULES = {
         "stats": true,
         "execute_button": true,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "COMPLETED",
@@ -4883,7 +5397,8 @@ export const UI_RULES = {
         "stats": true,
         "execute_button": true,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "COMPLETED",
@@ -4894,7 +5409,8 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": "success",
-        "nav": "batches+cases"
+        "nav": "batches+cases",
+        "message": null
       },
       {
         "context": "FAILED",
@@ -4905,7 +5421,8 @@ export const UI_RULES = {
         "stats": true,
         "execute_button": true,
         "result": null,
-        "nav": null
+        "nav": null,
+        "message": null
       },
       {
         "context": "FAILED",
@@ -4916,7 +5433,140 @@ export const UI_RULES = {
         "stats": false,
         "execute_button": false,
         "result": "success",
-        "nav": "batches+cases"
+        "nav": "batches+cases",
+        "message": null
+      },
+      {
+        "context": "PENDING",
+        "steps": null,
+        "stage": "載入中",
+        "blocked": null,
+        "preview_button": null,
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": null,
+        "message": null
+      },
+      {
+        "context": "LOAD_403",
+        "steps": null,
+        "stage": "無權限",
+        "blocked": null,
+        "preview_button": null,
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": "batches",
+        "message": "無權限執行此專案的抽選"
+      },
+      {
+        "context": "LOAD_404",
+        "steps": null,
+        "stage": "專案不存在",
+        "blocked": null,
+        "preview_button": null,
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": "batches",
+        "message": "專案不存在"
+      },
+      {
+        "context": "LOAD_500",
+        "steps": null,
+        "stage": "載入失敗",
+        "blocked": null,
+        "preview_button": null,
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": "batches",
+        "message": "抽選資料載入失敗"
+      },
+      {
+        "context": "LOAD_OFFLINE",
+        "steps": null,
+        "stage": "載入失敗",
+        "blocked": null,
+        "preview_button": null,
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": "batches",
+        "message": "抽選資料載入失敗"
+      },
+      {
+        "context": "READY",
+        "steps": "preview_fail",
+        "stage": "待預估",
+        "blocked": null,
+        "preview_button": "預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": null,
+        "message": "預估失敗，請稍後再試。"
+      },
+      {
+        "context": "READY",
+        "steps": "preview0+preview_fail",
+        "stage": "待預估",
+        "blocked": null,
+        "preview_button": "預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": null,
+        "nav": null,
+        "message": "預估失敗，請稍後再試。"
+      },
+      {
+        "context": "READY",
+        "steps": "preview0+preview_fail+preview",
+        "stage": "預估完成",
+        "blocked": null,
+        "preview_button": null,
+        "stats": true,
+        "execute_button": true,
+        "result": null,
+        "nav": null,
+        "message": null
+      },
+      {
+        "context": "READY",
+        "steps": "preview_fail+preview0",
+        "stage": "預估完成",
+        "blocked": null,
+        "preview_button": "重新預估母體",
+        "stats": true,
+        "execute_button": false,
+        "result": null,
+        "nav": null,
+        "message": null
+      },
+      {
+        "context": "COMPLETED",
+        "steps": "preview_fail",
+        "stage": "抽選完成",
+        "blocked": null,
+        "preview_button": "再次預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": "success",
+        "nav": "batches+cases",
+        "message": "預估失敗，請稍後再試。"
+      },
+      {
+        "context": "FAILED",
+        "steps": "preview_fail",
+        "stage": "執行失敗",
+        "blocked": null,
+        "preview_button": "重新預估母體",
+        "stats": false,
+        "execute_button": false,
+        "result": "failed",
+        "nav": "batches",
+        "message": "預估失敗，請稍後再試。"
       }
     ]
   }

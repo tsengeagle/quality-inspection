@@ -82,6 +82,9 @@ export class CaseAssignmentPageComponent implements OnInit {
   /** 候選人清單讀取成功過。「沒有候選人」只在讀取成功而且零筆時顯示（D-179 第 5 點）。 */
   reviewerCandidatesLoaded = false;
   rereviewerCandidatesLoaded = false;
+  /** 候選人讀取失敗（D-181 第 6 點，UI011-PAGE-10）。和「沒有候選人」是兩回事。 */
+  reviewerCandidatesFailed = false;
+  rereviewerCandidatesFailed = false;
   commandPending = false;
   loading = false;
   reviewerLoading = false;
@@ -485,6 +488,7 @@ export class CaseAssignmentPageComponent implements OnInit {
         next: candidates => {
           this.reviewerCandidates = candidates;
           this.reviewerCandidatesLoaded = true;
+          this.reviewerCandidatesFailed = false;
           // 不替使用者選人；原本選的人不在新清單或變成不可選時清掉（D-179 第 4 點）
           if (!candidates.some(item => item.userId === this.selectedReviewerId && item.selectable)) {
             this.selectedReviewerId = null;
@@ -493,6 +497,7 @@ export class CaseAssignmentPageComponent implements OnInit {
         error: () => {
           this.reviewerCandidates = [];
           this.reviewerCandidatesLoaded = false;
+          this.reviewerCandidatesFailed = true;
           this.selectedReviewerId = null;
         }
       });
@@ -508,6 +513,7 @@ export class CaseAssignmentPageComponent implements OnInit {
         next: candidates => {
           this.rereviewerCandidates = candidates;
           this.rereviewerCandidatesLoaded = true;
+          this.rereviewerCandidatesFailed = false;
           // 不替使用者選人；原本選的人不在新清單或變成不可選時清掉（D-179 第 4 點）
           if (!candidates.some(item => item.userId === this.selectedRereviewerId && item.selectable)) {
             this.selectedRereviewerId = null;
@@ -516,6 +522,7 @@ export class CaseAssignmentPageComponent implements OnInit {
         error: () => {
           this.rereviewerCandidates = [];
           this.rereviewerCandidatesLoaded = false;
+          this.rereviewerCandidatesFailed = true;
           this.selectedRereviewerId = null;
         }
       });

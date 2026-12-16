@@ -9,7 +9,7 @@
       <p class="projection-notice" data-testid="batch-list-metadata-notice" *ngIf="isMetadataOnly">SYSTEM_ADMIN 為 metadata 視角：可查看批次的狀態、件數與時間，不含案件內容。</p>
     </div>
 
-    <div class="batch-metric-grid">
+    <div class="batch-metric-grid" *ngIf="loaded" data-testid="batch-metric-grid">
       <article class="batch-metric-card">
         <span class="batch-metric-card__label">本次查詢筆數</span>
         <strong class="batch-metric-card__value">{{ totalCount }}</strong>
@@ -74,7 +74,11 @@
       <p class="batch-toolbar-panel__copy">優先閱讀狀態、抽選摘要與後續操作；批次詳情仍維持 deferred，不冒充已完成。</p>
     </div>
 
+    <p class="batch-list-error" *ngIf="retryFailed" data-testid="batch-retry-error" role="alert">重跑失敗，請重新整理後再試。</p>
+    <p class="batch-list-error" *ngIf="loadError" data-testid="batch-list-load-error" role="alert">{{ loadErrorMessage }}</p>
+
     <app-batch-table
+      *ngIf="loaded"
       [batches]="batches"
       [role]="role"
       (viewCases)="onViewCases($event)"

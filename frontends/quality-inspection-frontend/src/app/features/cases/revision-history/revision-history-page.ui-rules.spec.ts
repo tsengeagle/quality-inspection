@@ -34,8 +34,9 @@ const REVISIONS: RevisionHistoryItem[] = [
 const TAB_TEXT: Record<string, string> = { ALL: '全部', INITIAL_ONLY: '僅初審', REREVIEW_ONLY: '僅複審' };
 
 function responseOf(load: string, shape: string | null, caseStatus: string | null, actorRole: string | null): Observable<RevisionHistoryViewModel> {
-  if (load === 'failed') {
-    return throwError(() => ({ status: 403 }));
+  const failures: Record<string, number> = { forbidden: 403, not_found: 404, failed: 500, offline: 0 };
+  if (load in failures) {
+    return throwError(() => ({ status: failures[load] }));
   }
   if (load === 'pending') {
     return NEVER;
@@ -102,11 +103,13 @@ describe('revision 歷程頁的規則（specs-ui/revision-history-page）', () =
       const headerNotice = (el.querySelector('app-projection-notice-banner')?.textContent ?? '').trim() !== '';
       expect(headerNotice).withContext('頁首的 metadata 提示').toBe(row.metadata_notice);
       expect(el.querySelector('.compare-summary .metadata-notice') !== null).withContext('差異摘要區的「不適用」').toBe(row.metadata_notice);
-      expect(el.querySelector('.compare-summary .diff-skeleton') === null).withContext('差異摘要區不顯示差異').toBe(row.metadata_notice);
+      if (el.querySelector('app-revision-compare-summary') !== null) {
+        expect(el.querySelector('.compare-summary .diff-skeleton') === null).withContext('差異摘要區不顯示差異').toBe(row.metadata_notice);
+      }
 
       // UI014-PAGE-03
       const active = Array.from(el.querySelectorAll('.tab-btn.active')).map(button => button.textContent?.trim());
-      expect(active).withContext('選中的頁籤').toEqual([TAB_TEXT[row.tab]]);
+      expect(active).withContext('選中的頁籤').toEqual(row.tab === null ? [] : [TAB_TEXT[row.tab]]);
 
       // UI014-PAGE-04
       const nodes = Array.from(el.querySelectorAll('.revision-node'));
@@ -117,9 +120,22 @@ describe('revision 歷程頁的規則（specs-ui/revision-history-page）', () =
       }
       [...SCORES, ...COMMENTS].forEach(secret => expect(text).withContext(`分數或評語 ${secret}`).not.toContain(secret));
 
-      // UI014-PAGE-05
-      const controls = Array.from(el.querySelectorAll('button, a, input, select, textarea')).map(control => control.textContent?.trim());
-      expect(controls).withContext('按鈕與連結').toEqual(['全部', '僅初審', '僅複審']);
+      // UI014-PAGE-05、07
+      const controls = Array.from(el.querySelectorAll<HTMLElement>('button, a, input, select, textarea'));
+      const buttons = String((row as { buttons: unknown }).buttons);
+      if (buttons !== 'tabs' && buttons !== 'back') {
+        throw new Error(`規格裡有不認得的 buttons：${buttons}`);
+      }
+      expect(controls.map(control => control.textContent?.trim())).withContext('按鈕與連結')
+        .toEqual(buttons === 'tabs' ? ['全部', '僅初審', '僅複審'] : ['返回案件詳情']);
+      const messages = Array.from(el.querySelectorAll('[data-testid="revision-history-load-error"] .load-error-panel__message')).map(node => node.textContent?.trim());
+      expect(messages).withContext('讀取失敗的訊息').toEqual(row.message === null ? [] : [row.message as string]);
+      if (buttons === 'back') {
+        expect(el.querySelector('app-revision-timeline, app-revision-compare-summary')).withContext('時間軸與差異摘要區').toBeNull();
+        controls[0].click();
+        const router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+        expect(router.navigate.calls.allArgs()).withContext('「返回案件詳情」前往的路由').toEqual([[['/cases', CASE_ID]]]);
+      }
 
       // UI014-PAGE-06
       expect(el.querySelector('.revision-timeline .empty-hint') !== null).withContext('「沒有 revision 記錄」的提示').toBe(row.empty_hint);

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CaseLoadError, caseLoadErrorLabel, classifyCaseLoadError } from '../models/case-load-error';
 import { CasesService, RevisionHistoryViewModel } from '../services/cases.service';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
@@ -32,6 +33,27 @@ export class RevisionHistoryPageComponent implements OnInit {
 
   /** 讀到資料了沒有。讀取中與讀取失敗都是 false；「沒有 revision 記錄」只在 true 時顯示（D-176 第 5 點）。 */
   loaded = false;
+
+  /** 讀取失敗的種類（D-181 第 1 點）。失敗時只有頁首、訊息與「返回案件詳情」。 */
+  loadError: CaseLoadError | null = null;
+
+  get loadErrorMessage(): string {
+    switch (this.loadError) {
+      case 'FORBIDDEN':
+        return '無權限查看此案件的修訂歷程';
+      case 'NOT_FOUND':
+        return '案件不存在';
+      case 'FAILED':
+        return '修訂歷程載入失敗';
+      default:
+        return '';
+    }
+  }
+
+  /** 頁首的階段：讀取失敗不是案件的狀態（D-118 第 6 點）。 */
+  get headerStageLabel(): string {
+    return this.loadError ? caseLoadErrorLabel(this.loadError) : this.vm?.status ?? '';
+  }
 
   mode: RevisionHistoryMode = 'READONLY_TERMINAL';
   stageTab: RevisionStageTab = 'ALL';
@@ -70,9 +92,10 @@ export class RevisionHistoryPageComponent implements OnInit {
         this._applyRecommendedStageTab();
         this._resolveMode();
       },
-      // 讀取失敗時要顯示什麼訊息還沒有定（題目清單第 46 項）；這裡只保證不顯示「沒有 revision 記錄」
-      error: () => {
+      // D-181 第 1、2 點（UI014-PAGE-07）：只顯示訊息與「返回案件詳情」
+      error: (error: unknown) => {
         this.loaded = false;
+        this.loadError = classifyCaseLoadError(error);
       }
     });
   }
@@ -138,6 +161,10 @@ export class RevisionHistoryPageComponent implements OnInit {
     this.showBanner = this.vm !== null && TERMINAL_STATUSES.includes(this.vm.status);
     this.bannerTone = 'info';
     this.bannerMessage = this.showBanner ? '此案件處於終止狀態，僅可檢視歷程。' : '';
+  }
+
+  navigateBackToDetail(): void {
+    this.router.navigate(['/cases', this.caseId]);
   }
 
   onStageTabChange(tab: RevisionStageTab): void {
