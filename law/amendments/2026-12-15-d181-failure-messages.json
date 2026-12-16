@@ -1,7 +1,7 @@
 {
   "id": "2026-12-15-d181-failure-messages",
   "decision": "D-181",
-  "reason": "D-181 的修法 PR 1：裁決 D-181（後端失敗時畫面要有訊息，草稿 123 的 P-1～P-8 都照建議，寫條文時多決定的細節在第 9 點）；五份既有規格加規則與範例：sampling-execute-page（UI006-PAGE-07～09，加 11 列）、batch-list-page（UI007-PAGE-09～10，加 8 列）、case-list-page（UI009-PAGE-10～11，加 8 列）、revision-history-page（UI014-PAGE-07，PAGE-05 改寫，加 4 列、改 1 列）、case-assignment-page（UI011-PAGE-10，改 2 列），與重新產生的 ui-rules.generated.ts；specs-ui/README.md 與五頁的頁面規格跟著補充；漏網 E-19、E-20。五支既有的執行器是閘門，跟著規格一起改（改閘門要修法紀錄，所以放在這一張）。不改頁面的程式；頁面的修改在之後的建構 PR。這一張合併之後、建構 PR 合併之前，五支執行器有 45 個測試是紅的（132 列裡 87 列與現況相同）",
+  "reason": "D-181 的修法 PR 1：裁決 D-181（後端失敗時畫面要有訊息，草稿 123 的 P-1～P-8 都照建議，寫條文時多決定的細節在第 9 點）；五份既有規格加規則與範例：sampling-execute-page（UI006-PAGE-07～09，加 11 列）、batch-list-page（UI007-PAGE-09～10，加 8 列）、case-list-page（UI009-PAGE-10～11，加 8 列）、revision-history-page（UI014-PAGE-07，PAGE-05 改寫，加 4 列、改 1 列）、case-assignment-page（UI011-PAGE-10，改 2 列），與重新產生的 ui-rules.generated.ts；specs-ui/README.md 與五頁的頁面規格跟著補充；漏網 E-19、E-20。五支既有的執行器是閘門，跟著規格一起改（改閘門要修法紀錄，所以放在這一張）。依 D-184 與建構合成一張（law+build）：五個頁面的程式與共用的 shared/http/load-error.ts 也在這一張，五支執行器 132 列全過",
   "drafted_by": "claude-code",
   "paths": [
     "docs/01-requirements/decision-log.md",
@@ -12,5 +12,6 @@
     "frontends/quality-inspection-frontend/src/app/features/cases/cases-worklist/case-list-page.ui-rules.spec.ts",
     "frontends/quality-inspection-frontend/src/app/features/cases/revision-history/revision-history-page.ui-rules.spec.ts",
     "frontends/quality-inspection-frontend/src/app/features/cases/cases-assignment-command/case-assignment-page.ui-rules.spec.ts"
-  ]
+  ],
+  "carries_build": "五份既有規格新寫的列要等頁面的程式改了才會通過（只有律法時紅 45 個）；D-181 的程式單獨套到 main 上，舊規格的 revision-history 第 16 列也會紅。律法與建構分兩張時中間那張一定是紅的，frontend-check 是必要檢查，所以依 D-184 一起送"
 }
