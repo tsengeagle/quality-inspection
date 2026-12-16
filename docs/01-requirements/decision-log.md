@@ -7440,6 +7440,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - 本修法：`specs-ui/list-paging/rules.yaml`、`specs-ui/batch-list-page/rules.yaml`、`ui-rules.generated.ts`、`sampling-batch-list-page.ui-rules.spec.ts`、`specs/review-case/examples.yaml`、`specs/sampling-batch/examples.yaml`、`specs-ui/README.md`、兩份既有規格開頭的說明；兩份頁面規格的補充；草稿 `docs/harness/125-list-paging-draft.md`、`docs/harness/125-list-paging-mutations.tsv`；`docs/harness/12-escaped-defects.md`、`docs/harness/25-topic-backlog.md`
 - 之後：`list-pager.component.ts`、`page-param.ts`、兩個頁面元件與樣板、`identity-scope.component.ts`、`shared.module.ts`、執行器 `list-paging.ui-rules.spec.ts`（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
 - **PR 的安排改變（2026-12-16，D-184 第 5 點）**：第 11.4 點「已經是閘門的執行器放在修法 PR、建構合併前紅 14 列」的安排，因為 `frontend-check` 是必要檢查、紅著合併不了而改掉：修法 PR（#478）與建構 PR（#479）合成一張 `law+build: D-183`，上一行的建構內容也在這一張，簽章的內容雜湊包含程式。修法 ③ 照舊另開。
+- **律法加建構**（2026-12-16 合併，#479，依 D-184）：共用的 `page-param.ts`（每頁 20 筆、頁碼參數的解析、超過最後一頁時的頁碼）與 `list-pager.component.ts`；UI-009、UI-007 改用；`identity-scope.component.ts` 換身分時拿掉網址的 `page`；執行器 `list-paging.ui-rules.spec.ts`（50 列加 3 個檢查）；原有的單元測試改了 7 個。本機：前端單元測試 1001 個全過，typecheck、契約檢查、build 通過，Playwright 22 通過、3 略過，後端兩個新範例有執行；弄壞實驗 28 個（`docs/harness/125-list-paging-mutations.tsv`）第一輪 2 個沒抓到（換頁之後讀取中、讀取失敗時仍顯示換頁列；另 1 個是實驗本身沒有編譯，改寫後重做），補了 4 列範例之後全部抓到。CI 全綠。守不到的：沒有在瀏覽器裡對真的後端換過頁；真的 Router 的非同步時序只用假的 Router 模擬。
+- **修法 PR 2**（2026-12-16，#479 之後）：`page-param.ts`、`list-pager.component.ts` 列進 `law/coverage.txt` 的問題側並改 `legislated`，指向 `specs-ui/list-paging/`；執行器列為閘門。題目清單第 30、31、34 項結掉。不改程式、不改規格。
 
 ## D-184 — 修改既有的規格時，修法 PR 可以夾帶建構（標題 `law+build:`）
 

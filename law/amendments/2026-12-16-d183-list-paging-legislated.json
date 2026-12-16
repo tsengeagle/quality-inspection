@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-16-d183-list-paging-legislated",
+  "decision": "D-183",
+  "reason": "D-183 的修法 PR 2：律法與建構（#479，依 D-184 同一張）已進 main。page-param.ts、list-pager.component.ts 列進 law/coverage.txt 的問題側並改 legislated（指向 specs-ui/list-paging/）；執行器 list-paging.ui-rules.spec.ts 列進 law/manifest.txt（gate）。decision-log 的 D-183 補上建構與本修法的紀錄；題目清單第 30、31、34 項結掉。不改程式、不改規格",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}
