@@ -90,7 +90,6 @@ describe('SamplingBatchListPageComponent', () => {
   });
 
   it('resolves the role-tab matrix baseline for HOSPITAL_MANAGER', () => {
-    component.role = 'HOSPITAL_MANAGER';
     activatedRoute.setQueryParams({});
 
     fixture.detectChanges();
@@ -117,7 +116,6 @@ describe('SamplingBatchListPageComponent', () => {
       { value: 'FAILED', label: '失敗' }
     ]);
     expect(samplingService.getBatches).toHaveBeenCalledWith({
-      role: 'SYSTEM_ADMIN',
       status: '',
       projectId: undefined,
       page: 0,
@@ -145,10 +143,10 @@ describe('SamplingBatchListPageComponent', () => {
     });
   });
 
-  it('renders batch detail as an explicit deferred state instead of a no-op stub', () => {
+  it('does not open a batch detail flow (detail is not available yet, D-186)', () => {
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('批次詳情仍屬 deferred；展示流程請以「查看案件」延續至案件列表。');
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('deferred');
     expect(router.navigate).not.toHaveBeenCalledWith(['/sampling/batches', 'BATCH-FAILED-001']);
   });
 

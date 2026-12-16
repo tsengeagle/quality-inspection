@@ -12,8 +12,8 @@ import { AccessCheck } from '@shared/access/access-control.model';
         class="action-btn deferred"
         data-testid="batch-row-detail"
         disabled
-        title="Batch detail 已正式 deferred，等待 UI spec 定案。">
-        查看詳情（Deferred）
+        title="批次詳情尚未開放">
+        查看詳情（未開放）
       </button>
 
       <button

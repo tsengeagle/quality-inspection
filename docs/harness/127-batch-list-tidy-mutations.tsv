@@ -1,0 +1,5 @@
+編號	弄壞的地方	檔案	結果	紅的測試數	備註
+01	頁面不把 projectId 交給篩選列（輸入框不顯示網址的值）	batch-list/sampling-batch-list-page.component.html	抓到	4	執行器 36 個測試
+02	「重置」與空白的「查詢」寫回空字串	batch-list/sampling-batch-list-page.component.ts	抓到	2	執行器 36 個測試
+03	專案是空的時沿用之前的專案	batch-list/sampling-batch-list-page.component.ts	抓到	1	執行器 36 個測試
+04	標題改回「抽選批次追蹤」	batch-list/sampling-batch-list-page.component.html	抓到	3	執行器 36 個測試

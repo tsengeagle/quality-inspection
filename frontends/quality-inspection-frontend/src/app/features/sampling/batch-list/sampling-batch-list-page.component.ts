@@ -3,13 +3,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { SamplingService, SamplingBatchSummaryItem } from '../services/sampling.service';
 
-import { ActorContextService } from '@core/actor-context/actor-context.service';
-import { CanonicalActorRole } from '@core/actor-context/actor-context.model';
 import { AccessControlService } from '@shared/access/access-control.service';
 import { LoadError, classifyLoadError } from '@shared/http/load-error';
 import { LIST_PAGE_SIZE, lastPageWhenBeyondEnd, pageQueryParam, parsePageParam } from '@shared/paging/page-param';
-
-export type SamplingBatchListRole = CanonicalActorRole;
 
 export type BatchListTab = 'ALL_BATCHES' | 'COMPLETED' | 'FAILED' | 'RETRYABLE';
 
@@ -31,8 +27,6 @@ export interface BatchFilterState {
   styleUrls: ['./sampling-batch-list-page.component.scss']
 })
 export class SamplingBatchListPageComponent implements OnInit, OnDestroy {
-
-  role: SamplingBatchListRole = 'HOSPITAL_MANAGER';
 
   uiState: BatchListUIState = {
     tab: 'ALL_BATCHES',
@@ -133,13 +127,10 @@ export class SamplingBatchListPageComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private samplingService: SamplingService,
-    private actorContextService: ActorContextService,
     private accessControlService: AccessControlService
   ) {}
 
   ngOnInit(): void {
-    this.role = this.actorContextService.resolvePrimaryRole('HOSPITAL_MANAGER');
-
     // 銷毀時取消：頁面被重新建立之後，舊的那一份不可以還在聽網址（D-183 第 8 點，LISTPAGE-07）
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       this.uiState.tab = this._resolveTab(params['tab']);
@@ -169,7 +160,6 @@ export class SamplingBatchListPageComponent implements OnInit, OnDestroy {
     this.loaded = false;
     this.loadError = null;
     this.loading = this.samplingService.getBatches({
-      role: this.role,
       status: this.uiState.status,
       projectId: this.filters.projectId || undefined,
       page: this.uiState.page,
@@ -243,8 +233,8 @@ export class SamplingBatchListPageComponent implements OnInit, OnDestroy {
 
     this.router.navigate([], {
       relativeTo: this.route,
-      // 「查詢」「重置」回到第一頁（LISTPAGE-05）
-      queryParams: { ...this.filters, page: null },
+      // 「查詢」「重置」回到第一頁（LISTPAGE-05）；專案是空的時從網址拿掉，不留空字串（D-186，UI007-PAGE-12）
+      queryParams: { projectId: this.filters.projectId || null, page: null },
       queryParamsHandling: 'merge'
     });
   }
