@@ -7578,3 +7578,50 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
   - 律法：`specs-ui/batch-list-page/rules.yaml`、`specs-ui/README.md`、`ui-rules.generated.ts`、執行器 `sampling-batch-list-page.ui-rules.spec.ts`。
   - 建構：`sampling-batch-list-page.component.ts`、`.html`、`.spec.ts`，`batch-filter-bar.component.ts`、`batch-table.component.ts`、`batch-row-actions.component.ts`、`sampling.service.ts`，`e2e/src/app.e2e.spec.ts`、`e2e/src/demo-support/demo-flow.ts`。
   - 文件：頁面規格 §5.3 的補充，草稿 127 與弄壞實驗紀錄，題目清單。
+
+## D-187 — 評分分布：已結案案件的初審分數與最終分數，換算成百分制分十組；不遮罩（D-055 第 6 點的例外）
+
+### Status
+
+`accepted`（2026-12-16，負責人對 `docs/harness/128-score-distribution-draft.md` 的回答：白板的 H-1～H-6、N-1～N-3，以及「換算成百分制」）
+
+### Decision
+
+1. **做這個功能**：解除 D-143 第 2 點的延後。新增一支查詢 `GetScoreDistribution`，與儀表板摘要（`GetDashboardSummary`）分開；`DashboardSummary` 與匯出的 `summary` 不變，仍然只有件數與比率。
+2. **兩個分數都要（H-1）**：輸出兩組分布。初審分數用被固定的那份初審提交的分數，最終分數用案件的 `finalScore`（RC-INV-03）。不經複審結案的案件兩個分數相同。
+3. **只算已結案的案件（H-2）**：`status = CLOSED`，經過複審結案與不經複審結案的都算；其他狀態與已取消的不計入。輸出帶範圍內已結案的件數 `closedCases`。
+4. **量尺（H-3）**：分數先換算成百分制再分組。
+   - 滿分是案件所用評分表各題「`maxScore` × `weight`」的總和；百分制的分數 = 分數 ÷ 滿分 × 100，四捨五入到兩位小數。滿分 10 的評分表等於乘以 10。
+   - 十個區間，每個 10 分：0～10、10～20、…、90～100。左含右不含；100 算在最後一個區間。
+   - 換算之後不同專案的分數可以加在一起，所以 `projectId` 是選填。
+   - 滿分是 0 的評分表：案件不計入兩組分布，另外輸出沒有計入的件數 `excludedCases`。
+5. **角色（H-5）**：`HOSPITAL_MANAGER`、`AUDITOR`。`SYSTEM_ADMIN` 不能執行（`ROLE_DENIED`）：一個範圍只有一件結案時，分布等於那一件的分數範圍，而 `SYSTEM_ADMIN` 不取得案件的分數（D-033、D-100）。因此查詢沒有院區的輸入，只統計操作者院區的案件（D-042）。
+6. **不遮罩，是 D-055 第 6 點的例外（H-6、N-1）**：操作者是某一案目前或歷史上的複審醫師時（例如之後以 `AUDITOR` 或 `HOSPITAL_MANAGER` 登入），那一案照常計入，初審分數那一組也看得到。
+   - 理由：分布只含已結案的案件，複審已經送出，也不可能再被指派（D-055 第 6 點第一項）；輸出只有區間與件數，沒有逐案的資料。
+   - **範圍只限這支查詢**。D-033 對逐案的輸出（案件詳情、提交明細、修訂歷程、匯出的資料列、稽核的 `detail`）不變，結案後也不解除。
+   - 接受的後果：一個區間只有一件、而操作者剛好複審過那一件時，他看得到那一件的初審分數落在哪一個 10 分的區間。
+   - 查詢不寫入初審讀取者紀錄，不遞增案件版本，不發事件。
+7. **其餘條件照儀表板**：`from`、`to` 只給一個、或 `from` 不早於 `to` 是 `BAD_REQUEST`；期間依案件的建立時間，`from` 含、`to` 不含；`projectId` 不檢查是否存在。
+8. **品質線與分數的量尺另立一題（N-2）**：題目清單第 31 題。現行「固定的初審分數 > 品質線」的比較（RC-FIX-S1）本裁決不改。負責人：品質線代表合格；滿分先訂為 100。第 31 題用本裁決第 4 點的「滿分」定義。
+9. **「低於品質線打回讓醫師重寫」（N-3）**：負責人說明的流程，規格與程式都沒有。列進題目清單「還沒有立題的事項」第 67 項，屬不屬於本系統還沒有裁決。
+10. **分批**（照 D-101 的做法）：
+    - 修法 PR 一（本裁決）：`usecases.yaml`（RC-SCD-01～12）、use case 層的範例（建構前是紅的，列進已知失敗清單）、`http.yaml` 的新端點 `GET /reports/score-distribution`（整個端點標 `transition: D-187`）、涵蓋清單登記建構 PR 要建立的檔案。
+    - 後端的建構 PR：use case、`ReportController` 的入口、RC-SCD-12 的測試。
+    - 修法 PR 二：`http.yaml` 拿掉 `transition`、加上走 HTTP 的範例、RC-SCD-12 的測試列進律法清冊、涵蓋清單裡沒有用到的列刪掉。
+    - 前端（UI-015 加一區）：先修 `specs-ui/dashboard-page/` 與頁面規格，再建構。選了專案或沒選都顯示；本版只用數字，不畫圖。`SYSTEM_ADMIN` 看不到這一區。品質線要不要標在畫面上，到前端那一張再定。
+11. **評分題目的權重不可為負**（負責人 2026-12-16，在簽章前回答「選 B，權重不可為負」）：現在評分表只檢查 `maxScore` 不為負，`weight` 沒有檢查（讀程式得知，沒有實測），所以滿分與百分制可能超出 0～100。在評分表加「權重不可為負」的規則另立一題（題目清單第 32 題），不在本裁決。在那之前，有負權重的評分表算出來的百分制不在 0～100 時放哪一組，本裁決不定義。
+
+### Relationship / Evidence
+
+- **起因**：需求書 §8.8、§12.6；D-143 第 2 點（延後）；題目清單「還沒有立題的事項」第 23 項。負責人 2026-12-16 拿它當第一次「從便利貼開始」的試走，經過記在草稿 128 第七節。
+- **對照權威文件**：這不是照程式立法（沒有程式）。對照的是需求書與既有裁決：D-033、D-055 第 6 點（第 6 點是明文的例外）、D-042（院區）、D-057（期間）、D-087（儀表板的條件）、D-100（`SYSTEM_ADMIN`）。`permission-matrix.md` 的 UI-015 補充與 §5.1 的說明隨本修法修改。
+- **驗證**（本機，JDK 17）：見修法紀錄的 `reason`。新的準備步驟（三個已結案的案件）先以既有的查詢試跑過；評分分布的範例因為沒有這支 use case 而失敗，與已知失敗清單相同。**範例的預期值沒有對程式跑過**（程式還不存在），是照規則手算的：5 ÷ 20 = 25、10.00 ÷ 20 = 50、20 ÷ 20 = 100。
+- **沒有驗證的**：建構怎麼寫（由案件怎麼找到評分表的滿分；涵蓋清單登記的檔案名稱沒有試寫過）；負權重見第 11 點。
+- **守不到的**：第 6 點「範圍只限這支查詢」是文字，沒有閘門阻止之後的查詢援引這個例外；RC-SCD-12 由建構 PR 的測試守，那支測試在修法 PR 二之前不是律法。
+
+### Mapping
+
+- `specs/review-case/usecases.yaml`（`GetScoreDistribution`、`ScoreBucket`）、`specs/review-case/examples.yaml`、`specs/review-case/http.yaml`
+- `law/coverage.txt`、`services/quality-inspection-service/known-test-failures.txt`
+- `docs/02-ddd/permission-matrix.md`、`docs/03-contracts/api-spec.md` §15.3、`docs/05-ui/ui-page-spec-ui015儀表板頁.md` §9
+- 草稿 `docs/harness/128-score-distribution-draft.md`；`docs/harness/25-topic-backlog.md`（第 31 題、第 32 題、「還沒有立題的事項」第 23、67 項）
