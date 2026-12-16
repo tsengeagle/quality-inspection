@@ -1,0 +1,63 @@
+# 頁面行為的規則與範例（D-141、D-182）。本檔是律法（spec），修改需要修法紀錄與簽章。格式見 specs-ui/README.md。
+#
+# 頁面開著的時候登入的身分改變（沒有重新載入，shell 送來的登入脈絡變了）：什麼算改變、各頁怎麼反應。
+# 各頁讀到資料之後畫面上有什麼在各頁自己的規格；新的身分讀不讀得到由後端決定。
+# UI-017 報表匯出不在這一份：它不會自動查詢，身分改變時清掉結果由單元測試守。
+# UI-009 身分改變時專案回到全部、頁碼回到第一頁，UI-015 專案與院區的欄位怎麼重設，也不在這一份。
+spec_version: 1
+kind: ui-rules
+page: SHARED
+component: identity-change
+sources:
+  - { decision: D-182 }
+  - { decision: D-033 }
+
+rules:
+  - { id: IDENTITY-01, text: 使用者、院區、目前角色、持有的角色，任何一樣不同就是身分改變。持有的角色只是順序不同、只有顯示名稱不同、登入脈絡重送一次一樣的內容，都不算, source: [{ decision: D-182 }] }
+  - { id: IDENTITY-02, text: UI-006、UI-007、UI-010、UI-011、UI-012、UI-013、UI-014：頁面開著時身分改變，頁面整個重新建立、從頭讀一次資料。上一個身分讀到的內容與還沒有存的輸入不留在畫面上，不詢問, source: [{ decision: D-182 }, { decision: D-033 }] }
+  - { id: IDENTITY-03, text: UI-009、UI-015：頁面開著時身分改變，頁面留著、照新的身分重新查詢一次, source: [{ decision: D-182 }, { decision: D-117 }] }
+  - { id: IDENTITY-04, text: 身分沒有改變時不重新建立、不重新讀取, source: [{ decision: D-182 }] }
+
+examples:
+  columns: [page, change, new_page, reads]
+  # 每一列：以同一個身分開這一頁（使用者 U-1、顯示名稱「甲」、院區 H-1、持有 HOSPITAL_MANAGER、REVIEWER、REREVIEWER，
+  #   目前角色 HOSPITAL_MANAGER），假的服務一直不回；然後登入脈絡照 change 換一次。
+  # page：哪一頁。執行器從真的路由表找到這一頁的路由，照路由的寫法把頁面畫出來。
+  # change：登入脈絡怎麼變。user 換成使用者 U-2；hospital 換成院區 H-2；current_role 目前角色換成 REVIEWER；
+  #   roles 多持有 AUDITOR；roles_order 持有的角色順序倒過來；user_name 顯示名稱換成「乙」；same 重送一樣的內容。
+  # new_page：畫面上的頁面是不是換成一個新建立的（不是原來那一個）。
+  # reads：這一頁進頁面時讀的那一個端點，總共被呼叫幾次。
+  #   UI-006 execute-context；UI-007 批次清單；UI-009 案件清單；UI-010 案件詳情；UI-011 分派脈絡；
+  #   UI-012、UI-013 案件詳情；UI-014 修訂歷程；UI-015 儀表板摘要。
+  rows:
+    - [UI-010,  user,          true,  2]
+    - [UI-010,  hospital,      true,  2]
+    - [UI-010,  current_role,  true,  2]
+    - [UI-010,  roles,         true,  2]
+    - [UI-010,  roles_order,   false, 1]
+    - [UI-010,  user_name,     false, 1]
+    - [UI-010,  same,          false, 1]
+    - [UI-006,  current_role,  true,  2]
+    - [UI-006,  hospital,      true,  2]
+    - [UI-006,  user_name,     false, 1]
+    - [UI-007,  current_role,  true,  2]
+    - [UI-007,  hospital,      true,  2]
+    - [UI-007,  user_name,     false, 1]
+    - [UI-011,  current_role,  true,  2]
+    - [UI-011,  hospital,      true,  2]
+    - [UI-011,  user_name,     false, 1]
+    - [UI-012,  current_role,  true,  2]
+    - [UI-012,  hospital,      true,  2]
+    - [UI-012,  user_name,     false, 1]
+    - [UI-013,  current_role,  true,  2]
+    - [UI-013,  hospital,      true,  2]
+    - [UI-013,  user_name,     false, 1]
+    - [UI-014,  current_role,  true,  2]
+    - [UI-014,  hospital,      true,  2]
+    - [UI-014,  user_name,     false, 1]
+    - [UI-009,  current_role,  false, 2]
+    - [UI-009,  hospital,      false, 2]
+    - [UI-009,  user_name,     false, 1]
+    - [UI-015,  current_role,  false, 2]
+    - [UI-015,  hospital,      false, 2]
+    - [UI-015,  user_name,     false, 1]
