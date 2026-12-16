@@ -613,6 +613,66 @@ pitest 產生 2019 個變異，兩輪的變異逐個對得上；以下都用 201
 - 只有 `survivors.tsv`，範例殺得掉的變異沒有逐筆清單，所以「只有範例殺得掉」與「兩邊都殺得掉」之間的移動只能看總數。
 - 資料類別的 110 筆仍然沒有逐筆判讀。
 
+### 7.12 第三次完整一輪：#470 之後（2026-12-15，負責人的開發環境）
+
+目的：在 D-160～D-179 之後重新量一次整輪，並開始用 `docs/harness/mutation-runs/` 存紀錄（之後的增量以這次為底稿）。
+
+| 項目 | 內容 |
+|---|---|
+| 程式的版本 | `main` 的 `bb333ef4f75b2ad89cfb5926ca86a74b2b9113b4`（#470 合併後），沒有未提交的修改 |
+| 量的時間（UTC） | 2026-12-15T09:37:12Z ～ 14:06:11Z。`examples` 輪六批 126.2 分鐘、`others` 輪六批 142.8 分鐘，合計 269.0 分鐘 |
+| 環境 | Windows 11、24 核、JDK 17.0.16、pitest 1.15.8；init script 雜湊與 7.11 相同（`25ea218d…`） |
+| 依據 | `docs/harness/mutation-runs/2026-12-15-bb333ef4/` 的 `summary.md`、`manifest.json`、`mutations.tsv`、`state.tsv`。這一次每一筆變異都有原始狀態，不只是存活的 |
+
+**數字**
+
+| | 7.11（`f7e4f20`） | 這一輪（`bb333ef4`） | 差 |
+|---|---|---|---|
+| 變異總數 | 2933 | 2938 | +5 |
+| `examples` 殺死／存活／沒有執行到 | 2151／452／330 | 2263／340／335 | +112／−112／+5 |
+| `others` 殺死／存活／沒有執行到 | 2482／274／177 | 2491／272／175 | +9／−2／−2 |
+| 兩邊都殺得掉 | 1911（訂正後 1908） | 2000 | +89 |
+| 只有範例殺得掉 | 240 | 263 | +23 |
+| 只有其他測試殺得掉 | 571（訂正後 574） | 491 | −80 |
+| **都殺不掉** | **211** | **184** | **−27** |
+| 靠逾時或執行錯誤算成殺死的 | 不知道（見 7.11） | **0** | |
+
+- 這一輪的每一筆「殺死」都是測試變紅（`unreliable.tsv` 是空的）。7.11 擔心的假殺死，這一輪沒有。
+- 與 7.11 之間 `src/main`、`specs/`、測試都改了不少（D-160～D-179），7.11 也沒有留下 `state.tsv`，所以只能比總數，不能逐筆歸因。範例多殺的 112 筆大多原本是「只有其他測試殺得掉」，現在落到「兩邊都殺得掉」。
+- 184 筆的執行情形：兩輪都沒有執行到 70、兩輪都執行到但存活 70、一輪沒有執行到另一輪存活 44。資料類別 89、邏輯類別 95。
+
+**抽選這一塊的 72 筆：判讀（2026-12-16）**
+
+184 筆裡套件名稱有 `sampling` 的（`application.sampling`、`domain.sampling`、`infrastructure.persistence.sampling`、`interfaces` 的抽選 DTO 與 `SamplingController`）共 72 筆，逐筆讀了程式與 `specs/sampling-batch/`。這些類別在 `law/coverage.txt` 都是 `legislated`。
+
+| 判讀 | 筆數 | 位置 | 理由 |
+|---|---|---|---|
+| 延後（執行頁） | 29 | `GetSamplingExecuteContextUseCase` 10、`SamplingExecuteContextView` 與 `PostExecuteSummary` 6、`SamplingExecuteContextResponse` 與兩個內層 DTO 11、`SamplingController.toExecuteContextResponse` 2 | `ruleSummary`、`previewReady`、`executing`、`executeFailed`、`previewStats`、`postExecuteSummary` 是 `unasserted`，列在 `deferred_behaviors`（D-086 第 10 點）。其中 `executing` 的判斷與 `FAILED` 的摘要也到不了：抽選是同步的，成功就是 `COMPLETED`、失敗不留批次（D-086 第 1 點），最新的批次不會是執行中或 `FAILED`；`previewStats` 一律是 null（D-093），`PreviewStatsDto` 的三個 getter 沒有執行到 |
+| 延後（規則快照） | 4 | `RuleSnapshotSummary.getSamplingPolicy`、`SamplingBatchEntity` 的 `getSamplingPolicy`、`getSnapshotSummary`、`SamplingBatchRepositoryImpl.toEntity` 第 46 行（`setSnapshotSummary`） | `samplingPolicy` 固定 `MANUAL`、`snapshotSummary` 固定 null，`deferred_behaviors`（D-086 第 8 點） |
+| 等價 | 8 | `ExecuteSamplingUseCase` 第 91 行、`PreviewSamplingPopulationUseCase` 第 50 行（`populationCount - excludedCount` 的減號換成加號）；`getExcludedCount` 換成回 0 的 5 筆（`SamplingBatch`、`SamplingBatchEntity`、`SamplingBatchSummary`、`SamplingBatchDetailView`、`SamplingPreviewResult`）；`toEntity` 第 40 行（拿掉 `setExcludedCount`，欄位預設就是 0） | `excludedCount` 一律是 0（SB-EXE-S8）。排除條件定案之前，這 8 筆沒有任何輸入能分出差別 |
+| 沒有呼叫 | 22 | `RuleSnapshot` 的 `equals`、`hashCode`、`toString` 13，`SelectedCaseRef` 的 `equals`、`hashCode` 8，`SelectedCaseRefEntity.getId` 1 | 兩輪都沒有執行到。`src/main` 沒有比較這兩種值物件，也沒有放進集合；`SamplingBatch` 去重是用 `sourceCaseKey` 的字串集合。性質同 `ReviewerAssignment`（7.4，負責人裁決留著） |
+| 到不了 | 2 | `SamplingBatch.reconstitute` 第 93 行、`SamplingBatchRepositoryImpl.toDomain` 第 71 行的 lambda | 從資料庫重建的批次，它的 `selectedCases` 只有重跑會再讀；查詢走 `SamplingBatchQueryAdapter`，直接讀 entity。重跑的成功路徑延後（D-086 第 2 點） |
+| 到不了 | 2 | `ExportSamplingBatchResultUseCase`、`GetSamplingBatchDetailUseCase` 第 30 行的 `PROJECT_NOT_FOUND` | 批次找得到、專案卻不在：程式沒有刪專案的路徑 |
+| 延後（重跑） | 4 | `RetrySamplingBatchUseCase` | 與 7.4、7.11 相同 |
+| **閘門殺得掉，pitest 看不到** | 1 | `SamplingBatchDetailView.metadataOnly` 換成回 false | 見下面 |
+
+**沒有找到規格層的缺口。** 72 筆都是延後、等價、到不了或沒有呼叫，沒有一筆是「規則有寫、範例沒守」。
+
+**`metadataOnly` 那一筆：HTTP 契約閘門殺得掉**
+
+- 改法：`metadataOnly()` 一律回 false，`SYSTEM_ADMIN` 讀批次詳情時，HTTP 回應變成完整形狀，裡面有 `"selectedCases": null`。D-147 第 3、4 點要的是沒有這個欄位。
+- 範例沒有執行到：`system_admin_detail_has_no_selected_cases` 是 use case 層的範例，不經過 `SamplingController`。
+- `SamplingControllerApiTest.getBatchDetail_systemAdmin_hasNoSelectedCases` 執行到了，但測試是綠的：它用 `jsonPath("$.data.selectedCases").doesNotExist()`，Spring 的 `doesNotExist()` 把值是 null 也當成「不存在」。
+- 弄壞實驗（2026-12-16，本機，試完已還原）：照這個改法改程式，只跑這一支測試。JUnit 是綠的，但 `test` 任務最後的 HTTP 契約檢查失敗：「不符合任何一種形狀；最接近的是 full」「`$.data.selectedCases`：不可為 null」。所以 `./gradlew test` 與 CI 會擋下這個改法。
+- pitest 只看 JUnit 的結果，不知道 `test` 任務最後還有契約檢查。所以**凡是只靠 HTTP 契約檢查守的行為，pitest 都會算成存活**，報告低估了 HTTP 這一層守得住的範圍。這是量測的限制，不是律法的缺口。
+- 另外，`doesNotExist()` 守不住「欄位存在、值是 null」的回應。同一支測試檔裡第 220、225、400 行也用同樣的寫法，這次沒有逐一看它們要守的是什麼。
+
+**這一輪的限制與下一步**
+
+- 抽選以外的 112 筆「都殺不掉」還沒有判讀。最多的是 `GetReviewCaseScoreSheetUseCase` 9 筆，再來是 `interfaces` 的幾個 request／response DTO；`LocalStandaloneDemoDataSeed` 12 筆、`ReviewerAssignment` 4 筆不用再看。
+- 「只有其他測試殺得掉」的 491 筆沒有逐筆判讀。
+- 這一輪是 `docs/harness/mutation-runs/` 的第一筆紀錄。之後照 `scripts/mutation/README.md` 的「增量」只跑改過的類別，就能逐筆比對。
+
 ## 附錄：init script
 
 ```groovy
