@@ -1,0 +1,17 @@
+編號	檔案	改壞的地方	執行器紅的列數	紅的規格	單元測試紅的個數	結果
+01	actor-identity.ts	身分不看使用者	1	specs-ui/identity-change	6	執行器抓到
+02	actor-identity.ts	身分不看院區	9	specs-ui/identity-change	3	執行器抓到
+03	actor-identity.ts	身分不看目前角色	9	specs-ui/identity-change	0	執行器抓到
+04	actor-identity.ts	身分不看持有的角色	1	specs-ui/identity-change	0	執行器抓到
+05	actor-identity.ts	持有的角色順序不同也算改變	1	specs-ui/identity-change	0	執行器抓到
+06	actor-identity.ts	顯示名稱不同也算改變	9	specs-ui/identity-change	0	執行器抓到
+07	identity-scope.component.ts	外層：身分改變時不重建	16	specs-ui/identity-change	0	執行器抓到
+08	identity-scope.component.ts	外層：trackBy 固定（不重建）	16	specs-ui/identity-change	0	執行器抓到
+09	identity-scope.component.ts	外層：每次通知都重建	8	specs-ui/identity-change	0	執行器抓到
+10	cases-routing.module.ts	UI-014 的路由沒有包	2	specs-ui/identity-change	0	執行器抓到
+11	cases-routing.module.ts	UI-010 的路由沒有包	4	specs-ui/identity-change	0	執行器抓到
+12	sampling-routing.module.ts	UI-006 的路由沒有包	2	specs-ui/identity-change	0	執行器抓到
+13	cases-routing.module.ts	UI-012 的路由包錯頁面	3	specs-ui/identity-change	0	執行器抓到
+14	case-list-page.component.ts	UI-009 身分改變時不重查	2	specs-ui/identity-change	5	執行器抓到
+15	report-dashboard-page.component.ts	UI-015 身分改變時不重查	2	specs-ui/identity-change	7	執行器抓到
+16	sampling-routing.module.ts	UI-007 的路由沒有包	2	specs-ui/identity-change	0	執行器抓到

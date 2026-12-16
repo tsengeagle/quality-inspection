@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-15-d182-identity-change",
+  "decision": "D-182",
+  "reason": "D-182 的修法 PR 1：裁決 D-182（頁面開著時身分改變，草稿 124 的 P-1～P-7 都照建議；做法改成整頁重新建立、律法改成一份新的規格、UI-007 也包進去，見第 8 點）；新增規格 specs-ui/identity-change/（IDENTITY-01～04，31 列）與重新產生的 ui-rules.generated.ts；七份既有規格開頭的說明改成指到這一份（只改註解）；specs-ui/README.md 說明第十七份。不改程式；外層元件、路由、執行器在之後的建構 PR。建構在本機先做過一次：950 個測試全過，16 個弄壞實驗都被執行器抓到",
+  "drafted_by": "claude-code",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs-ui/",
+    "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts"
+  ]
+}
