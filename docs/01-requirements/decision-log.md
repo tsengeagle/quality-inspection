@@ -7346,4 +7346,5 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/sampling-execute-page/rules.yaml`、`specs-ui/batch-list-page/rules.yaml`、`specs-ui/case-list-page/rules.yaml`、`specs-ui/revision-history-page/rules.yaml`、`specs-ui/case-assignment-page/rules.yaml`、`ui-rules.generated.ts`、五支既有的執行器（`*.ui-rules.spec.ts`）、`specs-ui/README.md`；五頁的頁面規格（`docs/05-ui/`）；草稿 `docs/harness/123-failure-without-message-draft.md`、`docs/harness/123-failure-mutations.tsv`；`docs/harness/12-escaped-defects.md`（E-19、E-20）；`docs/harness/25-topic-backlog.md`
 - 之後：五個頁面的程式（建構 ②）；decision-log 的建構補記（修法 ③；`law/coverage.txt`、`law/manifest.txt` 不用改）
+- **PR 的安排改變（2026-12-16，D-184 第 5 點）**：第 7 點「執行器放在修法 PR 1、建構 PR 合併之前紅 45 個」的安排，因為 `frontend-check` 是必要檢查、紅著合併不了而改掉：修法 PR 1（#473）與建構 PR（#474）合成一張 `law+build: D-181`，五個頁面的程式也在這一張，簽章的內容雜湊包含程式。第 7 點的其餘內容（規則、欄位、不新增執行器）不變。建構補記仍在修法 ③。
 
