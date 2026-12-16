@@ -48,6 +48,8 @@
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-rereview/rereview-page.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/case-detail/case-detail-page.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/case-detail/components/case-control-center-nav/case-control-center-nav.component.ts
+@problem-side frontends/quality-inspection-frontend/src/app/shared/paging/page-param.ts
+@problem-side frontends/quality-inspection-frontend/src/app/shared/paging/list-pager.component.ts
 @problem-side frontends/quality-inspection-frontend/src/app/features/cases/cases-assignment-command/case-assignment-page.component.ts
 
 # ---- 已立法 ----
@@ -389,4 +391,6 @@ frontends/quality-inspection-frontend/src/app/features/cases/cases-initial-revie
 frontends/quality-inspection-frontend/src/app/features/cases/cases-rereview/rereview-page.component.ts  legislated  specs-ui/rereview-page/
 frontends/quality-inspection-frontend/src/app/features/cases/case-detail/case-detail-page.component.ts  legislated  specs-ui/case-detail-page/
 frontends/quality-inspection-frontend/src/app/features/cases/case-detail/components/case-control-center-nav/case-control-center-nav.component.ts  legislated  specs-ui/case-detail-page/
+frontends/quality-inspection-frontend/src/app/shared/paging/page-param.ts  legislated  specs-ui/list-paging/
+frontends/quality-inspection-frontend/src/app/shared/paging/list-pager.component.ts  legislated  specs-ui/list-paging/
 frontends/quality-inspection-frontend/src/app/features/cases/cases-assignment-command/case-assignment-page.component.ts  legislated  specs-ui/case-assignment-page/
