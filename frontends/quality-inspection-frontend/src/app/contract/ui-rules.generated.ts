@@ -1,6 +1,609 @@
 // 由 tools/ui-rules/generate.js 從 specs-ui/ 產生（D-141）。不要手改；改規則請改 specs-ui/ 再重新產生。
 /* eslint-disable */
 export const UI_RULES = {
+  "access-directives": {
+    "page": "SHARED",
+    "component": "access-directives",
+    "rules": [
+      {
+        "id": "DIRECTIVE-01",
+        "text": "appHasPermission：登入者有指定的權限才顯示內容"
+      },
+      {
+        "id": "DIRECTIVE-02",
+        "text": "appCanAccess：登入者符合條件（指定的權限，或某一頁的進入條件）才顯示內容"
+      },
+      {
+        "id": "DIRECTIVE-03",
+        "text": "沒有給條件（null、空的清單、空的條件）時不顯示"
+      },
+      {
+        "id": "DIRECTIVE-04",
+        "text": "登入脈絡改變時重新判斷：原本顯示的可能收起來，原本沒有的可能出現"
+      }
+    ],
+    "rows": [
+      {
+        "directive": "has_permission",
+        "condition": "RETRY_SAMPLING_BATCH",
+        "roles": "HOSPITAL_MANAGER",
+        "shown": true,
+        "then_roles": "AUDITOR",
+        "then_shown": false
+      },
+      {
+        "directive": "has_permission",
+        "condition": "RETRY_SAMPLING_BATCH",
+        "roles": "AUDITOR",
+        "shown": false,
+        "then_roles": "HOSPITAL_MANAGER",
+        "then_shown": true
+      },
+      {
+        "directive": "has_permission",
+        "condition": "VIEW_SAMPLING_BATCH_CASES",
+        "roles": "SYSTEM_ADMIN",
+        "shown": true,
+        "then_roles": "none",
+        "then_shown": false
+      },
+      {
+        "directive": "has_permission",
+        "condition": "VIEW_SAMPLING_BATCH_METRICS",
+        "roles": "none",
+        "shown": false,
+        "then_roles": "AUDITOR",
+        "then_shown": true
+      },
+      {
+        "directive": "has_permission",
+        "condition": "VIEW_SAMPLING_BATCH_LIST",
+        "roles": "REVIEWER",
+        "shown": false,
+        "then_roles": null,
+        "then_shown": null
+      },
+      {
+        "directive": "has_permission",
+        "condition": "empty",
+        "roles": "HOSPITAL_MANAGER",
+        "shown": false,
+        "then_roles": null,
+        "then_shown": null
+      },
+      {
+        "directive": "has_permission",
+        "condition": null,
+        "roles": "HOSPITAL_MANAGER",
+        "shown": false,
+        "then_roles": null,
+        "then_shown": null
+      },
+      {
+        "directive": "can_access",
+        "condition": "permission:RETRY_SAMPLING_BATCH",
+        "roles": "HOSPITAL_MANAGER",
+        "shown": true,
+        "then_roles": "SYSTEM_ADMIN",
+        "then_shown": false
+      },
+      {
+        "directive": "can_access",
+        "condition": "permission:RETRY_SAMPLING_BATCH",
+        "roles": "AUDITOR",
+        "shown": false,
+        "then_roles": "HOSPITAL_MANAGER",
+        "then_shown": true
+      },
+      {
+        "directive": "can_access",
+        "condition": "page:UI_006_SAMPLING_EXECUTE",
+        "roles": "HOSPITAL_MANAGER",
+        "shown": true,
+        "then_roles": "none",
+        "then_shown": false
+      },
+      {
+        "directive": "can_access",
+        "condition": "page:UI_011_CASE_ASSIGNMENT",
+        "roles": "AUDITOR",
+        "shown": false,
+        "then_roles": "HOSPITAL_MANAGER",
+        "then_shown": true
+      },
+      {
+        "directive": "can_access",
+        "condition": "page:UI_007_BATCH_LIST",
+        "roles": "REVIEWER",
+        "shown": false,
+        "then_roles": null,
+        "then_shown": null
+      },
+      {
+        "directive": "can_access",
+        "condition": "empty",
+        "roles": "HOSPITAL_MANAGER",
+        "shown": false,
+        "then_roles": null,
+        "then_shown": null
+      },
+      {
+        "directive": "can_access",
+        "condition": null,
+        "roles": "HOSPITAL_MANAGER",
+        "shown": false,
+        "then_roles": null,
+        "then_shown": null
+      }
+    ]
+  },
+  "access-permissions": {
+    "page": "SHARED",
+    "component": "access-permissions",
+    "rules": [
+      {
+        "id": "ACCESS-01",
+        "text": "批次列表、批次的件數、查看批次的案件：HOSPITAL_MANAGER、AUDITOR、SYSTEM_ADMIN 有；重試批次、執行抽選、案件分派頁：只有 HOSPITAL_MANAGER 有；REVIEWER、REREVIEWER 六個都沒有"
+      },
+      {
+        "id": "ACCESS-02",
+        "text": "同時持有多個角色的人，權限是各角色的聯集；沒有角色時沒有任何權限"
+      },
+      {
+        "id": "ACCESS-03",
+        "text": "權限只看持有的角色（userRoles），currRole 不增加也不減少權限"
+      },
+      {
+        "id": "ACCESS-04",
+        "text": "頁面的進入條件：UI-006 要「執行抽選」，UI-007 要「批次列表」，UI-011 要「案件分派頁」。院區另外由路由檢查（specs-ui/route-access/ 的 ROUTE-04）"
+      }
+    ],
+    "rows": [
+      {
+        "roles": "SYSTEM_ADMIN",
+        "curr_role": null,
+        "batch_list": true,
+        "batch_metrics": true,
+        "batch_cases": true,
+        "retry": false,
+        "execute_sampling": false,
+        "assign_page": false,
+        "ui006": false,
+        "ui007": true,
+        "ui011": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER",
+        "curr_role": null,
+        "batch_list": true,
+        "batch_metrics": true,
+        "batch_cases": true,
+        "retry": true,
+        "execute_sampling": true,
+        "assign_page": true,
+        "ui006": true,
+        "ui007": true,
+        "ui011": true
+      },
+      {
+        "roles": "AUDITOR",
+        "curr_role": null,
+        "batch_list": true,
+        "batch_metrics": true,
+        "batch_cases": true,
+        "retry": false,
+        "execute_sampling": false,
+        "assign_page": false,
+        "ui006": false,
+        "ui007": true,
+        "ui011": false
+      },
+      {
+        "roles": "REREVIEWER",
+        "curr_role": null,
+        "batch_list": false,
+        "batch_metrics": false,
+        "batch_cases": false,
+        "retry": false,
+        "execute_sampling": false,
+        "assign_page": false,
+        "ui006": false,
+        "ui007": false,
+        "ui011": false
+      },
+      {
+        "roles": "REVIEWER",
+        "curr_role": null,
+        "batch_list": false,
+        "batch_metrics": false,
+        "batch_cases": false,
+        "retry": false,
+        "execute_sampling": false,
+        "assign_page": false,
+        "ui006": false,
+        "ui007": false,
+        "ui011": false
+      },
+      {
+        "roles": "none",
+        "curr_role": null,
+        "batch_list": false,
+        "batch_metrics": false,
+        "batch_cases": false,
+        "retry": false,
+        "execute_sampling": false,
+        "assign_page": false,
+        "ui006": false,
+        "ui007": false,
+        "ui011": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "curr_role": null,
+        "batch_list": true,
+        "batch_metrics": true,
+        "batch_cases": true,
+        "retry": true,
+        "execute_sampling": true,
+        "assign_page": true,
+        "ui006": true,
+        "ui007": true,
+        "ui011": true
+      },
+      {
+        "roles": "SYSTEM_ADMIN+AUDITOR",
+        "curr_role": null,
+        "batch_list": true,
+        "batch_metrics": true,
+        "batch_cases": true,
+        "retry": false,
+        "execute_sampling": false,
+        "assign_page": false,
+        "ui006": false,
+        "ui007": true,
+        "ui011": false
+      },
+      {
+        "roles": "AUDITOR+REVIEWER",
+        "curr_role": null,
+        "batch_list": true,
+        "batch_metrics": true,
+        "batch_cases": true,
+        "retry": false,
+        "execute_sampling": false,
+        "assign_page": false,
+        "ui006": false,
+        "ui007": true,
+        "ui011": false
+      },
+      {
+        "roles": "REVIEWER+REREVIEWER",
+        "curr_role": null,
+        "batch_list": false,
+        "batch_metrics": false,
+        "batch_cases": false,
+        "retry": false,
+        "execute_sampling": false,
+        "assign_page": false,
+        "ui006": false,
+        "ui007": false,
+        "ui011": false
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+REVIEWER",
+        "curr_role": null,
+        "batch_list": true,
+        "batch_metrics": true,
+        "batch_cases": true,
+        "retry": true,
+        "execute_sampling": true,
+        "assign_page": true,
+        "ui006": true,
+        "ui007": true,
+        "ui011": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+SYSTEM_ADMIN",
+        "curr_role": "SYSTEM_ADMIN",
+        "batch_list": true,
+        "batch_metrics": true,
+        "batch_cases": true,
+        "retry": true,
+        "execute_sampling": true,
+        "assign_page": true,
+        "ui006": true,
+        "ui007": true,
+        "ui011": true
+      },
+      {
+        "roles": "HOSPITAL_MANAGER+REVIEWER",
+        "curr_role": "REVIEWER",
+        "batch_list": true,
+        "batch_metrics": true,
+        "batch_cases": true,
+        "retry": true,
+        "execute_sampling": true,
+        "assign_page": true,
+        "ui006": true,
+        "ui007": true,
+        "ui011": true
+      },
+      {
+        "roles": "REVIEWER",
+        "curr_role": "HOSPITAL_MANAGER",
+        "batch_list": false,
+        "batch_metrics": false,
+        "batch_cases": false,
+        "retry": false,
+        "execute_sampling": false,
+        "assign_page": false,
+        "ui006": false,
+        "ui007": false,
+        "ui011": false
+      },
+      {
+        "roles": "none",
+        "curr_role": "HOSPITAL_MANAGER",
+        "batch_list": false,
+        "batch_metrics": false,
+        "batch_cases": false,
+        "retry": false,
+        "execute_sampling": false,
+        "assign_page": false,
+        "ui006": false,
+        "ui007": false,
+        "ui011": false
+      }
+    ]
+  },
+  "actor-roles": {
+    "page": "SHARED",
+    "component": "actor-roles",
+    "rules": [
+      {
+        "id": "ACTOR-01",
+        "text": "shell 給的角色字串整理成五個正式角色（SYSTEM_ADMIN、HOSPITAL_MANAGER、AUDITOR、REREVIEWER、REVIEWER）：去掉前後空白、不分大小寫；MANAGER 當成 HOSPITAL_MANAGER，ADMIN、SYSADMIN 當成 SYSTEM_ADMIN；不認得的丟掉；重複的合併"
+      },
+      {
+        "id": "ACTOR-02",
+        "text": "持有的角色只看 userRoles。currRole 只有在整理之後的 userRoles 裡才採用；不在裡面或不認得時當成沒有 currRole"
+      },
+      {
+        "id": "ACTOR-03",
+        "text": "主要角色是 currRole（照 ACTOR-02）；沒有時照 SYSTEM_ADMIN、HOSPITAL_MANAGER、AUDITOR、REREVIEWER、REVIEWER 的順序取持有的第一個；沒有任何角色時是空的，頁面用自己的預設值"
+      },
+      {
+        "id": "ACTOR-04",
+        "text": "後端給的 actorRole 用與 ACTOR-01 相同的整理；不認得或沒有時是空的"
+      }
+    ],
+    "rows": [
+      {
+        "user_roles": "REVIEWER",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "REVIEWER",
+        "primary_role": "REVIEWER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "HOSPITAL_MANAGER",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "HOSPITAL_MANAGER",
+        "primary_role": "HOSPITAL_MANAGER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "manager",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "HOSPITAL_MANAGER",
+        "primary_role": "HOSPITAL_MANAGER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "ADMIN",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "SYSTEM_ADMIN",
+        "primary_role": "SYSTEM_ADMIN",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "SysAdmin",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "SYSTEM_ADMIN",
+        "primary_role": "SYSTEM_ADMIN",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": " auditor ",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "AUDITOR",
+        "primary_role": "AUDITOR",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "rereviewer",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "REREVIEWER",
+        "primary_role": "REREVIEWER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "NURSE",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "none",
+        "primary_role": null,
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "NURSE,REVIEWER",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "REVIEWER",
+        "primary_role": "REVIEWER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "REVIEWER,reviewer,REVIEWER",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "REVIEWER",
+        "primary_role": "REVIEWER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "manager,HOSPITAL_MANAGER",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "HOSPITAL_MANAGER",
+        "primary_role": "HOSPITAL_MANAGER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "none",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "none",
+        "primary_role": null,
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "REVIEWER,REREVIEWER",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "REREVIEWER+REVIEWER",
+        "primary_role": "REREVIEWER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "REVIEWER,AUDITOR",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "AUDITOR+REVIEWER",
+        "primary_role": "AUDITOR",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "AUDITOR,HOSPITAL_MANAGER",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "HOSPITAL_MANAGER+AUDITOR",
+        "primary_role": "HOSPITAL_MANAGER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "HOSPITAL_MANAGER,SYSTEM_ADMIN",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "SYSTEM_ADMIN+HOSPITAL_MANAGER",
+        "primary_role": "SYSTEM_ADMIN",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "REVIEWER,REREVIEWER,AUDITOR,HOSPITAL_MANAGER,SYSTEM_ADMIN",
+        "curr_role": null,
+        "actor_role": "absent",
+        "roles": "SYSTEM_ADMIN+HOSPITAL_MANAGER+AUDITOR+REREVIEWER+REVIEWER",
+        "primary_role": "SYSTEM_ADMIN",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "HOSPITAL_MANAGER,SYSTEM_ADMIN",
+        "curr_role": "HOSPITAL_MANAGER",
+        "actor_role": "absent",
+        "roles": "SYSTEM_ADMIN+HOSPITAL_MANAGER",
+        "primary_role": "HOSPITAL_MANAGER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "HOSPITAL_MANAGER,SYSTEM_ADMIN",
+        "curr_role": "manager",
+        "actor_role": "absent",
+        "roles": "SYSTEM_ADMIN+HOSPITAL_MANAGER",
+        "primary_role": "HOSPITAL_MANAGER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "REVIEWER,REREVIEWER",
+        "curr_role": "REVIEWER",
+        "actor_role": "absent",
+        "roles": "REREVIEWER+REVIEWER",
+        "primary_role": "REVIEWER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "REVIEWER",
+        "curr_role": "HOSPITAL_MANAGER",
+        "actor_role": "absent",
+        "roles": "REVIEWER",
+        "primary_role": "REVIEWER",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "none",
+        "curr_role": "REVIEWER",
+        "actor_role": "absent",
+        "roles": "none",
+        "primary_role": null,
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "SYSTEM_ADMIN,HOSPITAL_MANAGER",
+        "curr_role": "NURSE",
+        "actor_role": "absent",
+        "roles": "SYSTEM_ADMIN+HOSPITAL_MANAGER",
+        "primary_role": "SYSTEM_ADMIN",
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "none",
+        "curr_role": null,
+        "actor_role": "REVIEWER",
+        "roles": "none",
+        "primary_role": null,
+        "canonical_actor_role": "REVIEWER"
+      },
+      {
+        "user_roles": "none",
+        "curr_role": null,
+        "actor_role": "manager",
+        "roles": "none",
+        "primary_role": null,
+        "canonical_actor_role": "HOSPITAL_MANAGER"
+      },
+      {
+        "user_roles": "none",
+        "curr_role": null,
+        "actor_role": " System_Admin ",
+        "roles": "none",
+        "primary_role": null,
+        "canonical_actor_role": "SYSTEM_ADMIN"
+      },
+      {
+        "user_roles": "none",
+        "curr_role": null,
+        "actor_role": "NURSE",
+        "roles": "none",
+        "primary_role": null,
+        "canonical_actor_role": null
+      },
+      {
+        "user_roles": "none",
+        "curr_role": null,
+        "actor_role": null,
+        "roles": "none",
+        "primary_role": null,
+        "canonical_actor_role": null
+      }
+    ]
+  },
   "batch-list": {
     "page": "UI-007",
     "component": "batch-row-actions",

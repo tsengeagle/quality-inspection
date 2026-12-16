@@ -1,0 +1,46 @@
+編號	檔案	改壞的內容	結果	變紅的執行器（規格）	變紅的單元測試
+01	shared/access/access-control.model.ts	SYSTEM_ADMIN 沒有批次列表權限	執行器抓到	route-access	AccessControlService
+02	shared/access/access-control.model.ts	SYSTEM_ADMIN 可以重試	執行器抓到	batch-list,batch-list-page	AccessControlService,BatchRowActionsComponent,SamplingBatchListPageComponent
+03	shared/access/access-control.model.ts	AUDITOR 可以重試	執行器抓到	batch-list,batch-list-page	BatchRowActionsComponent,SamplingBatchListPageComponent
+04	shared/access/access-control.model.ts	管理者沒有 EXECUTE_SAMPLING	執行器抓到	route-access	AccessControlService
+05	shared/access/access-control.model.ts	管理者沒有 VIEW_CASE_ASSIGNMENT_PAGE	執行器抓到	route-access	AccessControlService
+06	shared/access/access-control.model.ts	REVIEWER 有批次列表權限	執行器抓到	route-access	
+07	shared/access/access-control.model.ts	管理者沒有 HOSPITAL 範圍	執行器抓到	route-access	AccessControlService
+08	shared/access/access-control.model.ts	AUDITOR 多了 HOSPITAL 範圍	沒有測試抓到		
+09	shared/access/access-control.model.ts	UI-006 不要求 HOSPITAL 範圍	沒有測試抓到		
+10	shared/access/access-control.model.ts	UI-006 要求 FULL 投影	執行器抓到	route-access	
+11	shared/access/access-control.model.ts	AUDITOR 沒有件數權限	執行器抓到	batch-list-page	
+12	shared/access/access-control.model.ts	SYSTEM_ADMIN 沒有查看案件	執行器抓到	batch-list	BatchRowActionsComponent
+13	shared/access/access-control.service.ts	投影只看 currentRole	沒有測試抓到		
+14	shared/access/access-control.service.ts	canAccess 不檢查脈絡是否解析	沒有測試抓到		
+15	shared/access/access-control.service.ts	isResolvedContext 只看角色	沒有測試抓到		
+16	shared/access/access-control.service.ts	isResolvedContext 一律 true	沒有測試抓到		
+17	shared/access/access-control.service.ts	只看 currentRole 不看持有的角色	執行器抓到	batch-list,batch-list-page,route-access	ReportDashboardPageComponent,ReportExportPageComponent
+18	shared/access/access-control.service.ts	hasAnyRole 變成全部都要有	執行器抓到	batch-list-page,dashboard-page,export-page,route-access	ReportDashboardPageComponent,ReportExportPageComponent
+19	shared/access/access-control.service.ts	hasAnyPermission 變成全部都要有	沒有測試抓到		
+20	shared/access/access-control.service.ts	canAccess 不檢查 anyPermissions	執行器抓到	batch-list,route-access	BatchRowActionsComponent
+21	shared/access/access-control.service.ts	canAccess 不檢查範圍	沒有測試抓到		
+22	shared/access/access-control.service.ts	canAccess 不檢查投影	只有單元測試抓到		ProjectionGuard
+23	shared/access/access-control.service.ts	hasAllPermissions 變成任一	沒有測試抓到		
+24	shared/access/access-control.service.ts	hasScopes 變成任一	沒有測試抓到		
+25	shared/access/can-access.directive.ts	appCanAccess 一律顯示	執行器抓到	batch-list	BatchRowActionsComponent
+26	shared/access/has-permission.directive.ts	appHasPermission 一律顯示	執行器抓到	batch-list,batch-list-page	SamplingBatchListPageComponent
+27	shared/access/has-role.directive.ts	appHasRole 一律顯示	沒有測試抓到		
+28	shared/access/has-permission.directive.ts	appHasPermission 身分改變時不重畫	只有單元測試抓到		SamplingBatchListPageComponent
+29	core/actor-context/actor-role.resolver.ts	拿掉 MANAGER 別名	只有單元測試抓到		ActorContextService,actor-role
+30	core/actor-context/actor-role.resolver.ts	主要角色的優先順序對調	執行器抓到	case-list-page	
+31	core/actor-context/actor-role.resolver.ts	主要角色不看 currentRole	只有單元測試抓到		actor-role
+32	core/actor-context/actor-role.resolver.ts	角色名稱不轉大寫	只有單元測試抓到		ActorContextService,actor-role
+33	core/actor-context/actor-role.resolver.ts	角色不去重複	只有單元測試抓到		actor-role
+34	core/actor-context/actor-role.resolver.ts	院區一律 null	執行器抓到	route-access	ActorContextService,actor-role
+35	core/actor-context/actor-context.service.ts	服務的主要角色不看 currentRole	執行器抓到	case-list-page	ActorContextService
+36	core/actor-context/actor-context.service.ts	isManagementRole 任何角色都算	執行器抓到	case-detail-page,case-list-page	
+37	core/actor-context/actor-context.service.ts	isMetadataOnlyRole 一律 false	只有單元測試抓到		ActorContextService
+38	core/actor-context/actor-context.service.ts	hasHospitalScope 一律 true	執行器抓到	route-access	ActorContextService
+39	core/actor-context/actor-context.service.ts	hasRoleContext 一律 true	只有單元測試抓到		ActorContextService
+40	core/actor-context/actor-context.service.ts	拿掉 distinctUntilChanged	沒有測試抓到		
+41	core/actor-context/actor-context.service.ts	toCanonicalRole 原樣回傳	只有單元測試抓到		ActorContextService
+42	core/actor-context/actor-context.service.ts	服務的主要角色一律用預設值	執行器抓到	case-list-page	ActorContextService
+43	guards/projection.guard.ts	ProjectionGuard 每條路由都要求 metadata	執行器抓到	route-access	ProjectionGuard
+44	guards/projection.guard.ts	ProjectionGuard 一律放行	只有單元測試抓到		ProjectionGuard
+45	guards/projection.guard.ts	ProjectionGuard 要求的投影相反	只有單元測試抓到		ProjectionGuard
