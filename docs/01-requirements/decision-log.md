@@ -7431,3 +7431,4 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/list-paging/rules.yaml`、`specs-ui/batch-list-page/rules.yaml`、`ui-rules.generated.ts`、`sampling-batch-list-page.ui-rules.spec.ts`、`specs/review-case/examples.yaml`、`specs/sampling-batch/examples.yaml`、`specs-ui/README.md`、兩份既有規格開頭的說明；兩份頁面規格的補充；草稿 `docs/harness/125-list-paging-draft.md`、`docs/harness/125-list-paging-mutations.tsv`；`docs/harness/12-escaped-defects.md`、`docs/harness/25-topic-backlog.md`
 - 之後：`list-pager.component.ts`、`page-param.ts`、兩個頁面元件與樣板、`identity-scope.component.ts`、`shared.module.ts`、執行器 `list-paging.ui-rules.spec.ts`（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+- **PR 的安排改變（2026-12-16，D-184 第 5 點）**：第 11.4 點「已經是閘門的執行器放在修法 PR、建構合併前紅 14 列」的安排，因為 `frontend-check` 是必要檢查、紅著合併不了而改掉：修法 PR（#478）與建構 PR（#479）合成一張 `law+build: D-183`，上一行的建構內容也在這一張，簽章的內容雜湊包含程式。修法 ③ 照舊另開。

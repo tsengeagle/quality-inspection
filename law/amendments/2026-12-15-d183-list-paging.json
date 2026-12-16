@@ -1,7 +1,7 @@
 {
   "id": "2026-12-15-d183-list-paging",
   "decision": "D-183",
-  "reason": "D-183 的修法 PR 1：裁決 D-183（兩個清單的分頁，草稿 125 的 P-1～P-10 都照建議；多決定的事在第 11 點）；新增規格 specs-ui/list-paging/（LISTPAGE-01～09，50 列）；修訂 specs-ui/batch-list-page/（刪除 UI007-PAGE-06、修訂 UI007-PAGE-09，欄位拿掉 retry_card、metrics 改成列出摘要卡）與重新產生的 ui-rules.generated.ts；兩份既有規格開頭的說明改成指到新的規格（只改註解）；後端補兩個範例（頁碼超過最後一頁時回空的清單、總筆數照舊，RC-LST-09、SB-LST-04，程式不用改）；specs-ui/README.md 說明第十八份。已經是閘門的執行器 sampling-batch-list-page.ui-rules.spec.ts 配合規格修改，依 D-181 第 7 點放在這一張：合併後、建構合併前 specs-ui/batch-list-page/ 的 21 列裡 14 列是紅的。不改頁面程式；共用元件、兩個頁面、外層元件、新的執行器在之後的建構 PR。建構在本機先做過一次：1001 個測試全過，28 個弄壞實驗都被執行器抓到",
+  "reason": "D-183 的修法 PR 1：裁決 D-183（兩個清單的分頁，草稿 125 的 P-1～P-10 都照建議；多決定的事在第 11 點）；新增規格 specs-ui/list-paging/（LISTPAGE-01～09，50 列）；修訂 specs-ui/batch-list-page/（刪除 UI007-PAGE-06、修訂 UI007-PAGE-09，欄位拿掉 retry_card、metrics 改成列出摘要卡）與重新產生的 ui-rules.generated.ts；兩份既有規格開頭的說明改成指到新的規格（只改註解）；後端補兩個範例（頁碼超過最後一頁時回空的清單、總筆數照舊，RC-LST-09、SB-LST-04，程式不用改）；specs-ui/README.md 說明第十八份。已經是閘門的執行器 sampling-batch-list-page.ui-rules.spec.ts 配合規格修改。依 D-184 與建構合成一張（law+build）：共用元件、兩個頁面、外層元件、新的執行器 list-paging.ui-rules.spec.ts 與 7 個原有單元測試的調整也在這一張；1001 個測試全過，28 個弄壞實驗都被執行器抓到",
   "drafted_by": "claude-code",
   "paths": [
     "docs/01-requirements/decision-log.md",
@@ -10,5 +10,6 @@
     "specs/sampling-batch/examples.yaml",
     "frontends/quality-inspection-frontend/src/app/contract/ui-rules.generated.ts",
     "frontends/quality-inspection-frontend/src/app/features/sampling/batch-list/sampling-batch-list-page.ui-rules.spec.ts"
-  ]
+  ],
+  "carries_build": "specs-ui/batch-list-page/ 修訂之後，21 列裡有 14 列要等 UI-007 的程式改了才會通過；律法與建構分兩張時，中間那張一定是紅的。frontend-check 是必要檢查，所以依 D-184 一起送"
 }
