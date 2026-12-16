@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-15-d180-shared-access-rules",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:0cd2dcd2e0485de17e09fd9b0dd3ff0a5cbe7b69825cc501b189bda0100a02d0",
+  "reviewed_commit": "a385a95bc8cef91125d1ae5fff71dcb7848b18b3",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAECinZYBZDB6E7T5u0AO31Ze4/Vom+9jYSp7HXYAnAQ9y2TSJotet4N9\n6v0BIwuFbXWsdFXi+n9oLTPF3JJLML4EAQAAA0M=\n-----END SSH SIGNATURE-----\n"
+}
