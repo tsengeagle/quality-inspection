@@ -7388,6 +7388,8 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 
 - 本修法：`specs-ui/identity-change/rules.yaml`、`ui-rules.generated.ts`、`specs-ui/README.md`、七份既有規格開頭的說明；草稿 `docs/harness/124-identity-change-draft.md`、`docs/harness/124-identity-change-mutations.tsv`；`docs/harness/25-topic-backlog.md`
 - 之後：`actor-identity.ts`、`identity-scope.component.ts`、兩個路由表、三個頁面改用共用函式、執行器（建構 ②）；`law/coverage.txt`、`law/manifest.txt`（修法 ③）
+- **建構 PR**（2026-12-15 做、2026-12-16 合併，#476）：`actor-identity.ts`（`actorIdentityKey`，「什麼算身分改變」只在這裡說）、外層元件 `identity-scope.component.ts`、兩個路由表把七頁包進外層元件；UI-009、UI-015、UI-017 改用共用函式，行為不變；七個頁面元件自己沒有改。執行器 `identity-change.ui-rules.spec.ts`。原有的測試改了兩個（`cases-routing.module.spec.ts`、`sampling-routing.module.spec.ts`：路由的 `data` 多了 `page`，改成只比權限的部分）。本機：前端單元測試 950 個全過，typecheck、契約檢查、build 通過，Playwright 22 通過、3 略過；弄壞實驗 16 個全部被執行器抓到（`docs/harness/124-identity-change-mutations.tsv`）。CI 全綠。守不到的：沒有在瀏覽器裡切換過身分；hosted 模式啟動時頁面可能被建立多次（題目清單第 61 項）；UI-017 沒有律法（第 60 項）。
+- **修法 PR 2**（2026-12-16，#476 之後）：`actor-identity.ts`、`identity-scope.component.ts` 列進 `law/coverage.txt` 的問題側並改 `legislated`，指向 `specs-ui/identity-change/`；執行器列為閘門。題目清單第 42、47、49、52、57 項的「身分改變」部分結掉（各項其餘的部分照舊）。不改程式、不改規格。
 
 ## D-184 — 修改既有的規格時，修法 PR 可以夾帶建構（標題 `law+build:`）
 

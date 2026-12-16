@@ -129,6 +129,8 @@ frontends/quality-inspection-frontend/src/app/features/cases/cases-initial-revie
 frontends/quality-inspection-frontend/src/app/features/cases/cases-rereview/rereview-page.ui-rules.spec.ts   gate
 # 執行案件詳情頁範例的測試（D-178）：逐列執行 specs-ui/case-detail-page/，畫整頁、按下每個按鈕，並檢查醫師的畫面上沒有分數與評語；改弱它，這份規格的紅燈就會消失
 frontends/quality-inspection-frontend/src/app/features/cases/case-detail/case-detail-page.ui-rules.spec.ts   gate
+# 執行身分改變範例的測試（D-182）：從真的路由表找到每一頁、照路由的寫法畫出來，換一次登入脈絡，比對頁面是不是新建立的、讀了幾次；改弱它，這份規格的紅燈就會消失
+frontends/quality-inspection-frontend/src/app/shared/identity/identity-change.ui-rules.spec.ts   gate
 # 執行案件分派頁範例的測試（D-179）：逐列執行 specs-ui/case-assignment-page/，畫整頁、替使用者點候選人與填截止日，檢查輸入、按鈕與提交按鈕能不能按；改弱它，這份規格的紅燈就會消失
 frontends/quality-inspection-frontend/src/app/features/cases/cases-assignment-command/case-assignment-page.ui-rules.spec.ts   gate
 # specs-ui/ 產生的檔案（D-168 第 8 點）：內容完全由 specs-ui/ 決定，generate.js --check 比對兩者要同步，所以它跟著規格在修法 PR 裡一起改
