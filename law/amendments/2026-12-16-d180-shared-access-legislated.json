@@ -1,0 +1,11 @@
+{
+  "id": "2026-12-16-d180-shared-access-legislated",
+  "decision": "D-180",
+  "reason": "D-180 的修法 PR 2（第 1、10 點）：規格（#471）與執行器（#472）都已進 main。留下來的六個檔案在 law/coverage.txt 改成 legislated（actor-role.resolver.ts、actor-context.service.ts 指向 specs-ui/actor-roles/；access-control.service.ts、access-control.model.ts 指向 specs-ui/access-permissions/；can-access.directive.ts、has-permission.directive.ts 指向 specs-ui/access-directives/）；建構 PR 刪掉的 has-role.directive.ts、projection.guard.ts 從清單移除；三支執行器列進 law/manifest.txt（gate）。decision-log 的 D-180 補上建構 PR 與本修法的紀錄。不改程式、不改規格。做完之後前端沒有 grandfathered 的檔案",
+  "drafted_by": "claude-code",
+  "paths": [
+    "law/coverage.txt",
+    "law/manifest.txt",
+    "docs/01-requirements/decision-log.md"
+  ]
+}
