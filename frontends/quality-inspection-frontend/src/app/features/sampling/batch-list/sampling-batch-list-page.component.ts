@@ -1,11 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 import { SamplingService, SamplingBatchSummaryItem } from '../services/sampling.service';
 
 import { ActorContextService } from '@core/actor-context/actor-context.service';
 import { CanonicalActorRole } from '@core/actor-context/actor-context.model';
 import { AccessControlService } from '@shared/access/access-control.service';
 import { LoadError, classifyLoadError } from '@shared/http/load-error';
+import { LIST_PAGE_SIZE, lastPageWhenBeyondEnd, pageQueryParam, parsePageParam } from '@shared/paging/page-param';
 
 export type SamplingBatchListRole = CanonicalActorRole;
 
@@ -28,7 +30,7 @@ export interface BatchFilterState {
   templateUrl: './sampling-batch-list-page.component.html',
   styleUrls: ['./sampling-batch-list-page.component.scss']
 })
-export class SamplingBatchListPageComponent implements OnInit {
+export class SamplingBatchListPageComponent implements OnInit, OnDestroy {
 
   role: SamplingBatchListRole = 'HOSPITAL_MANAGER';
 
@@ -36,7 +38,7 @@ export class SamplingBatchListPageComponent implements OnInit {
     tab: 'ALL_BATCHES',
     status: '',
     page: 0,
-    size: 20
+    size: LIST_PAGE_SIZE
   };
 
   filters: BatchFilterState = {
@@ -57,6 +59,10 @@ export class SamplingBatchListPageComponent implements OnInit {
   /** 最近一次重跑失敗（D-181 第 5 點，UI007-PAGE-10）。 */
   retryFailed = false;
 
+  private readonly destroy$ = new Subject<void>();
+  /** 進行中的讀取；重查前取消，上一次的回應晚到不會蓋掉新的（D-183 第 8 點，LISTPAGE-06）。 */
+  private loading?: Subscription;
+
   get loadErrorMessage(): string {
     if (!this.loadError) {
       return '';
@@ -66,14 +72,6 @@ export class SamplingBatchListPageComponent implements OnInit {
 
   get totalCount(): number {
     return this.totalElements;
-  }
-
-  get failedCount(): number {
-    return this.batches.filter(batch => batch.status === 'FAILED').length;
-  }
-
-  get retryableCount(): number {
-    return this.batches.filter(batch => batch.status === 'FAILED' && batch.canRetry).length;
   }
 
   get activeFilterChips(): string[] {
@@ -146,9 +144,12 @@ export class SamplingBatchListPageComponent implements OnInit {
   ngOnInit(): void {
     this.role = this.actorContextService.resolvePrimaryRole('HOSPITAL_MANAGER');
 
-    this.route.queryParams.subscribe(params => {
+    // 銷毀時取消：頁面被重新建立之後，舊的那一份不可以還在聽網址（D-183 第 8 點，LISTPAGE-07）
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       this.uiState.tab = this._resolveTab(params['tab']);
       this.uiState.status = this._tabToStatus(this.uiState.tab);
+      // D-183 第 2、3 點：頁碼放網址；不合理的值當成第一頁
+      this.uiState.page = parsePageParam(params['page']);
       this.filters = {
         projectId: params['projectId'] ?? '',
         batchId: params['batchId'] ?? ''
@@ -157,15 +158,22 @@ export class SamplingBatchListPageComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    this.loading?.unsubscribe();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   /** D-170 第 6 點（UI007-PAGE-05）：網址的 tab 不在登入者的頁籤裡時當成全部批次 */
   private _resolveTab(tab: unknown): BatchListTab {
     return this.availableTabs.find(available => available.value === tab)?.value ?? 'ALL_BATCHES';
   }
 
   private _loadBatches(): void {
+    this.loading?.unsubscribe();
     this.loaded = false;
     this.loadError = null;
-    this.samplingService.getBatches({
+    this.loading = this.samplingService.getBatches({
       role: this.role,
       status: this.uiState.status,
       projectId: this.filters.projectId || undefined,
@@ -174,6 +182,12 @@ export class SamplingBatchListPageComponent implements OnInit {
       size: this.uiState.size
     }).subscribe({
       next: result => {
+        // D-183 第 4 點（LISTPAGE-04）：頁碼超過最後一頁時改到最後一頁再查，不可以顯示成「沒有批次」
+        const lastPage = lastPageWhenBeyondEnd(this.uiState.page, result);
+        if (lastPage !== null) {
+          this._navigateToPage(lastPage, true);
+          return;
+        }
         this.batches = result.items;
         this.totalElements = result.totalElements;
         this.totalPages = result.totalPages;
@@ -201,13 +215,28 @@ export class SamplingBatchListPageComponent implements OnInit {
     }
   }
 
+  /** 換頁（LISTPAGE-02）：頁碼放網址，第一頁不帶參數。 */
+  onPageChange(page: number): void {
+    this._navigateToPage(page, false);
+  }
+
+  private _navigateToPage(page: number, replaceUrl: boolean): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page: pageQueryParam(page) },
+      queryParamsHandling: 'merge',
+      replaceUrl
+    });
+  }
+
+  /** 換頁籤回到第一頁（LISTPAGE-05）。 */
   onTabChange(tab: string): void {
     const nextTab = tab as BatchListTab;
     this.uiState.tab = nextTab;
     this.uiState.status = this._tabToStatus(nextTab);
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { tab: nextTab },
+      queryParams: { tab: nextTab, page: null },
       queryParamsHandling: 'merge'
     });
   }
@@ -220,7 +249,8 @@ export class SamplingBatchListPageComponent implements OnInit {
 
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: this.filters,
+      // 「查詢」「重置」回到第一頁（LISTPAGE-05）
+      queryParams: { ...this.filters, page: null },
       queryParamsHandling: 'merge'
     });
   }

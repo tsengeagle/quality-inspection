@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit, Type } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, Type } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { actorIdentityKey } from '@core/actor-context/actor-identity';
@@ -12,6 +12,9 @@ import { ActorContextService } from '@core/actor-context/actor-context.service';
  *
  * 用法：路由的 component 寫這個元件，真正的頁面放在 data.page。
  * 頁面元件自己不用知道身分會變；丟掉的頁面還在路上的回應沒有地方顯示。
+ *
+ * 網址上有 page 時（清單頁的頁碼，D-183 第 5 點，LISTPAGE-05）：先丟掉舊的頁面、把 page 從網址拿掉，
+ * 再建立新的頁面，新的身分從第一頁看起。
  */
 @Component({
   selector: 'app-identity-scope',
@@ -27,19 +30,40 @@ export class IdentityScopeComponent implements OnInit, OnDestroy {
   identityKeys: string[] = [];
 
   private subscription?: Subscription;
+  /** 最新的身分；等網址改完才建立頁面時，用的是這個值。 */
+  private currentKey: string | null = null;
 
   constructor(
     private readonly route: ActivatedRoute,
-    private readonly actorContextService: ActorContextService
+    private readonly router: Router,
+    private readonly actorContextService: ActorContextService,
+    private readonly changeDetector: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     this.page = (this.route.snapshot.data?.['page'] as Type<unknown> | undefined) ?? null;
     this.subscription = this.actorContextService.context$.subscribe(context => {
       const key = actorIdentityKey(context);
-      if (this.identityKeys[0] !== key) {
-        this.identityKeys = [key];
+      if (this.currentKey === key) {
+        return;
       }
+      const first = this.currentKey === null;
+      this.currentKey = key;
+      if (first || this.route.snapshot.queryParams?.['page'] == null) {
+        this.identityKeys = [key];
+        return;
+      }
+      this.identityKeys = [];
+      // 馬上把舊的頁面丟掉：不等下一輪畫面更新，舊的頁面才不會收到接下來的網址變化再查一次
+      this.changeDetector.detectChanges();
+      Promise.resolve(this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { page: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      })).then(() => {
+        this.identityKeys = this.currentKey === null ? [] : [this.currentKey];
+      });
     });
   }
 
