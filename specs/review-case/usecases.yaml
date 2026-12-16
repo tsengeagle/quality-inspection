@@ -109,6 +109,11 @@ output_types:
     - { name: completionRate,  type: decimal }
     - { name: rereviewRate,    type: decimal }
     - { name: overdueRate,     type: decimal }
+  # D-186：評分分布的一個區間。lowerBound（含）到 upperBound（不含）；最後一個區間含 100（RC-SCD-08）。
+  ScoreBucket:
+    - { name: lowerBound, type: int }
+    - { name: upperBound, type: int }
+    - { name: cases,      type: int }
   ExportRow:
     - { name: caseId,       type: id }
     - { name: projectId,    type: id }
@@ -2079,6 +2084,97 @@ usecases:
       visible_to:   # D-137：SYSTEM_ADMIN 看得到的輸出（permission-matrix.md §5.1）
         SYSTEM_ADMIN:
           ".": [totalCases, closedCases, rereviewedCases, overdueCases, completionRate, rereviewRate, overdueRate]
+
+  # ---------- 評分分布（D-186）。需求書 §8.8、§12.6；與儀表板分開的一支查詢 ----------
+
+  - name: GetScoreDistribution
+    kind: query
+    summary: 評分分布：已結案的案件，初審分數與最終分數換算成百分制之後各落在哪一個區間
+    actor: { roles: [HOSPITAL_MANAGER, AUDITOR] }
+    input:
+      - { name: projectId, type: id,       required: false }
+      - { name: from,      type: datetime, required: false }
+      - { name: to,        type: datetime, required: false }
+    guards: [RC-G-01]
+    rules:
+      - id: RC-SCD-01
+        when: from、to 只給了其中一個
+        outcome: { result: REJECTED, code: BAD_REQUEST }
+        status: decided
+        source: [{ decision: D-057 }, { decision: D-186 }]
+      - id: RC-SCD-02
+        when: from、to 都有給，但 from 不早於 to
+        outcome: { result: REJECTED, code: BAD_REQUEST }
+        status: decided
+        source: [{ decision: D-057 }, { decision: D-186 }]
+      - id: RC-SCD-03
+        when: 任何查詢
+        text: 只統計院區等於操作者院區的案件。沒有院區的輸入（SYSTEM_ADMIN 不能執行這支查詢，D-186 第 5 點）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-042 }, { decision: D-186 }]
+      - id: RC-SCD-04
+        when: 輸入有 projectId
+        text: 只統計那個專案的案件；不檢查專案是否存在，沒有符合的案件時件數都是 0。沒有給時統計範圍內所有專案的案件
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-186 }]
+      - id: RC-SCD-05
+        when: from、to 都有給
+        text: 只統計建立時間在 from（含）到 to（不含）之間的案件；都沒有給時不依時間篩選
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-057 }, { decision: D-186 }]
+      - id: RC-SCD-06
+        when: 任何查詢
+        text: 只統計 status = CLOSED 的案件，經過複審結案與不經複審結案的都算；其他狀態（包括 CANCELLED）不計入。closedCases 是範圍內這些案件的數目
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-186 }]
+      - id: RC-SCD-07
+        when: 任何查詢
+        text: 滿分是案件所用評分表各題「maxScore × weight」的總和。百分制的分數 = 分數 ÷ 滿分 × 100，四捨五入到兩位小數（HALF_UP）
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-186 }, { rule: RC-INV-08 }]
+      - id: RC-SCD-08
+        when: 任何查詢
+        text: initialScoreBuckets、finalScoreBuckets 各有十個區間，lowerBound 是 0、10、…、90，upperBound 是 lowerBound + 10。百分制的分數落在 lowerBound（含）到 upperBound（不含）的那個區間，100 算在最後一個區間。cases 是落在這個區間的案件數；沒有案件的區間 cases 是 0
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-186 }]
+      - id: RC-SCD-09
+        when: 任何查詢
+        text: initialScoreBuckets 用被固定的那份初審提交的分數，finalScoreBuckets 用案件的 finalScore；計入的案件在兩組各算一次。不經複審結案的案件兩個分數相同
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-186 }, { rule: RC-INV-03 }]
+      - id: RC-SCD-10
+        when: 某個已結案案件所用評分表的滿分是 0
+        text: 這個案件不計入兩組分布，算進 excludedCases；closedCases 仍然包含它。沒有這種案件時 excludedCases 是 0
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-186 }]
+      - id: RC-SCD-11
+        when: 操作者是某個已結案案件目前或歷史上的複審醫師（現在用可以執行這支查詢的角色）
+        text: 那個案件照常計入兩組分布，不遮罩。分布只含已結案的案件、只輸出區間與件數，是 D-055 第 6 點的例外
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-186 }, { decision: D-033 }, { decision: D-055 }]
+      - id: RC-SCD-12
+        when: 查詢成功
+        text: 不寫入初審讀取者紀錄，不遞增案件版本，不發事件
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-186 }]
+    output:
+      status: decided
+      source: [{ decision: D-186 }]
+      fields:
+        - { name: closedCases,         type: int }
+        - { name: excludedCases,       type: int }
+        - { name: initialScoreBuckets, type: "list<ScoreBucket>" }
+        - { name: finalScoreBuckets,   type: "list<ScoreBucket>" }
 
   - name: ExportReport
     kind: query
