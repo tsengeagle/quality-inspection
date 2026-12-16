@@ -92,3 +92,11 @@
   [showBusinessCommands]="showBusinessCommands">
 </app-case-work-queue-table>
 
+<!-- 換頁列（D-183，LISTPAGE-01）：查到了才顯示 -->
+<app-list-pager
+  *ngIf="listLoaded"
+  [page]="uiState.page"
+  [totalPages]="totalPages"
+  [totalElements]="totalElements"
+  (pageChange)="onPageChange($event)">
+</app-list-pager>

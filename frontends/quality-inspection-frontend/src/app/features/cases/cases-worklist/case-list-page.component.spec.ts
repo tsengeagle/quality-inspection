@@ -137,7 +137,7 @@ describe('CaseListPageComponent', () => {
     expect(component.modeLabel).toBe('管理者視角');
     expect(router.navigate).toHaveBeenCalledWith([], {
       relativeTo: activatedRoute as unknown as ActivatedRoute,
-      queryParams: { tab: 'MY_MANAGED_PROJECTS', status: 'SELECTED_PENDING_ASSIGNMENT' },
+      queryParams: { tab: 'MY_MANAGED_PROJECTS', status: 'SELECTED_PENDING_ASSIGNMENT', page: null },
       queryParamsHandling: 'merge'
     });
   });
@@ -339,13 +339,21 @@ describe('CaseListPageComponent', () => {
       actorContextService.setContext({ userId: 'U-OTHER', hospitalId: 'H-002' });
       fixture.detectChanges();
 
-      expect(component.uiState.projectId).toBeUndefined();
-      expect(component.uiState.page).toBe(0);
-      expect(casesService.getCases.calls.mostRecent().args[0].projectId).toBeUndefined();
+      // D-183：網址要改時不先查，等網址的變化帶出唯一的一次查詢
       expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({
         queryParams: jasmine.objectContaining({ projectId: null, page: null }),
         queryParamsHandling: 'merge'
       }));
+      expect(casesService.getCases).not.toHaveBeenCalled();
+      expect(component.listLoaded).toBeFalse();
+
+      activatedRoute.setQueryParams({});
+      fixture.detectChanges();
+
+      expect(component.uiState.projectId).toBeUndefined();
+      expect(component.uiState.page).toBe(0);
+      expect(casesService.getCases).toHaveBeenCalledTimes(1);
+      expect(casesService.getCases.calls.mostRecent().args[0].projectId).toBeUndefined();
     });
 
     it('falls back to the default tab when the new identity cannot see the tab in the URL', () => {
@@ -415,7 +423,7 @@ describe('CaseListPageComponent', () => {
 
     expect(router.navigate).toHaveBeenCalledWith([], {
       relativeTo: activatedRoute as unknown as ActivatedRoute,
-      queryParams: { batchId: null },
+      queryParams: { batchId: null, page: null },
       queryParamsHandling: 'merge'
     });
   });
@@ -479,12 +487,12 @@ describe('CaseListPageComponent', () => {
 
       component.onFilterChange('CLOSED');
       expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({
-        queryParams: { status: null, tab: 'MY_QUEUE' }
+        queryParams: { status: null, tab: 'MY_QUEUE', page: null }
       }));
 
       component.onFilterChange('PENDING_REREVIEW');
       expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({
-        queryParams: { status: 'PENDING_REREVIEW', tab: 'MY_QUEUE' }
+        queryParams: { status: 'PENDING_REREVIEW', tab: 'MY_QUEUE', page: null }
       }));
     });
 
@@ -494,7 +502,7 @@ describe('CaseListPageComponent', () => {
 
       component.onTabChange('MY_QUEUE');
       expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({
-        queryParams: { tab: 'MY_QUEUE', status: null }
+        queryParams: { tab: 'MY_QUEUE', status: null, page: null }
       }));
     });
 
