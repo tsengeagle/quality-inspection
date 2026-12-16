@@ -1,0 +1,8 @@
+{
+  "amendment": "2026-12-16-d186-batch-list-tidy",
+  "scheme": "ssh",
+  "signer": "tsengeagle",
+  "digest": "sha256:280de47454cd170e1e8f0d3d9fadc8b32339e0152d570dd346a2152369054890",
+  "reviewed_commit": "a1a215a038405233610af00c68c574660079f482",
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAFcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgUyr/qs\n365QDqUxDRnj6eWloCyxUn/wRRq+ehJewU8PcAAAARc3NoOmxhdy1hbWVuZG1lbnQAAAAN\nbGF3LWFtZW5kbWVudAAAAAAAAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcG\nVuc3NoLmNvbQAAAEAB+7cDANiAWM/NKVMsczEHU0ZFmXuhbzeEQMDiX+DmCnni3D3lHoFH\nmvh4C8c75KFu+XoQJVO1gVu9jOPuQ+YCAQAAA28=\n-----END SSH SIGNATURE-----\n"
+}
