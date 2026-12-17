@@ -1,6 +1,6 @@
 # 草稿 133：把 harness 移植到 CMDB 的試做（P0 盤點與計畫）
 
-狀態：**P1 完成；P2 第一批起草完成，兩張修法 MR 待簽章（2026-12-17）**。
+狀態：**P1 完成；P2 第一批已合併（2026-12-17），v0.1 差異清單待負責人裁決**。
 
 負責人 2026-12-17：「C-1 照建議」「可以先做 1，根 repo 可以推上 GitLab」（做法 1 見第五節 C-1 的補充）。
 
@@ -393,9 +393,10 @@ P1-6 第一點原本推測是 `/builds` 掛到主機的共用目錄，**推測�
 
 | MR | 內容 | 狀態 |
 |---|---|---|
-| `cmdb-service` !11 | 裁決 D-002、清冊登記 `specs/`（spec）與 `tests/acceptance/`（gate）、涵蓋清單 `law/coverage.txt` | 待簽章 |
-| `cmdb-service` !12 | `specs/followup/` 的規格與契約、範例執行器、`spec_lint`、CI 的 `spec-check` 與 `acceptance`、與 v0.1 的差異清單 | 等 !11 合併後 rebase、簽章 |
+| `cmdb-service` !11 | 裁決 D-002、清冊登記 `specs/`（spec）與 `tests/acceptance/`（gate）、涵蓋清單 `law/coverage.txt` | 已簽章、合併（`f7bc576f`） |
+| `cmdb-service` !12 | `specs/followup/` 的規格與契約、範例執行器、`spec_lint`、CI 的 `spec-check` 與 `acceptance`、與 v0.1 的差異清單 | rebase 到 !11 之後簽章、合併（`0d356dd9`）；簽章後的 pipeline 309843 全綠（Fortify 重試一次，見下） |
 
+- Fortify：!12 兩條 pipeline 各失敗一次，都在 runner 刪除上一次留下的專案目錄時卡在 `.git\logs`（「The directory is not empty」），重試後通過。這是 Fortify 主機的老問題（2025-07 起，6 個 runner 都有，約三成七），跟 harness 無關；原因與處理另外追（共用腳本 `HIS5/shared-ci-scripts` 的 build id 修正已起草，主機上待查是誰持有檔案）。
 - 規格：8 條轉移、8 個 use case（同步是內部的，其他 7 個對到 API）、61 條規則。`spec_lint` 0 個問題。
 - 範例：103 個（含矩陣展開），在現在的程式上全部通過。故意改壞程式 6 處，5 處被抓到；沒抓到的是事件裡欄位名稱的順序，規格本來就沒有規定。
 - 執行器約 650 行 Python（pytest）。quality-inspection 的 Java 執行器約 7,400 行，但功能多很多（涵蓋檢查、影子執行、埠）。
