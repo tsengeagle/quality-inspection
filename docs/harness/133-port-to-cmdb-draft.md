@@ -1,0 +1,176 @@
+# 草稿 133：把 harness 移植到 CMDB 的試做（P0 盤點與計畫）
+
+狀態：**草稿，等負責人回答第五節**。
+
+來源：負責人 2026-12-17：
+
+- 「harness 現在適合移植到另一個既有專案嗎？」
+- 既有專案是 CMDB，放在內部 GitLab，後端 Python（Flask）＋前端 Angular；規格缺漏嚴重，沒有照 DDD 設計。
+- 想用它檢視兩件事：
+  1. harness 的可移植性與可能的缺口；
+  2. 移植之後，能不能改善既有專案的架構與設計，讓專案進入有規範的開發循環。
+- 「等 P0 盤點完一起寫」。
+
+編號用 133：草稿 131、132 在還沒合併的分支上（報告 129 第三節第 1 項：起草前查開著的分支）。
+
+## 一、P0 做了什麼
+
+- 2026-12-17，只讀。讀了 CMDB 根目錄、`backend/`、`frontend/`。
+- 由三個平行的唯讀代理盤點，關鍵事實我自己抽查過：
+  - 根目錄沒有 remote；
+  - 兩邊的 GitLab CI 都沒有跑測試；
+  - 後端有一個檔案寫死了 token。
+- 沒有打開 `.env*`、憑證、金鑰；沒有連網路；沒有改任何檔案。
+- 沒有跑 CMDB 的測試。後端的 `client` fixture 會連本機的 MongoDB，並觸發啟動時的副作用（見 F-5）。
+
+## 二、CMDB 的現況
+
+### F-1 repo 的結構：根目錄沒有 remote
+
+- `backend/`（GitLab 專案 `cmdb-service`）與 `frontend/`（`event-dashboard-web`）是**各自獨立的 git repo**。
+- 根目錄把它們記成 gitlink，但沒有 `.gitmodules`，所以 `git submodule` 不能用。
+- **根目錄本身沒有 remote**，只在這台電腦上。根目錄的 `specs/`、`AGENTS.md`、`docs/` 沒有分享出去，也沒有 CI 看得到。
+- CI 是兩個子 repo 各自的 `.gitlab-ci.yml`。
+
+### F-2 後端
+
+- **框架**：Flask 1.x。`create_app()` 註冊 26 個 blueprint；`app/` 約 2.86 萬行，其中 `services` 約 2.06 萬行，有 30 個左右的 `fortify_filter_*`。
+- **儲存**：MongoDB，用 Flask-PyMongo 直接存取 dict，**沒有 ORM 或 ODM**。另外有 GridFS、Oracle、Redis。
+- **HTTP**：約 250 個手寫的路由。
+  - 沒有 OpenAPI，只有 `spec/deployment.yaml` 一份。
+  - 輸入檢查是手寫的。
+  - 回應大多是 `{"status": "OK"|"ERROR", "data", "message"}`。
+- **規則放在哪裡**：
+  - 較新的 Fortify 程式有「route → service → model」的分層，但沒有 repository 層，service 直接用 `mongo.db`。
+  - 較舊的模組（scan_result、project、inventory）把邏輯寫在 route 裡。
+- **有明確狀態轉移的範圍**（最適合先立法）：
+  - **Follow-up 案件**（`app/models/fortify_followup.py`、`app/services/fortify_followup_service.py`）：
+    - 七個狀態：OPEN → … → CLOSED；驗證失敗或核准被退回時回到 IMPLEMENTING。
+    - 用 `version` 做樂觀鎖。
+    - 職責分離：只有 `super_admin` 能核准，而且不能是建立者、負責人或實作者。
+    - 驗證要有證據；SLA 天數依嚴重度。
+  - **過濾申請**（`fortify_filter_policy_service.py`）：
+    - DRAFT、RETURNED、WITHDRAWN → SUBMITTED → APPROVING → 發布。
+    - 申請人不能核准自己的申請；理由代碼有限定的值。
+- **角色**：`user`、`admin`、`super_admin`，另有 CI 主體 `FORTIFY_FILTER_CI`。
+  - 用 GitLab OAuth 登入後發自己的 JWT。
+  - **沒有全域的授權**：舊的路由大多不驗證，檢查散在各個 route。
+- **外部整合**：
+  - GitLab、Jira 的 client 是模組層級的全域物件，**`import app` 就會連 GitLab**。
+  - 還有 Teams、Oracle、SonarQube、JFrog/Nexus、SSH。
+- **測試**：
+  - 99 個 `test_*.py`，約 754 個測試函式。
+  - 大多是 service 的單元測試，加上「只註冊一個 blueprint＋mongomock＋stub 掉 JWT」的 API 測試。
+  - `tests/e2e/fpr_lifecycle` 是打真的後端的黑箱測試。
+  - **CI 沒有跑 pytest。**
+- **根目錄的腳本**（`backfill_*`、`diag_*` 等）是操作用的 CLI，不屬於執行中的程式。
+
+### F-3 前端
+
+- **技術**：Angular 14.1、NgModule、npm。NgRx 有裝但沒有用，狀態放在 service 的 `BehaviorSubject`。
+- **頁面**：約 30 頁、65 個元件。
+- **API 型別全部手寫**，舊的 service 大量用 `any`；有 11 個元件直接注入 `HttpClient`。
+- **角色**：
+  - `AuthGuard` 只看有沒有 JWT，不看角色；**非 production 環境全部放行**。
+  - 角色判斷散在各元件的 getter，例如過濾主控台的 `canEdit`、`canSubmit`、`canApprove`，以及 inventory 的 `canCollect`。後者的註解寫著「要和後端一致」。
+- **測試**：
+  - Karma＋Jasmine，40 個 spec。約一半只有 `should create`。
+  - 約 15 個真的測行為，都在新功能，例如 `service-list.component.spec.ts` 逐角色測按鈕、測送出的條件、測錯誤訊息。這已經接近 `ui-rules` 的表格形式。
+- **沒有 e2e**；**CI 沒有跑 `ng test`**。
+
+### F-4 文件與流程
+
+- **規則文件**：
+  - `AGENTS.md` 有檢查順序、何時要停下來問、backfill 的安全規則。
+  - `.github/copilot-instructions.md` 有「全域硬規則」。
+- **spec-kit**：`.specify/` 只用過一次（`specs/001-gitlab-users-fetch`，仍是 Draft，功能已停用）。
+  - `constitution.md` v1.3.0，從 2025-10-20 之後沒有修改過。
+  - 它寫的回應格式（`ok`/`fail`）和現行規則（`OK`/`ERROR`）**互相矛盾**。
+- **實際在用的需求**：`specs/` 下 6 份中文規格，Fortify 五份與 config-server 一份。
+  - 每份有狀態、日期、「使用者已核准」，還有驗收矩陣，ID 例如 FE-09。
+  - **都不能執行。**
+  - 較舊的功能在 `backend/docs/` 的規格與 API 文件。
+- **沒有裁決紀錄**：決定散在 31 個檔案裡，共 72 處「使用者已核准／明確指定」。
+- **CI**：兩個子 repo 都只有 build（Docker 映像）與 check（Fortify、SBOM）兩個階段。
+
+### F-5 安全上的發現（不屬於 harness，但要先告訴負責人）
+
+1. **`backend/test_gitlab.py` 寫死了一個 GitLab token，而且這個檔案在後端 repo 裡有版本紀錄。** 要撤銷那個 token，再把檔案移除。git 歷史裡仍然有它，所以撤銷才是真正的處理。
+2. `backend/app/__init__.py` 第 279 行左右，啟動時把 JFrog 與 Nexus 的設定（含金鑰與密碼）寫進 log。
+3. JWT 的簽章金鑰沒有設定時，用寫死的預設值（`app/routes/gitlab_oauth.py`）。
+
+本草稿不記任何值。
+
+## 三、對可移植性的判斷（目標一）
+
+| harness 的部分 | 在 CMDB 遇到的狀況 | 缺口 | 大小 |
+|---|---|---|---|
+| 律法機制（`law_check`、`law_sign`、`law_approve`） | `law_sign.py` 已支援 GitLab MR 的 ref；`law_check.py` 只有 GitHub Actions 的輸出 | G-1 沒有 GitLab CI 範本；G-2 要確認 GitLab 的保護分支、必過 pipeline、核准規則能不能做到「沒有人能略過」 | 小 |
+| 律法放在哪裡 | 根目錄沒有 remote（F-1），CI 在兩個子 repo | G-3 harness 假設律法、程式、CI 在同一個 repo。CMDB 的前後端是兩個 repo，前端型別要跟後端契約，跨 repo 的律法要怎麼守，harness 沒有答案 | **中** |
+| 規格格式（`spec_lint`） | 沒有 aggregate、沒有領域事件；但有兩個有狀態轉移的範圍（F-2） | G-4 格式要求每個目錄是一個 aggregate、範例可以斷言事件。CMDB 可以把「Follow-up 案件」當作 aggregate，但很多資源只是 CRUD，需要「沒有 model.yaml」或「只有 HTTP」的寫法 | **中**：這是要驗證的核心 |
+| 後端執行器 | 本專案的執行器是 Java＋Spring（約 7,400 行） | G-5 要用 pytest 重寫。CMDB 已經有「只註冊一個 blueprint＋mongomock」的測試模式，HTTP 層的執行器可以接在這上面 | **大** |
+| 時間、外部服務的替身 | 本專案的範例有 `clock`、`port` 的替身 | G-6 CMDB 的外部 client 是 import 時建立的全域物件，要先能在測試中替換 | 中 |
+| HTTP 契約閘門 | 沒有任何契約；約 250 個路由 | G-7 要先從程式反推契約，只能一個範圍一個範圍做 | 中 |
+| 前端 `ui-rules` | 角色與狀態的判斷都在元件的 getter；已有表格式的測試 | G-8 產生程式可以搬；各頁的執行器要重寫；沒有後端契約，前端型別無法產生 | 小到中 |
+| 流程知識 | 本專案的 AGENTS.md §5.0.x、草稿、保留範例 | G-9 沒有可以帶走的移植指南；CMDB 已有自己的 AGENTS.md 與 copilot 規則，要決定怎麼合併 | 中 |
+| 對照權威文件（D-128） | 有 6 份已核准的中文規格，但不能執行 | 不是缺口：照現況立法時，有東西可以對照。這比本專案當初好 | — |
+| CI 的基線 | 兩邊都沒有跑測試 | G-10 harness 假設 CI 會跑測試。要先補測試的 job，才談得上閘門 | 小，但是前提 |
+
+## 四、對架構與開發循環的判斷（目標二）
+
+- **開發循環**：「先裁決、再立法、後建構，律法要簽章」與架構無關，可以直接用。CMDB 已經有「使用者已核准」的習慣（F-4），只是寫在散文裡。換成裁決紀錄加簽章，等於把現有的做法正式化，阻力應該不大。
+- **架構不會自己變好**，但可以變得安全：
+  1. 先在 HTTP 層照現況立法，不管裡面怎麼寫，把對外行為寫成範例並守住。
+  2. 再在範例的保護下重構：把規則從 route 搬到 service、加 repository 層、把外部 client 改成可以注入。範例不變而且全綠，就是沒有改到行為。
+- **要觀察的地方**：
+  - 本專案的涵蓋清單（`@problem-side`）假設問題側的程式有明確的位置。CMDB 的 Fortify 部分有，舊模組沒有。涵蓋清單在哪個範圍能用、哪個範圍要等重構，是試做要回答的。
+  - 前端的角色判斷散在元件裡（F-3）。`ui-rules` 的表格會逼出「誰在什麼狀態下能做什麼」的單一來源，這可能是前端架構改善最直接的切入點。
+- **風險**：
+  - **把 bug 立成法**：照現況立法時可能把錯誤的行為寫成律法。對照已核准的規格可以降低，但沒有規格的舊模組要由負責人逐條確認。
+  - **前期成本**：250 個路由不可能一次立法。只做選定的範圍，其他照 D-060 的 `grandfathered`。
+
+## 五、要請負責人決定的事
+
+### C-1 律法放在哪裡（G-3）
+
+| 選項 | 內容 |
+|---|---|
+| **A（建議）各子 repo 自己有律法** | 後端 repo 放 `specs/`、`law/`、`harness-core`（或固定版本的副本）；前端 repo 放 `specs-ui/`、`law/`。跨 repo 的契約：後端的 `http.yaml` 是律法，前端用固定的版本產生型別。根目錄的文件維持只在本機 |
+| B 根目錄建一個 GitLab 專案 | 律法集中在根目錄，子 repo 的 CI 去讀它。要處理沒有 `.gitmodules` 的問題，CI 要跨專案取檔 |
+
+### C-2 第一個立法的範圍
+
+| 選項 | 內容 |
+|---|---|
+| **A（建議）Follow-up 案件** | 七個狀態、職責分離、證據、SLA、樂觀鎖；有已核准的規格（`Fortify_followup_management_spec_v0.1.md`）可以對照；有 route 層的測試與前端面板 |
+| B 過濾申請 | 狀態與核准規則類似，但 service 很大（30 個左右的檔案），範圍不好切 |
+| C 一個舊的 CRUD 模組（例如 inventory） | 最能測「非 DDD 的格式」與「規則寫在 route 裡」，但沒有規格可以對照 |
+
+建議 A 先做，C 當第二個範圍，專門測 G-4。
+
+### C-3 執行器的層級（G-5）
+
+| 選項 | 內容 |
+|---|---|
+| **A（建議）HTTP 層** | 範例打 blueprint 的 HTTP 端點，資料庫用 mongomock，外部服務用替身。不需要先重構，任何架構都能用 |
+| B use case 層 | 範例直接呼叫 service 的函式。CMDB 的 service 介面不一致，要先整理 |
+
+### C-4 試做的順序
+
+| 階段 | 內容 | 結束的條件 |
+|---|---|---|
+| **P1 基線與律法機制** | 後端 CI 加 pytest 的 job（G-10）；後端 repo 放清冊、修法紀錄、GitLab 的 `law-check`（G-1、G-2） | 一張修法 MR 在 GitLab 被擋、簽章後通過 |
+| **P2 立法** | Follow-up 案件在 HTTP 層照現況立法，對照已核准的規格；寫最小的 pytest 執行器 | 範例全綠；寫下格式改了什麼 |
+| **P3 完整循環** | 在這個範圍做一個新需求（便利貼 → 規格 → 全新的建構者 → 保留範例）；做一次有範例保護的重構 | 像報告 129 的試走報告 |
+
+每個階段把「harness 哪裡要改」記下來，最後整理成 `harness-core` 的修改清單與移植指南（G-9）。
+
+### C-5 安全的發現（F-5）
+
+不屬於試做的範圍。建議負責人先撤銷 `test_gitlab.py` 裡的 token；其他兩項另外排。要不要由我開修正的 MR，請負責人決定。
+
+## 六、P1 要用到的權限
+
+- GitLab 的 Project Access Token：只給 `cmdb-service` 一個專案，scope `api`，到期日短。
+- 負責人在**另一個終端機**執行 `glab auth login` 存起來，不貼進對話。
+- 試做結束後撤銷。
