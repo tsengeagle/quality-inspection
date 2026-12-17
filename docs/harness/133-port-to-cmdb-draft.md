@@ -1,6 +1,6 @@
 # 草稿 133：把 harness 移植到 CMDB 的試做（P0 盤點與計畫）
 
-狀態：**P1 進行中：!4（單元測試）、!5（律法機制）等合併；合併後套用專案設定並用測試 MR 驗證**。
+狀態：**P1 完成（2026-12-17）；下一步 P2：Follow-up 案件現有行為的立法**。
 
 負責人 2026-12-17：「C-1 照建議」「可以先做 1，根 repo 可以推上 GitLab」（做法 1 見第五節 C-1 的補充）。
 
@@ -289,8 +289,46 @@ A 要請負責人做的：
 
 **G-2 的結論（可移植性）**：GitLab 社群版做得到「建構方改不了檢查」，但要另建專案放主檔，並逐鍵守住合併規則；這張清單是 harness 移植到 GitLab 時要附的文件（G-9）。
 
-**還沒做**（等 !4、!5 合併後）：
-1. `cmdb-service` 設定：CI/CD configuration file → `cmdb-service.yml@tsengeagle/cmdb-law-ci`；Pipelines must succeed（不把 skipped 當成功）；`dev` 不能直接推送、Maintainers 才能合併。
-2. `cmdb-law-ci` 保護 `main`，只有負責人能推。
-3. 用測試 MR 驗證：改律法沒紀錄被擋；在 MR 的 `.gitlab-ci.yml` 動手腳也被擋；有紀錄沒簽章被擋；簽章後通過。
-4. 推送 `cmdb-service` 的人要能讀 `cmdb-law-ci`（pipeline 用推送者的權限讀主檔）；之後若加入其他開發者要給 Reporter。
+### P1-4 套用設定與驗證（2026-12-17）
+
+!4、!5 在綠燈的提交上合併後，用負責人的 token 套用：
+
+- `cmdb-service`：CI/CD configuration file → `cmdb-service.yml@tsengeagle/cmdb-law-ci`；Pipelines must succeed，略過的 pipeline 不算成功；`dev` 原本**完全沒有保護**，改成 Allowed to push = No one、Allowed to merge = Maintainers、不能強制推送。
+- `cmdb-law-ci`：私有，只有負責人是成員，`main` 受保護。
+
+在 GitLab 上實際驗證（!7、!8 驗證後關閉，分支刪除）：
+
+| 情況 | MR | 結果 |
+|---|---|---|
+| 只改程式 | !7 | 建構，通過；全綠、可以合併 |
+| 改律法（`law/README.md`）沒附紀錄 | !9 第一版 | 修法，缺紀錄、缺簽章，擋下 |
+| 在 MR 的 `.gitlab-ci.yml` 讓 `law-check` 允許失敗、手動、換指令、用矩陣改 clone 方式 | !8 | `law-check` 照主檔的指令執行；`.gitlab-ci.yml` 是律法，缺紀錄，擋下 |
+| 附了紀錄、沒簽章 | !9 第二版 | 只缺簽章，擋下 |
+| 負責人簽章 | !9、!10 | 通過，合併 |
+
+### P1-5 移植時發現的缺口與處理
+
+| # | 缺口 | 處理 | 屬於 |
+|---|---|---|---|
+| 1 | GitLab 社群版沒有 `pull_request_target`，MR 跑自己分支上的 CI 設定，可以拿掉檢查 | 主檔放在 MR 改不到的 `cmdb-law-ci`，用 CI/CD configuration file 指過去 | harness（G-2） |
+| 2 | 引入的檔案與主檔的同名 job 會合併，主檔沒寫的鍵會被補上；`parallel:matrix` 的變數能蓋掉 `GIT_STRATEGY` | 主檔逐鍵寫明；自己定義只有一組值的矩陣；`inherit` 擋掉 default 與全域變數。剩下的風險（補上主檔沒寫的變數名稱）由「`.gitlab-ci.yml` 本身是律法」補位 | harness（G-2、G-9 要寫進移植指南） |
+| 3 | `needs: []` 讓 job 不等前面的階段，`.post` 失效 | 拿掉 `needs` | 我寫錯的設定 |
+| 4 | 核准工具寫死 `main`；錯誤訊息叫人用不存在的 `--head` | quality-inspection #499：合併目標依序取 `--base-branch`、`git config law.baseBranch`、遠端的預設分支、`main`；`cmdb-service` 由 !10 帶入 0.13.0 | harness |
+| 5 | 律法只能在 `dev` 上有清冊之後才生效 | 第一張律法 MR（!5）與動到 CI 的 !4 都要在套用設定**之前**合併；之後再動它們就要修法 | 導入順序（寫進移植指南） |
+
+### P1-6 環境的問題（不屬於 harness，但會擋住流程）
+
+- **docker runner 讓同時進行的 job 共用 `/builds/<專案>`**，不論是不是同一條 pipeline。`law-check` 重新 clone 會清掉別的 job 跑到一半的檔案；同時觸發三條 pipeline 時，clone、`pip install`、Fortify 都互相弄壞。runner 沒開 `custom_build_dir`，不能指定 clone 路徑。處理：`law-check` 放在 `.post`；跨 pipeline 的干擾仍在，負責人決定**一次只跑一條 pipeline**，根本的解法是 runner 設定（開 `custom_build_dir`，或不把 `/builds` 掛成共用目錄）。
+- **Fortify 的 Windows runner 常常清不掉舊目錄**（`The directory is not empty`，`.git\objects`、`.git\logs`），job 在拿原始碼之前就失敗。今天 6 條 pipeline 有 4 條遇到，換一台 runner 重試通常會過。早於律法機制（!4 就有）。
+- **project access token 的 bot 屬於外部使用者**：讀不到內部的 CI component，它開 MR 時觸發的 pipeline 建立失敗（!4 的紅燈）。之後也讀不到 `cmdb-law-ci`。
+- **`requirements.txt` 釘的 `pytest 6.2.2`、`py 1.10.0` 在 Python 3.11 無法 import**；CI 另外升級。
+- **token 的角色**：第一次建在根 repo、第二次是 Guest，第三次 Developer 才能開 MR。套用設定時負責人改用自己的 token（Owner）。**建議換回 `cmdb-service` 的 Developer project token**：閘門設定只有負責人能改。
+
+### P1 對兩個目標的回答
+
+- **目標一（可移植性）**：判決程式（`law_check.py`）不改一行就能用；要改的是「怎麼讓檢查一定跑、一定擋」，這在 GitHub 靠平台、在 GitLab 社群版要靠專案結構與一張逐鍵的清單。核准工具有一處 GitHub 專案的慣例（`main`）寫死，已修正。
+- **目標二（開發循環）**：P1 只建立了閘門，還沒有業務規則的律法。CMDB 從「沒有測試的 CI、`dev` 沒有保護」變成「每次合併都要通過單元測試與律法檢查、律法的修改要負責人簽章」。業務規則的保護從 P2 開始。
+
+## 八、下一步：P2
+
+照 C-2：把 Follow-up 案件**現有的行為**照程式寫成規格與範例，對照已核准的規格 `Fortify_followup_management_spec_v0.1.md`，對不上的請負責人逐條裁決（D-128 的做法）。開始前要決定的事會先列出來。
