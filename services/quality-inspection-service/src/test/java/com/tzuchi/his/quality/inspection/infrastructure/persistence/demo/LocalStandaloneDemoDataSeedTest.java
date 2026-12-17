@@ -57,9 +57,9 @@ class LocalStandaloneDemoDataSeedTest {
         assertFalse(sheet.getValue().getSections().isEmpty());
     }
 
-    /** 種子用 reconstitute 建專案，繞過 RP-CRT-03；品質線要自己落在 1～10 的整數（D-046）。 */
+    /** 種子用 reconstitute 建專案，繞過 RP-CRT-03；品質線要自己落在 1～100 的整數（D-046、D-190）。 */
     @Test
-    void the_project_quality_threshold_is_an_integer_from_1_to_10() {
+    void the_project_quality_threshold_is_an_integer_from_1_to_100() {
         when(projects.findById(anyString())).thenReturn(Optional.empty());
         when(batches.findById(anyString())).thenReturn(Optional.empty());
         when(cases.findById(anyString())).thenReturn(Optional.empty());
@@ -70,7 +70,7 @@ class LocalStandaloneDemoDataSeedTest {
         ArgumentCaptor<ReviewProject> project = ArgumentCaptor.forClass(ReviewProject.class);
         verify(projects).save(project.capture());
         int threshold = project.getValue().getCurrentVersion().getQualityThreshold().intValueExact();
-        assertTrue(threshold >= 1 && threshold <= 10, "qualityThreshold = " + threshold);
+        assertTrue(threshold >= 1 && threshold <= 100, "qualityThreshold = " + threshold);
     }
 
     @Test

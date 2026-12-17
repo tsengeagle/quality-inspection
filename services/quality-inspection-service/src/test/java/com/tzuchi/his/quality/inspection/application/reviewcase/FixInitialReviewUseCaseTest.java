@@ -18,10 +18,16 @@ import com.tzuchi.his.quality.inspection.domain.reviewcase.event.InitialReviewFi
 import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.ReviewStage;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.ReviewSubmission;
 import com.tzuchi.his.quality.inspection.domain.reviewcase.submission.SubmissionStatus;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.RequiredRule;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreItem;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetDefinition;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetSection;
+import com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreType;
 import com.tzuchi.his.quality.inspection.testfixture.CapturingDomainEventPublisher;
 import com.tzuchi.his.quality.inspection.testfixture.InMemoryReviewCaseRepository;
 import com.tzuchi.his.quality.inspection.testfixture.InMemoryReviewProjectRepository;
 import com.tzuchi.his.quality.inspection.testfixture.InMemoryReviewSubmissionRepository;
+import com.tzuchi.his.quality.inspection.testfixture.InMemoryScoreSheetRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,6 +43,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * D-054：初審固定。檢查順序依 D-024（角色 → 載入 → 院區 → 領域規則），錯誤代碼依 D-054 第 6 點。
+ * D-190：拿來比品質線的是百分制（分數 ÷ 評分表滿分 × 100，兩位小數 HALF_UP）。預設評分表 "ss:v1" 滿分 10，
+ * 品質線 80：初審 7 分是 70.00（不進複審）、9 分是 90.00（進複審）。
  */
 class FixInitialReviewUseCaseTest {
 
@@ -45,6 +53,7 @@ class FixInitialReviewUseCaseTest {
     private InMemoryReviewCaseRepository cases;
     private InMemoryReviewSubmissionRepository submissions;
     private InMemoryReviewProjectRepository projects;
+    private InMemoryScoreSheetRepository scoreSheets;
     private CapturingDomainEventPublisher events;
     private FixInitialReviewUseCase useCase;
 
@@ -53,9 +62,11 @@ class FixInitialReviewUseCaseTest {
         cases = new InMemoryReviewCaseRepository();
         submissions = new InMemoryReviewSubmissionRepository();
         projects = new InMemoryReviewProjectRepository();
+        scoreSheets = new InMemoryScoreSheetRepository();
         events = new CapturingDomainEventPublisher();
-        useCase = new FixInitialReviewUseCase(cases, submissions, projects, events, Clock.fixed(NOW, ZoneOffset.UTC), () -> java.util.UUID.randomUUID().toString());
-        project(new BigDecimal("8"));
+        useCase = new FixInitialReviewUseCase(cases, submissions, projects, scoreSheets, events, Clock.fixed(NOW, ZoneOffset.UTC), () -> java.util.UUID.randomUUID().toString());
+        scoreSheet(new BigDecimal("10"), BigDecimal.ONE);
+        project(new BigDecimal("80"));
         completedCase(CaseStatus.INITIAL_REVIEW_COMPLETED, "i1");
         submission("i1", ReviewStage.INITIAL, "doctor", SubmissionStatus.SUBMITTED, new BigDecimal("7"));
     }
@@ -63,6 +74,15 @@ class FixInitialReviewUseCaseTest {
     private void project(BigDecimal threshold) {
         projects.save(ReviewProject.reconstitute("p1", "H001", "Project", null, "ss:v1", null,
                 ProjectStatus.ACTIVE, 1, true, threshold, new BigDecimal("0.5"), new BigDecimal("0.5")));
+    }
+
+    /** 評分表 "ss:v1"：一題，滿分 = maxScore × weight（RC-SCD-07）。 */
+    private void scoreSheet(BigDecimal maxScore, BigDecimal weight) {
+        ScoreSheetDefinition ss = ScoreSheetDefinition.createDraft("ss", "p1");
+        ScoreSheetSection section = new ScoreSheetSection("sec-1", "Section 1");
+        section.addItem(new ScoreItem("Q1", "Q1", "Range", ScoreType.RANGE, maxScore, weight, RequiredRule.ALWAYS_REQUIRED, null));
+        ss.addSection(section);
+        scoreSheets.save(ss);
     }
 
     private void completedCase(CaseStatus status, String latestInitial) {
@@ -131,7 +151,64 @@ class FixInitialReviewUseCaseTest {
         assertEquals(CaseStatus.PENDING_REREVIEW, stored().getStatus());
         assertEquals(2, events.events.size());
         assertInstanceOf(InitialReviewFixedEvent.class, events.events.get(0));
-        assertInstanceOf(ReviewCaseEscalatedToRereviewEvent.class, events.events.get(1));
+        ReviewCaseEscalatedToRereviewEvent escalated = (ReviewCaseEscalatedToRereviewEvent) events.events.get(1);
+        assertEquals(new BigDecimal("9"), escalated.getInitialScore());
+        assertEquals(new BigDecimal("90.00"), escalated.getInitialPercentScore());
+        assertEquals(new BigDecimal("80"), escalated.getQualityThreshold());
+        assertEquals("{\"score\":9,\"percentScore\":90.00,\"threshold\":80}", AuditDetailJson.write(escalated.getDetail()));
+    }
+
+    // --- D-190：照百分制比 ---
+
+    @Test
+    void rawScoreBelowButPercentageAboveTheLine_escalates() {
+        scoreSheet(new BigDecimal("20"), BigDecimal.ONE);
+        project(new BigDecimal("24"));
+        submission("i1", ReviewStage.INITIAL, "doctor", SubmissionStatus.SUBMITTED, new BigDecimal("5"));
+
+        assertEquals("PENDING_REREVIEW", useCase.execute(doctor(), "c1", "i1").getCaseStatus());
+        assertEquals(new BigDecimal("25.00"),
+                ((ReviewCaseEscalatedToRereviewEvent) events.events.get(1)).getInitialPercentScore());
+    }
+
+    @Test
+    void percentageEqualToTheLine_staysCompleted() {
+        scoreSheet(new BigDecimal("20"), BigDecimal.ONE);
+        project(new BigDecimal("25"));
+        submission("i1", ReviewStage.INITIAL, "doctor", SubmissionStatus.SUBMITTED, new BigDecimal("5"));
+
+        assertEquals("INITIAL_REVIEW_COMPLETED", useCase.execute(doctor(), "c1", "i1").getCaseStatus());
+        assertEquals(1, events.events.size());
+    }
+
+    @Test
+    void fullMarksUseMaxScoreTimesWeightAndRoundHalfUp() {
+        // 滿分 = 30 × 0.5 = 15；10 ÷ 15 × 100 = 66.666… → 66.67
+        scoreSheet(new BigDecimal("30"), new BigDecimal("0.5"));
+        project(new BigDecimal("66"));
+        submission("i1", ReviewStage.INITIAL, "doctor", SubmissionStatus.SUBMITTED, new BigDecimal("10"));
+
+        assertEquals("PENDING_REREVIEW", useCase.execute(doctor(), "c1", "i1").getCaseStatus());
+        assertEquals(new BigDecimal("66.67"),
+                ((ReviewCaseEscalatedToRereviewEvent) events.events.get(1)).getInitialPercentScore());
+    }
+
+    @Test
+    void zeroFullMarks_staysCompletedWithoutFailing() {
+        scoreSheet(BigDecimal.ZERO, BigDecimal.ONE);
+        project(BigDecimal.ONE);
+        submission("i1", ReviewStage.INITIAL, "doctor", SubmissionStatus.SUBMITTED, BigDecimal.ZERO);
+
+        assertEquals("INITIAL_REVIEW_COMPLETED", useCase.execute(doctor(), "c1", "i1").getCaseStatus());
+        assertTrue(stored().isInitialReviewFixed());
+        assertEquals(1, events.events.size());
+    }
+
+    @Test
+    void percentScoreOf_roundsHalfUpToTwoDecimals() {
+        assertEquals(new BigDecimal("81.88"), FixInitialReviewUseCase.percentScoreOf(new BigDecimal("65.50"), new BigDecimal("80")));
+        assertEquals(new BigDecimal("100.00"), FixInitialReviewUseCase.percentScoreOf(new BigDecimal("20"), new BigDecimal("20")));
+        assertNull(FixInitialReviewUseCase.percentScoreOf(BigDecimal.ZERO, BigDecimal.ZERO));
     }
 
     @Test
