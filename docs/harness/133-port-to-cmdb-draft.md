@@ -1,6 +1,6 @@
 # 草稿 133：把 harness 移植到 CMDB 的試做（P0 盤點與計畫）
 
-狀態：**第五節全部裁決；下一步 P1**。
+狀態：**P1 進行中：單元測試的 MR 已開（!4）；律法機制等負責人回答 C-7**。
 
 負責人 2026-12-17：「C-1 照建議」「可以先做 1，根 repo 可以推上 GitLab」（做法 1 見第五節 C-1 的補充）。
 
@@ -234,3 +234,46 @@ CMDB 的前後端是先各自開發，後來才收進根目錄成為 submodule�
 - GitLab 的 Project Access Token：只給 `cmdb-service` 一個專案，scope `api`，到期日短。
 - 負責人在**另一個終端機**執行 `glab auth login` 存起來，不貼進對話。
 - 試做結束後撤銷。
+
+實際設定時的兩個教訓：
+- 第一次的 token 建在根 repo（`tsengeagle/cmdb`），看不到後端；第二次角色是 Guest，開不了 MR。要建在 **`cmdb-service`**、角色 **Developer**。不給 Maintainer：保護分支與合併規則就是律法閘門，token 能改它們，等於建構方能自己拆閘門。
+- glab 一個主機只存一個 token；做到前端時要換。glab 剛安裝時，已經開著的工作階段的 PATH 找不到它，用完整路徑 `%LOCALAPPDATA%\Programs\glab\glab.exe`。
+
+## 七、P1 的進度
+
+### P1-1 單元測試的 job（MR !4，2026-12-17）
+
+- 本機基線（Windows，`backend/venv`，排除共用 `client`）：1461 通過、172 失敗。失敗全部來自環境：169 個 Fortify filter 測試要用工作目錄旁的 `shared-ci-scripts` repo 與 PowerShell，3 個連真實的 Jira/GitLab。旁邊的 repo 找得到時，168 個通過。
+- `requirements.txt` 釘的 `pytest 6.2.2`、`py 1.10.0` 在 Python 3.11 連 import 都失敗；照 `requirements.txt` 裝的環境跑不了測試。CI 另外升級，不動正式映像的相依。
+- CI 的 job：`ci/pytest_ci_scope.py` 排除用共用 `client` 的 12 個測試，`ci/unit-excluded.txt` 列 13 個不收集的檔案（各寫原因），被排除的清單存成 artifact。
+- 分支 pipeline #309734：1443 通過、0 失敗、64 略過，與本機 Linux 容器的模擬一致。
+
+### P1-2 律法機制：GitLab 沒有 `pull_request_target`（G-2 的答案）
+
+GitHub 版靠 `pull_request_target`：執行的是 **base** 的 workflow，PR 改不了自己的檢查。GitLab 17.7 **社群版**（`enterprise: false`）沒有對應的東西：
+
+- MR 的 pipeline 跑的是 **來源分支**的 `.gitlab-ci.yml`。MR 只要刪掉 `law-check` 的 job，或加 `allow_failure: true`，檢查就消失或不擋。
+- 付費版的 compliance pipeline、pipeline execution policy、必要核准都不能用。
+
+社群版可用的做法：專案設定的 **CI/CD configuration file** 可以指向**另一個專案**的檔案（`<檔名>@<群組>/<專案>`）。這樣 MR 改不了 pipeline 的定義：
+
+1. 新建一個只有負責人能推的專案（例如 `tsengeagle/cmdb-law-ci`），放 pipeline 的主檔與 `harness-core` 的判決程式。
+2. 主檔定義 `law-check`，再用 `include: project: $CI_PROJECT_PATH` 把 `cmdb-service` 自己的 `.gitlab-ci.yml` 帶進來，原本的 job 照跑。
+3. `cmdb-service` 的設定改成指向這個主檔，並打開「Pipelines must succeed」，`dev` 設為不能直接推送。
+
+要注意的漏洞：被帶進來的檔案（MR 可以改）與主檔裡同名的 job 會**合併**，主檔寫了的鍵以主檔為準，**沒寫的鍵會被補上**。所以主檔的 `law-check` 要把 `allow_failure`、`when`、`rules`、`script`、`before_script`、`after_script`、`image`、`timeout`、`retry`、`variables`、`needs` 全部寫明，主檔也要自己定義 `workflow` 與 `stages`。這張清單要在試做時用一張故意破壞的 MR 驗證。
+
+這是可移植性的一個真實結論：harness 的「建構方改不了檢查」在 GitHub 靠平台功能，在 GitLab 社群版要靠專案結構，而且要多守一張清單。
+
+### C-7 律法檢查要放在哪裡
+
+| 選項 | 內容 |
+|---|---|
+| **A（建議）另建 CI 設定專案** | 照上面的做法。MR 改不了檢查；代價是多一個專案、pipeline 的定義分在兩處 |
+| B 放在 `cmdb-service` 自己的 `.gitlab-ci.yml` | 最簡單，但 MR 可以刪掉檢查；只能靠負責人審 MR 時注意 `.gitlab-ci.yml` 有沒有被改。等於回到人工把關 |
+| C 合併後檢查 | `dev` 有推送時再跑 `law-check`，失敗就通知。只能事後發現，不能事前擋 |
+
+A 要請負責人做的：
+1. 建立 `tsengeagle/cmdb-law-ci`（私有，只有負責人有寫入權）。給 token 讀取權即可。
+2. 在 `cmdb-service` 的 Settings → CI/CD → General pipelines，把 CI/CD configuration file 改成指向那個專案的主檔（等主檔準備好、驗證過再改）。
+3. Settings → Merge requests 打開 “Pipelines must succeed”；Settings → Repository 把 `dev` 設成 Allowed to push: No one，Allowed to merge: Maintainers。
