@@ -38,15 +38,16 @@ class RereviewSliceEventPropertiesTest {
     @Test
     void escalatedOnFix() {
         ReviewCaseEscalatedToRereviewEvent e = ReviewCaseEscalatedToRereviewEvent.onFix(
-                SOURCE, "e-1", java.time.Instant.EPOCH, "u1", "U1", "H001", "c1", "p1", "s1", new BigDecimal("20"), new BigDecimal("5"));
+                SOURCE, "e-1", java.time.Instant.EPOCH, "u1", "U1", "H001", "c1", "p1", "s1", new BigDecimal("20"), new BigDecimal("100.00"), new BigDecimal("5"));
         assertAll(
                 () -> assertEquals("c1", e.getCaseId()),
                 () -> assertEquals("p1", e.getProjectId()),
                 () -> assertEquals("s1", e.getTriggeredBySubmissionId()),
                 () -> assertEquals(new BigDecimal("20"), e.getInitialScore()),
+                () -> assertEquals(new BigDecimal("100.00"), e.getInitialPercentScore()),   // D-190
                 () -> assertEquals(new BigDecimal("5"), e.getQualityThreshold()),
                 () -> assertEquals("CASE_ESCALATED_TO_REREVIEW", e.getAction()),
-                () -> assertEquals("{\"score\":20,\"threshold\":5}", AuditDetailJson.write(e.getDetail())));
+                () -> assertEquals("{\"score\":20,\"percentScore\":100.00,\"threshold\":5}", AuditDetailJson.write(e.getDetail())));
     }
 
     @Test
@@ -57,6 +58,7 @@ class RereviewSliceEventPropertiesTest {
                 () -> assertEquals("c1", e.getCaseId()),
                 () -> assertEquals("p1", e.getProjectId()),
                 () -> assertNull(e.getTriggeredBySubmissionId()),
+                () -> assertNull(e.getInitialPercentScore()),   // D-190：手工送複審沒有比較
                 () -> assertNull(e.getQualityThreshold()),
                 () -> assertEquals("CASE_ESCALATED_TO_REREVIEW", e.getAction()),
                 () -> assertEquals("{\"trigger\":\"manual\"}", AuditDetailJson.write(e.getDetail())));

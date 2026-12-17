@@ -99,9 +99,9 @@ usecases:
         source: [{ decision: D-040 }]
         status: decided
       - id: RP-CRT-03
-        when: qualityThreshold 有給，但不是 1 到 10 的整數
+        when: qualityThreshold 有給，但不是 1 到 100 的整數（百分制，D-190）
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
-        source: [{ decision: D-046 }]
+        source: [{ decision: D-046 }, { decision: D-190 }]
         status: decided
       - id: RP-CRT-02
         when: medicalRecordTypes 為空集合
@@ -163,9 +163,9 @@ usecases:
         source: [{ decision: D-040 }]
         status: decided
       - id: RP-UPD-04
-        when: qualityThreshold 有給，但不是 1 到 10 的整數
+        when: qualityThreshold 有給，但不是 1 到 100 的整數（百分制，D-190）
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
-        source: [{ decision: D-046 }]
+        source: [{ decision: D-046 }, { decision: D-190 }]
         status: decided
       - id: RP-UPD-03
         when: medicalRecordTypes 為空集合
