@@ -161,9 +161,20 @@ python3 -I harness-core/law_sign.py <GitHub 的 PR 編號，或 GitLab 的 MR �
 
 Windows 上把 `python3` 換成 `python`，用 PowerShell 或 Windows Terminal 執行；Git Bash 的視窗讀不到單一按鍵，工具會拒絕。
 
+**合併目標不是 `main` 的專案**（例如 `dev`、`develop`、`master`）：上面的 `git switch main` 換成那條分支。工具依序用下面第一個有的當合併目標，畫面第一行會印出來（「同步 origin（合併目標 dev）…」）：
+
+| 順序 | 來源 | 什麼時候用 |
+|---|---|---|
+| 1 | `--base-branch <分支>` | 臨時指定 |
+| 2 | 這個 repo 的 `git config law.baseBranch <分支>` | 合併目標不是遠端的預設分支時，每個 repo 設一次（例如預設分支是 `master`、修法合併進 `develop`） |
+| 3 | 遠端的預設分支（`origin/HEAD`，`git clone` 時建立） | 不必設定；GitLab、GitHub 的預設分支通常就是合併目標。遠端改了預設分支之後，用 `git remote set-head origin --auto` 更新 |
+| 4 | `main` | 以上都沒有時 |
+
+合併目標不寫在律法清冊裡：清冊要從合併目標讀出來，工具得先知道是哪一條分支。`law_approve.py` 的 `--base` 沒有指定時，用同樣的順序決定。
+
 | 工具做的事 | 說明 |
 |---|---|
-| 同步 | `git fetch`；工作目錄停在 `main` 時把它快轉到遠端的最新版本（等於 `git pull --ff-only`）。工具自己因此更新時，用新的版本重新執行 |
+| 同步 | `git fetch`；工作目錄停在合併目標的分支（例如 `main`）時把它快轉到遠端的最新版本（等於 `git pull --ff-only`）。工具自己因此更新時，用新的版本重新執行 |
 | 由編號找出分支 | 只用 git：GitHub 讀 `refs/pull/<編號>/head`，GitLab 讀 `refs/merge-requests/<編號>/head`，再找停在同一個 commit 的分支。不需要 `gh` 或 `glab`。找不出來時（來自 fork、好幾個分支停在同一個 commit）用 `--branch` 指定 |
 | 已經核准過就結束 | 你對目前這份內容的有效核准檔已經在分支上時，說明之後結束，不顯示差異也不再簽。用判決程式的同一個函式認定；核准之後律法或紀錄被改過的不算，照常往下 |
 | 顯示全部修改 | 提交、改了哪些檔案、全部差異。一次一頁，**按空白鍵才往下**；`q` 或 Ctrl+C 是中止。沒有翻到最後一頁，不會出現簽章的問題 |
@@ -177,7 +188,7 @@ Windows 上把 `python3` 換成 `python`，用 PowerShell 或 Windows Terminal �
 - **差異裡的控制字元會顯示成 `<U+XXXX>`**。差異來自待核准的分支：終端機的控制序列能清掉畫面、改寫已經顯示的行，雙向文字的控制字元能讓顯示的順序和實際的不同。看到 `<U+…>` 時要弄清楚它為什麼在那裡。
 - **工具擋不了「按空白鍵卻沒有讀」。** 它只保證每一頁都在畫面上停過。
 - 工具印出的內容雜湊仍然要和 PR 上 `law-check` 報告的核對（下面第 1 步第三項）。
-- 工作目錄不在 `main` 上也可以執行（例如另一個 worktree），條件是簽出的 commit 已經在 `origin/main` 裡，而且 `harness-core/` 和 `origin/main` 上的相同；不符合時工具會說明。
+- 工作目錄不在合併目標的分支上也可以執行（例如另一個 worktree，用 `git switch --detach origin/<合併目標>`），條件是簽出的 commit 已經在 `origin/<合併目標>` 裡，而且 `harness-core/` 和它上面的相同；不符合時工具會說明。
 - 結束代碼：`0` 完成（包含簽了但選擇不推送），`1` 核准者中止，`2` 無法核准。
 
 工具不能用的時候（例如來自 fork 的 PR），照下面手動的做法。
