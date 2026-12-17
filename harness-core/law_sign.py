@@ -11,7 +11,8 @@
     git config --global law.key <金鑰檔的路徑>
 
 流程：
-    1. git fetch；工作目錄停在合併目標的分支（預設 main）時把它快轉到遠端的最新版本。
+    1. git fetch；工作目錄停在合併目標的分支時把它快轉到遠端的最新版本。合併目標依序取
+       --base-branch、git config law.baseBranch、遠端的預設分支（origin/HEAD）、main。
        快轉之後用新的版本重新執行自己。
     2. 用 git 由編號找出 PR／MR 的最新 commit 與分支（GitHub：refs/pull/<編號>/head；
        GitLab：refs/merge-requests/<編號>/head）。不需要 gh 或 glab。
@@ -304,14 +305,15 @@ def run(args, ui):
     if not re.match(r"^[A-Za-z0-9._@+-]+$", signer):
         raise law_check.NotEvaluated("核准者名稱只能用英數字與 . _ @ + -")
 
-    ui.write("同步 %s …\n" % args.remote)
-    base, previous = sync(repo, args.remote, args.base_branch)
+    base_branch = args.base_branch or law_approve.default_base_branch(repo, args.remote)
+    ui.write("同步 %s（合併目標 %s）…\n" % (args.remote, base_branch))
+    base, previous = sync(repo, args.remote, base_branch)
     if tool_updated(repo, previous):
         return RESTART
     require_current_tool(repo, base)
     key_note = law_approve.check_key(key, args.allow_unprotected_key)
 
-    request = resolve_request(repo, args.remote, args.number, args.base_branch, args.branch)
+    request = resolve_request(repo, args.remote, args.number, base_branch, args.branch)
     record_path, record_id, law_paths, digest = law_approve.find_amendment(repo, base, request.sha, args.manifest)
     approved = already_approved(repo, base, request.sha, args.manifest, record_path, record_id, digest, signer)
     if approved:
@@ -448,7 +450,8 @@ def parse(argv):
     parser.add_argument("--signer", help="核准者名稱，要和核准者清單裡的名稱相同（預設：git config law.signer）")
     parser.add_argument("--key", help="金鑰檔的路徑（預設：git config law.key）")
     parser.add_argument("--remote", default="origin", help="遠端的名稱（預設 origin）")
-    parser.add_argument("--base-branch", default="main", help="合併的目標分支（預設 main）")
+    parser.add_argument("--base-branch", help="合併的目標分支（預設：git config law.baseBranch、"
+                        "遠端的預設分支或 main，依序取第一個有的）")
     parser.add_argument("--branch", help="修法的分支。只有工具自己找不出來時才需要")
     parser.add_argument("--repo", default=".", help="git 工作目錄（預設：目前目錄）")
     parser.add_argument("--manifest", default=law_check.DEFAULT_MANIFEST_PATH)

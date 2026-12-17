@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-17-law-sign-base-branch",
+  "decision": "none",
+  "reason": "核准工具的合併目標不再寫死 main，不改任何判決規則（law_check.py 沒有修改）。起因：harness 移植到 CMDB 的試做（docs/harness/133-port-to-cmdb-draft.md）。cmdb-service 的合併目標是 dev，負責人 2026-12-17 執行 law_sign.py 9 時先遇到「origin/main 找不到」，加上 --base-branch dev 之後又被告知「請先 git switch main，再用 --head 指定」，而 law_sign.py 沒有 --head 參數；負責人並指出其他既有專案的預設分支是 master、開發分支是 develop。修改：law_approve.py 新增 default_base_branch，合併目標依序取 git config law.baseBranch、遠端的預設分支（refs/remotes/<遠端>/HEAD）、main；law_sign.py 的 --base-branch、law_approve.py 的 --base 沒有指定時用它，law_sign.py 在同步時印出合併目標。refuse_untrusted_copy 的兩則訊息改成講實際的合併目標（git switch --detach <合併目標>），拿掉不存在的 --head；law_approve.py 簽完的步驟最後一行改成切回實際的合併目標。合併目標不寫在律法清冊：清冊要從合併目標讀出來。選錯合併目標不會放寬判決：CI 用自己的 base 判決與驗章。APPROVING.md 補上合併目標的說明。測試新增 6 個（沒有設定時是 main、遠端的預設分支、repo 設定優先、不指定合併目標也能簽、law_approve 的最後一步、拒絕的訊息講實際的合併目標）。版本 0.13.0。沒有驗證的：沒有在真的終端機對 GitLab 的 MR 執行（cmdb-service 帶入新版本之後會用它簽）。",
+  "drafted_by": "claude-code",
+  "paths": [
+    "harness-core/"
+  ]
+}
