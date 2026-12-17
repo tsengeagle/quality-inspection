@@ -1,6 +1,8 @@
 # 草稿 133：把 harness 移植到 CMDB 的試做（P0 盤點與計畫）
 
-狀態：**草稿，等負責人回答第五節**。
+狀態：**草稿；C-1 已裁決，其他等負責人回答第五節**。
+
+負責人 2026-12-17：「C-1 照建議」「可以先做 1，根 repo 可以推上 GitLab」（做法 1 見第五節 C-1 的補充）。
 
 來源：負責人 2026-12-17：
 
@@ -101,6 +103,18 @@
 
 本草稿不記任何值。
 
+### F-6 根 repo 有版本紀錄的憑證（推上 GitLab 之前的檢查，2026-12-17）
+
+負責人同意把根 repo 推上 GitLab 之後，推送之前先掃了根 repo 的檔案與歷史，只看種類與長度，不看值：
+
+| 檔案 | 看起來是什麼 |
+|---|---|
+| `compose-resolved.yml` | 約 18 個密碼、一個 GitLab token、一個 JFrog API key、一個 Atlassian（Jira）API token |
+| `docs/.env.example` | 檔名是範例，值是真的：GitLab OAuth 應用程式的 secret、GitLab token、Atlassian token、多個密碼 |
+| `notebooks/gitlab-users-experiment/` 三份文件 | GitLab token |
+
+歷史裡也有，所以只刪檔再推仍然會帶出去。**根 repo 暫停推送**，等負責人決定（第五節 C-6）。`.gitmodules` 只在本機加上並提交（`08ea028`），沒有推送。
+
 ## 三、對可移植性的判斷（目標一）
 
 | harness 的部分 | 在 CMDB 遇到的狀況 | 缺口 | 大小 |
@@ -138,6 +152,27 @@
 | **A（建議）各子 repo 自己有律法** | 後端 repo 放 `specs/`、`law/`、`harness-core`（或固定版本的副本）；前端 repo 放 `specs-ui/`、`law/`。跨 repo 的契約：後端的 `http.yaml` 是律法，前端用固定的版本產生型別。根目錄的文件維持只在本機 |
 | B 根目錄建一個 GitLab 專案 | 律法集中在根目錄，子 repo 的 CI 去讀它。要處理沒有 `.gitmodules` 的問題，CI 要跨專案取檔 |
 
+**負責人 2026-12-17：照建議（A）。**
+
+#### C-1 的補充：多 repo 的四種做法
+
+CMDB 的前後端是先各自開發，後來才收進根目錄成為 submodule。這種情況常見的做法：
+
+| 做法 | 怎麼做 | 對 harness 的意義 | 代價 |
+|---|---|---|---|
+| 1 修好傘狀 repo | 補 `.gitmodules`，根目錄推上 GitLab；推進子 repo 指標的 MR 就是前後端的整合點 | 跨 repo 的律法可以放在傘狀 repo，在推進指標時檢查 | 小；submodule 的指標容易默默落後（CMDB 的 `backend` 現在就是） |
+| 2 合併成單一 repo | `git subtree add` 或 `git filter-repo` 搬到子目錄，保留歷史；CI 用 `rules: changes:` 依路徑分別建映像 | harness 原樣可用（本專案就是單一 repo），契約與前端落後清單的規則直接適用 | 大：搬遷、封存兩個 GitLab 專案、改 CI 與部署、重設權限 |
+| 3 維持兩個 repo，契約是共用的產物 | 後端發布有版本的契約，前端固定一個版本產生型別；可加消費者驅動的契約測試；跨專案 pipeline 讓後端 MR 觸發前端的相容性檢查 | 律法各 repo 一份；前端落後清單變成前端固定的契約版本 | 中：要建契約的發布與版本流程 |
+| 4 清單工具 | Google `repo`、`west` 等，以一份清單管理多個 repo | 與 1 類似 | 中；CMDB 的規模用不到 |
+
+不管哪一種，harness 的 CI 範本都可以放在共用的 GitLab 專案，用 `include: project:` 或 CI/CD component 引用（CMDB 已經這樣引用 `shared-ci-scripts`）。
+
+判斷：
+- 前後端現在在同一個功能分支上，代表一個功能常要同時改兩邊，兩個 repo 的對齊成本高。
+- 試做期間**不重整 repo**：重整是大決定，和 harness 綁在一起就分不出問題來自 harness 還是搬遷。
+- 先做 1 的最小部分（`.gitmodules`、根目錄推上 GitLab），試做照 C-1 A（等於 3 的簡化版）。
+- 試做時記錄跨 repo 的成本：一個需求開幾個 MR、契約對不上幾次。P2 之後依紀錄決定要不要走 2。這也回答目標一：G-3 是 harness 要補的真缺口，還是只是 CMDB 結構的問題。
+
 ### C-2 第一個立法的範圍
 
 | 選項 | 內容 |
@@ -168,6 +203,14 @@
 ### C-5 安全的發現（F-5）
 
 不屬於試做的範圍。建議負責人先撤銷 `test_gitlab.py` 裡的 token；其他兩項另外排。要不要由我開修正的 MR，請負責人決定。
+
+### C-6 根 repo 的憑證（F-6）
+
+| 選項 | 內容 |
+|---|---|
+| **A（建議）先撤銷，再清歷史後推送** | 撤銷或更換 F-6 列出的憑證（它們已經以明文存在，不推也該換）；用 `git filter-repo` 從歷史移除那些檔案或值，範例檔改成佔位值；確認乾淨後再推 |
+| B 不保留歷史 | 撤銷憑證；以目前內容（移除憑證之後）建一個新的初始提交推上去，舊歷史只留在本機 |
+| C 根 repo 先不推 | 只在本機用 `.gitmodules`；律法照 C-1 A 放在子 repo，本來就不依賴根 repo |
 
 ## 六、P1 要用到的權限
 
