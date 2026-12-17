@@ -2167,6 +2167,12 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-187 }]
+      - id: RC-SCD-13
+        when: 百分制的分數小於 0 或大於 100（只會來自 D-189 之前存下、有負權重的評分表）
+        text: 小於 0 算在第一個區間（0～10），大於 100 算在最後一個區間（90～100）；查詢不因此失敗
+        outcome: { result: SUCCESS }
+        status: decided
+        source: [{ decision: D-189 }, { decision: D-187 }]
     output:
       status: decided
       source: [{ decision: D-187 }]

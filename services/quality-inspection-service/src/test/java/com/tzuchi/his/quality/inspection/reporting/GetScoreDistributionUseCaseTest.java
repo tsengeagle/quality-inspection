@@ -41,4 +41,18 @@ class GetScoreDistributionUseCaseTest {
     void bucketBoundariesAreLeftInclusiveAndHundredIsInTheLastBucket(String percentage, int bucket) {
         assertThat(GetScoreDistributionUseCase.bucketOf(new BigDecimal(percentage))).isEqualTo(bucket);
     }
+
+    // RC-SCD-13（D-189 第 4 點）：只會來自 D-189 之前存下、有負權重的評分表
+    @ParameterizedTest(name = "{0}% -> bucket {1}")
+    @CsvSource({
+            "-0.01, 0",
+            "-5.00, 0",
+            "-150.00, 0",
+            "100.01, 9",
+            "150.00, 9",
+            "1000.00, 9",
+    })
+    void percentagesOutsideZeroToHundredGoToTheFirstOrTheLastBucket(String percentage, int bucket) {
+        assertThat(GetScoreDistributionUseCase.bucketOf(new BigDecimal(percentage))).isEqualTo(bucket);
+    }
 }

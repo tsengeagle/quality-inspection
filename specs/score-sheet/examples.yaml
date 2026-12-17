@@ -422,6 +422,50 @@ examples:
           - { targetSectionId: S1, itemId: I2, code: signature, title: "簽章", scoreType: FIXED, maxScore: "-1", requiredRule: OPTIONAL }
     then: { result: REJECTED, code: VALIDATION_ERROR }
 
+  - name: rejects_a_negative_weight
+    basis: [SS-UPD-15, SS-INV-08]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        addItems:
+          - { targetSectionId: S1, itemId: I2, code: signature, title: "簽章", scoreType: FIXED, maxScore: "5", weight: "-0.5", requiredRule: OPTIONAL }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  # D-189 第 2 點：權重 0 也拒絕。改既有的題目（updateItems）也要檢查。
+  - name: rejects_a_zero_weight_when_updating_an_item
+    basis: [SS-UPD-15, SS-INV-08]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        updateItems:
+          - { itemId: I1, code: record-complete, title: "病歷完整性", scoreType: RANGE, maxScore: "20", weight: "0", requiredRule: ALWAYS_REQUIRED }
+    then: { result: REJECTED, code: VALIDATION_ERROR }
+
+  # 大於 0 的最小值（decimal(4)）可以。
+  - name: accepts_the_smallest_positive_weight
+    basis: [SS-UPD-15, SS-INV-08]
+    needs: [CreateReviewProject]
+    given:
+      - use: filled_sheet
+    when:
+      run: UpdateScoreSheetDraft
+      as: manager_h1
+      input:
+        scoreSheetId: "${s}"
+        addItems:
+          - { targetSectionId: S1, itemId: I2, code: signature, title: "簽章", scoreType: FIXED, maxScore: "5", weight: "0.0001", requiredRule: OPTIONAL }
+    then: { result: SUCCESS }
+
   - name: rejects_conditional_without_an_expression
     basis: [SS-UPD-07, SS-INV-06]
     needs: [CreateReviewProject]
@@ -1333,4 +1377,9 @@ examples:
       output: { "items[scoreSheetId=${s}]": { status: PUBLISHED, versionNo: 1, sectionCount: 2, itemCount: 3 } }
 
 not_covered:
+  - kind: gap
+    rules: [SS-PUB-04]
+    reason: >
+      SS-INV-08 生效之後，用 use case 做不出權重不大於 0 的草稿（D-189 第 3 點）。由
+      ScoreSheetWeightTest#publishingRejectsADraftSavedWithANonPositiveWeight 驗證（從儲存的資料還原的草稿），列進律法清冊
   - { kind: note, item: "發布時的 snapshot 與 checksum（D-011）", reason: "屬於抽選與提交的規格" }

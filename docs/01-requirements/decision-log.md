@@ -7649,3 +7649,36 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 ### Mapping
 
 - `AGENTS.md` §5.0.3、`CLAUDE.md`、`docs/harness/25-topic-backlog.md`（第 33 題）
+
+## D-189 — 評分題目的權重要大於 0；發布時再檢查一次；評分分布超出 0～100 的分組立法
+
+### Status
+
+`accepted`（2026-12-16，負責人對草稿 130 P-1～P-4 的回答：P-1「修改時擋＋發布再查」、P-2「不可以，要大於 0」、P-3「沿用既有代碼」、P-4「不改資料，夾法立法」）
+
+### Decision
+
+1. **權重要大於 0**（P-2；D-187 第 11 點原本說「不可為負」，負責人進一步決定 0 也不可以）：新增不變式 SS-INV-08。沒有輸入時仍是 1（SS-UPD-S3）。
+2. **修改草稿時擋**（P-1、P-3）：`UpdateScoreSheetDraft` 的 `addItems`、`updateItems` 有給 `weight` 而不大於 0，是 `VALIDATION_ERROR`（SS-UPD-15），與 `maxScore` 小於 0（SS-UPD-06）同一步檢查。
+3. **發布時再檢查一次**（P-1、P-3）：草稿裡有任何一題的權重不大於 0，`PublishScoreSheetVersion` 拒絕，`SCORE_SHEET_NOT_PUBLISHABLE`（SS-PUB-04），在 SS-PUB-02 之後檢查。這是給本裁決生效之前已經存下的草稿用的；生效之後用 use case 做不出這種草稿，由測試守（`ScoreSheetWeightTest`，列進律法清冊）。
+4. **已經存在的資料不改**（P-4）：
+   - 不寫資料修正；從資料庫載入時不檢查權重（拒絕會讓既有的案件打不開）；資料庫不加 check constraint（既有資料可能讓 migration 失敗）。
+   - 已發布的評分表若有負權重，評分分布的百分制可能超出 0～100：小於 0 算在第一個區間，大於 100 算在最後一個區間，查詢不失敗（RC-SCD-13）。這是 #493 建構者自行採用的做法，本裁決把它立法；由 `GetScoreDistributionUseCaseTest` 守，列進律法清冊。
+   - 正式環境有沒有權重不大於 0 的題目沒有查，由負責人或維運查一次；有的話另外裁決。
+5. **前端**：沒有編輯評分表的畫面，不受影響。錯誤代碼沿用既有的，契約與前端落後清單不變。
+6. **一張 `law+build`**（D-184，修改既有的規格 `specs/score-sheet/`、`specs/review-case/`）。
+
+### Relationship / Evidence
+
+- **起因**：D-187 第 11 點、題目清單第 32 題；草稿 130。
+- **現況**（草稿 130 第一節）：`ScoreItem` 只檢查 `maxScore` 不為負；`weight` 沒有範圍檢查，規格也沒有。這是規格的空白，不是漏網（程式照規格做，規格沒說）。
+- **與既有裁決的關係**：D-050（SS-UPD、SS-PUB 的規則）、D-187（第 11 點把這件事交給本裁決；RC-SCD-13 補在 D-187 的查詢）。專案的初審／複審權重（RP-INV-02）是另一回事，不變。
+- **沒有驗證的**：正式環境的既有資料（第 4 點）。
+
+### Mapping
+
+- `specs/score-sheet/model.yaml`（SS-INV-08）、`usecases.yaml`（SS-UPD-15、SS-PUB-04）、`examples.yaml`
+- `specs/review-case/usecases.yaml`（RC-SCD-13）、`examples.yaml`（`not_covered`）
+- `law/manifest.txt`（`ScoreSheetWeightTest`、`GetScoreDistributionUseCaseTest`）
+- 建構：`ScoreItem`、`ScoreSheetDefinition`
+- 草稿 `docs/harness/130-score-item-weight-not-negative-draft.md`；題目清單第 32 題

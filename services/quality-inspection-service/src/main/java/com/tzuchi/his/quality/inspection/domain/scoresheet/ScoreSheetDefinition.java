@@ -17,6 +17,7 @@ import java.util.*;
  * Error categories follow specs/score-sheet (D-050): field validation is VALIDATION_ERROR,
  * duplicates and missing targets are rule violations, changes to a published version are state conflicts.
  * - maxScore must not be negative.
+ * - weight must be greater than 0 (D-189, SS-INV-08); publishing re-checks drafts saved before that rule (SS-PUB-04).
  * - Only evolves via new version; no patching of published content.
  */
 public class ScoreSheetDefinition {
@@ -88,6 +89,14 @@ public class ScoreSheetDefinition {
         if (!hasItems) {
             throw new DomainRuleViolationException("SCORE_SHEET_NOT_PUBLISHABLE",
                     "Cannot publish a score sheet with no items");
+        }
+        // SS-PUB-04（D-189）：D-189 之前存下的草稿可能有權重不大於 0 的題目，從資料庫還原時不檢查
+        boolean hasNonPositiveWeight = sections.stream()
+                .flatMap(s -> s.getItems().stream())
+                .anyMatch(i -> i.getWeight().signum() <= 0);
+        if (hasNonPositiveWeight) {
+            throw new DomainRuleViolationException("SCORE_SHEET_NOT_PUBLISHABLE",
+                    "Cannot publish a score sheet with an item whose weight is not greater than 0");
         }
         this.status = ScoreSheetStatus.PUBLISHED;
     }
