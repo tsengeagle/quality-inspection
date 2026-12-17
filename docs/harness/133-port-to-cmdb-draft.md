@@ -318,11 +318,37 @@ A 要請負責人做的：
 
 ### P1-6 環境的問題（不屬於 harness，但會擋住流程）
 
-- **docker runner 讓同時進行的 job 共用 `/builds/<專案>`**，不論是不是同一條 pipeline。`law-check` 重新 clone 會清掉別的 job 跑到一半的檔案；同時觸發三條 pipeline 時，clone、`pip install`、Fortify 都互相弄壞。runner 沒開 `custom_build_dir`，不能指定 clone 路徑。處理：`law-check` 放在 `.post`；跨 pipeline 的干擾仍在，負責人決定**一次只跑一條 pipeline**，根本的解法是 runner 設定（開 `custom_build_dir`，或不把 `/builds` 掛成共用目錄）。
+- **docker runner 讓同時進行的 job 共用 `/builds/<專案>`**（原因後來查明，見 P1-7），不論是不是同一條 pipeline。`law-check` 重新 clone 會清掉別的 job 跑到一半的檔案；同時觸發三條 pipeline 時，clone、`pip install`、Fortify 都互相弄壞。runner 沒開 `custom_build_dir`，不能指定 clone 路徑。處理：`law-check` 放在 `.post`；跨 pipeline 的干擾仍在，負責人決定**一次只跑一條 pipeline**，根本的解法是 runner 設定（開 `custom_build_dir`，或不把 `/builds` 掛成共用目錄）。
 - **Fortify 的 Windows runner 常常清不掉舊目錄**（`The directory is not empty`，`.git\objects`、`.git\logs`），job 在拿原始碼之前就失敗。今天 6 條 pipeline 有 4 條遇到，換一台 runner 重試通常會過。早於律法機制（!4 就有）。
 - **project access token 的 bot 屬於外部使用者**：讀不到內部的 CI component，它開 MR 時觸發的 pipeline 建立失敗（!4 的紅燈）。之後也讀不到 `cmdb-law-ci`。
 - **`requirements.txt` 釘的 `pytest 6.2.2`、`py 1.10.0` 在 Python 3.11 無法 import**；CI 另外升級。
 - **token 的角色**：第一次建在根 repo、第二次是 Guest，第三次 Developer 才能開 MR。套用設定時負責人改用自己的 token（Owner）。**建議換回 `cmdb-service` 的 Developer project token**：閘門設定只有負責人能改。
+
+### P1-7 runner 互相干擾的真正原因與處理（2026-12-17）
+
+P1-6 第一點原本推測是 `/builds` 掛到主機的共用目錄，**推測錯了**。job 紀錄顯示同一個 runner 在同一秒啟動兩個 job、兩個都在 `concurrent-0`（例如 236 的 2213319 與 2213320，12:42:39）；Docker executor 的 `/builds` volume 依「runner、專案、並行位置」命名，名字相同就是同一個目錄。
+
+主機 10.2.145.71 上的實際結構：
+
+| 容器 | 設定檔 | runner | 問題 |
+|---|---|---|---|
+| `gitlab-runner` | `/root/gitlab-runner/config` | 236 | — |
+| `gitlab-runner-1` | **同上，同一份** | 236 | 236 有兩個程式在領 job |
+| `gitlab-runner-2` | `/root/gitlab-runner-2/config` | 236（舊式 token，又一份重複）、237、238、262 | 236 的第三份；四段都沒開 `custom_build_dir` |
+
+處理（負責人在主機執行我寫的腳本，先備份）：停掉 `gitlab-runner-1` 並取消自動啟動；`gitlab-runner-2` 刪掉與 236 重複的那段；每段都開 `custom_build_dir`。之後每個 runner 只由一個程式執行。
+
+驗證：兩條 pipeline 同時跑，兩個 `unit tests` 在 15:40:33、15:40:34 分別於 262、236 開始，都通過，`law-check` 也都通過。Fortify 的 Windows runner 仍有一條失敗（清不掉 `.git\logs`），是另一個問題（P1-6 第二點），單獨跑時也會發生。
+
+決定（負責人 2026-12-17）：
+- **解除「一次只跑一條 pipeline」**。
+- **`law-check` 維持在 `.post`**：runner 都開了 `custom_build_dir`，本可讓它用自己的目錄提早判決；留在 `.post` 是多一層保護，萬一日後 runner 又被設成共用目錄，`law-check` 也不會清掉別的 job 的檔案。
+
+其他：
+- 237、238 在 GitLab 上還在（`docker`、`lab`；238 暫停）。237 近期接的都是只要求 `docker` 的 job（`cmdb-service`、`pf`、`event-dashboard-web`），刪掉後由 236、262 接手；建議先暫停觀察有沒有要求 `lab` 的 job，再刪，並在主機 `verify --delete` 清掉失效的設定。
+- 每個 runner 只有一個程式之後，`concurrent` 可以安全地調高（不同的並行位置用不同的目錄）。
+- project access token 的 bot 觸發 pipeline 會建立失敗（讀不到 `cmdb-law-ci`），實際遇到了；驗證改用 git 推送觸發。
+- 兩台 Docker runner 是 13.12 版，已不再維護。
 
 ### P1 對兩個目標的回答
 
