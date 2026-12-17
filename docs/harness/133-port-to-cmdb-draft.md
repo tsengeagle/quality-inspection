@@ -358,3 +358,21 @@ P1-6 第一點原本推測是 `/builds` 掛到主機的共用目錄，**推測�
 ## 八、下一步：P2
 
 照 C-2：把 Follow-up 案件**現有的行為**照程式寫成規格與範例，對照已核准的規格 `Fortify_followup_management_spec_v0.1.md`，對不上的請負責人逐條裁決（D-128 的做法）。開始前要決定的事會先列出來。
+
+### 範圍的現況（`cmdb-service` 的 `dev`，2026-12-17）
+
+- 程式：`app/routes/fortify_followup.py`（192 行，12 個端點）、`app/services/fortify_followup_service.py`（975 行）、`app/models/fortify_followup.py`（49 行）。
+- 既有測試 38 個（service 11、merge 16、backfill 5、routes 3、extraction 2、model 1）。
+- 權限：`require_followup_roles` 驗 JWT（`verify_jwt`），角色取自使用者資料或 token；職責分離另在 service 裡檢查（`super_admin` 例外）。
+- 已核准的規格在**根 repo** 的 `specs/Fortify_followup_management_spec_v0.1.md`（710 行：狀態機、轉移條件、證據、職責分離、SLA、樂觀鎖）。根 repo 不是律法所在（C-1），立法之後 `cmdb-service` 的範例才是權威，v0.1 文件留作對照。
+
+### 開始前要決定的事
+
+| # | 題目 | 選項（第一個是建議） |
+|---|---|---|
+| P2-1 | 第一批的範圍 | A 核心生命週期 7 個端點：列表、明細、更新、轉移、加證據、撤銷證據、事件；摘要、匯出、合併、拆分、重新同步、可處置清單放第二批 / B 12 個端點一次做 |
+| P2-2 | 規格格式 | A 沿用 quality-inspection 的 v2 格式（`usecases.yaml`、`examples.yaml`）並帶入 `spec_lint`，格式哪裡不合 CMDB 就記下來（這就是 G-4 的答案）/ B 只寫 `examples.yaml` 的精簡格式 |
+| P2-3 | 執行器怎麼處理登入 | A 範例用測試金鑰簽的真 JWT，角色寫在範例的操作者上，權限檢查一起驗 / B 繞過登入，直接塞入操作者（較快，但角色權限驗不到） |
+| P2-4 | 涵蓋清單（D-060 的做法） | A 這次一起加 `law/coverage.txt`：`app/` 是問題側，Follow-up 的檔案標已立法，其他標暫准（新檔案照常通過、報告列提醒）/ B 先不加，P3 再說 |
+
+對不上已核准規格時的做法照 D-128，不另外問：先照程式現況寫成範例（綠），再列出與 v0.1 不同的地方請負責人逐條裁決；裁決「規格對」的，範例改成規格的寫法、登記為已知失敗，留給 P3 的建構者修。
