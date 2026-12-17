@@ -24,7 +24,7 @@ public class ScoreItem {
     }
 
     /**
-     * 欄位驗證依 D-050 第 4 點（SS-UPD-04、06、07、08），違反時回 VALIDATION_ERROR。
+     * 欄位驗證依 D-050 第 4 點（SS-UPD-04、06、07、08）與 D-189（SS-UPD-15：weight 有給時要大於 0），違反時回 VALIDATION_ERROR。
      * 沒有輸入 weight 時為 1（SS-UPD-S3）。requiredRule 不是 CONDITIONAL 時，空白的 conditionExpression 視為沒有值。
      */
     public ScoreItem(String itemId, String code, String title,
@@ -41,6 +41,9 @@ public class ScoreItem {
         requireValue(requiredRule, "requiredRule");
         if (maxScore.compareTo(BigDecimal.ZERO) < 0) {
             throw invalid("maxScore must not be negative");
+        }
+        if (weight != null && weight.signum() <= 0) {
+            throw invalid("weight must be greater than 0");
         }
         boolean hasExpression = conditionExpression != null && !conditionExpression.isBlank();
         if (requiredRule == RequiredRule.CONDITIONAL && !hasExpression) {

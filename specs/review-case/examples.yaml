@@ -6224,6 +6224,11 @@ examples:
 not_covered:
   # D-103：有規則 id 的理由寫在 rules（spec_lint 會核對）；item 只留給對不到規則的說明
   - kind: gap
+    rules: [RC-SCD-13]
+    reason: >
+      D-189 之後用 use case 做不出負權重的評分表，百分制不會超出 0～100。由
+      GetScoreDistributionUseCaseTest#percentagesOutsideZeroToHundredGoToTheFirstOrTheLastBucket 驗證，列進律法清冊（D-189 第 4 點）
+  - kind: gap
     rules: [RC-SCD-12]
     reason: >
       讀取者紀錄與案件版本沒有查詢 use case 可以觀察（與 RC-RPT-13 相同）。由建構 PR 建立的測試驗證（D-187 第 9 點）：

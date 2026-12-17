@@ -166,6 +166,10 @@ invariants:
     text: 題目的 maxScore 不為負
     status: decided
     source: [{ doc: docs/02-ddd/domain-model.md, section: "§5.2 Domain Invariants" }]
+  - id: SS-INV-08
+    text: 題目的 weight 大於 0（沒有輸入時是 1）
+    status: decided
+    source: [{ decision: D-189 }]
   - id: SS-INV-05
     text: 同一版本內 sectionId 不重複
     status: decided

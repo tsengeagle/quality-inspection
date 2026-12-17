@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-16-d189-score-item-weight-positive",
+  "decision": "D-189",
+  "reason": "題目清單第 32 題（D-187 第 11 點）。評分題目的權重要大於 0：SS-INV-08；UpdateScoreSheetDraft 有給 weight 而不大於 0 是 VALIDATION_ERROR（SS-UPD-15）；發布時有這種題目是 SCORE_SHEET_NOT_PUBLISHABLE（SS-PUB-04，給 D-189 之前存下的草稿，由 ScoreSheetWeightTest 守）。評分分布百分制超出 0～100 的分組立法（RC-SCD-13，由 GetScoreDistributionUseCaseTest 守）。兩支測試列進律法清冊。既有資料不改、載入時不檢查。只有律法時 AcceptanceExamplesTest 紅 2 個（負權重、權重 0），其他不受影響",
+  "drafted_by": "claude-code",
+  "carries_build": "SS-UPD-15 的兩個範例要等 ScoreItem 檢查權重才會通過；分兩張時中間那張一定是紅的。依 D-184 一起送：ScoreItem 的建構子檢查 weight、ScoreSheetDefinition 發布時檢查，以及 ScoreSheetWeightTest、GetScoreDistributionUseCaseTest 加一個方法",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/score-sheet/model.yaml",
+    "specs/score-sheet/usecases.yaml",
+    "specs/score-sheet/examples.yaml",
+    "specs/review-case/usecases.yaml",
+    "specs/review-case/examples.yaml",
+    "law/manifest.txt",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/scoresheet/ScoreSheetWeightTest.java",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/reporting/GetScoreDistributionUseCaseTest.java"
+  ]
+}

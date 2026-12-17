@@ -158,7 +158,7 @@ usecases:
     # 六相位命令（D-015、D-050 第 5 點）。v1 的 input_note 在 v2 拿掉（D-089 第 2 點）。
     guards: [SS-G-01, SS-G-02, SS-G-04]
     # SS-UPD-01 在任何相位之前檢查。其餘規則在各相位執行時檢查（相位順序見 SS-UPD-S1）；
-    # 每個相位內依下列順序：先驗證該操作的輸入（SS-UPD-04、13、05～08），再查找章節或題目（SS-UPD-02、03），
+    # 每個相位內依下列順序：先驗證該操作的輸入（SS-UPD-04、13、05～08、15），再查找章節或題目（SS-UPD-02、03），
     # 最後檢查重複（SS-UPD-09～11）。第一個違反的規則決定結果；被拒絕時整個命令沒有任何改變。
     rules:
       - id: SS-UPD-01
@@ -186,6 +186,11 @@ usecases:
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
         status: decided
         source: [{ decision: D-050 }, { rule: SS-INV-04 }]
+      - id: SS-UPD-15
+        when: 題目的 weight 有給，但不大於 0（與 SS-UPD-06 同一步）
+        outcome: { result: REJECTED, code: VALIDATION_ERROR }
+        status: decided
+        source: [{ decision: D-189 }, { rule: SS-INV-08 }]
       - id: SS-UPD-07
         when: 題目的 requiredRule = CONDITIONAL，但 conditionExpression 為 null 或空白
         outcome: { result: REJECTED, code: VALIDATION_ERROR }
@@ -276,6 +281,11 @@ usecases:
         outcome: { result: SUCCESS }
         status: decided
         source: [{ decision: D-050 }]
+      - id: SS-PUB-04
+        when: 有題目，但其中某一題的 weight 不大於 0（SS-INV-08 生效之前存下的草稿），在 SS-PUB-02 之後檢查
+        outcome: { result: REJECTED, code: SCORE_SHEET_NOT_PUBLISHABLE }
+        status: decided
+        source: [{ decision: D-189 }, { rule: SS-INV-08 }]
     output:
       fields:
         - { name: scoreSheetVersionId, type: id }
