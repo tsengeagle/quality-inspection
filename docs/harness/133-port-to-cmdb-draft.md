@@ -1,6 +1,6 @@
 # 草稿 133：把 harness 移植到 CMDB 的試做（P0 盤點與計畫）
 
-狀態：**P1 進行中：單元測試的 MR 已開（!4）；律法機制等負責人回答 C-7**。
+狀態：**P1 進行中：!4（單元測試）、!5（律法機制）等合併；合併後套用專案設定並用測試 MR 驗證**。
 
 負責人 2026-12-17：「C-1 照建議」「可以先做 1，根 repo 可以推上 GitLab」（做法 1 見第五節 C-1 的補充）。
 
@@ -277,3 +277,20 @@ A 要請負責人做的：
 1. 建立 `tsengeagle/cmdb-law-ci`（私有，只有負責人有寫入權）。給 token 讀取權即可。
 2. 在 `cmdb-service` 的 Settings → CI/CD → General pipelines，把 CI/CD configuration file 改成指向那個專案的主檔（等主檔準備好、驗證過再改）。
 3. Settings → Merge requests 打開 “Pipelines must succeed”；Settings → Repository 把 `dev` 設成 Allowed to push: No one，Allowed to merge: Maintainers。
+
+**負責人 2026-12-17：照建議（A）**，並改用自己的 token 讓我建立專案與調整設定。
+
+### P1-3 實作（2026-12-17）
+
+- `cmdb-service` MR !5：`law/manifest.txt`（律法只有 `law/`、`harness-core/`、`.gitlab-ci.yml`、`ci/`、`.gitignore`）、`law/decision-log.md`（D-001）、`law/allowed_signers`（與 quality-inspection 相同的四把）、修法紀錄、`harness-core/` 0.12.0 的判決與核准程式。本機驗證：改律法沒附紀錄 → 未通過；只改程式 → 通過。
+- 新專案 `tsengeagle/cmdb-law-ci`（私有）：`cmdb-service.yml` 主檔。`workflow` 只跑分支 pipeline；`stages` 由主檔定義；`include: project: $CI_PROJECT_PATH, ref: $CI_COMMIT_SHA` 引入原本的 `.gitlab-ci.yml`；`law-check` 從 `dev` 取判決程式與清冊。
+- 用 CI lint（dry run）在一個故意破壞的分支上驗證合併結果：`workflow`、`stages`、`default`、全域變數、`allow_failure`、`script`、`when` 都守住了；**`parallel:matrix` 沒有守住**：被引入的檔案替 `law-check` 補上矩陣，矩陣變數蓋掉了主檔的 `GIT_STRATEGY: clone`（改成 `none` 就可能用到 runner 上留下的舊工作目錄）。主檔改成自己定義一組只有一個值的矩陣，把它整個取代，重驗後守住。
+- 剩下的風險：被引入的檔案仍可替 `law-check` 補上主檔沒寫的**變數名稱**（例如 runner 的其他 `GIT_*`、`FF_*`）。第二道防線是 `.gitlab-ci.yml` 本身是律法：要動手腳就得改它，而改它就被判為修法、需要簽章。
+
+**G-2 的結論（可移植性）**：GitLab 社群版做得到「建構方改不了檢查」，但要另建專案放主檔，並逐鍵守住合併規則；這張清單是 harness 移植到 GitLab 時要附的文件（G-9）。
+
+**還沒做**（等 !4、!5 合併後）：
+1. `cmdb-service` 設定：CI/CD configuration file → `cmdb-service.yml@tsengeagle/cmdb-law-ci`；Pipelines must succeed（不把 skipped 當成功）；`dev` 不能直接推送、Maintainers 才能合併。
+2. `cmdb-law-ci` 保護 `main`，只有負責人能推。
+3. 用測試 MR 驗證：改律法沒紀錄被擋；在 MR 的 `.gitlab-ci.yml` 動手腳也被擋；有紀錄沒簽章被擋；簽章後通過。
+4. 推送 `cmdb-service` 的人要能讀 `cmdb-law-ci`（pipeline 用推送者的權限讀主檔）；之後若加入其他開發者要給 Reporter。
