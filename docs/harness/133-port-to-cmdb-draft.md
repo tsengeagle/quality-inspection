@@ -498,3 +498,29 @@ quality-inspection 的做法是 `docs/handoffs/` 的交接文件，建構者只�
 - **route → service 的分層**：route 只做輸入檢查與回應格式，規則在 service。
 - **回應格式**：`{"status": "OK"|"ERROR", "data", "message"}`，同時解掉 `constitution.md` 與現行規則的矛盾（F-4）。
 - **錯誤訊息**：CMDB 沒有錯誤代碼，`http.yaml` 的 `error_messages` 是唯一的對照（G-4）。
+
+### P3-5 D-003 的建構（2026-12-18）
+
+- 建構者在根 repo 的工作區執行，前後端各開一張 MR：`cmdb-service` !16（7 個提交，一個裁決點一個；19 個已知失敗全部移除；單元測試 12 個）、`event-dashboard-web` !9（面板加到期日、審查中的說明、期限帶 `Z`、事件的 from/to）。兩張 CI 全綠，待負責人指名合併。
+- 建構紀錄（MR 說明）收到的觀察：照了既有慣例的部分（service 丟例外、route 轉狀態碼、訊息照 `error_messages`）、自己決定的部分（F-09 的「給了」解讀成帶了這個鍵、只有日期的輸入當 UTC 00:00）、規格讀不懂的（FC-TRN-05 與 FC-TRN-12 的先後，從範例推出來）。
+- 待負責人裁決：D-003 之前的風險接受聲明沒有到期日，待核准的舊案件核准不了；到期日在台灣是當天 08:00。
+- 交接文件的 docker 指令有三個錯（pytest 版本衝突、缺 PyYAML、掛載路徑太淺），建構者自己照 CI 改對。**交接文件的指令要先在本機照抄跑過一次。**
+- 工作區的教訓：負責人只在根 repo `source/cmdb` 操作，子 repo 用 `git -C` 控制；不另開工作區給負責人用。簽章可以在根目錄做：從 `origin/dev` 取出 `harness-core` 放到 repo 外，`law_sign.py --repo backend <MR>`（工具在 repo 外就不檢查 HEAD，用暫存 index 推核准檔）。操作說明放在 CMDB 根目錄 `docs/harness-日常操作說明.md`。
+- 代理帳號：原本的專案 bot token 讀不到前端與 `cmdb-law-ci`。改成專用帳號 `cmdb-agent`：兩個專案 Developer（平台擋合併）、`cmdb-law-ci` Reporter。**移植指南要寫：代理的身分在開始前就要能讀到 CI 引用的每個專案，而且不能合併。**
+
+### P3-6 CI 的分類（D-004，`cmdb-service` !18、`event-dashboard-web` !11，2026-12-18 合併）
+
+- 階段依類別分：build、quality（單元測試、規格範例、Fortify）、supply-chain（sbom）、law（spec-check）；law-check 在 `.post` 永遠跑。路徑集合在 `.gitlab-ci.yml` 只定義一次，功能分支和預設分支比、預設分支和推送前比。D-004 取代 D-002 第 3 點的「規格範例每次 MR 都跑」。
+- 負責人的三個答案：功能分支的映像照程式碼有變才建；路徑漏列由排程兜住；Fortify 不分分支，只看程式碼有沒有變。
+- 合併後 `dev` 的 pipeline 309975 全綠，6 個 job 落在新的階段。跳過的效果要等一張只改文件的 MR 驗證。
+- 待負責人設定：兩個專案的 Auto-cancel redundant pipelines、每晚排程。
+- 對 harness 的意義（目標一）：quality-inspection 沒有這個問題，因為 GitHub Actions 的 Fortify 不在那裡。但「規格範例每次都跑」是 D-002 寫進律法的，改 CI 的觸發條件就是修法——這是對的：縮小路徑集合會讓範例少跑，要經過簽章。
+
+### P3-7 Fortify 偶發失敗的根本原因（2026-12-18）
+
+- 症狀：拿原始碼時 `Remove-Item -Force -Recurse` 失敗（「The directory is not empty」，卡在 `.git\logs`、`.github` 等），約三成七，6 個 runner 都有。
+- 查的過程：在 runner 加 `pre_get_sources_script` 記錄（handle64：刪除前沒有任何程序開著檔案）→ 先刪 `.git`（一次就成功，但 runner 接著卡在 `.github`）→ 讀 GitLab Runner 18.0.3 的原始碼：`fetch` 策略完全不刪目錄；只有 `clone` 每次先刪整個專案目錄（「always ensure the old clone is gone」）。
+- 根本原因：`cmdb-service` 的 Git strategy 設成 **clone**，每個 job 都在 Windows 上刪掉幾千個檔案；刪除時只要有程序（防毒的即時掃描）碰到其中一個，它就停在「等待刪除」，上層目錄刪不掉。`event-dashboard-web` 是 fetch，從來沒有在這一步失敗，是對照組。
+- 另一個獨立的原因：同一專案的 Fortify job 共用 build session（ID 是專案名稱），同時跑時互相清掉（`event-dashboard-web` 2213257：「Unable to load build session」）。修正是 `shared-ci-scripts` !4（每個 job 自己的 build id）。
+- 修正：`cmdb-service` 改成 fetch（負責人在專案設定改），runner 的診斷腳本整段拿掉；合併 !4 並更新範本的 `FORTIFY_FILTER_SCRIPTS_REF`。
+- 教訓：前兩版診斷腳本都在追「誰鎖住檔案」，沒有先問「為什麼每次都要刪」。**先讀執行器的原始碼確認它在什麼條件下做這個動作，再追症狀。**
