@@ -563,7 +563,7 @@ usecases:
 
   - name: FixInitialReview
     kind: command
-    summary: 初審醫師固定自己目前有效的初審結果；分數大於品質線就進複審
+    summary: 初審醫師固定自己目前有效的初審結果；分數換算成百分制之後大於品質線就進複審
     actor: { roles: [REVIEWER] }
     input:
       - { name: caseId,       type: id, required: true }
@@ -602,14 +602,14 @@ usecases:
         source: [{ decision: D-054 }]
     success:
       state:
-        - { id: RC-FIX-S1, text: 被固定那份提交的分數大於專案的品質線時，status = PENDING_REREVIEW, status: decided, source: [{ decision: D-031 }, { decision: D-054 }] }
-        - { id: RC-FIX-S2, text: 分數不大於品質線，或品質線沒有設定時，status 維持 INITIAL_REVIEW_COMPLETED, status: decided, source: [{ decision: D-054 }] }
+        - { id: RC-FIX-S1, text: 被固定那份提交的分數換算成百分制（分數 ÷ 案件所用評分表的滿分 × 100，四捨五入到兩位小數 HALF_UP；滿分的定義同 RC-SCD-07）之後大於專案的品質線時，status = PENDING_REREVIEW。比的是百分制，不是原始分數, status: decided, source: [{ decision: D-031 }, { decision: D-054 }, { decision: D-190 }] }
+        - { id: RC-FIX-S2, text: 百分制的分數不大於品質線（等於品質線也算不大於）、品質線沒有設定，或評分表的滿分是 0（沒有百分制可以比）時，status 維持 INITIAL_REVIEW_COMPLETED, status: decided, source: [{ decision: D-054 }, { decision: D-190 }] }
         - { id: RC-FIX-S3, text: 輸出的 fixedAt 是固定當時的時間, status: decided, source: [{ decision: D-054 }] }
         - { id: RC-FIX-S4, text: InitialReviewFixed 帶有 caseId 與 submissionId，不帶分數, status: decided, source: [{ decision: D-054 }, { decision: D-069 }, { doc: docs/02-ddd/domain-events.md, section: "§6.12" }] }
-        - { id: RC-FIX-S5, text: 進複審時，ReviewCaseEscalatedToRereview 帶有 caseId、projectId、triggeredBySubmissionId、initialScore、qualityThreshold, status: decided, source: [{ decision: D-069 }, { doc: docs/02-ddd/domain-events.md, section: "§6.5" }] }
+        - { id: RC-FIX-S5, text: 進複審時，ReviewCaseEscalatedToRereview 帶有 caseId、projectId、triggeredBySubmissionId、initialScore（原始分數）、initialPercentScore（拿來比的百分制分數，兩位小數）、qualityThreshold, status: decided, source: [{ decision: D-069 }, { decision: D-190 }, { doc: docs/02-ddd/domain-events.md, section: "§6.5" }] }
         - { id: RC-FIX-S6, text: "稽核紀錄 INITIAL_REVIEW_FIXED 的操作者是固定的醫師，detail 是 {\"submissionId\":…}（被固定的提交）", status: decided, source: [{ decision: D-144 }, { decision: D-054 }] }
         - { id: RC-FIX-S7, text: 案件記下固定者（initialFixedBy = 操作者）與被固定的提交（initialFixedSubmissionId = 輸入的 submissionId）, status: decided, source: [{ decision: D-054 }, { decision: D-144 }] }
-        - { id: RC-FIX-S8, text: "自動進複審時，稽核 CASE_ESCALATED_TO_REREVIEW 的 detail 是 {\"score\":…,\"threshold\":…}（被固定那份提交的分數與專案的品質線；帶分數，依 D-071 遮罩）", status: decided, source: [{ decision: D-145 }, { decision: D-071 }] }
+        - { id: RC-FIX-S8, text: "自動進複審時，稽核 CASE_ESCALATED_TO_REREVIEW 的 detail 是 {\"score\":…,\"percentScore\":…,\"threshold\":…}（被固定那份提交的原始分數、拿來比的百分制分數〔兩位小數〕與專案的品質線；帶分數，依 D-071 遮罩）", status: decided, source: [{ decision: D-145 }, { decision: D-071 }, { decision: D-190 }] }
       emits:
         - { event: InitialReviewFixed,            status: decided, source: [{ decision: D-054 }, { doc: docs/02-ddd/domain-events.md, section: "§6.12" }] }
         - { event: ReviewCaseEscalatedToRereview, status: decided, source: [{ decision: D-054 }, { doc: docs/02-ddd/domain-events.md, section: "§6.5" }] }
@@ -643,7 +643,7 @@ usecases:
     success:
       state:
         - { id: RC-SND-S1, text: status = PENDING_REREVIEW, status: decided, source: [{ doc: docs/03-contracts/api-spec.md, section: "§10.10" }] }
-        - { id: RC-SND-S2, text: "ReviewCaseEscalatedToRereview 帶有 caseId、projectId、initialScore（固定的初審分數）；triggeredBySubmissionId、qualityThreshold 沒有值；稽核 detail 是 {\"trigger\":\"manual\"}", status: decided, source: [{ decision: D-069 }, { decision: D-144 }, { doc: docs/02-ddd/domain-events.md, section: "§6.5" }] }
+        - { id: RC-SND-S2, text: "ReviewCaseEscalatedToRereview 帶有 caseId、projectId、initialScore（固定的初審分數）；triggeredBySubmissionId、initialPercentScore、qualityThreshold 沒有值；稽核 detail 是 {\"trigger\":\"manual\"}", status: decided, source: [{ decision: D-069 }, { decision: D-144 }, { doc: docs/02-ddd/domain-events.md, section: "§6.5" }] }
       emits:
         - { event: ReviewCaseEscalatedToRereview, status: decided, source: [{ decision: D-069 }, { doc: docs/02-ddd/domain-events.md, section: "§6.5" }] }
 

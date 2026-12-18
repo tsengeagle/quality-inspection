@@ -238,23 +238,23 @@ public class ReviewCase {
 
     /**
      * 固定初審（D-031、DD-03、D-054）。呼叫端已確認目標是本案目前有效、已提交、由操作者提交的初審結果。
-     * 分數 > 品質線就進 PENDING_REREVIEW；≤ 品質線或品質線為 null，留在 INITIAL_REVIEW_COMPLETED。
+     * 百分制的分數 > 品質線就進 PENDING_REREVIEW；≤ 品質線、品質線為 null，或沒有百分制（評分表的滿分是 0），
+     * 留在 INITIAL_REVIEW_COMPLETED（RC-FIX-S1、S2，D-190）。
      *
-     * @param fixedScore 被固定那份提交的分數
+     * @param percentScore 被固定那份提交的分數換算成的百分制分數（由呼叫端依 RC-SCD-07 換算）；滿分是 0 時是 null
      */
     public void fixInitialReview(String submissionId, String fixedBy, Instant fixedAt,
-                                 BigDecimal fixedScore, BigDecimal qualityThreshold) {
+                                 BigDecimal percentScore, BigDecimal qualityThreshold) {
         requireFixable();
         if (!Objects.equals(submissionId, this.latestInitialSubmissionId)) {
             throw new DomainStateConflictException("CONFLICT", "Initial submission is no longer current");
         }
         Objects.requireNonNull(fixedBy, "fixedBy must not be null");
         Objects.requireNonNull(fixedAt, "fixedAt must not be null");
-        Objects.requireNonNull(fixedScore, "fixedScore must not be null");
         this.initialFixedAt = fixedAt;
         this.initialFixedBy = fixedBy;
         this.initialFixedSubmissionId = submissionId;
-        if (qualityThreshold != null && fixedScore.compareTo(qualityThreshold) > 0) {
+        if (qualityThreshold != null && percentScore != null && percentScore.compareTo(qualityThreshold) > 0) {
             // 進複審後還沒有最終分數：保留 initialReviewScore，finalScore 於複審提交時依 D-012／D-020 加權計算。
             this.finalScore = null;
             this.status = CaseStatus.PENDING_REREVIEW;

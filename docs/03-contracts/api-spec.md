@@ -787,7 +787,7 @@ Accept: application/json
 }
 ```
 
-`qualityThreshold` 是專案目前版本的品質線（1～10 的整數），沒有品質線時是 `null`（D-136）。
+`qualityThreshold` 是專案目前版本的品質線（百分制，1～100 的整數，D-190），沒有品質線時是 `null`（D-136）。
 
 `previewReady` 一律是 `false`、`previewStats` 一律是 `null`（D-093 第 5 點）：預覽的結果是頁面自己的狀態（`docs/05-ui/ui-page-spec-ui006抽選執行頁.md` 第三節：`previewStats` 是 page-local session state），本端點不保存預覽。預覽狀態要不要由後端保存，等 UI-006 的狀態歸屬定案。
 

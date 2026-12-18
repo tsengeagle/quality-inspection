@@ -54,16 +54,16 @@ class ReviewProjectScoringInputTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"0", "11", "5.5", "-1"})
-    void createRejectsAThresholdThatIsNotAnIntegerFromOneToTen(String threshold) {
+    @ValueSource(strings = {"0", "101", "5.5", "-1"})   // D-190：百分制 1～100
+    void createRejectsAThresholdThatIsNotAnIntegerFromOneToOneHundred(String threshold) {
         DomainValidationException e = assertThrows(DomainValidationException.class,
                 () -> create(d(threshold), null, null));
         assertEquals("VALIDATION_ERROR", e.getErrorCode());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"1", "10", "7.0"})
-    void createAcceptsIntegerThresholdsFromOneToTen(String threshold) {
+    @ValueSource(strings = {"1", "11", "100", "7.0"})
+    void createAcceptsIntegerThresholdsFromOneToOneHundred(String threshold) {
         assertDoesNotThrow(() -> create(d(threshold), null, null));
     }
 
@@ -143,7 +143,7 @@ class ReviewProjectScoringInputTest {
     void updateRejectsAnOutOfRangeThresholdAndChangesNothing() {
         ReviewProject p = create(d("5"), null, null);
         DomainValidationException e = assertThrows(DomainValidationException.class,
-                () -> p.updateDraft("改名", null, OUTPATIENT, d("11"), null, null));
+                () -> p.updateDraft("改名", null, OUTPATIENT, d("101"), null, null));
         assertEquals("VALIDATION_ERROR", e.getErrorCode());
         assertEquals("門診品質審查", p.getName());
         assertEquals(0, d("5").compareTo(p.getCurrentVersion().getQualityThreshold()));
