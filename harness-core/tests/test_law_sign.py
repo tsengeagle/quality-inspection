@@ -483,6 +483,70 @@ class SyncTest(SignCase):
         self.assertIn("和 origin/main 上的不同", result.stdout)
 
 
+class BaseBranchTest(SignCase):
+    """沒有指定合併目標時：git config law.baseBranch、遠端的預設分支、main，依序取第一個有的。"""
+
+    def use_dev_as_the_remote_default(self):
+        """遠端多一條 dev（內容同 main），遠端的預設分支指向它，本機停在 dev。"""
+        self.git("push", "-q", "origin", "main:dev")
+        self.git("fetch", "-q", "origin")
+        self.git("remote", "set-head", "origin", "dev")
+        self.git("checkout", "-q", "-B", "dev", "origin/dev")
+
+    def test_main_when_nothing_says_otherwise(self):
+        # 用 git remote add 加的遠端沒有 origin/HEAD
+        self.assertEqual("main", approve.default_base_branch(self.repo, "origin"))
+
+    def test_the_remote_default_branch_is_used_without_configuration(self):
+        self.use_dev_as_the_remote_default()
+        self.assertEqual("dev", approve.default_base_branch(self.repo, "origin"))
+
+    def test_the_repository_setting_comes_before_the_remote_default(self):
+        self.use_dev_as_the_remote_default()
+        self.git("config", "law.baseBranch", "develop")
+        self.assertEqual("develop", approve.default_base_branch(self.repo, "origin"))
+
+    def test_signing_without_naming_the_base_uses_the_remote_default(self):
+        self.use_dev_as_the_remote_default()
+        ui = FakeConsole()
+        self.assertEqual(sign.EXIT_DONE, sign.run(self.args(base_branch=None), ui))
+        self.assertIn("合併目標 dev", ui.text())
+        self.assertIn(".approval.json", self.remote_git("ls-tree", "-r", "--name-only", "fix-rule"))
+
+    def test_the_approval_tool_tells_to_switch_back_to_the_real_base(self):
+        self.use_dev_as_the_remote_default()
+        result = subprocess.run(
+            [sys.executable, os.path.join(HERE, "..", "law_approve.py"), "--repo", self.repo,
+             "--head", "origin/fix-rule", "--signer", "owner", "--key", self.owner_key, "--allow-unprotected-key"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        steps = [line.strip() for line in result.stdout.splitlines() if line.startswith("  git")]
+        self.assertEqual("git switch dev", steps[-1])
+
+    def test_refusing_a_copy_from_the_amendment_names_the_base(self):
+        # 工具位在 repo 裡、工作目錄停在修法的分支：訊息要講實際的合併目標，不是 main
+        self.use_dev_as_the_remote_default()
+        self.write(SyncTest.install_tool(self))
+        self.commit("tool on dev")
+        self.git("push", "-q", "origin", "dev")
+        self.git("checkout", "-q", "-b", "amend-tool")
+        self.write({"harness-core/law_sign.py": "# changed by the amendment\n"})
+        self.commit("amendment that touches the tool")
+        result = subprocess.run([sys.executable, "-c", (
+            "import importlib.util, sys\n"
+            "spec = importlib.util.spec_from_file_location('law_approve', sys.argv[1])\n"
+            "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n"
+            "try:\n"
+            "    m.refuse_untrusted_copy(sys.argv[2], 'origin/dev')\n"
+            "except m.law_check.NotEvaluated as error:\n"
+            "    sys.stdout.buffer.write(str(error).encode('utf-8')); sys.exit(2)\n"),
+            os.path.join(self.repo, "harness-core", "law_approve.py"), self.repo],
+            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertIn("git switch --detach origin/dev", result.stdout)
+        self.assertNotIn("switch main", result.stdout)
+
+
 class KeyProtectionTest(SignCase):
     def test_kinds_of_key_files(self):
         self.assertEqual("unprotected", approve.key_protection(self.owner_key)[0])
