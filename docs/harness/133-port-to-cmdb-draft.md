@@ -607,10 +607,10 @@ quality-inspection 的做法是 `docs/handoffs/` 的交接文件，建構者只�
 |---|---|---|---|
 | G-12 | GitLab 上**只有 `.post` job 的 pipeline 不會建立**。只改 `law/` 的前端 MR 碰不到被引入檔案的任何 job，pipeline 不建立，MR 等不到 pipeline（擋下但卡死） | 主檔放一個一般階段、永遠出現的 job（前端的 `law-pipeline`）。後端靠 `spec-check` 看 `law/**` 避開；只改 `docs/` 的後端 MR 應該也會沒有 pipeline，**還沒處理** | harness（GitLab 範本） |
 | G-13 | 主檔的 `workflow` 會蓋過被引入檔案的；子專案有 tag pipeline（前端發布）時要跟著放行 | 主檔的 workflow 照子專案的觸發條件寫 | harness（移植指南） |
-| G-14 | 清冊「最後一行為準」的陷阱：`law/` 排在 `law/decision-log.md` 後面，裁決紀錄實際被判成 gate 而不是 ruling（後端也是）；`law/README.md` 在 `law/` 底下，修法紀錄的 `paths` 要列它 | 前端 D-003 改正；後端待修 | harness（`law_check` 可考慮對「較具體的路徑被較寬的路徑蓋掉」報錯） |
+| G-14 | 清冊「最後一行為準」的陷阱：`law/` 排在 `law/decision-log.md` 後面，裁決紀錄實際被判成 gate 而不是 ruling（後端也是）；`law/README.md` 在 `law/` 底下，修法紀錄的 `paths` 要列它 | 前端 D-003 第 5 點改正（`law/decision-log.md` 排到 `law/` 之後）；後端待修 | harness（`law_check` 可考慮對「較具體的路徑被較寬的路徑蓋掉」報錯） |
 | G-15 | 新增律法類別時要連**產生的檔案**一起登記（quality-inspection 把 `ui-rules.generated.ts` 列為 spec）；漏列時之後改 `rules.yaml` 的修法 MR 會因為夾帶程式而不過 | !17 補登，多一張 MR | harness（移植指南：類別清單要附產生物） |
 | G-16 | `harness-core` 前後端各複製一份：判決程式要在每個子專案的保護分支上，不能集中在根 repo。兩份目前 tree 相同，之後會漂移 | 沒有機制提醒；和 `harness-core` 拆成獨立 repo（用版本號引用）一起考慮 | harness |
-| G-17 | 執行範例的測試（`*.ui-rules.spec.ts`）是 gate，建構者又不碰律法路徑，所以只能在修法 MR 裡寫；誰寫、何時寫，交接文件沒有說 | **待負責人在第 2 步之前裁決**。quality-inspection 的做法是「修法 → 建構寫執行器 → 修法逐檔凍結」（D-151、D-178 第 11 點） | 流程 |
+| G-17 | 執行範例的測試（`*.ui-rules.spec.ts`）是 gate，建構者又不碰律法路徑，所以只能在修法 MR 裡寫；誰寫、何時寫，交接文件沒有說 | **已裁決**：`event-dashboard-web` 的 D-003 第 1 點照 quality-inspection（D-151、D-178 第 11 點）——修法（規則、範例、產生檔、手冊，並記下暫時執行器的紅燈）→ 建構寫執行器與程式（紅燈與修法記的相同、改完全綠、做弄壞實驗）→ 修法逐檔列為 `gate`。負責人 2026-12-19 確認 | 流程 |
 
 教訓：移植 ui-rules 時沒有先讀 quality-inspection 的清冊與裁決，把執行器用萬用字元列為閘門（!16），!18 才改成 quality-inspection 的時序。**移植律法要讀來源的清冊與裁決的歷史，不只看現況的檔案**；現況看不出「何時列入」這種時序規則。移植指南要附「來源的哪些裁決決定了清冊的形狀」。
 
