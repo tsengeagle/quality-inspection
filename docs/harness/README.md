@@ -122,6 +122,7 @@
 | `128-score-distribution-draft.md` | 評分分布（題目清單「還沒有立題的事項」第 23 項；條文是 D-187），兼第一次「從便利貼開始」的試走：白板（mermaid 圖與表）、便利貼怎麼對到規格、負責人對紅色便利貼的回答、試走紀錄（第七節，逐段補） |
 | `129-score-distribution-trial-report.md` | 評分分布試走報告（D-187）：從便利貼到交付的後端，走過的路、遇到的狀況、可能造成的誤解、與論文對照的結果。不是律法 |
 | `130-score-item-weight-not-negative-draft.md` | 題目清單第 32 題：評分題目的權重不可為負（D-187 第 11 點）。P-1～P-4，等負責人裁決 |
+| `133-port-to-cmdb-draft.md` | 把 harness 移植到 CMDB（Flask＋Angular、內部 GitLab）的試做：P0 盤點、可移植性的缺口 G-1～G-17、P1～P3 的裁決與結果（後端律法、Follow-up 立法與建構、CI 分類、Fortify 根本原因、前端律法）；2026-12-19 起工作移到 CMDB 的 session，交接文件在 CMDB 根目錄 `docs/harness-接手說明.md` |
 | `93-unruled-behaviours-draft.md` | 程式有做、規格沒有規則的其餘五項（題目清單第 25 題；M-1～M-7 全部照建議裁決，條文是 D-144；其餘稽核 action 的 `detail` 另立第 26 題）：固定者與固定的提交、手工送複審的事件、`updatedAt`、幾種稽核 `detail`、`AuditEntry` 的欄位 |
 
 `01` 與 `06` 依原文撰寫。`02` 至 `04` 中標明「論文」的段落出自原文，其餘是討論中的建議。兩者衝突時以原文為準。
