@@ -38,7 +38,7 @@ public class ReviewProject {
     }
 
     private static final BigDecimal MIN_QUALITY_THRESHOLD = BigDecimal.ONE;
-    private static final BigDecimal MAX_QUALITY_THRESHOLD = BigDecimal.TEN;
+    private static final BigDecimal MAX_QUALITY_THRESHOLD = new BigDecimal("100");   // D-190：百分制
 
     private ReviewProject(String projectId, String hospitalId, String name,
                           String description, Set<MedicalRecordType> medicalRecordTypes,
@@ -116,7 +116,7 @@ public class ReviewProject {
         }
     }
 
-    /** D-046: the quality threshold is optional in a draft; when given it is an integer from 1 to 10. */
+    /** D-046, D-190: the quality threshold is optional in a draft; when given it is an integer from 1 to 100 (a percentage). */
     private static void validateQualityThreshold(BigDecimal threshold) {
         if (threshold == null) {
             return;
@@ -124,7 +124,7 @@ public class ReviewProject {
         boolean integer = threshold.signum() == 0 || threshold.stripTrailingZeros().scale() <= 0;
         if (!integer || threshold.compareTo(MIN_QUALITY_THRESHOLD) < 0 || threshold.compareTo(MAX_QUALITY_THRESHOLD) > 0) {
             throw new DomainValidationException("VALIDATION_ERROR",
-                    "qualityThreshold must be an integer from 1 to 10, got: " + threshold.toPlainString());
+                    "qualityThreshold must be an integer from 1 to 100, got: " + threshold.toPlainString());
         }
     }
 

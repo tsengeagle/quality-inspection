@@ -279,9 +279,10 @@ class EventDetailCharacterizationTest {
     @Test
     void reviewCaseEscalatedToRereview() {
         assertAll(
-                () -> assertEquals("{\"score\":65.50,\"threshold\":80}",
+                // D-190：多了 percentScore（拿來比品質線的百分制分數），在 score 與 threshold 之間
+                () -> assertEquals("{\"score\":65.50,\"percentScore\":81.88,\"threshold\":80}",
                         written(ReviewCaseEscalatedToRereviewEvent.onFix(SOURCE, "e", AT, "u1", "U1", "H001", "c1", "p1", "s1",
-                                new BigDecimal("65.50"), new BigDecimal("80")))),
+                                new BigDecimal("65.50"), new BigDecimal("81.88"), new BigDecimal("80")))),
                 () -> assertEquals("{\"trigger\":\"manual\"}",
                         written(ReviewCaseEscalatedToRereviewEvent.manual(SOURCE, "e", AT, "u1", "U1", "H001", "c1", "p1", DECIMAL))));
     }

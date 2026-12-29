@@ -78,14 +78,37 @@ fixtures:
         input: { caseId: "${c}" }
 
   # 複審切片（D-069）。專案的品質線是 5（review-project.draft_project）。
-  # review-project 的評分表只有一個 FIXED 題目（滿分 20），作答就得 20 分：固定時一定自動進複審。
-  # 要留在 INITIAL_REVIEW_COMPLETED，另建一個專案，題目是 RANGE（依作答給分），初審作答 5 分（不大於品質線）。
+  # review-project 的評分表只有一個 FIXED 題目（滿分 20），作答就得 20 分（百分制 100）：固定時一定自動進複審。
+  # 要留在 INITIAL_REVIEW_COMPLETED，另建一個專案，題目是 RANGE（依作答給分、滿分 20），初審作答 5 分。
+  # D-190：品質線是百分制。5 ÷ 20 × 100 = 25.00，品質線 25：等於品質線，不進複審。
   low_score_completed_case:
+    steps:
+      - use: range_project_line_25
+      - use: range_sheet_case_scored_5
+
+  # D-190：品質線 24。原始分數 5 不大於 24，百分制 25.00 大於 24：照百分制比才會進複審。
+  quarter_score_above_line_24_case:
+    steps:
+      - use: range_project_line_24
+      - use: range_sheet_case_scored_5
+
+  range_project_line_25:
     steps:
       - run: review-project.CreateReviewProject
         as: manager_h1
-        input: { name: "門診品質審查", description: "2026 年度", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5 }
+        input: { name: "門診品質審查", description: "2026 年度", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 25 }
         save: { p: projectId }
+
+  range_project_line_24:
+    steps:
+      - run: review-project.CreateReviewProject
+        as: manager_h1
+        input: { name: "門診品質審查", description: "2026 年度", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 24 }
+        save: { p: projectId }
+
+  # 接在建立專案（${p}）之後：RANGE 題目、滿分 20 的評分表，初審作答 5 分並提交。
+  range_sheet_case_scored_5:
+    steps:
       - run: score-sheet.CreateScoreSheetDraft
         as: manager_h1
         input: { projectId: "${p}" }
@@ -448,12 +471,24 @@ fixtures:
         as: rereviewer_h1
         input: { caseId: "${c}", submissionId: "${s2}" }
 
-  # 評分表只有一題、maxScore 是 0：滿分是 0（RC-SCD-10）。初審得 0 分，不大於品質線，不經複審結案。
+  # 評分表只有一題、maxScore 是 0：滿分是 0（RC-SCD-10）。初審得 0 分，不經複審結案。
+  # D-190：滿分是 0 沒有百分制可以比，固定時不進複審（RC-FIX-S2）。
   zero_full_marks_closed_case:
+    steps:
+      - use: zero_full_marks_completed_case
+      - run: FixInitialReview
+        as: reviewer_h1
+        input: { caseId: "${c}", submissionId: "${s1}" }
+      - run: CloseWithoutRereview
+        as: manager_h1
+        input: { caseId: "${c}" }
+
+  # 滿分是 0 的評分表、品質線 1，初審作答 0 分並提交，還沒有固定。
+  zero_full_marks_completed_case:
     steps:
       - run: review-project.CreateReviewProject
         as: manager_h1
-        input: { name: "門診品質審查", description: "2026 年度", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 5 }
+        input: { name: "門診品質審查", description: "2026 年度", medicalRecordTypes: [OUTPATIENT], qualityThreshold: 1 }
         save: { p: projectId }
       - run: score-sheet.CreateScoreSheetDraft
         as: manager_h1
@@ -504,12 +539,6 @@ fixtures:
         input: { caseId: "${c}", answers: [{ itemId: I1, answerValue: "0" }], comment: "初審評語" }
       - run: SubmitInitialReview
         as: reviewer_h1
-        input: { caseId: "${c}" }
-      - run: FixInitialReview
-        as: reviewer_h1
-        input: { caseId: "${c}", submissionId: "${s1}" }
-      - run: CloseWithoutRereview
-        as: manager_h1
         input: { caseId: "${c}" }
 
 expectations:
@@ -1534,7 +1563,7 @@ examples:
       emits:
         - { event: InitialReviewFixed, with: { caseId: "${c}", submissionId: "${s1}" } }
         - event: ReviewCaseEscalatedToRereview
-          with: { caseId: "${c}", projectId: "${p}", triggeredBySubmissionId: "${s1}", initialScore: "20", qualityThreshold: 5 }
+          with: { caseId: "${c}", projectId: "${p}", triggeredBySubmissionId: "${s1}", initialScore: "20", initialPercentScore: "100.00", qualityThreshold: 5 }
     observe:
       - run: ListReviewCases
         as: manager_h1
@@ -1544,6 +1573,30 @@ examples:
   - name: fixes_without_escalation_at_the_quality_line
     basis: [RC-T-04, RC-FIX-S2]
     given: [{ use: low_score_completed_case }]
+    when: { run: FixInitialReview, as: reviewer_h1, input: { caseId: "${c}", submissionId: "${s1}" } }
+    then:
+      result: SUCCESS
+      output: { caseStatus: INITIAL_REVIEW_COMPLETED }
+      emits:
+        - { event: InitialReviewFixed }
+
+  # D-190：照百分制比。原始分數 5 不大於品質線 24，百分制 25.00 大於 24。
+  - name: fixes_and_escalates_when_the_percentage_is_above_the_line
+    basis: [RC-T-05, RC-FIX-S1, RC-FIX-S5]
+    given: [{ use: quarter_score_above_line_24_case }]
+    when: { run: FixInitialReview, as: reviewer_h1, input: { caseId: "${c}", submissionId: "${s1}" } }
+    then:
+      result: SUCCESS
+      output: { caseStatus: PENDING_REREVIEW }
+      emits:
+        - { event: InitialReviewFixed }
+        - event: ReviewCaseEscalatedToRereview
+          with: { initialScore: "5", initialPercentScore: "25.00", qualityThreshold: 24 }
+
+  # D-190：評分表的滿分是 0，沒有百分制可以比，不進複審，也不失敗。
+  - name: fixes_without_escalation_when_the_full_marks_are_zero
+    basis: [RC-T-04, RC-FIX-S2]
+    given: [{ use: zero_full_marks_completed_case }]
     when: { run: FixInitialReview, as: reviewer_h1, input: { caseId: "${c}", submissionId: "${s1}" } }
     then:
       result: SUCCESS
@@ -5270,6 +5323,7 @@ examples:
 
   # ---------- 其餘稽核 action 的 detail（D-145） ----------
   # 預期值都是 2026-12-07 照程式現況實測的。case_in_CLOSED：初審 20 分（自動進複審）、複審 20 分。
+  # D-190：CASE_ESCALATED_TO_REREVIEW 多了 percentScore（20 ÷ 20 × 100 = 100.00）。結案前 detail 被遮罩，所以只在這裡看。
 
   - name: a_closed_case_records_each_step_with_its_detail
     basis: [RC-STI-S6, RC-SUB-S6, RC-FIX-S8, RC-STR-S5, RC-CLR-S4]
@@ -5280,7 +5334,7 @@ examples:
       output:
         "entries[action=INITIAL_REVIEW_STARTED]": { detail: '{"reviewerId":"u-r1","submissionId":"${s1}"}' }
         "entries[action=INITIAL_REVIEW_COMPLETED]": { detail: '{"projectId":"${p}","submissionId":"${s1}","reviewerId":"u-r1","totalScore":20,"qualityThreshold":5}' }
-        "entries[action=CASE_ESCALATED_TO_REREVIEW]": { detail: '{"score":20,"threshold":5}' }
+        "entries[action=CASE_ESCALATED_TO_REREVIEW]": { detail: '{"score":20,"percentScore":100.00,"threshold":5}' }
         "entries[action=REREVIEW_STARTED]": { detail: '{"submissionId":"${s2}"}' }
         "entries[action=CASE_CLOSED_AFTER_REREVIEW]": { detail: '{"submissionId":"${s2}"}' }
 

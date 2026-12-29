@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-17-d190-quality-line-percentage",
+  "decision": "D-190",
+  "reason": "題目清單第 31 題（D-046 的 Pending、草稿 132）。品質線改成百分制 1～100 的整數（RP-CRT-03、RP-UPD-04）；固定初審時把分數換算成百分制（÷ 評分表滿分 × 100，兩位小數 HALF_UP）再與品質線比，大於才進複審，等於不進，滿分是 0 不進（RC-FIX-S1、S2，RC-T-04、05）；事件多 initialPercentScore、稽核 detail 多 percentScore（RC-FIX-S5、S8），律法清冊裡寫死事件建立方式的兩支測試跟著改。只有律法時 AcceptanceExamplesTest 紅 84 個（現行程式不接受品質線 25、24 等，準備步驟失敗）；在本機用暫時的實作（沒有提交）跑過，律法清冊的兩支測試與驗收範例 843 個全過",
+  "drafted_by": "claude-code",
+  "carries_build": "品質線的範圍、換算與事件欄位改了之後，既有範例的準備步驟要等程式接受新範圍才會通過；分兩張時中間那張一定是紅的。依 D-184 一起送：建構由沒有參與立法的建構者在同一條分支上做（ReviewProject、FixInitialReviewUseCase、ReviewCaseEscalatedToRereviewEvent、示範資料與釘住舊行為的單元測試）",
+  "paths": [
+    "docs/01-requirements/decision-log.md",
+    "specs/review-project/usecases.yaml",
+    "specs/review-project/examples.yaml",
+    "specs/review-case/usecases.yaml",
+    "specs/review-case/model.yaml",
+    "specs/review-case/examples.yaml",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/EventDetailCharacterizationTest.java",
+    "services/quality-inspection-service/src/test/java/com/tzuchi/his/quality/inspection/domain/RereviewSliceEventPropertiesTest.java"
+  ]
+}

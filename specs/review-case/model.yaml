@@ -136,8 +136,8 @@ transitions:
   - { id: RC-T-01, from: SELECTED_PENDING_ASSIGNMENT, to: PENDING_INITIAL_REVIEW,     by: AssignReviewCase,    status: decided, source: [{ doc: docs/02-ddd/state-machine.md, section: "§3.2" }] }
   - { id: RC-T-02, from: PENDING_INITIAL_REVIEW,      to: INITIAL_REVIEW_IN_PROGRESS, by: StartInitialReview,  status: decided, source: [{ doc: docs/02-ddd/state-machine.md, section: "§3.2" }] }
   - { id: RC-T-03, from: INITIAL_REVIEW_IN_PROGRESS,  to: INITIAL_REVIEW_COMPLETED,   by: SubmitInitialReview, status: decided, source: [{ doc: docs/02-ddd/state-machine.md, section: "§3.2" }, { decision: D-054 }] }
-  - { id: RC-T-04, from: INITIAL_REVIEW_COMPLETED,    to: INITIAL_REVIEW_COMPLETED,   by: FixInitialReview,    when: 分數不大於品質線，或品質線沒有設定, status: decided, source: [{ decision: D-054 }] }
-  - { id: RC-T-05, from: INITIAL_REVIEW_COMPLETED,    to: PENDING_REREVIEW,           by: FixInitialReview,    when: 分數大於品質線,                   status: decided, source: [{ decision: D-031 }, { decision: D-054 }] }
+  - { id: RC-T-04, from: INITIAL_REVIEW_COMPLETED,    to: INITIAL_REVIEW_COMPLETED,   by: FixInitialReview,    when: 百分制的分數不大於品質線、品質線沒有設定，或評分表的滿分是 0, status: decided, source: [{ decision: D-054 }, { decision: D-190 }] }
+  - { id: RC-T-05, from: INITIAL_REVIEW_COMPLETED,    to: PENDING_REREVIEW,           by: FixInitialReview,    when: 百分制的分數大於品質線,           status: decided, source: [{ decision: D-031 }, { decision: D-054 }, { decision: D-190 }] }
   - { id: RC-T-06, from: INITIAL_REVIEW_COMPLETED,    to: PENDING_REREVIEW,           by: SendToRereview,      status: decided, source: [{ decision: D-054 }, { doc: docs/03-contracts/api-spec.md, section: "§10.10" }] }
   - { id: RC-T-07, from: PENDING_REREVIEW,            to: REREVIEW_IN_PROGRESS,       by: StartRereview,       status: decided, source: [{ doc: docs/02-ddd/state-machine.md, section: "§3.2" }] }
   - { id: RC-T-08, from: REREVIEW_IN_PROGRESS,        to: REREVIEW_IN_PROGRESS,       by: SubmitRereview,      status: decided, source: [{ decision: D-032 }, { decision: D-053 }] }

@@ -544,9 +544,9 @@
 ### 發布條件
 
 * `InitialReviewCompleted` 後
-* 初審結果已固定且 `totalScore > qualityThreshold`
+* 初審結果已固定，且 `totalScore` 換算成百分制（÷ 評分表滿分 × 100，兩位小數）之後 `> qualityThreshold`（D-190；滿分是 0 時不進複審）
 * 狀態轉為 `PENDING_REREVIEW`
-* 或：管理者手工送複審（初審已固定、沒有自動進複審的案件）成功，狀態轉為 `PENDING_REREVIEW`（D-069）。手工送複審時 `triggeredBySubmissionId`、`qualityThreshold` 是 null
+* 或：管理者手工送複審（初審已固定、沒有自動進複審的案件）成功，狀態轉為 `PENDING_REREVIEW`（D-069）。手工送複審時 `triggeredBySubmissionId`、`initialPercentScore`、`qualityThreshold` 是 null
 
 ### 最低必要欄位
 
@@ -557,12 +557,14 @@
   "projectId": "RP-001",
   "triggeredBySubmissionId": "SUB-INIT-001",
   "initialScore": 88.5,
+  "initialPercentScore": 88.50,
   "qualityThreshold": 80,
   "occurredAt": "2026-04-02T06:10:01Z"
 }
 ```
 
-* 手工送複審（`SendToRereview`）時，事件帶有 `caseId`、`projectId`、`initialScore`（固定的初審分數）；`triggeredBySubmissionId`、`qualityThreshold` 沒有值。稽核 `detail` 是 `{"trigger":"manual"}`（D-144 第 2 點）
+* 手工送複審（`SendToRereview`）時，事件帶有 `caseId`、`projectId`、`initialScore`（固定的初審分數）；`triggeredBySubmissionId`、`initialPercentScore`、`qualityThreshold` 沒有值。稽核 `detail` 是 `{"trigger":"manual"}`（D-144 第 2 點）
+* 自動進複審時，`initialScore` 是原始分數，`initialPercentScore` 是拿來比品質線的百分制分數；稽核 `detail` 是 `{"score":…,"percentScore":…,"threshold":…}`（D-190）
 
 ---
 

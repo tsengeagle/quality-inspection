@@ -115,7 +115,7 @@ class RereviewApiTest {
         proj.setVersionNumber(1);
         proj.setVersionPublished(true);
         proj.setScoreSheetVersionRef(com.tzuchi.his.quality.inspection.domain.scoresheet.ScoreSheetVersionId.of(SCORE_SHEET_ID, 1));
-        proj.setQualityThreshold(new BigDecimal("60.0"));
+        proj.setQualityThreshold(new BigDecimal("90"));   // D-190：百分制。初審 17.5 ÷ 滿分 20 = 87.50，不大於 90
         proj.setInitialReviewWeight(new BigDecimal("0.5"));
         proj.setRereviewWeight(new BigDecimal("0.5"));
         projectJpa.save(proj);
@@ -438,7 +438,7 @@ class RereviewApiTest {
                         .header("api-key", reviewerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.caseId").value(CASE_ID))
-                .andExpect(jsonPath("$.data.caseStatus").value("INITIAL_REVIEW_COMPLETED")) // 17.5 <= 60
+                .andExpect(jsonPath("$.data.caseStatus").value("INITIAL_REVIEW_COMPLETED")) // 87.50 <= 90（D-190）
                 .andExpect(jsonPath("$.data.submissionId").value("init-sub-1"))
                 .andExpect(jsonPath("$.data.fixedAt").isString())
                 .andExpect(jsonPath("$.data.threshold").doesNotExist())

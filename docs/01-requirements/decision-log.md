@@ -7682,3 +7682,49 @@ PR #33 在 `law/allowed_signers` 為負責人 `tsengeagle` 新增第二把公鑰
 - `law/manifest.txt`（`ScoreSheetWeightTest`、`GetScoreDistributionUseCaseTest`）
 - 建構：`ScoreItem`、`ScoreSheetDefinition`
 - 草稿 `docs/harness/130-score-item-weight-not-negative-draft.md`；題目清單第 32 題
+
+## D-190 — 品質線改成百分制：1～100 的整數；固定初審時把分數換算成百分制再比
+
+### Status
+
+`accepted`（2026-12-17，負責人對草稿 132 的回答：Q-1「品質線改成百分制」、Q-3「不進複審」、Q-4「加上百分制分數」、Q-6「交給全新的建構者」；Q-2、Q-5 照建議，負責人 2026-12-17「同意Q2和Q5」）
+
+### Decision
+
+1. **品質線是百分制**（Q-1、Q-5）：專案的 `qualityThreshold` 是 1～100 的整數。修改 D-046 第 3 點（原本是「1～10，暫定」）；超出範圍或不是整數仍是 `VALIDATION_ERROR`（RP-CRT-03、RP-UPD-04）。草稿可以是 null、發布時必填（D-046 第 1、2 點）不變。
+2. **固定初審時換算成百分制再比**（Q-1）：被固定那份提交的分數 ÷ 案件所用評分表的滿分 × 100，四捨五入到兩位小數（HALF_UP），大於品質線才進複審（RC-FIX-S1、RC-T-05）。滿分的定義與換算同 D-187 第 4 點（RC-SCD-07）。D-187 第 8 點交給本題的事由此解決。
+3. **等於品質線不進複審**（Q-2）：維持「大於」。負責人 2026-12-16：「高於品質線代表可以進入第二關複審」。
+4. **滿分是 0 不進複審**（Q-3）：沒有百分制可以比，視同不大於品質線，留在 `INITIAL_REVIEW_COMPLETED`，與品質線沒有設定的處理相同（RC-FIX-S2、RC-T-04）。不改評分表的發布規則。
+5. **紀錄帶拿來比的數字**（Q-4）：
+   - 事件 `ReviewCaseEscalatedToRereview` 多一個 `initialPercentScore`（兩位小數）；`initialScore` 仍是原始分數（RC-FIX-S5）。
+   - 稽核 `CASE_ESCALATED_TO_REREVIEW` 的 `detail` 改成 `{"score":原始分數,"percentScore":百分制分數,"threshold":品質線}`（RC-FIX-S8）。
+   - 手工送複審（RC-SND-S2）沒有比較，`initialPercentScore` 與 `qualityThreshold` 一樣沒有值。
+   - `INITIAL_REVIEW_COMPLETED` 的 `detail`（RC-SUB-S6）不變。
+6. **既有資料**：沒有正式環境（負責人 2026-12-17），不處理。範例裡的品質線照新量尺重算：
+   - `low_score_completed_case` 的品質線 5 → 25（初審 5 ÷ 20 = 25.00，等於品質線，結果與原本相同）。
+   - 其他品質線 5 的專案，初審都是滿分（百分制 100），結果不變。
+7. **前端**：沒有建立或編輯專案的畫面；`qualityThreshold` 的型別仍是 `int`，契約與前端落後清單不變。評分分布的品質線（草稿 131）在本裁決之後做。
+8. **一張 `law+build`**（D-184，修改既有的規格 `specs/review-project/`、`specs/review-case/`）。程式交給沒有參與立法的建構者（Q-6）；不交給建構者的保留範例放在 repo 外。
+9. **寫條文時多決定的細節（不在負責人的選項裡）**，請負責人在簽章時確認：
+   1. 事件欄位的名稱 `initialPercentScore`、稽核欄位的名稱 `percentScore`。
+   2. 手工送複審的事件沒有 `initialPercentScore`（第 5 點）。
+   3. 範例的拆法：`low_score_completed_case` 拆成「建立專案」與「評分表與初審」兩段，讓品質線 24、25 的兩個案件共用後一段；`zero_full_marks_closed_case` 拆出還沒固定的 `zero_full_marks_completed_case`，品質線改成 1。
+   4. 律法清冊裡的兩支測試（`EventDetailCharacterizationTest`、`RereviewSliceEventPropertiesTest`）寫死了事件的建立方式與 `detail`，跟著改：`onFix` 在 `initialScore` 與 `qualityThreshold` 之間多一個參數 `initialPercentScore`，事件多一個 `getInitialPercentScore()`（手工送複審是 null）。這兩支是律法，建構者不能改，所以事件的這個寫法由本裁決定下。
+   5. 自動進複審的稽核 `detail` 在結案前會被遮罩（D-071），所以 `percentScore` 只在已結案案件的範例裡看（初審 20 ÷ 20 = 100.00）；品質線 24 的範例看事件的 `initialPercentScore`（25.00）。
+
+### Relationship / Evidence
+
+- **起因**：題目清單第 31 題（D-046 的 Pending「初審總分的量尺未定」、草稿 128 的 N-2）；草稿 132。
+- **現況**（草稿 132 第二節）：`ReviewCase.fixInitialReview` 直接比原始分數與品質線，同一條線在不同滿分的評分表上意思不同。這是已立法而且範例全綠的規則，因為範例裡的分數不是滿分就是剛好等於品質線，看不出量尺的問題。
+- **對照權威文件**：`api-spec.md` §7.1 與 `domain-events.md` 的範例品質線 80，與本裁決的量尺相符；`api-spec.md` 的抽選執行脈絡寫的「1～10 的整數」隨本修法改。
+- **與既有裁決的關係**：修改 D-046 第 3 點；D-031、D-054（固定時才判斷）不變；D-187 第 4、8 點（滿分的定義、本題）。
+- **沒有驗證的**：示範資料（`LocalStandaloneDemoDataSeed` 的品質線 8）由建構者照新量尺調整。
+
+### Mapping
+
+- `specs/review-project/usecases.yaml`（RP-CRT-03、RP-UPD-04）、`examples.yaml`
+- `specs/review-case/usecases.yaml`（RC-FIX-S1、S2、S5、S8，RC-SND-S2）、`model.yaml`（RC-T-04、RC-T-05）、`examples.yaml`
+- `services/quality-inspection-service/src/test/java/.../domain/EventDetailCharacterizationTest.java`、`RereviewSliceEventPropertiesTest.java`（律法清冊的測試，第 9 點之 4）
+- `docs/02-ddd/domain-events.md` §6.5、`docs/03-contracts/api-spec.md`（抽選執行脈絡的品質線）
+- 建構：`ReviewProject`（範圍）、`FixInitialReviewUseCase`（換算）、`ReviewCaseEscalatedToRereviewEvent`（欄位與 `detail`）、示範資料
+- 草稿 `docs/harness/132-quality-line-scale-draft.md`；題目清單第 31 題
